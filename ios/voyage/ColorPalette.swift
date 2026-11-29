@@ -213,6 +213,45 @@ enum AppColors {
     static let journeyChipBackground = Color.black.opacity(0.32)
     static let journeyChipContent = Color.white.opacity(0.92)
 
+    // MARK: - Account Setup
+
+    /// The daily games on the account setup screen: a badge and its symbol each.
+    static let shortestRouteBadge = Color(red: 0.9608, green: 0.7686, blue: 0.7020)
+    static let shortestRouteSymbol = Color(red: 0.4431, green: 0.1686, blue: 0.0745)
+    static let triviaBadge = Color(red: 0.9804, green: 0.7804, blue: 0.4588)
+    static let triviaSymbol = Color(red: 0.3882, green: 0.2196, blue: 0.0235)
+    static let hotOrColdBadge = Color(red: 0.9412, green: 0.6000, blue: 0.4824)
+    static let hotOrColdSymbol = Color(red: 0.2902, green: 0.1059, blue: 0.0471)
+    /// What an online account sends (teal) and never sends (gray).
+    static let sentChipLight = Color(red: 0.8824, green: 0.9608, blue: 0.9333)
+    static let sentChipTextLight = Color(red: 0.0314, green: 0.3137, blue: 0.2549)
+    static let sentChipDark = Color(red: 0.0314, green: 0.3137, blue: 0.2549)
+    static let sentChipTextDark = Color(red: 0.6235, green: 0.8824, blue: 0.7961)
+    static let notSentChipLight = Color(red: 0.9451, green: 0.9373, blue: 0.9098)
+    static let notSentChipTextLight = Color(red: 0.2667, green: 0.2667, blue: 0.2549)
+    /// A display name the server has accepted.
+    static let nameAcceptedLight = Color(red: 0.2314, green: 0.4275, blue: 0.0667)
+    static let nameAcceptedDark = Color(red: 0.5922, green: 0.7686, blue: 0.3490)
+    /// A display name the server has refused.
+    static let nameRejectedLight = Color(red: 0.6392, green: 0.1765, blue: 0.1765)
+    static let nameRejectedDark = Color(red: 0.9412, green: 0.5843, blue: 0.5843)
+
+    static func sentChip(isDarkMode: Bool) -> (background: Color, text: Color) {
+        isDarkMode ? (sentChipDark, sentChipTextDark) : (sentChipLight, sentChipTextLight)
+    }
+
+    static func notSentChip(isDarkMode: Bool) -> (background: Color, text: Color) {
+        isDarkMode ? (trackDark, textSecondaryDark) : (notSentChipLight, notSentChipTextLight)
+    }
+
+    static func nameAccepted(isDarkMode: Bool) -> Color {
+        isDarkMode ? nameAcceptedDark : nameAcceptedLight
+    }
+
+    static func nameRejected(isDarkMode: Bool) -> Color {
+        isDarkMode ? nameRejectedDark : nameRejectedLight
+    }
+
     // MARK: - Helper Functions
 
 

@@ -247,6 +247,41 @@ object VoyagePalette {
 
     // endregion
 
+    // region Account setup
+
+    /** The daily games on the account setup screen: a badge and its symbol each. */
+    val shortestRouteBadge = Color(0xFFF5C4B3)
+    val shortestRouteSymbol = Color(0xFF712B13)
+    val triviaBadge = Color(0xFFFAC775)
+    val triviaSymbol = Color(0xFF633806)
+    val hotOrColdBadge = Color(0xFFF0997B)
+    val hotOrColdSymbol = Color(0xFF4A1B0C)
+    /** What an online account sends (teal) and never sends (gray). */
+    val sentChipLight = Color(0xFFE1F5EE)
+    val sentChipTextLight = Color(0xFF085041)
+    val sentChipDark = Color(0xFF085041)
+    val sentChipTextDark = Color(0xFF9FE1CB)
+    val notSentChipLight = Color(0xFFF1EFE8)
+    val notSentChipTextLight = Color(0xFF444441)
+    /** A display name the server has accepted. */
+    val nameAcceptedLight = Color(0xFF3B6D11)
+    val nameAcceptedDark = Color(0xFF97C459)
+    /** A display name the server has refused. */
+    val nameRejectedLight = Color(0xFFA32D2D)
+    val nameRejectedDark = Color(0xFFF09595)
+
+    fun sentChip(isDark: Boolean): Pair<Color, Color> =
+        if (isDark) sentChipDark to sentChipTextDark else sentChipLight to sentChipTextLight
+
+    fun notSentChip(isDark: Boolean): Pair<Color, Color> =
+        if (isDark) trackDark to textSecondaryDark else notSentChipLight to notSentChipTextLight
+
+    fun nameAccepted(isDark: Boolean): Color = if (isDark) nameAcceptedDark else nameAcceptedLight
+
+    fun nameRejected(isDark: Boolean): Color = if (isDark) nameRejectedDark else nameRejectedLight
+
+    // endregion
+
     // region Dark-mode helpers (mirror the iOS helper functions)
 
     fun textPrimary(isDark: Boolean): Color = if (isDark) Color.White else textPrimaryLight

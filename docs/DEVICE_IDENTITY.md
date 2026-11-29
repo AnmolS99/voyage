@@ -38,8 +38,12 @@ ever sent, and email confirmation is turned off.
 
 ## First device: sign up
 
-This happens the first time the Daily tab opens with **Share daily results**
-switched on.
+The account is opt-in. The online daily games stay locked behind a setup screen
+(`AccountSetupView` on iOS, `AccountSetupScreen` on Android) that lists what an
+account sends and what it doesn't, and asks for a **display name**. The account is
+made only when the player taps **Set up account**. Until then nothing signs in and
+nothing is sent. In the apps this is `UserAccount`, the one account every online
+feature shares (daily games now, friends and sharing later).
 
 ```mermaid
 sequenceDiagram
@@ -53,10 +57,10 @@ sequenceDiagram
   Store-->>App: none
   App->>App: generate uuid + 32 random bytes
   App->>Store: save credential
-  App->>Auth: signUp(email, password)
+  App->>Auth: signUp(email, password, data: display_name)
   Auth->>Hook: is this sign-up allowed?
-  Hook-->>Auth: yes (matches device pattern)
-  Auth->>DB: insert auth.users → trigger inserts profiles
+  Hook-->>Auth: yes (device pattern, usable name)
+  Auth->>DB: insert auth.users → trigger inserts profiles (with the name)
   Auth-->>App: session (user id, access + refresh token)
 ```
 
@@ -97,33 +101,56 @@ twice, the other is holding an old token. Supabase answers that with
 
 ## Rules that keep this working
 
-- **Sign out with the local scope.** The SDKs default to `global`, which ends
-  every session of the user, so signing out on one device would log out the
-  others.
+- **Sign out with the local scope.** supabase-swift v2 defaults to `global`,
+  which ends every session of the user, so signing out on one device would log
+  out the others. Both apps pass the local scope, pinned by
+  `SupabaseBackendRequestTests` / `SupabaseBackendRequestTest`.
 - **Keep "Single session per user" off** in the Auth settings. It would end the
   other devices' sessions on every sign-in.
 - **Only device credentials can sign up.** `hook_before_user_created` refuses
   any sign-up that isn't an email matching
   `<uuid>@device.voyage.invalid`, with 403. That rules out real addresses,
-  phone and OAuth sign-ups. Passwords shorter than 32 characters get 422.
+  phone and OAuth sign-ups. Passwords shorter than 32 characters get 422, and
+  so does a missing or unusable display name.
   Sign-ups are also limited to 30 per 5 minutes per IP.
 - **The password is sent only twice per device:** at sign-up, or at the first
   sign-in on a new device. After that the device stays signed in with its
   refresh token.
 
+## Display names
+
+Every user has a name in `profiles.display_name`. Names are not unique. The
+server alone decides whether a name is usable, with `display_name_problem(name)`:
+2–20 characters, letters in any script plus digits, single spaces and `. - _ '`,
+and not on the blocklist. The apps call it as the player types, so they never
+ship the rules or the list. The sign-up hook and `set_display_name()` (a rename,
+from Settings → Online account) apply the same check.
+
+The blocklist is the LDNOOBW word lists in all their languages (see
+[DATA.md](DATA.md#display-name-blocklist)). A name is refused when one of its
+words is a listed entry, or when it contains an entry of 6+ characters. In
+scripts written without spaces (Thai, kana, CJK, Hangul), 2+ characters count
+too. Matching ignores case, NFKC differences, common leetspeak and separators,
+so "B a d", "B.A.D" and "8@d" compare alike. The 6-character floor keeps names
+like "Cassandra" and "Francesca" usable, at the cost of missing short words run
+into longer ones. Like any blocklist it also catches some real names ("Dick").
+
 ## Deleting data
 
-**Delete my daily data** in Settings calls `delete_my_data()`. It deletes the
+**Delete my online data** (Settings → Online account, shown only while there is
+an account) calls `delete_my_data()`. It deletes the
 caller's `auth.users` row, and Postgres cascades that to the profile, every
-session and (later) every result. Then the app wipes the credential and its
-local cache. The other devices' sessions stop working on their next refresh.
+session and every daily result. Then the app wipes the credential, which syncs,
+so the player's other devices lock too, and the result outbox. The other
+devices' sessions stop working on their next refresh. World statistics keep
+their counts. Setting up again makes a new, unrelated user.
 
 ```mermaid
 flowchart LR
   RPC["rpc: delete_my_data()"] --> Users["auth.users row"]
   Users -- cascade --> Profile["profiles"]
   Users -- cascade --> Sessions["all sessions"]
-  Users -- cascade --> Results["results (later)"]
+  Users -- cascade --> Results["daily_results"]
 ```
 
 ## Limits
@@ -133,7 +160,7 @@ flowchart LR
   ([#209](https://github.com/AnmolS99/voyage/issues/209)) fixes this later.
 - **iCloud Keychain off, or no Google account:** the credential doesn't sync,
   so each device is its own user.
-- **Share daily results off:** no credential is created and nothing is sent.
+- **No account set up:** no credential is created and nothing is sent.
 
 ## Where it lives
 
@@ -141,7 +168,9 @@ flowchart LR
 | --- | --- |
 | Profiles, trigger, hook, `delete_my_data` | `shared/supabase/migrations/20261123210000_create_device_identity.sql` |
 | Auth settings (hook, confirmation, password length) | `shared/supabase/config.toml` (`[auth]`; production values in `[remotes.production]`) |
-| Database tests | `shared/supabase/tests/device_identity_test.sql` |
+| Display names and the blocklist | `shared/supabase/migrations/20261128145000_add_display_names.sql`, `scripts/generate_blocked_words.py` |
+| Database tests | `shared/supabase/tests/device_identity_test.sql`, `display_names_test.sql` |
+| The apps | `ios/voyage/Account/`, `android/.../account/` (`UserAccount`, `CredentialStore`, `SupabaseBackend`, the setup screen) |
 | End-to-end check against a running project | `scripts/smoke_test_device_identity.py` |
 
 ```bash

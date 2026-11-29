@@ -101,6 +101,23 @@
 		E81234560081 /* GeoJSONFixtureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550081 /* GeoJSONFixtureTests.swift */; };
 		E81234560082 /* OutlineSectorCullingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550082 /* OutlineSectorCullingTests.swift */; };
 		E81234560066 /* ChallengeStoreMergeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550066 /* ChallengeStoreMergeTests.swift */; };
+		E81234560216 /* UserAccount.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550216 /* UserAccount.swift */; };
+		E81234560217 /* DeviceCredential.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550217 /* DeviceCredential.swift */; };
+		E81234560218 /* CredentialStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550218 /* CredentialStore.swift */; };
+		E81234560219 /* SupabaseBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550219 /* SupabaseBackend.swift */; };
+		E81234560220 /* AccountSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550220 /* AccountSetupView.swift */; };
+		E81234560221 /* OnlineServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550221 /* OnlineServices.swift */; };
+		E81234560222 /* DailyDate.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550222 /* DailyDate.swift */; };
+		E81234560223 /* DailyPuzzles.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550223 /* DailyPuzzles.swift */; };
+		E81234560224 /* ResultOutbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550224 /* ResultOutbox.swift */; };
+		E81234560225 /* DailyGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550225 /* DailyGame.swift */; };
+		E81234560226 /* UserAccountTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550226 /* UserAccountTests.swift */; };
+		E81234560227 /* ResultOutboxTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550227 /* ResultOutboxTests.swift */; };
+		E81234560228 /* DailyDateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550228 /* DailyDateTests.swift */; };
+		E81234560229 /* OnlineFakes.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550229 /* OnlineFakes.swift */; };
+		E81234560230 /* account_disclosure.json in Resources */ = {isa = PBXBuildFile; fileRef = E81234550230 /* account_disclosure.json */; };
+		E81234560232 /* Auth in Frameworks */ = {isa = PBXBuildFile; productRef = E812345A0002 /* Auth */; };
+		E81234560233 /* PostgREST in Frameworks */ = {isa = PBXBuildFile; productRef = E812345A0003 /* PostgREST */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -211,6 +228,21 @@
 		E81234550081 /* GeoJSONFixtureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeoJSONFixtureTests.swift; sourceTree = "<group>"; };
 		E81234550082 /* OutlineSectorCullingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutlineSectorCullingTests.swift; sourceTree = "<group>"; };
 		E81234550066 /* ChallengeStoreMergeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChallengeStoreMergeTests.swift; sourceTree = "<group>"; };
+		E81234550216 /* UserAccount.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserAccount.swift; sourceTree = "<group>"; };
+		E81234550217 /* DeviceCredential.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceCredential.swift; sourceTree = "<group>"; };
+		E81234550218 /* CredentialStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CredentialStore.swift; sourceTree = "<group>"; };
+		E81234550219 /* SupabaseBackend.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseBackend.swift; sourceTree = "<group>"; };
+		E81234550220 /* AccountSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountSetupView.swift; sourceTree = "<group>"; };
+		E81234550221 /* OnlineServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnlineServices.swift; sourceTree = "<group>"; };
+		E81234550222 /* DailyDate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyDate.swift; sourceTree = "<group>"; };
+		E81234550223 /* DailyPuzzles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyPuzzles.swift; sourceTree = "<group>"; };
+		E81234550224 /* ResultOutbox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultOutbox.swift; sourceTree = "<group>"; };
+		E81234550225 /* DailyGame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyGame.swift; sourceTree = "<group>"; };
+		E81234550226 /* UserAccountTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserAccountTests.swift; sourceTree = "<group>"; };
+		E81234550227 /* ResultOutboxTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultOutboxTests.swift; sourceTree = "<group>"; };
+		E81234550228 /* DailyDateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyDateTests.swift; sourceTree = "<group>"; };
+		E81234550229 /* OnlineFakes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnlineFakes.swift; sourceTree = "<group>"; };
+		E81234550230 /* account_disclosure.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = account_disclosure.json; path = "../../shared/fixtures/account_disclosure.json"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -218,6 +250,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E81234560232 /* Auth in Frameworks */,
+				E81234560233 /* PostgREST in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -286,6 +320,8 @@
 				E81234550022 /* ContinentData.swift */,
 				E81234520005 /* DailyChallenge */,
 				E81234520006 /* Challenges */,
+				E81234520007 /* Account */,
+				E81234520008 /* DailyGames */,
 				E81234550026 /* TipJarManager.swift */,
 				E81234550027 /* TipJar.storekit */,
 				E81234550006 /* Assets.xcassets */,
@@ -343,6 +379,11 @@
 				E81234550080 /* expected_countries.json */,
 				E81234550214 /* graph.json */,
 				E81234550066 /* ChallengeStoreMergeTests.swift */,
+				E81234550226 /* UserAccountTests.swift */,
+				E81234550227 /* ResultOutboxTests.swift */,
+				E81234550228 /* DailyDateTests.swift */,
+				E81234550229 /* OnlineFakes.swift */,
+				E81234550230 /* account_disclosure.json */,
 			);
 			path = voyageTests;
 			sourceTree = "<group>";
@@ -389,6 +430,30 @@
 			path = Challenges;
 			sourceTree = "<group>";
 		};
+		E81234520007 /* Account */ = {
+			isa = PBXGroup;
+			children = (
+				E81234550216 /* UserAccount.swift */,
+				E81234550217 /* DeviceCredential.swift */,
+				E81234550218 /* CredentialStore.swift */,
+				E81234550219 /* SupabaseBackend.swift */,
+				E81234550220 /* AccountSetupView.swift */,
+				E81234550221 /* OnlineServices.swift */,
+			);
+			path = Account;
+			sourceTree = "<group>";
+		};
+		E81234520008 /* DailyGames */ = {
+			isa = PBXGroup;
+			children = (
+				E81234550222 /* DailyDate.swift */,
+				E81234550223 /* DailyPuzzles.swift */,
+				E81234550224 /* ResultOutbox.swift */,
+				E81234550225 /* DailyGame.swift */,
+			);
+			path = DailyGames;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -405,6 +470,10 @@
 			dependencies = (
 			);
 			name = voyage;
+			packageProductDependencies = (
+				E812345A0002 /* Auth */,
+				E812345A0003 /* PostgREST */,
+			);
 			productName = voyage;
 			productReference = E81234540001 /* voyage.app */;
 			productType = "com.apple.product-type.application";
@@ -474,6 +543,9 @@
 				Base,
 			);
 			mainGroup = E81234510001;
+			packageReferences = (
+				E812345A0001 /* XCRemoteSwiftPackageReference "supabase-swift" */,
+			);
 			productRefGroup = E81234520002 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -520,6 +592,7 @@
 			files = (
 				E81234560080 /* expected_countries.json in Resources */,
 				E81234560214 /* graph.json in Resources */,
+				E81234560230 /* account_disclosure.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -582,6 +655,16 @@
 				E81234560068 /* NameCapitalGameView.swift in Sources */,
 				E81234560073 /* NameFlagGameView.swift in Sources */,
 				E81234560064 /* ChallengesView.swift in Sources */,
+				E81234560216 /* UserAccount.swift in Sources */,
+				E81234560217 /* DeviceCredential.swift in Sources */,
+				E81234560218 /* CredentialStore.swift in Sources */,
+				E81234560219 /* SupabaseBackend.swift in Sources */,
+				E81234560220 /* AccountSetupView.swift in Sources */,
+				E81234560221 /* OnlineServices.swift in Sources */,
+				E81234560222 /* DailyDate.swift in Sources */,
+				E81234560223 /* DailyPuzzles.swift in Sources */,
+				E81234560224 /* ResultOutbox.swift in Sources */,
+				E81234560225 /* DailyGame.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -605,6 +688,10 @@
 				E81234560081 /* GeoJSONFixtureTests.swift in Sources */,
 				E81234560082 /* OutlineSectorCullingTests.swift in Sources */,
 				E81234560066 /* ChallengeStoreMergeTests.swift in Sources */,
+				E81234560226 /* UserAccountTests.swift in Sources */,
+				E81234560227 /* ResultOutboxTests.swift in Sources */,
+				E81234560228 /* DailyDateTests.swift in Sources */,
+				E81234560229 /* OnlineFakes.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -926,6 +1013,30 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		E812345A0001 /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/supabase/supabase-swift";
+			requirement = {
+				kind = exactVersion;
+				version = 2.55.8;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		E812345A0002 /* Auth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E812345A0001 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Auth;
+		};
+		E812345A0003 /* PostgREST */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E812345A0001 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = PostgREST;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = E81234510002 /* Project object */;
 }

@@ -60,4 +60,24 @@ class ColorPaletteTest {
         assertEquals(VoyagePalette.trackDark, VoyagePalette.track(isDark = true))
         assertEquals(VoyagePalette.pageBgLight, VoyagePalette.pageBackground(isDark = false))
     }
+
+    @Test
+    fun `account setup colors match iOS`() {
+        assertEquals(Color(0xFFF5C4B3), VoyagePalette.shortestRouteBadge)
+        assertEquals(Color(0xFF712B13), VoyagePalette.shortestRouteSymbol)
+        assertEquals(Color(0xFFFAC775), VoyagePalette.triviaBadge)
+        assertEquals(Color(0xFF633806), VoyagePalette.triviaSymbol)
+        assertEquals(Color(0xFFF0997B), VoyagePalette.hotOrColdBadge)
+        assertEquals(Color(0xFF4A1B0C), VoyagePalette.hotOrColdSymbol)
+        assertEquals(Color(0xFFE1F5EE), VoyagePalette.sentChipLight)
+        assertEquals(Color(0xFF085041), VoyagePalette.sentChipTextLight)
+        assertEquals(Color(0xFF085041), VoyagePalette.sentChipDark)
+        assertEquals(Color(0xFF9FE1CB), VoyagePalette.sentChipTextDark)
+        assertEquals(Color(0xFFF1EFE8), VoyagePalette.notSentChipLight)
+        assertEquals(Color(0xFF444441), VoyagePalette.notSentChipTextLight)
+        assertEquals(Color(0xFF3B6D11), VoyagePalette.nameAcceptedLight)
+        assertEquals(Color(0xFF97C459), VoyagePalette.nameAcceptedDark)
+        assertEquals(Color(0xFFA32D2D), VoyagePalette.nameRejectedLight)
+        assertEquals(Color(0xFFF09595), VoyagePalette.nameRejectedDark)
+    }
 }

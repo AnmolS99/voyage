@@ -190,4 +190,42 @@
 
     <!-- Placeholder copy, removed as each phase lands its real screen -->
     <string name="placeholder_daily">The daily geography challenge calendar lands here.</string>
+
+    <!-- The online account (account/). Must match shared/fixtures/account_disclosure.json
+         (AccountStringsTest), which iOS's AccountStrings match too. -->
+    <string name="account_title">Play with the world</string>
+    <string name="account_intro">See how your daily results stack up against everyone\'s.</string>
+    <string name="account_note">Playing online needs an account. It only takes a name you choose.</string>
+    <string name="account_stored_title">What\'s stored online?</string>
+    <string name="account_sent_title">Sent</string>
+    <string name="account_sent_1">Your name</string>
+    <string name="account_sent_2">Daily scores</string>
+    <string name="account_sent_3">Random ID</string>
+    <string name="account_not_sent_title">Never sent</string>
+    <string name="account_not_sent_1">Email</string>
+    <string name="account_not_sent_2">Location</string>
+    <string name="account_not_sent_3">Device ID</string>
+    <string name="account_sync">Syncs through your Google account. Delete it any time in Settings.</string>
+    <string name="account_name_label">Your name</string>
+    <string name="account_name_accepted">Looks good</string>
+    <string name="account_set_up">Set up account</string>
+    <string name="account_not_now">Not now</string>
+    <string name="account_problem_too_short">Use at least 2 characters.</string>
+    <string name="account_problem_too_long">Use at most 20 characters.</string>
+    <string name="account_problem_invalid_characters">Use letters, numbers, spaces and . - _ \' only.</string>
+    <string name="account_problem_not_allowed">That name isn\'t allowed. Try another.</string>
+    <string name="account_cant_check">Can\'t check names right now.</string>
+    <string name="account_set_up_failed">Couldn\'t set up your account. Try again.</string>
+    <string name="settings_online_account">Online account</string>
+    <string name="settings_online_account_footer">Your online account is used for the daily games.</string>
+    <string name="settings_online_name">Name</string>
+    <string name="settings_online_change_name">Change name</string>
+    <string name="settings_online_save">Save</string>
+    <string name="settings_online_cancel">Cancel</string>
+    <string name="settings_online_rename_failed">Couldn\'t change your name. Check your connection and try again.</string>
+    <string name="settings_online_delete">Delete my online data</string>
+    <string name="settings_online_delete_title">Delete your online data?</string>
+    <string name="settings_online_delete_message">This deletes your account, name and daily results from voyage\'s server, on all your devices. The online daily games lock until you set up a new account.</string>
+    <string name="settings_online_delete_confirm">Delete</string>
+    <string name="settings_online_delete_failed">Couldn\'t delete your online data. Check your connection and try again.</string>
 </resources>

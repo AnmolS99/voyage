@@ -1,6 +1,5 @@
 package com.anmol.voyage.ui.home
 
-import android.provider.Settings
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -23,11 +22,11 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -81,7 +80,6 @@ import androidx.compose.ui.layout.AlignmentLine
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Placeable
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
@@ -116,6 +114,7 @@ import com.anmol.voyage.ui.theme.DisplayCapitalsCentre
 import com.anmol.voyage.ui.theme.LocalVoyageFonts
 import com.anmol.voyage.ui.theme.VoyagePalette
 import com.anmol.voyage.ui.theme.displayCapitalsCentre
+import com.anmol.voyage.ui.theme.rememberReduceMotion
 import kotlin.math.PI
 import kotlin.math.max
 import kotlin.math.min
@@ -291,19 +290,6 @@ private fun <T> morph(open: Boolean, reduceMotion: Boolean): FiniteAnimationSpec
 
 /** Visiting: the bar's fill, as iOS's `.spring(response: 0.4, dampingFraction: 0.8)`. */
 private fun <T> visitSpring(): FiniteAnimationSpec<T> = spring(dampingRatio = 0.8f, stiffness = stiffnessFor(0.4f))
-
-/**
- * Whether the user has turned animations off, Android's nearest to iOS's
- * Reduce Motion. Compose already skips most motion then; the dock also swaps
- * its springs and slides for plain resizes and fades, as iOS does.
- */
-@Composable
-private fun rememberReduceMotion(): Boolean {
-    val resolver = LocalContext.current.contentResolver
-    return remember(resolver) {
-        Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
-    }
-}
 
 /**
  * [content], revealed from the bottom up: its height animates between nothing

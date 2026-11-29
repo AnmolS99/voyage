@@ -23,6 +23,17 @@ fun keystoreProperty(name: String): String =
         "keystore.properties has no `$name` — copy keystore.properties.example and fill it in"
     }
 
+/**
+ * The Supabase project the online account talks to, kept out of the repo (see
+ * docs/ANDROID_DEVELOPMENT.md). Absent on a fresh clone and in unit tests, where
+ * the account is simply unavailable rather than the build failing.
+ */
+val secretsProperties = Properties().apply {
+    rootProject.file("secrets.properties").takeIf { it.exists() }?.inputStream()?.use(::load)
+}
+
+fun secret(name: String): String = "\"${secretsProperties.getProperty(name, "")}\""
+
 android {
     namespace = "com.anmol.voyage"
     // API 37.1 (Android 17) is the latest stable platform; current AndroidX
@@ -42,6 +53,8 @@ android {
         // pre-parity scaffold builds stay on 0.x.
         versionName = "1.13.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "SUPABASE_URL", secret("SUPABASE_URL"))
+        buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", secret("SUPABASE_PUBLISHABLE_KEY"))
     }
 
     signingConfigs {
@@ -247,6 +260,12 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.filament.android)
+    implementation(platform(libs.supabase.bom))
+    implementation(libs.supabase.auth)
+    implementation(libs.supabase.postgrest)
+    implementation(libs.ktor.client.okhttp)
+    implementation(libs.play.services.auth.blockstore)
+    implementation(libs.kotlinx.coroutines.play.services)
 
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.icons.extended)
@@ -256,6 +275,8 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.ktor.client.mock)
 
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.junit)

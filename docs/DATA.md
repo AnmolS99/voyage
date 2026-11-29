@@ -93,6 +93,21 @@ are shortest. So a Shortest Route answer should carry the app's graph version, a
 server should handle a version that isn't `country_graph_version()` (for example,
 score it leniently or ask the player to update) rather than mark the answer wrong.
 
+## Display-name blocklist
+
+`shared/supabase/blocked_words/<lang>.txt` are the
+[List of Dirty, Naughty, Obscene, and Otherwise Bad Words](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words)
+lists (all 28 languages, at commit `5faf2ba`), © their contributors, licensed
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (`LICENSE` beside
+them). They are unchanged. `scripts/generate_blocked_words.py` writes them as the
+`*_load_blocked_words.sql` migration, which Postgres normalises with
+`blocklist_form()`; `--check` is what CI runs. Only the server reads them. How
+names are matched is in [DEVICE_IDENTITY.md](DEVICE_IDENTITY.md#display-names).
+
+```bash
+python3 scripts/generate_blocked_words.py
+```
+
 ## Country Highlights Data
 
 `shared/data/country_highlights.json` contains 1-5 top cities and 1-5 top attractions for all 207 countries/territories. The data was compiled by cross-referencing at least 3 sources per country to ensure accuracy and reduce bias.

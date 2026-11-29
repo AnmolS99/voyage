@@ -2,6 +2,8 @@ import SwiftUI
 
 @main
 struct voyageApp: App {
+    @Environment(\.scenePhase) private var scenePhase
+
     init() {
         // Parse country data in the background while the globe scene loads
         CountryDataCache.prewarm()
@@ -18,6 +20,10 @@ struct voyageApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .environment(OnlineServices.shared.account)
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { OnlineServices.shared.appBecameActive() }
         }
     }
 }

@@ -12,6 +12,8 @@ on:
       - 'shared/fixtures/daily/**'
       - 'scripts/generate_neighbors.py'
       - 'scripts/generate_daily_puzzles.py'
+      - 'scripts/generate_blocked_words.py'
+      - 'scripts/generated_migrations.py'
       - 'scripts/daily_puzzles/**'
       - '.github/workflows/supabase-*.yml'
   push:
@@ -26,6 +28,8 @@ on:
       - 'shared/fixtures/daily/**'
       - 'scripts/generate_neighbors.py'
       - 'scripts/generate_daily_puzzles.py'
+      - 'scripts/generate_blocked_words.py'
+      - 'scripts/generated_migrations.py'
       - 'scripts/daily_puzzles/**'
       - '.github/workflows/supabase-*.yml'
   workflow_call: {}
@@ -67,6 +71,9 @@ jobs:
 
       # Puzzles reach production as generated migrations, and the scorer
       # vectors as generated pgTAP tests.
+      - name: Check the display-name blocklist is current
+        run: python3 scripts/generate_blocked_words.py --check
+
       - name: Check the daily puzzles are valid and current
         run: python3 scripts/generate_daily_puzzles.py --check
 

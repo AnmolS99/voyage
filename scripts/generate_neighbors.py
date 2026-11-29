@@ -57,17 +57,17 @@ push` never re-runs one, so an edit there would never reach production.
 from __future__ import annotations
 
 import argparse
-import datetime as dt
 import hashlib
 import json
 import math
-import subprocess
 import sys
 from collections import deque
 from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
+
+from generated_migrations import migration_path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SOURCE = REPO_ROOT / "shared/data/world.geojson"
@@ -76,7 +76,6 @@ NEIGHBORS = REPO_ROOT / "shared/data/neighbors.json"
 CROSSINGS = REPO_ROOT / "shared/data/border_crossings.json"
 DISTANCES = REPO_ROOT / "shared/data/border_distances.json"
 VECTORS = REPO_ROOT / "shared/fixtures/daily/graph.json"
-MIGRATIONS = REPO_ROOT / "shared/supabase/migrations"
 MIGRATION_SUFFIX = "_load_country_graph.sql"
 PGTAP_VECTORS = REPO_ROOT / "shared/supabase/tests/country_graph_vectors_test.sql"
 
@@ -529,40 +528,6 @@ def render_pgtap(vectors: dict) -> str:
     )
 
 
-def newest_migration() -> Path | None:
-    found = sorted(MIGRATIONS.glob(f"*{MIGRATION_SUFFIX}"))
-    return found[-1] if found else None
-
-
-def on_master(path: Path) -> bool:
-    """Whether origin/master has this file, so it may be deployed and must not change.
-
-    True when there is no origin/master to ask, so the caller errs towards a new
-    migration.
-    """
-    def git(*args: str) -> bool:
-        return subprocess.run(["git", *args], cwd=REPO_ROOT, capture_output=True).returncode == 0
-
-    if not git("rev-parse", "--verify", "--quiet", "origin/master"):
-        print("no origin/master to compare with, so writing a new migration", file=sys.stderr)
-        return True
-    return git("cat-file", "-e", f"origin/master:{path.relative_to(REPO_ROOT).as_posix()}")
-
-
-def migration_path(content: str, check: bool) -> Path:
-    """Where the graph's load migration goes: the newest one, or a new one.
-
-    The newest one is kept when it already says this, or when it is not on
-    origin/master yet. --check never picks a new one, so a stale newest
-    migration fails it.
-    """
-    newest = newest_migration()
-    if newest is not None and (check or newest.read_text() == content or not on_master(newest)):
-        return newest
-    stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%d%H%M%S")
-    return MIGRATIONS / f"{stamp}{MIGRATION_SUFFIX}"
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--check", action="store_true", help="verify the generated files instead of writing them")
@@ -582,7 +547,7 @@ def main() -> int:
         CROSSINGS: render_triangle(codes, crossings, "the fewest borders crossed (-1: no route)"),
         DISTANCES: render_triangle(codes, km, "the km"),
         VECTORS: render_vectors(vectors),
-        migration_path(migration, args.check): migration,
+        migration_path(MIGRATION_SUFFIX, migration, args.check): migration,
         PGTAP_VECTORS: render_pgtap(vectors),
     }
 
