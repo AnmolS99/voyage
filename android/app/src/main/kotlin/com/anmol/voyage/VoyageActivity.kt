@@ -9,6 +9,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.ViewModelProvider
+import com.anmol.voyage.account.OnlineServices
 import com.anmol.voyage.state.VoyageState
 import com.anmol.voyage.ui.settings.LauncherIcon
 import com.anmol.voyage.ui.theme.VoyageTheme
@@ -53,6 +54,11 @@ class VoyageActivity : ComponentActivity() {
                 VoyageApp(state = voyageState)
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        OnlineServices.instance.appBecameActive()
     }
 
     override fun onStop() {

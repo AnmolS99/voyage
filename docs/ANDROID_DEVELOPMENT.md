@@ -214,9 +214,10 @@ android/
   Play + 1) — never bump it by hand;
   `versionName` mirrors the iOS `MARKETING_VERSION` at release time and is
   user-controlled — never bump it unasked.
-- **Secrets**: Supabase credentials go in a gitignored
-  `android/secrets.properties` surfaced through `BuildConfig` — the Android
-  analogue of `ios/Secrets.xcconfig`.
+- **Secrets**: the Supabase project goes in a gitignored
+  `android/secrets.properties` (`cp secrets.properties.example secrets.properties`,
+  the same values as `ios/Secrets.xcconfig`), surfaced through `BuildConfig`.
+  Without it the app builds and runs with the online account unavailable.
 
 ## App state and persistence
 
@@ -488,7 +489,7 @@ runs the world-cache generator, so a GeoJSON the parser or triangulator cannot
 handle fails the workflow there too. Releases are built by CI only — never
 sign and upload locally, same rule as the iOS TestFlight workflow.
 
-It needs four repository secrets:
+It needs six repository secrets:
 
 | Secret | Value |
 | --- | --- |
@@ -496,5 +497,7 @@ It needs four repository secrets:
 | `ANDROID_UPLOAD_STORE_PASSWORD` | `storePassword` from `keystore.properties` |
 | `ANDROID_UPLOAD_KEY_PASSWORD` | `keyPassword` from `keystore.properties` |
 | `PLAY_SERVICE_ACCOUNT_JSON` | JSON key of a Google Cloud service account invited in Play Console (Users and permissions) with release rights for the app |
+| `SUPABASE_URL` | `SUPABASE_URL` from `secrets.properties` |
+| `SUPABASE_PUBLISHABLE_KEY` | `SUPABASE_PUBLISHABLE_KEY` from `secrets.properties` |
 
 The key alias is fixed at `voyage-android-upload`.

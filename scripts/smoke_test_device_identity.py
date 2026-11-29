@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Smoke-test the device-credential sign-up flow against a Supabase project.
 
-Signs up a throwaway device user, signs in again as a second device, refreshes
-both sessions in turn, checks the profile, the hook's rejections and
-delete_my_data, and leaves no user behind.
+Signs up a throwaway device user with a display name, signs in again as a
+second device, refreshes both sessions in turn, checks the profile and a
+rename, the hook's rejections and delete_my_data, and leaves no user behind.
 
     python3 scripts/smoke_test_device_identity.py <api-url> <publishable-key>
 """
@@ -38,12 +38,17 @@ def check(label, ok, status):
         sys.exit(1)
 
 
-def device_credential():
-    return {"email": f"{uuid.uuid4()}@device.voyage.invalid", "password": secrets.token_hex(32)}
+def device_credential(display_name="Smoke Test"):
+    return {
+        "email": f"{uuid.uuid4()}@device.voyage.invalid",
+        "password": secrets.token_hex(32),
+        "data": {"display_name": display_name},
+    }
 
 
 def sign_in(credential):
-    return call("POST", "/auth/v1/token?grant_type=password", credential)
+    return call("POST", "/auth/v1/token?grant_type=password",
+                {"email": credential["email"], "password": credential["password"]})
 
 
 def refresh(session):
@@ -66,8 +71,21 @@ try:
             check(f"round {round_}: {name} device refreshes", status == 200, status)
             session.update(fresh)
 
-    status, rows = call("GET", "/rest/v1/profiles?select=id", token=first["access_token"])
-    check("the user sees only their profile", status == 200 and rows == [{"id": user_id}], status)
+    status, rows = call("GET", "/rest/v1/profiles?select=id,display_name", token=first["access_token"])
+    check("the user sees only their profile, with the name they signed up with",
+          status == 200 and rows == [{"id": user_id, "display_name": "Smoke Test"}], status)
+
+    status, problem = call("POST", "/rest/v1/rpc/display_name_problem", {"name": "A"})
+    check("anyone can ask what's wrong with a name", status == 200 and problem == "too_short", status)
+
+    status, name = call("POST", "/rest/v1/rpc/set_display_name", {"name": " Renamed "}, token=second["access_token"])
+    check("either device can rename the user", status == 200 and name == "Renamed", status)
+
+    status, _ = call("POST", "/auth/v1/signup", device_credential(display_name="A"))
+    check("a sign-up with a bad name is refused", status == 422, status)
+
+    status, _ = call("POST", "/auth/v1/signup", {k: v for k, v in device_credential().items() if k != "data"})
+    check("a sign-up without a name is refused", status == 422, status)
 
     status, _ = call("POST", "/auth/v1/signup", {"email": "someone@example.com", "password": secrets.token_hex(32)})
     check("a real email is refused", status == 403, status)

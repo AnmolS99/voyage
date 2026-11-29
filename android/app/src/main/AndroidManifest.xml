@@ -5,6 +5,10 @@
     <!-- The achievement-unlock pattern is a vibration composition, not a
          View haptic constant; see UnlockCelebration.kt. -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- The online account and the daily games (account/, daily/). Network
+         state lets the result outbox send as soon as the connection returns. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <application
         android:name=".VoyageApplication"

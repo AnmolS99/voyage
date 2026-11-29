@@ -1,6 +1,7 @@
 package com.anmol.voyage
 
 import android.app.Application
+import com.anmol.voyage.account.OnlineServices
 import com.anmol.voyage.data.CountryDataCache
 import com.anmol.voyage.data.EarthTextureCache
 import com.anmol.voyage.globe.GlobeGeometryCache
@@ -24,5 +25,7 @@ class VoyageApplication : Application() {
         // Creating the store is cheap — nothing is read until the ViewModel asks,
         // which it does off the main thread.
         DataStoreStateStore.install(this)
+        // Reads nothing from the network until the player sets up an online account.
+        OnlineServices.install(this)
     }
 }

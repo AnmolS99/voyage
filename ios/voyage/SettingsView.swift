@@ -3,7 +3,12 @@ import StoreKit
 
 struct SettingsView: View {
     @Bindable var globeState: GlobeState
+    @Environment(UserAccount.self) private var account
     @State private var showingResetConfirmation = false
+    @State private var showingRename = false
+    @State private var showingDeleteOnlineConfirmation = false
+    @State private var deleteOnlineFailed = false
+    @State private var showingAccountSetup = false
     @StateObject private var tipJarManager = TipJarManager()
     /// The icon on the Home Screen. iOS remembers it, so it is read back from
     /// the system rather than kept in `GlobeState`.
@@ -42,6 +47,62 @@ struct SettingsView: View {
             return "☕ Much needed caffeine! Thanks to you, I'll be coding all night. You're amazing!"
         default:
             return "Your support means a lot! Thank you for helping make voyage better."
+        }
+    }
+
+    /// Shown only while there is an account; the daily games' setup screen makes one.
+    @ViewBuilder
+    private var onlineAccountSection: some View {
+        if account.hasAccount {
+            Section {
+                Button {
+                    showingRename = true
+                } label: {
+                    HStack {
+                        Image(systemName: "person.crop.circle")
+                            .foregroundColor(AppColors.buttonColor)
+                        Text(AccountStrings.Settings.name)
+                            .foregroundColor(.primary)
+                        Spacer()
+                        Text(account.displayName ?? "")
+                            .foregroundColor(.secondary)
+                        Image(systemName: "chevron.right")
+                            .font(.voyageText(13, weight: .semibold))
+                            .foregroundColor(.secondary)
+                    }
+                }
+                .accessibilityHint(AccountStrings.Settings.changeName)
+                .listRowBackground(AppColors.cardBackground(isDarkMode: globeState.isDarkMode))
+
+                Button(role: .destructive) {
+                    showingDeleteOnlineConfirmation = true
+                } label: {
+                    HStack {
+                        Image(systemName: "icloud.slash")
+                            .foregroundColor(.red)
+                        Text(AccountStrings.Settings.delete)
+                            .foregroundColor(.red)
+                    }
+                }
+                .listRowBackground(AppColors.cardBackground(isDarkMode: globeState.isDarkMode))
+            } header: {
+                Text(AccountStrings.Settings.section)
+                    .font(.voyageText(17, weight: .semibold))
+            } footer: {
+                Text(AccountStrings.Settings.footer)
+                    .font(.voyageText(13))
+            }
+        } else {
+            #if DEBUG
+            // Until the new Daily tab (#202) shows the setup screen.
+            Section {
+                Button("Set up online account") { showingAccountSetup = true }
+                    .listRowBackground(AppColors.cardBackground(isDarkMode: globeState.isDarkMode))
+            } header: {
+                Text("Debug")
+                    .font(.voyageText(17, weight: .semibold))
+            }
+            #endif
         }
     }
 
@@ -192,6 +253,8 @@ struct SettingsView: View {
                     }
                 }
 
+                onlineAccountSection
+
                 Section {
                     Button(role: .destructive) {
                         showingResetConfirmation = true
@@ -261,6 +324,34 @@ struct SettingsView: View {
                 Button("Cancel", role: .cancel) {}
             } message: {
                 Text("Are you sure you want to reset all data? This will clear all visited countries, wishlist and challenge statistics. It cannot be undone.")
+            }
+            .confirmationDialog(
+                AccountStrings.Settings.deleteTitle,
+                isPresented: $showingDeleteOnlineConfirmation,
+                titleVisibility: .visible
+            ) {
+                Button(AccountStrings.Settings.deleteConfirm, role: .destructive) {
+                    Task {
+                        do {
+                            try await account.deleteOnlineData()
+                        } catch {
+                            deleteOnlineFailed = true
+                        }
+                    }
+                }
+                Button(AccountStrings.Settings.cancel, role: .cancel) {}
+            } message: {
+                Text(AccountStrings.Settings.deleteMessage)
+            }
+            .alert(AccountStrings.Settings.deleteFailed, isPresented: $deleteOnlineFailed) {
+                Button("OK", role: .cancel) {}
+            }
+            .sheet(isPresented: $showingRename) {
+                RenameAccountView(isDarkMode: globeState.isDarkMode)
+            }
+            .sheet(isPresented: $showingAccountSetup) {
+                AccountSetupView(isDarkMode: globeState.isDarkMode) { showingAccountSetup = false }
+                    .onChange(of: account.hasAccount) { _, has in if has { showingAccountSetup = false } }
             }
             .alert("Thank You!", isPresented: .init(
                 get: { tipJarManager.purchaseState == .purchased },

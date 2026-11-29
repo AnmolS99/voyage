@@ -15,3 +15,5 @@ captures/
 secrets.properties
 # Upload-key passwords. The example file next to it is the committed one.
 keystore.properties
+# Kotlin compiler daemon state
+.kotlin/

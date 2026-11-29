@@ -18,7 +18,9 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material.icons.rounded.Public
@@ -35,12 +37,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -54,8 +60,14 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.anmol.voyage.BuildConfig
 import com.anmol.voyage.R
+import com.anmol.voyage.account.AccountSetupScreen
+import com.anmol.voyage.account.OnlineServices
+import com.anmol.voyage.account.RenameAccountDialog
+import com.anmol.voyage.account.UserAccount
 import com.anmol.voyage.state.GlobeStyle
 import com.anmol.voyage.state.ThemeMode
 import com.anmol.voyage.state.VoyageState
@@ -63,6 +75,7 @@ import com.anmol.voyage.ui.theme.VoyagePalette
 import com.anmol.voyage.ui.theme.readableWidth
 import com.anmol.voyage.ui.theme.voyageCardColors
 import com.anmol.voyage.ui.theme.voyageCardElevation
+import kotlinx.coroutines.launch
 
 /**
  * The Settings tab — iOS's `SettingsView`, less its tip jar: Appearance, Data,
@@ -79,7 +92,11 @@ import com.anmol.voyage.ui.theme.voyageCardElevation
  * straight to [VoyageState], which saves it.
  */
 @Composable
-fun SettingsScreen(state: VoyageState, modifier: Modifier = Modifier) {
+fun SettingsScreen(
+    state: VoyageState,
+    modifier: Modifier = Modifier,
+    account: UserAccount = OnlineServices.instance.account,
+) {
     var confirmingReset by rememberSaveable { mutableStateOf(false) }
 
     Column(
@@ -112,6 +129,8 @@ fun SettingsScreen(state: VoyageState, modifier: Modifier = Modifier) {
             )
             TerrainSetting(checked = state.showsTerrain, onCheckedChange = state::setShowsTerrain)
         }
+
+        OnlineAccountSection(account)
 
         SettingsSection(title = R.string.settings_data, footer = R.string.settings_reset_footer) {
             // Material's destructive action: error-colored, and behind a dialog
@@ -172,6 +191,104 @@ fun SettingsScreen(state: VoyageState, modifier: Modifier = Modifier) {
                 }
             },
         )
+    }
+}
+
+/**
+ * The online account — shown only while there is one, as on iOS. The daily games'
+ * setup screen makes it; deleting it locks them again.
+ */
+@Composable
+private fun OnlineAccountSection(account: UserAccount) {
+    val hasAccount by account.hasAccount.collectAsState()
+    val displayName by account.displayName.collectAsState()
+    var renaming by rememberSaveable { mutableStateOf(false) }
+    var confirmingDelete by rememberSaveable { mutableStateOf(false) }
+    var deleteFailed by rememberSaveable { mutableStateOf(false) }
+    var settingUp by rememberSaveable { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+
+    if (hasAccount) {
+        SettingsSection(title = R.string.settings_online_account, footer = R.string.settings_online_account_footer) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(role = Role.Button, onClickLabel = stringResource(R.string.settings_online_change_name)) {
+                        renaming = true
+                    },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Rounded.AccountCircle, contentDescription = null, tint = VoyagePalette.buttonColor)
+                Spacer(Modifier.width(12.dp))
+                Text(
+                    text = stringResource(R.string.settings_online_name),
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    text = displayName.orEmpty(),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            OutlinedButton(
+                onClick = { confirmingDelete = true },
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Icon(Icons.Rounded.CloudOff, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                Text(stringResource(R.string.settings_online_delete))
+            }
+        }
+    } else if (BuildConfig.DEBUG) {
+        // Until the new Daily tab (#202) shows the setup screen.
+        OutlinedButton(onClick = { settingUp = true }, modifier = Modifier.fillMaxWidth()) {
+            Text("Set up online account")
+        }
+    }
+
+    if (renaming) RenameAccountDialog(account, onDismiss = { renaming = false })
+
+    if (confirmingDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmingDelete = false },
+            icon = { Icon(Icons.Rounded.CloudOff, contentDescription = null) },
+            title = { Text(stringResource(R.string.settings_online_delete_title)) },
+            text = { Text(stringResource(R.string.settings_online_delete_message)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmingDelete = false
+                        scope.launch { deleteFailed = runCatching { account.deleteOnlineData() }.isFailure }
+                    },
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                ) { Text(stringResource(R.string.settings_online_delete_confirm)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmingDelete = false }) {
+                    Text(stringResource(R.string.settings_online_cancel))
+                }
+            },
+        )
+    }
+
+    if (deleteFailed) {
+        AlertDialog(
+            onDismissRequest = { deleteFailed = false },
+            text = { Text(stringResource(R.string.settings_online_delete_failed)) },
+            confirmButton = { TextButton(onClick = { deleteFailed = false }) { Text(stringResource(android.R.string.ok)) } },
+        )
+    }
+
+    if (settingUp) {
+        Dialog(onDismissRequest = { settingUp = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+            Surface(modifier = Modifier.fillMaxSize()) {
+                LaunchedEffect(hasAccount) { if (hasAccount) settingUp = false }
+                AccountSetupScreen(account, onNotNow = { settingUp = false })
+            }
+        }
     }
 }
 

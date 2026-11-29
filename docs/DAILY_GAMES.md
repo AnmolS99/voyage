@@ -48,6 +48,23 @@ retry only network and 5xx failures:
 zeros before anyone has played. The client works out the player's percentile
 from the histogram.
 
+## In the apps
+
+Both apps have the same pieces, with the same names (`ios/voyage/DailyGames/`,
+`android/.../daily/`):
+
+- **`DailyPuzzles`** reads today's puzzles (the device's local date) without an
+  account and caches the last fetch, so a game started online can finish offline.
+- **`ResultOutbox`** holds finished games until the server has them. It is
+  flushed when a game ends, when the app comes to the foreground, and when the
+  network returns. It sends only once the player has an account
+  ([DEVICE_IDENTITY.md](DEVICE_IDENTITY.md)), signing in first. A result the
+  server takes or refuses (`22023`, `P0002`) leaves the queue; anything else
+  waits for the next flush. Results for days outside the server's window are
+  dropped.
+- **`DailyDate`** is the only way a day is written: `yyyy-MM-dd` in the Gregorian
+  calendar, whatever the device's calendar or locale.
+
 ## Histogram buckets
 
 `daily_games.bucket_floors` lists the lowest score in each solved bucket. A
