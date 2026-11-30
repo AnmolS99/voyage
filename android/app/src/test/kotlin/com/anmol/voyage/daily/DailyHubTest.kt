@@ -185,6 +185,10 @@ class DailyHubTest {
         assertEquals(DailyStreak(1, 1), hub.streak(DailyGame.Trivia))
         assertEquals(listOf(DailyResult(today, DailyGame.Trivia, listOf("DE", "FR"))), backend.submitted)
         assertEquals(DailyGameSession.StatsState.Loaded(world), session.stats)
+
+        hub.close()
+        hub.open(DailyGame.Trivia)
+        assertEquals("the day's moves stay for sharing", listOf("DE", "FR"), hub.presented?.progress?.guesses)
     }
 
     @Test

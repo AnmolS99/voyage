@@ -8,15 +8,18 @@ protocol PlayableDailyGame {
     var game: DailyGame { get }
     /// "Perfect", "+2", "3 clicks", "Solved in 2".
     func scoreText(for outcome: DailyOutcome) -> String
-    /// A summary that gives nothing of the answer away.
-    func shareSummary(for outcome: DailyOutcome, puzzle: DailyPuzzle) -> String
+    /// A summary that gives nothing of the answer away. `guesses` are the day's
+    /// moves on this device, empty when the game was played on another one.
+    func shareSummary(for outcome: DailyOutcome, puzzle: DailyPuzzle, guesses: [String]) -> String
     /// The game, full screen. It resumes from `session.progress`, saves each move
-    /// with `session.save`, and ends with `session.finish`.
-    func playView(puzzle: DailyPuzzle, session: DailyGameSession) -> AnyView
+    /// with `session.save`, and ends with `session.finish`. `globe` is the main
+    /// globe, for a game globe that looks like it (`GlobeState.forGame`).
+    func playView(puzzle: DailyPuzzle, session: DailyGameSession, globe: GlobeState) -> AnyView
 }
 
+@MainActor
 enum DailyGames {
-    static let playable: [any PlayableDailyGame] = []
+    static let playable: [any PlayableDailyGame] = [HotOrColdDailyGame()]
 }
 
 /// One game opened from the hub, for today: being played, then its result.
@@ -69,6 +72,7 @@ final class DailyGameSession: Identifiable {
     /// The game is over: `outcome` is the game's own scoring, which the server repeats.
     func finish(guesses: [String], hintsUsed: Int = 0, graphVersion: String? = nil, outcome: DailyOutcome) {
         guard self.outcome == nil else { return }
+        save(guesses: guesses, hintsUsed: hintsUsed)
         self.outcome = outcome
         let result = DailyResult(day: day, game: game.game, guesses: guesses, hintsUsed: hintsUsed, graphVersion: graphVersion)
         onFinish(self, result, outcome)

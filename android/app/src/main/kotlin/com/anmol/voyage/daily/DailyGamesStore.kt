@@ -46,12 +46,12 @@ class DailyGamesStore(private val file: File) {
         return DailyStreak.of(days.mapValues { it.value.solved }, today)
     }
 
-    /** A finished game. Its progress goes, and the first result for a day stands. */
+    /**
+     * A finished game. The first result for a day stands; the day's moves stay
+     * until midnight, so the result can still be shared.
+     */
     fun record(outcome: DailyOutcome, game: DailyGame, day: String) = update {
-        it.copy(
-            results = if (key(game, day) in it.results) it.results else it.results + (key(game, day) to outcome),
-            progress = it.progress - game,
-        )
+        if (key(game, day) in it.results) it else it.copy(results = it.results + (key(game, day) to outcome))
     }
 
     fun setProgress(value: Progress, game: DailyGame) = update { it.copy(progress = it.progress + (game to value)) }

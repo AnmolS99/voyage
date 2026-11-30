@@ -53,6 +53,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -80,6 +81,7 @@ import com.anmol.voyage.ui.challenges.RegionSelectScreen
 import com.anmol.voyage.ui.daily.DailyGameScreen
 import com.anmol.voyage.ui.daily.DailyScreen
 import com.anmol.voyage.ui.home.HomeScreen
+import com.anmol.voyage.ui.map.WorldScene
 import com.anmol.voyage.ui.screens.PlaceholderScreen
 import com.anmol.voyage.ui.settings.SettingsScreen
 import com.anmol.voyage.ui.theme.VoyagePalette
@@ -178,6 +180,7 @@ fun VoyageApp(state: VoyageState, modifier: Modifier = Modifier) {
                     navController = navController,
                     onHome = currentRoute == VoyageDestination.Home.route,
                     session = session,
+                    dailyScene = dailySession?.scene,
                     // The rail pads itself clear of the start edge's insets; the
                     // content beside it must not do so a second time.
                     innerPadding = if (showsNavigation && useRail) {
@@ -237,6 +240,7 @@ private fun DestinationIcon(destination: VoyageDestination, dailyBadge: Boolean)
  * Everything beside or above the navigation: Home, and over it the [NavHost]
  * with every other screen.
  *
+ * @param dailyScene the world of a daily game being played on Home's globe.
  * @param innerPadding the scaffold's padding, less whatever the navigation has
  *   already kept clear of.
  */
@@ -246,22 +250,25 @@ private fun VoyageContent(
     navController: NavHostController,
     onHome: Boolean,
     session: ChallengeSession?,
+    dailyScene: WorldScene?,
     innerPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
     val layoutDirection = LocalLayoutDirection.current
+    val scene = session?.scene ?: dailyScene
     Box(modifier = modifier) {
         // Home runs up under the status bar, as iOS's globe and map ignore the
         // safe area: the sky (or the map) fills the screen's top edge, and Home
         // keeps only its own controls clear of the bar. Every other tab stays
         // inside the scaffold's padding. A game is full-screen and keeps its own
-        // controls clear of the bars.
+        // controls clear of the bars. A daily game's controls are drawn over the
+        // whole app, so its globe rises above the tab it was opened from.
         HomeScreen(
             state = state,
-            visible = onHome || session != null,
-            challengeScene = session?.scene,
-            modifier = if (session != null) {
-                Modifier
+            visible = onHome || scene != null,
+            challengeScene = scene,
+            modifier = if (scene != null) {
+                Modifier.zIndex(if (dailyScene != null) 1f else 0f)
             } else {
                 Modifier.padding(
                     start = innerPadding.calculateStartPadding(layoutDirection),

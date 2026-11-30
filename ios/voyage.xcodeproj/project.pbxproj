@@ -133,6 +133,10 @@
 		E81234560252 /* percentile.json in Resources */ = {isa = PBXBuildFile; fileRef = E81234550252 /* percentile.json */; };
 		E81234560253 /* streaks.json in Resources */ = {isa = PBXBuildFile; fileRef = E81234550253 /* streaks.json */; };
 		E81234560254 /* strings.json in Resources */ = {isa = PBXBuildFile; fileRef = E81234550254 /* strings.json */; };
+		E81234560255 /* HotOrColdGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550255 /* HotOrColdGame.swift */; };
+		E81234560256 /* HotOrColdGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550256 /* HotOrColdGameView.swift */; };
+		E81234560257 /* HotOrColdGameTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550257 /* HotOrColdGameTests.swift */; };
+		E81234560258 /* hot_or_cold.json in Resources */ = {isa = PBXBuildFile; fileRef = E81234550258 /* hot_or_cold.json */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -273,6 +277,10 @@
 		E81234550252 /* percentile.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = percentile.json; path = "../../shared/fixtures/daily/percentile.json"; sourceTree = "<group>"; };
 		E81234550253 /* streaks.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = streaks.json; path = "../../shared/fixtures/daily/streaks.json"; sourceTree = "<group>"; };
 		E81234550254 /* strings.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = strings.json; path = "../../shared/fixtures/daily/strings.json"; sourceTree = "<group>"; };
+		E81234550255 /* HotOrColdGame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotOrColdGame.swift; sourceTree = "<group>"; };
+		E81234550256 /* HotOrColdGameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotOrColdGameView.swift; sourceTree = "<group>"; };
+		E81234550257 /* HotOrColdGameTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotOrColdGameTests.swift; sourceTree = "<group>"; };
+		E81234550258 /* hot_or_cold.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = hot_or_cold.json; path = "../../shared/fixtures/daily/hot_or_cold.json"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -414,6 +422,7 @@
 				E81234550248 /* DailyStatsTests.swift */,
 				E81234550249 /* DailyStreakTests.swift */,
 				E81234550250 /* DailyStringsTests.swift */,
+				E81234550257 /* HotOrColdGameTests.swift */,
 				E81234550251 /* DailyHubTests.swift */,
 				E81234550228 /* DailyDateTests.swift */,
 				E81234550229 /* OnlineFakes.swift */,
@@ -421,6 +430,7 @@
 				E81234550252 /* percentile.json */,
 				E81234550253 /* streaks.json */,
 				E81234550254 /* strings.json */,
+				E81234550258 /* hot_or_cold.json */,
 			);
 			path = voyageTests;
 			sourceTree = "<group>";
@@ -493,6 +503,8 @@
 				E81234550243 /* PlayableDailyGame.swift */,
 				E81234550244 /* DailyHub.swift */,
 				E81234550245 /* DailyStrings.swift */,
+				E81234550255 /* HotOrColdGame.swift */,
+				E81234550256 /* HotOrColdGameView.swift */,
 				E81234550246 /* DailyHubView.swift */,
 				E81234550247 /* DailyResultView.swift */,
 			);
@@ -641,6 +653,7 @@
 				E81234560252 /* percentile.json in Resources */,
 				E81234560253 /* streaks.json in Resources */,
 				E81234560254 /* strings.json in Resources */,
+				E81234560258 /* hot_or_cold.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -717,6 +730,8 @@
 				E81234560243 /* PlayableDailyGame.swift in Sources */,
 				E81234560244 /* DailyHub.swift in Sources */,
 				E81234560245 /* DailyStrings.swift in Sources */,
+				E81234560255 /* HotOrColdGame.swift in Sources */,
+				E81234560256 /* HotOrColdGameView.swift in Sources */,
 				E81234560246 /* DailyHubView.swift in Sources */,
 				E81234560247 /* DailyResultView.swift in Sources */,
 				E81234560224 /* ResultOutbox.swift in Sources */,
@@ -749,6 +764,7 @@
 				E81234560248 /* DailyStatsTests.swift in Sources */,
 				E81234560249 /* DailyStreakTests.swift in Sources */,
 				E81234560250 /* DailyStringsTests.swift in Sources */,
+				E81234560257 /* HotOrColdGameTests.swift in Sources */,
 				E81234560251 /* DailyHubTests.swift in Sources */,
 				E81234560228 /* DailyDateTests.swift in Sources */,
 				E81234560229 /* OnlineFakes.swift in Sources */,

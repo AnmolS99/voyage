@@ -2,6 +2,8 @@ package com.anmol.voyage.daily
 
 import com.anmol.voyage.data.SharedFiles
 import javax.xml.parsers.DocumentBuilderFactory
+import org.w3c.dom.Element
+import org.w3c.dom.Node
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.doubleOrNull
@@ -17,14 +19,23 @@ import org.junit.Test
  */
 class DailyStringsTest {
 
-    private val strings: Map<String, String> = run {
-        val document = DocumentBuilderFactory.newInstance().newDocumentBuilder()
-            .parse(SharedFiles.file("android/app/src/main/res/values/strings.xml"))
-        val nodes = document.getElementsByTagName("string")
-        (0 until nodes.length).associate { i ->
-            val node = nodes.item(i)
-            node.attributes.getNamedItem("name").nodeValue to
-                node.textContent.replace("\\'", "'").replace("\\n", "\n")
+    private val document = DocumentBuilderFactory.newInstance().newDocumentBuilder()
+        .parse(SharedFiles.file("android/app/src/main/res/values/strings.xml"))
+
+    private fun text(node: Node) = node.textContent.replace("\\'", "'").replace("\\n", "\n")
+
+    private fun nodes(tag: String): List<Element> = document.getElementsByTagName(tag).let { list ->
+        (0 until list.length).map { list.item(it) as Element }
+    }
+
+    private val strings: Map<String, String> = nodes("string").associate { it.getAttribute("name") to text(it) }
+
+    /** Each `<plurals>`, by name, then quantity. */
+    private val plurals: Map<String, Map<String, String>> = nodes("plurals").associate { plural ->
+        val items = plural.getElementsByTagName("item")
+        plural.getAttribute("name") to (0 until items.length).associate {
+            val item = items.item(it) as Element
+            item.getAttribute("quantity") to text(item)
         }
     }
 
@@ -62,6 +73,27 @@ class DailyStringsTest {
         )
         assertEquals(fill(fixture.text("countdown"), "hours" to 5, "minutes" to 12), format("daily_countdown", 5, 12))
         assertEquals(fill(fixture.text("countdownMinutes"), "minutes" to 1), format("daily_countdown_minutes", 1))
+    }
+
+    @Test
+    fun `Hot or Cold matches the fixture`() {
+        val hotOrCold = fixture.getValue("hotOrCold").jsonObject
+        assertEquals(hotOrCold.text("prompt"), strings["daily_hot_or_cold_prompt"])
+        assertEquals(hotOrCold.text("start"), strings["daily_hot_or_cold_start"])
+        assertEquals(hotOrCold.text("confirm"), strings["challenge_tap_to_confirm"])
+        assertEquals(hotOrCold.text("giveUp"), strings["daily_hot_or_cold_give_up"])
+        assertEquals(hotOrCold.text("giveUpTitle"), strings["daily_hot_or_cold_give_up_title"])
+        assertEquals(hotOrCold.text("giveUpMessage"), strings["daily_hot_or_cold_give_up_message"])
+        assertEquals(hotOrCold.text("keepPlaying"), strings["daily_hot_or_cold_keep_playing"])
+        assertEquals(hotOrCold.text("neighbour"), strings["daily_hot_or_cold_neighbour"])
+        assertEquals(fill(hotOrCold.text("km"), "km" to "554"), format("daily_hot_or_cold_km", "554"))
+        assertEquals(fill(hotOrCold.text("itWas"), "country" to "Peru"), format("daily_hot_or_cold_it_was", "Peru"))
+        listOf("found" to "daily_hot_or_cold_found", "gaveUp" to "daily_hot_or_cold_gave_up").forEach { (key, name) ->
+            val expected = hotOrCold.getValue(key).jsonObject
+            val items = plurals.getValue(name)
+            assertEquals(fill(expected.text("one"), "n" to 1), String.format(items.getValue("one"), 1))
+            assertEquals(fill(expected.text("other"), "n" to 4), String.format(items.getValue("other"), 4))
+        }
     }
 
     @Test

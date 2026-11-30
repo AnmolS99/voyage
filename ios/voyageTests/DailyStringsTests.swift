@@ -10,6 +10,13 @@ final class DailyStringsTests: XCTestCase {
         let title, countdown, countdownMinutes, notStarted, inProgress, unavailable: String
         let streak, locked, toast, percentile, players, share, done, shareText: String
         let countdownVectors: [Countdown]
+        let hotOrCold: HotOrCold
+    }
+
+    private struct HotOrCold: Decodable {
+        struct Plural: Decodable { let one, other: String }
+        let prompt, start, confirm, giveUp, giveUpTitle, giveUpMessage, keepPlaying, km, neighbour, itWas: String
+        let found, gaveUp: Plural
     }
 
     private func fill(_ template: String, _ values: [String: Any]) -> String {
@@ -41,5 +48,22 @@ final class DailyStringsTests: XCTestCase {
         for vector in fixture.countdownVectors {
             XCTAssertEqual(DailyStrings.countdown(secondsLeft: vector.seconds), vector.text)
         }
+
+        let hotOrCold = fixture.hotOrCold
+        typealias Strings = DailyStrings.HotOrCold
+        XCTAssertEqual(Strings.prompt, hotOrCold.prompt)
+        XCTAssertEqual(Strings.start, hotOrCold.start)
+        XCTAssertEqual(Strings.confirm, hotOrCold.confirm)
+        XCTAssertEqual(Strings.giveUp, hotOrCold.giveUp)
+        XCTAssertEqual(Strings.giveUpTitle, hotOrCold.giveUpTitle)
+        XCTAssertEqual(Strings.giveUpMessage, hotOrCold.giveUpMessage)
+        XCTAssertEqual(Strings.keepPlaying, hotOrCold.keepPlaying)
+        XCTAssertEqual(Strings.neighbour, hotOrCold.neighbour)
+        XCTAssertEqual(Strings.km(554), fill(hotOrCold.km, ["km": 554]))
+        XCTAssertEqual(Strings.itWas("Peru"), fill(hotOrCold.itWas, ["country": "Peru"]))
+        XCTAssertEqual(Strings.found(1), fill(hotOrCold.found.one, ["n": 1]))
+        XCTAssertEqual(Strings.found(4), fill(hotOrCold.found.other, ["n": 4]))
+        XCTAssertEqual(Strings.gaveUp(1), fill(hotOrCold.gaveUp.one, ["n": 1]))
+        XCTAssertEqual(Strings.gaveUp(4), fill(hotOrCold.gaveUp.other, ["n": 4]))
     }
 }

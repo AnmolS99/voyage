@@ -60,13 +60,12 @@ final class DailyGamesStore {
         return .of(days: Dictionary(uniqueKeysWithValues: days), today: today)
     }
 
-    /// A finished game. Its progress goes, and the first result for a day stands.
+    /// A finished game. The first result for a day stands; the day's moves stay
+    /// until midnight, so the result can still be shared.
     func record(_ outcome: DailyOutcome, of game: DailyGame, on day: String) {
-        if results[Self.key(game, day)] == nil {
-            results[Self.key(game, day)] = outcome
-            saveResults()
-        }
-        if progress.removeValue(forKey: game) != nil { saveProgress() }
+        guard results[Self.key(game, day)] == nil else { return }
+        results[Self.key(game, day)] = outcome
+        saveResults()
     }
 
     func setProgress(_ value: Progress, of game: DailyGame) {
