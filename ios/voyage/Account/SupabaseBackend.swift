@@ -35,6 +35,8 @@ protocol AccountBackend: Sendable {
 protocol DailyBackend: Sendable {
     func fetchPuzzles(day: String) async throws -> [DailyPuzzle]
     func submitResult(_ result: DailyResult) async throws
+    func fetchStats(day: String, game: DailyGame) async throws -> DailyWorldStats
+    func fetchMyResults() async throws -> [DailyRecordedResult]
 }
 
 /// The app's one Supabase client. Each online feature talks to it through its own
@@ -137,6 +139,26 @@ final class SupabaseBackend: AccountBackend, DailyBackend {
         try await mapErrors { try await database.rpc("submit_result", params: result).execute() }
     }
 
+    func fetchStats(day: String, game: DailyGame) async throws -> DailyWorldStats {
+        struct Stats: Decodable { let players: Int, solved: Int, histogram: [Int] }
+        struct Buckets: Decodable { let bucket_floors: [Int] }
+        return try await mapErrors {
+            async let stats: Stats = database
+                .rpc("get_daily_stats", params: ["day": day, "game": game.rawValue]).single().execute().value
+            async let buckets: Buckets = database
+                .from("daily_games").select("bucket_floors").eq("game", value: game.rawValue).single().execute().value
+            let (row, floors) = try await (stats, buckets)
+            return DailyWorldStats(players: row.players, solved: row.solved, histogram: row.histogram, bucketFloors: floors.bucket_floors)
+        }
+    }
+
+    func fetchMyResults() async throws -> [DailyRecordedResult] {
+        try await mapErrors {
+            try await database.from("daily_results").select("date,game,score,solved")
+                .in("game", values: DailyGame.allCases.map(\.rawValue)).execute().value
+        }
+    }
+
     @discardableResult
     private func mapErrors<T>(_ call: () async throws -> T) async throws -> T {
         do {
@@ -177,4 +199,6 @@ struct UnconfiguredBackend: AccountBackend, DailyBackend {
     func setDisplayName(_ name: String) async throws -> String { throw BackendError.notConfigured }
     func fetchPuzzles(day: String) async throws -> [DailyPuzzle] { throw BackendError.notConfigured }
     func submitResult(_ result: DailyResult) async throws { throw BackendError.notConfigured }
+    func fetchStats(day: String, game: DailyGame) async throws -> DailyWorldStats { throw BackendError.notConfigured }
+    func fetchMyResults() async throws -> [DailyRecordedResult] { throw BackendError.notConfigured }
 }

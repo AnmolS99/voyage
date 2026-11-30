@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 @testable import voyage
 
 final class InMemoryCredentialStore: CredentialStore, @unchecked Sendable {
@@ -30,6 +31,10 @@ final class FakeBackend: AccountBackend, DailyBackend, @unchecked Sendable {
     var submitErrors: [BackendError] = []
     var puzzles: [String: [DailyPuzzle]] = [:]
     var signInDelay: Duration?
+    var stats: [String: DailyWorldStats] = [:]
+    var statsRequests = 0
+    var recorded: [DailyRecordedResult] = []
+    var resultFetches = 0
 
     private func failIfAsked() throws {
         if let error = nextError {
@@ -91,5 +96,36 @@ final class FakeBackend: AccountBackend, DailyBackend, @unchecked Sendable {
     func submitResult(_ result: DailyResult) async throws {
         if !submitErrors.isEmpty { throw submitErrors.removeFirst() }
         submitted.append(result)
+    }
+
+    func fetchStats(day: String, game: DailyGame) async throws -> DailyWorldStats {
+        statsRequests += 1
+        try failIfAsked()
+        guard let stats = stats["\(game.rawValue)|\(day)"] else { throw BackendError.unavailable }
+        return stats
+    }
+
+    func fetchMyResults() async throws -> [DailyRecordedResult] {
+        try failIfAsked()
+        resultFetches += 1
+        return recorded
+    }
+}
+
+/// A daily game that plays nothing: enough for the hub to open it.
+@MainActor
+struct FakeDailyGame: PlayableDailyGame {
+    let game: DailyGame
+
+    func scoreText(for outcome: DailyOutcome) -> String {
+        outcome.solved ? "Solved in \(outcome.score)" : "Not solved"
+    }
+
+    func shareSummary(for outcome: DailyOutcome, puzzle: DailyPuzzle) -> String {
+        scoreText(for: outcome)
+    }
+
+    func playView(puzzle: DailyPuzzle, session: DailyGameSession) -> AnyView {
+        AnyView(EmptyView())
     }
 }

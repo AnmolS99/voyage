@@ -23,8 +23,6 @@ enum class VoyageDestination(
     @param:StringRes val labelRes: Int,
     @param:StringRes val titleRes: Int,
     val icon: ImageVector,
-    /** Placeholder copy; null once the destination has its real screen. */
-    @param:StringRes val subtitleRes: Int? = null,
 ) {
     Home(
         route = "home",
@@ -37,7 +35,6 @@ enum class VoyageDestination(
         labelRes = R.string.destination_daily,
         titleRes = R.string.destination_daily,
         icon = Icons.Rounded.CalendarMonth,
-        subtitleRes = R.string.placeholder_daily,
     ),
     Challenges(
         route = "challenges",

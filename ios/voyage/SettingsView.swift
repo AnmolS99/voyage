@@ -8,7 +8,6 @@ struct SettingsView: View {
     @State private var showingRename = false
     @State private var showingDeleteOnlineConfirmation = false
     @State private var deleteOnlineFailed = false
-    @State private var showingAccountSetup = false
     @StateObject private var tipJarManager = TipJarManager()
     /// The icon on the Home Screen. iOS remembers it, so it is read back from
     /// the system rather than kept in `GlobeState`.
@@ -92,17 +91,6 @@ struct SettingsView: View {
                 Text(AccountStrings.Settings.footer)
                     .font(.voyageText(13))
             }
-        } else {
-            #if DEBUG
-            // Until the new Daily tab (#202) shows the setup screen.
-            Section {
-                Button("Set up online account") { showingAccountSetup = true }
-                    .listRowBackground(AppColors.cardBackground(isDarkMode: globeState.isDarkMode))
-            } header: {
-                Text("Debug")
-                    .font(.voyageText(17, weight: .semibold))
-            }
-            #endif
         }
     }
 
@@ -348,10 +336,6 @@ struct SettingsView: View {
             }
             .sheet(isPresented: $showingRename) {
                 RenameAccountView(isDarkMode: globeState.isDarkMode)
-            }
-            .sheet(isPresented: $showingAccountSetup) {
-                AccountSetupView(isDarkMode: globeState.isDarkMode) { showingAccountSetup = false }
-                    .onChange(of: account.hasAccount) { _, has in if has { showingAccountSetup = false } }
             }
             .alert("Thank You!", isPresented: .init(
                 get: { tipJarManager.purchaseState == .purchased },

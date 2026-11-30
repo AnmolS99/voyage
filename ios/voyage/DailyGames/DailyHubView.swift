@@ -1,0 +1,216 @@
+import SwiftUI
+
+extension DailyGame {
+    var symbol: String {
+        switch self {
+        case .shortestRoute: "point.topleft.down.to.point.bottomright.curvepath"
+        case .trivia: "lightbulb"
+        case .hotOrCold: "flame"
+        }
+    }
+
+    var badgeColor: Color {
+        switch self {
+        case .shortestRoute: AppColors.shortestRouteBadge
+        case .trivia: AppColors.triviaBadge
+        case .hotOrCold: AppColors.hotOrColdBadge
+        }
+    }
+
+    var symbolColor: Color {
+        switch self {
+        case .shortestRoute: AppColors.shortestRouteSymbol
+        case .trivia: AppColors.triviaSymbol
+        case .hotOrCold: AppColors.hotOrColdSymbol
+        }
+    }
+}
+
+/// A game's symbol on its colored disc.
+struct DailyGameBadge: View {
+    let game: DailyGame
+    var size: CGFloat = 58
+
+    var body: some View {
+        Image(systemName: game.symbol)
+            .font(.system(size: size * 0.41, weight: .semibold))
+            .foregroundStyle(game.symbolColor)
+            .frame(width: size, height: size)
+            .background(game.badgeColor, in: Circle())
+    }
+}
+
+/// The Daily tab. Until the new daily starts it shows the old one; then today's
+/// three games, behind the account setup screen until the player has an account.
+struct DailyHubView: View {
+    let globeState: GlobeState
+    @Bindable var hub: DailyHub
+    @Environment(UserAccount.self) private var account
+    @State private var setupDismissed = false
+
+    private var isDarkMode: Bool { globeState.isDarkMode }
+
+    var body: some View {
+        Group {
+            if !hub.isLive {
+                ChallengeCalendarView(globeState: globeState)
+            } else if hub.isLocked && !setupDismissed {
+                AccountSetupView(isDarkMode: isDarkMode) { setupDismissed = true }
+            } else {
+                NavigationStack {
+                    cards
+                        .background(AppColors.pageBackground(isDarkMode: isDarkMode))
+                        .navigationTitle(DailyStrings.title)
+                        .navigationBarTitleDisplayMode(.inline)
+                }
+            }
+        }
+        .task { await hub.refresh() }
+        .task {
+            while !Task.isCancelled {
+                let now = Date().timeIntervalSince1970
+                try? await Task.sleep(for: .seconds(60 - now.truncatingRemainder(dividingBy: 60)))
+                await hub.tick()
+            }
+        }
+        .onChange(of: account.hasAccount) { _, has in
+            if has { Task { await hub.refresh() } }
+        }
+        .fullScreenCover(item: $hub.presented) { session in
+            DailyGameScreen(session: session, hub: hub, isDarkMode: isDarkMode)
+        }
+    }
+
+    private var cards: some View {
+        ScrollView {
+            VStack(spacing: 12) {
+                TimelineView(.everyMinute) { _ in
+                    Label(DailyStrings.countdown(secondsLeft: hub.secondsUntilNewPuzzles()), systemImage: "clock")
+                        .font(.voyageText(14, weight: .medium))
+                        .foregroundStyle(AppColors.textSecondary(isDarkMode: isDarkMode))
+                }
+                .padding(.bottom, 4)
+
+                if hub.isLocked {
+                    lockedBanner
+                }
+
+                ForEach(DailyGame.allCases, id: \.self) { game in
+                    let state = hub.cardState(of: game)
+                    Button { hub.open(game) } label: {
+                        DailyGameCard(
+                            game: game,
+                            state: state,
+                            scoreText: { hub.scoreText(for: $0, of: game) },
+                            streak: hub.streak(of: game),
+                            isDarkMode: isDarkMode
+                        )
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(hub.isLocked || state == .unavailable)
+                    .opacity(hub.isLocked ? 0.5 : 1)
+                }
+            }
+            .padding(20)
+        }
+    }
+
+    private var lockedBanner: some View {
+        VStack(spacing: 12) {
+            Text(DailyStrings.locked)
+                .font(.voyageText(15))
+                .foregroundStyle(AppColors.textSecondary(isDarkMode: isDarkMode))
+                .multilineTextAlignment(.center)
+            Button { setupDismissed = false } label: {
+                Text(AccountStrings.setUp)
+                    .font(.voyageText(16, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .background(AppColors.buttonColor, in: RoundedRectangle(cornerRadius: 14))
+            }
+        }
+        .padding(16)
+        .background(AppColors.cardBackground(isDarkMode: isDarkMode), in: RoundedRectangle(cornerRadius: 16))
+    }
+}
+
+/// One of today's games on the hub: where it stands, the score once done, and its streak.
+struct DailyGameCard: View {
+    let game: DailyGame
+    let state: DailyCardState
+    let scoreText: (DailyOutcome) -> String?
+    let streak: DailyStreak
+    let isDarkMode: Bool
+
+    var body: some View {
+        HStack(spacing: 16) {
+            DailyGameBadge(game: game, size: 52)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(DailyStrings.name(of: game))
+                    .font(.voyageDisplay(20))
+                    .foregroundStyle(AppColors.textPrimary(isDarkMode: isDarkMode))
+                Text(status)
+                    .font(.voyageText(14, weight: .medium))
+                    .foregroundStyle(statusColor)
+                Text(DailyStrings.streak(streak))
+                    .font(.voyageText(12, weight: .medium))
+                    .foregroundStyle(AppColors.textTertiary(isDarkMode: isDarkMode))
+            }
+
+            Spacer()
+
+            if case .done = state {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.system(size: 22))
+                    .foregroundStyle(AppColors.buttonColor)
+            } else if state != .unavailable {
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(AppColors.textMuted(isDarkMode: isDarkMode))
+            }
+        }
+        .padding(16)
+        .background(
+            RoundedRectangle(cornerRadius: 16)
+                .fill(AppColors.cardBackground(isDarkMode: isDarkMode))
+                .shadow(color: .black.opacity(isDarkMode ? 0.2 : 0.06), radius: 8, y: 2)
+        )
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    private var status: String {
+        switch state {
+        case .unavailable: DailyStrings.unavailable
+        case .notStarted: DailyStrings.notStarted
+        case .inProgress: DailyStrings.inProgress
+        case .done(let outcome): scoreText(outcome) ?? ""
+        }
+    }
+
+    private var statusColor: Color {
+        switch state {
+        case .done, .inProgress: AppColors.buttonColor
+        case .notStarted, .unavailable: AppColors.textSecondary(isDarkMode: isDarkMode)
+        }
+    }
+}
+
+/// A game opened from the hub, full screen: the game itself, then its result.
+private struct DailyGameScreen: View {
+    let session: DailyGameSession
+    let hub: DailyHub
+    let isDarkMode: Bool
+
+    var body: some View {
+        if session.outcome == nil {
+            session.game.playView(puzzle: session.puzzle, session: session)
+        } else {
+            DailyResultView(session: session, shareText: hub.shareText(for: session), streak: hub.streak(of: session.id), isDarkMode: isDarkMode) {
+                hub.presented = nil
+            }
+        }
+    }
+}

@@ -32,12 +32,9 @@ import androidx.compose.material.icons.rounded.Cancel
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.EmojiEvents
-import androidx.compose.material.icons.rounded.Lightbulb
-import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Numbers
 import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.Route
 import androidx.compose.material.icons.rounded.Smartphone
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -73,6 +70,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.anmol.voyage.R
+import com.anmol.voyage.daily.DailyGame
+import com.anmol.voyage.ui.daily.DailyGameBadge
 import com.anmol.voyage.ui.theme.VoyagePalette
 import com.anmol.voyage.ui.theme.readableWidth
 import com.anmol.voyage.ui.theme.rememberReduceMotion
@@ -186,13 +185,8 @@ fun DisplayNameField(
 private fun GameBadges() {
     val reduceMotion = rememberReduceMotion()
     val transition = rememberInfiniteTransition(label = "game badges")
-    val badges = listOf(
-        Triple(Icons.Rounded.Route, VoyagePalette.shortestRouteBadge, VoyagePalette.shortestRouteSymbol),
-        Triple(Icons.Rounded.Lightbulb, VoyagePalette.triviaBadge, VoyagePalette.triviaSymbol),
-        Triple(Icons.Rounded.LocalFireDepartment, VoyagePalette.hotOrColdBadge, VoyagePalette.hotOrColdSymbol),
-    )
     Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.clearAndSetSemantics {}) {
-        badges.forEachIndexed { index, (icon, badge, ink) ->
+        DailyGame.entries.forEachIndexed { index, game ->
             val lift by transition.animateFloat(
                 initialValue = 0f,
                 targetValue = if (reduceMotion) 0f else -6f,
@@ -203,15 +197,7 @@ private fun GameBadges() {
                 ),
                 label = "badge $index",
             )
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .offset { IntOffset(0, lift.dp.roundToPx()) }
-                    .size(58.dp)
-                    .background(badge, CircleShape),
-            ) {
-                Icon(icon, contentDescription = null, tint = ink, modifier = Modifier.size(28.dp))
-            }
+            DailyGameBadge(game, Modifier.offset { IntOffset(0, lift.dp.roundToPx()) })
         }
     }
 }

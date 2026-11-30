@@ -19,6 +19,19 @@ enum DailyDate {
         return abs(date.timeIntervalSince(today)) <= 24 * 60 * 60
     }
 
+    /// Days since 1970-01-01, so days can be counted and compared.
+    static func dayNumber(_ day: String) -> Int? {
+        formatter(utc).date(from: day).map { Int(($0.timeIntervalSince1970 / 86_400).rounded()) }
+    }
+
+    /// Seconds from `date` to the next local midnight, when new puzzles arrive.
+    static func secondsUntilMidnight(after date: Date, in timeZone: TimeZone = .current) -> TimeInterval {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        let midnight = calendar.nextDate(after: date, matching: DateComponents(hour: 0, minute: 0, second: 0), matchingPolicy: .nextTime) ?? date
+        return midnight.timeIntervalSince(date)
+    }
+
     private static func formatter(_ timeZone: TimeZone) -> DateFormatter {
         let formatter = DateFormatter()
         formatter.calendar = Calendar(identifier: .gregorian)

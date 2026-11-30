@@ -64,6 +64,26 @@ Both apps have the same pieces, with the same names (`ios/voyage/DailyGames/`,
   dropped.
 - **`DailyDate`** is the only way a day is written: `yyyy-MM-dd` in the Gregorian
   calendar, whatever the device's calendar or locale.
+- **`DailyHub`** is the Daily tab: a card per game (not started, in progress,
+  or its score once done), the game's streak, and a countdown to local midnight.
+  Only today can be played: at midnight an open hub turns to the new day and
+  closes any game still in progress, without a result. Until the first day in
+  `daily_puzzles` arrives, the tab keeps the old daily (iOS) or its placeholder
+  (Android). Without an account the games are locked behind the setup screen.
+- **`PlayableDailyGame`** is what each game adds (to `DailyGames.playable`): its
+  score text, a spoiler-free share summary, and its screen, which saves moves and
+  finishes through a `DailyGameSession`.
+- **`DailyGamesStore`** keeps each finished result, the game in progress and the
+  cutover. On iOS results sync through iCloud (`GlobeState.resolveSynced`); on
+  both, the player's `daily_results` are merged in once a launch, so a new device
+  has its streaks. Deleting the online data clears it.
+- **Streaks** are per game and count only days the puzzle was solved, so a
+  failed puzzle ends the streak (`shared/fixtures/daily/streaks.json`).
+- **The result screen** shows the player's result, then, with an account and a
+  connection, the day's histogram (their bar highlighted), the share of other
+  players they beat, and players with the solve rate. The maths is pinned by
+  `shared/fixtures/daily/percentile.json`: a failure, or a day nobody else has
+  played, gets no percentile line.
 
 ## Histogram buckets
 

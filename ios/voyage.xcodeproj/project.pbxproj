@@ -118,6 +118,21 @@
 		E81234560230 /* account_disclosure.json in Resources */ = {isa = PBXBuildFile; fileRef = E81234550230 /* account_disclosure.json */; };
 		E81234560232 /* Auth in Frameworks */ = {isa = PBXBuildFile; productRef = E812345A0002 /* Auth */; };
 		E81234560233 /* PostgREST in Frameworks */ = {isa = PBXBuildFile; productRef = E812345A0003 /* PostgREST */; };
+		E81234560240 /* DailyStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550240 /* DailyStats.swift */; };
+		E81234560241 /* DailyStreak.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550241 /* DailyStreak.swift */; };
+		E81234560242 /* DailyGamesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550242 /* DailyGamesStore.swift */; };
+		E81234560243 /* PlayableDailyGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550243 /* PlayableDailyGame.swift */; };
+		E81234560244 /* DailyHub.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550244 /* DailyHub.swift */; };
+		E81234560245 /* DailyStrings.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550245 /* DailyStrings.swift */; };
+		E81234560246 /* DailyHubView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550246 /* DailyHubView.swift */; };
+		E81234560247 /* DailyResultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550247 /* DailyResultView.swift */; };
+		E81234560248 /* DailyStatsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550248 /* DailyStatsTests.swift */; };
+		E81234560249 /* DailyStreakTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550249 /* DailyStreakTests.swift */; };
+		E81234560250 /* DailyStringsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550250 /* DailyStringsTests.swift */; };
+		E81234560251 /* DailyHubTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550251 /* DailyHubTests.swift */; };
+		E81234560252 /* percentile.json in Resources */ = {isa = PBXBuildFile; fileRef = E81234550252 /* percentile.json */; };
+		E81234560253 /* streaks.json in Resources */ = {isa = PBXBuildFile; fileRef = E81234550253 /* streaks.json */; };
+		E81234560254 /* strings.json in Resources */ = {isa = PBXBuildFile; fileRef = E81234550254 /* strings.json */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -243,6 +258,21 @@
 		E81234550228 /* DailyDateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyDateTests.swift; sourceTree = "<group>"; };
 		E81234550229 /* OnlineFakes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnlineFakes.swift; sourceTree = "<group>"; };
 		E81234550230 /* account_disclosure.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = account_disclosure.json; path = "../../shared/fixtures/account_disclosure.json"; sourceTree = "<group>"; };
+		E81234550240 /* DailyStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyStats.swift; sourceTree = "<group>"; };
+		E81234550241 /* DailyStreak.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyStreak.swift; sourceTree = "<group>"; };
+		E81234550242 /* DailyGamesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyGamesStore.swift; sourceTree = "<group>"; };
+		E81234550243 /* PlayableDailyGame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayableDailyGame.swift; sourceTree = "<group>"; };
+		E81234550244 /* DailyHub.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyHub.swift; sourceTree = "<group>"; };
+		E81234550245 /* DailyStrings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyStrings.swift; sourceTree = "<group>"; };
+		E81234550246 /* DailyHubView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyHubView.swift; sourceTree = "<group>"; };
+		E81234550247 /* DailyResultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyResultView.swift; sourceTree = "<group>"; };
+		E81234550248 /* DailyStatsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyStatsTests.swift; sourceTree = "<group>"; };
+		E81234550249 /* DailyStreakTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyStreakTests.swift; sourceTree = "<group>"; };
+		E81234550250 /* DailyStringsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyStringsTests.swift; sourceTree = "<group>"; };
+		E81234550251 /* DailyHubTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyHubTests.swift; sourceTree = "<group>"; };
+		E81234550252 /* percentile.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = percentile.json; path = "../../shared/fixtures/daily/percentile.json"; sourceTree = "<group>"; };
+		E81234550253 /* streaks.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = streaks.json; path = "../../shared/fixtures/daily/streaks.json"; sourceTree = "<group>"; };
+		E81234550254 /* strings.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = strings.json; path = "../../shared/fixtures/daily/strings.json"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -381,9 +411,16 @@
 				E81234550066 /* ChallengeStoreMergeTests.swift */,
 				E81234550226 /* UserAccountTests.swift */,
 				E81234550227 /* ResultOutboxTests.swift */,
+				E81234550248 /* DailyStatsTests.swift */,
+				E81234550249 /* DailyStreakTests.swift */,
+				E81234550250 /* DailyStringsTests.swift */,
+				E81234550251 /* DailyHubTests.swift */,
 				E81234550228 /* DailyDateTests.swift */,
 				E81234550229 /* OnlineFakes.swift */,
 				E81234550230 /* account_disclosure.json */,
+				E81234550252 /* percentile.json */,
+				E81234550253 /* streaks.json */,
+				E81234550254 /* strings.json */,
 			);
 			path = voyageTests;
 			sourceTree = "<group>";
@@ -450,6 +487,14 @@
 				E81234550223 /* DailyPuzzles.swift */,
 				E81234550224 /* ResultOutbox.swift */,
 				E81234550225 /* DailyGame.swift */,
+				E81234550240 /* DailyStats.swift */,
+				E81234550241 /* DailyStreak.swift */,
+				E81234550242 /* DailyGamesStore.swift */,
+				E81234550243 /* PlayableDailyGame.swift */,
+				E81234550244 /* DailyHub.swift */,
+				E81234550245 /* DailyStrings.swift */,
+				E81234550246 /* DailyHubView.swift */,
+				E81234550247 /* DailyResultView.swift */,
 			);
 			path = DailyGames;
 			sourceTree = "<group>";
@@ -593,6 +638,9 @@
 				E81234560080 /* expected_countries.json in Resources */,
 				E81234560214 /* graph.json in Resources */,
 				E81234560230 /* account_disclosure.json in Resources */,
+				E81234560252 /* percentile.json in Resources */,
+				E81234560253 /* streaks.json in Resources */,
+				E81234560254 /* strings.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -663,6 +711,14 @@
 				E81234560221 /* OnlineServices.swift in Sources */,
 				E81234560222 /* DailyDate.swift in Sources */,
 				E81234560223 /* DailyPuzzles.swift in Sources */,
+				E81234560240 /* DailyStats.swift in Sources */,
+				E81234560241 /* DailyStreak.swift in Sources */,
+				E81234560242 /* DailyGamesStore.swift in Sources */,
+				E81234560243 /* PlayableDailyGame.swift in Sources */,
+				E81234560244 /* DailyHub.swift in Sources */,
+				E81234560245 /* DailyStrings.swift in Sources */,
+				E81234560246 /* DailyHubView.swift in Sources */,
+				E81234560247 /* DailyResultView.swift in Sources */,
 				E81234560224 /* ResultOutbox.swift in Sources */,
 				E81234560225 /* DailyGame.swift in Sources */,
 			);
@@ -690,6 +746,10 @@
 				E81234560066 /* ChallengeStoreMergeTests.swift in Sources */,
 				E81234560226 /* UserAccountTests.swift in Sources */,
 				E81234560227 /* ResultOutboxTests.swift in Sources */,
+				E81234560248 /* DailyStatsTests.swift in Sources */,
+				E81234560249 /* DailyStreakTests.swift in Sources */,
+				E81234560250 /* DailyStringsTests.swift in Sources */,
+				E81234560251 /* DailyHubTests.swift in Sources */,
 				E81234560228 /* DailyDateTests.swift in Sources */,
 				E81234560229 /* OnlineFakes.swift in Sources */,
 			);

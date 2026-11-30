@@ -5,6 +5,8 @@ import android.net.ConnectivityManager
 import android.net.Network
 import androidx.core.content.edit
 import com.anmol.voyage.BuildConfig
+import com.anmol.voyage.daily.DailyGamesStore
+import com.anmol.voyage.daily.DailyHub
 import com.anmol.voyage.daily.DailyPuzzles
 import com.anmol.voyage.daily.ResultOutbox
 import java.io.File
@@ -15,7 +17,7 @@ import kotlinx.coroutines.launch
 
 /**
  * The app's online pieces, made once at start-up — iOS's `OnlineServices`: the
- * account and what the daily games need from the server.
+ * account, what the daily games need from the server, and the Daily tab.
  */
 class OnlineServices(context: Context) {
 
@@ -38,8 +40,20 @@ class OnlineServices(context: Context) {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
+    val daily = DailyHub(
+        account = account,
+        source = puzzles,
+        outbox = outbox,
+        backend = backend,
+        store = DailyGamesStore(File(context.filesDir, "daily_games.json")),
+        scope = scope,
+    )
+
     init {
-        account.addLocalDataClearer(outbox::clear)
+        account.addLocalDataClearer {
+            outbox.clear()
+            daily.store.clear()
+        }
         context.getSystemService(ConnectivityManager::class.java)?.registerDefaultNetworkCallback(
             object : ConnectivityManager.NetworkCallback() {
                 override fun onAvailable(network: Network) {
@@ -54,6 +68,7 @@ class OnlineServices(context: Context) {
         scope.launch {
             account.refresh()
             outbox.flush()
+            daily.refresh()
         }
     }
 

@@ -1,0 +1,30 @@
+{
+  "_about": "What the Daily tab and the daily result screen say. iOS DailyStrings and Android's daily strings must match this exactly (DailyStringsTests on both). {name} marks a value filled in at run time.",
+  "games": {
+    "shortest_route": "Shortest Route",
+    "trivia": "Trivia",
+    "hot_or_cold": "Hot or Cold"
+  },
+  "title": "Daily",
+  "countdown": "New puzzles in {hours}h {minutes}m",
+  "countdownMinutes": "New puzzles in {minutes}m",
+  "countdownVectors": [
+    { "seconds": 18720, "text": "New puzzles in 5h 12m" },
+    { "seconds": 18690, "text": "New puzzles in 5h 12m" },
+    { "seconds": 3600, "text": "New puzzles in 1h 0m" },
+    { "seconds": 3601, "text": "New puzzles in 1h 1m" },
+    { "seconds": 59, "text": "New puzzles in 1m" },
+    { "seconds": 86400, "text": "New puzzles in 24h 0m" }
+  ],
+  "notStarted": "Play today's puzzle",
+  "inProgress": "In progress",
+  "unavailable": "No puzzle today",
+  "streak": "Streak {current} · Best {best}",
+  "locked": "Set up an account to play the daily games.",
+  "toast": "Today's puzzles are ready",
+  "percentile": "You did better than {percent}% of players today.",
+  "players": "{players} played · {percent}% solved",
+  "share": "Share",
+  "done": "Done",
+  "shareText": "{game} · {day}\n{summary}\nvoyage"
+}

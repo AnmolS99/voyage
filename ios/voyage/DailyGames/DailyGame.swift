@@ -15,6 +15,22 @@ struct DailyPuzzle: Codable, Equatable, Sendable {
     let payload: [String: AnyJSON]
 }
 
+/// How a finished game went, as `submit_result` scores it: lower is better.
+struct DailyOutcome: Codable, Equatable, Sendable {
+    let score: Int
+    let solved: Bool
+}
+
+/// One of the player's results as the server keeps it (`daily_results`).
+struct DailyRecordedResult: Decodable, Equatable, Sendable {
+    let date: String
+    let game: DailyGame
+    let score: Int
+    let solved: Bool
+
+    var outcome: DailyOutcome { DailyOutcome(score: score, solved: solved) }
+}
+
 /// A finished game, as `submit_result` takes it.
 struct DailyResult: Codable, Equatable, Sendable {
     let day: String
