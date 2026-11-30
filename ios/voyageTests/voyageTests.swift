@@ -555,6 +555,16 @@ final class CountryFocusTests: XCTestCase {
         XCTAssertNil(CountryHitTester.shared.focus(of: "Atlantis"))
     }
 
+    /// Some dots overlap (Saint Lucia and Saint Vincent): a tap goes to the nearest.
+    func testEveryDotIsTappableAtItsCentre() throws {
+        let dots = CountryDataCache.shared.countries.filter(\.isPointCountry)
+        XCTAssertFalse(dots.isEmpty)
+        for dot in dots {
+            let point = try XCTUnwrap(dot.pointCoordinate)
+            XCTAssertEqual(CountryHitTester.shared.findCountry(lat: point.lat, lon: point.lon), dot.name)
+        }
+    }
+
     func testSelectionPullsBackToFitLargeCountries() {
         XCTAssertEqual(GlobeCamera.distanceToFit(radiusDegrees: 35.859, latitude: 65.677, aspect: portrait),
                        4.427, accuracy: 0.002)

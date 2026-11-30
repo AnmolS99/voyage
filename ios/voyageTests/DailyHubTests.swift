@@ -162,7 +162,11 @@ final class DailyHubTests: XCTestCase {
         await waitUntil { session.stats != .loading }
         XCTAssertEqual(backend.submitted, [DailyResult(day: today, game: .trivia, guesses: ["DE", "FR"])])
         XCTAssertEqual(session.stats, .loaded(world))
-        XCTAssertEqual(hub.shareText(for: session), "Trivia · \(today)\nSolved in 2\nvoyage")
+        XCTAssertEqual(hub.shareText(for: session), "Trivia · \(today)\nSolved in 2 DE FR\nvoyage")
+
+        hub.presented = nil
+        hub.open(.trivia)
+        XCTAssertEqual(hub.presented.flatMap(hub.shareText), "Trivia · \(today)\nSolved in 2 DE FR\nvoyage", "the day's moves stay for sharing")
     }
 
     func testTheResultStandsAloneWhenTheWorldIsOutOfReach() async throws {

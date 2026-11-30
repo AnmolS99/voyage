@@ -1,0 +1,126 @@
+{
+  "_about": "Hot or Cold rules, read by the iOS and Android tests (HotOrColdGameTests on both) and, for cases with `server`, turned into pgTAP by scripts/generate_daily_puzzles.py. A guess's heat step comes from its border distance to the answer (shared/data/border_distances.json): 0 for 0 km (neighbours and fixed links), else the first ceiling it is under (steps 1-5), else 6. In `taps`, each entry is one tap on that country: a first tap marks it, a second tap on the marked country guesses it. `giveUp` gives up after the taps. `app` is what the game holds after them: its guesses and its outcome, or null while it is still being played.",
+  "heatCeilingsKm": [500, 1000, 2000, 4000, 8000],
+  "steps": [
+    { "km": 0, "step": 0 },
+    { "km": 1, "step": 1 },
+    { "km": 499, "step": 1 },
+    { "km": 500, "step": 2 },
+    { "km": 999, "step": 2 },
+    { "km": 1000, "step": 3 },
+    { "km": 1999, "step": 3 },
+    { "km": 2000, "step": 4 },
+    { "km": 3999, "step": 4 },
+    { "km": 4000, "step": 5 },
+    { "km": 7999, "step": 5 },
+    { "km": 8000, "step": 6 },
+    { "km": 19544, "step": 6 }
+  ],
+  "heat": [
+    { "name": "a neighbour is the hottest", "guess": "DE", "answer": "FR", "km": 0, "step": 0 },
+    { "name": "a fixed link counts as a border", "guess": "GB", "answer": "FR", "km": 0, "step": 0 },
+    { "name": "across the Bering Strait", "guess": "US", "answer": "RU", "km": 43, "step": 1 },
+    { "name": "a microstate's dot", "guess": "VA", "answer": "SM", "km": 227, "step": 1 },
+    { "name": "under 1000 km", "guess": "AR", "answer": "PE", "km": 554, "step": 2 },
+    { "name": "under 2000 km", "guess": "IE", "answer": "IS", "km": 1075, "step": 3 },
+    { "name": "under 4000 km", "guess": "MX", "answer": "PE", "km": 2386, "step": 4 },
+    { "name": "under 8000 km", "guess": "ES", "answer": "PE", "km": 6495, "step": 5 },
+    { "name": "the rest", "guess": "FR", "answer": "PE", "km": 8436, "step": 6 },
+    { "name": "the far side of the world", "guess": "NZ", "answer": "ES", "km": 17174, "step": 6 }
+  ],
+  "share": [
+    { "name": "solved on the first guess", "answer": "PE", "guesses": ["PE"], "solved": true, "summary": "Found it in 1 guess\n✅" },
+    { "name": "solved after a warm-up", "answer": "PE", "guesses": ["FR", "ES", "MX", "AR", "BR", "PE"], "solved": true, "summary": "Found it in 6 guesses\n⬜🟦🟩🟧🔥✅" },
+    { "name": "gave up", "answer": "PE", "guesses": ["FR", "BR"], "solved": false, "summary": "Gave up after 2 guesses\n⬜🔥" },
+    {
+      "name": "a long game is cut at 20",
+      "answer": "PE",
+      "guesses": ["FR", "DE", "IT", "ES", "PT", "GB", "IE", "NL", "BE", "LU", "CH", "AT", "PL", "CZ", "SK", "HU", "SI", "HR", "BA", "RS", "ME", "AL", "MK", "PE"],
+      "solved": true,
+      "summary": "Found it in 24 guesses\n⬜⬜⬜🟦🟦⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ +4"
+    }
+  ],
+  "cases": [
+    {
+      "name": "solved on the first guess",
+      "puzzle": { "answer": "PE" },
+      "guesses": ["PE"],
+      "taps": ["PE", "PE"],
+      "app": { "guesses": ["PE"], "outcome": { "score": 1, "solved": true } },
+      "server": { "score": 1, "solved": true }
+    },
+    {
+      "name": "solved on the fourth guess",
+      "puzzle": { "answer": "PE" },
+      "guesses": ["FR", "BR", "BO", "PE"],
+      "taps": ["FR", "FR", "BR", "BR", "BO", "BO", "PE", "PE"],
+      "app": { "guesses": ["FR", "BR", "BO", "PE"], "outcome": { "score": 4, "solved": true } },
+      "server": { "score": 4, "solved": true }
+    },
+    {
+      "name": "gave up after three guesses",
+      "puzzle": { "answer": "PE" },
+      "guesses": ["FR", "BR", "CL"],
+      "taps": ["FR", "FR", "BR", "BR", "CL", "CL"],
+      "giveUp": true,
+      "app": { "guesses": ["FR", "BR", "CL"], "outcome": { "score": 3, "solved": false } },
+      "server": { "score": 3, "solved": false }
+    },
+    {
+      "name": "an unknown code is a wrong guess",
+      "puzzle": { "answer": "PE" },
+      "guesses": ["ZZ", "PE"],
+      "server": { "score": 2, "solved": true }
+    },
+    {
+      "name": "a guess after the answer",
+      "puzzle": { "answer": "PE" },
+      "guesses": ["PE", "BR"],
+      "server": { "error": "No guess may follow the answer" }
+    },
+    {
+      "name": "no guesses",
+      "puzzle": { "answer": "PE" },
+      "guesses": [],
+      "server": { "error": "A result needs a guess" }
+    },
+    {
+      "name": "hints",
+      "puzzle": { "answer": "PE" },
+      "guesses": ["PE"],
+      "hints_used": 1,
+      "server": { "error": "Hot or Cold has no hints" }
+    },
+    {
+      "name": "a repeated guess",
+      "puzzle": { "answer": "PE" },
+      "guesses": ["FR", "FR", "PE"],
+      "server": { "error": "Guesses must not repeat" }
+    },
+    {
+      "name": "a guessed country can't be guessed again",
+      "puzzle": { "answer": "PE" },
+      "taps": ["FR", "FR", "FR", "FR", "PE", "PE"],
+      "app": { "guesses": ["FR", "PE"], "outcome": { "score": 2, "solved": true } }
+    },
+    {
+      "name": "a tap elsewhere moves the mark",
+      "puzzle": { "answer": "PE" },
+      "taps": ["FR", "BR", "BR"],
+      "app": { "guesses": ["BR"], "outcome": null }
+    },
+    {
+      "name": "taps after the answer are ignored",
+      "puzzle": { "answer": "PE" },
+      "taps": ["PE", "PE", "FR", "FR"],
+      "app": { "guesses": ["PE"], "outcome": { "score": 1, "solved": true } }
+    },
+    {
+      "name": "giving up needs a guess",
+      "puzzle": { "answer": "PE" },
+      "taps": ["FR"],
+      "giveUp": true,
+      "app": { "guesses": [], "outcome": null }
+    }
+  ]
+}

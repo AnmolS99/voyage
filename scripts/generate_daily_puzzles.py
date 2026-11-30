@@ -40,6 +40,8 @@ Usage:  python3 scripts/generate_daily_puzzles.py [--through YYYY-MM-DD] [--star
   --through  generate every game's puzzles up to and including this day
   --start    the first day of a game that has no puzzles yet (default: tomorrow, UTC)
   --check    exit non-zero if a puzzle is invalid or a generated file is stale (for CI)
+
+  With no options it only rewrites the generated pgTAP tests, as after editing vectors.
 """
 
 from __future__ import annotations
@@ -291,8 +293,10 @@ def main() -> int:
     parser.add_argument("--start", type=dt.date.fromisoformat, help="first day of a game with no puzzles yet")
     parser.add_argument("--check", action="store_true", help="verify the puzzles and generated files instead")
     args = parser.parse_args()
-    if args.check == bool(args.through):
-        parser.error("pass either --through or --check")
+    if args.check and args.through:
+        parser.error("pass --through or --check, not both")
+    if args.start and not args.through:
+        parser.error("--start needs --through")
 
     plugins = load_plugins()
     world = World()
@@ -315,11 +319,13 @@ def main() -> int:
         print(f"{len(existing)} daily puzzles are valid and the generated files are up to date")
         return 0
 
-    tomorrow = dt.datetime.now(dt.timezone.utc).date() + dt.timedelta(days=1)
-    start = args.start or tomorrow
-    if start < tomorrow:
-        parser.error(f"--start must be {tomorrow} (tomorrow, UTC) or later")
-    new = generate(existing, plugins, world, start, args.through)
+    new = []
+    if args.through:
+        tomorrow = dt.datetime.now(dt.timezone.utc).date() + dt.timedelta(days=1)
+        start = args.start or tomorrow
+        if start < tomorrow:
+            parser.error(f"--start must be {tomorrow} (tomorrow, UTC) or later")
+        new = generate(existing, plugins, world, start, args.through)
     found = problems(existing + new, plugins, world)
     if found:
         print("\n".join(found), file=sys.stderr)
@@ -331,6 +337,8 @@ def main() -> int:
     for path in orphans:
         path.unlink()
         print(f"deleted {path.relative_to(REPO_ROOT)}")
+    if not args.through:
+        return 0
     if not new:
         print(f"no new puzzles: every game already runs through {args.through}" if plugins else "no game plugins yet")
         return 0

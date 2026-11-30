@@ -5,7 +5,7 @@ select plan(52);
 -- - trivia: solved when the last guess is the answer; score = number of guesses.
 -- - shortest_route: the score encodes the graph_version it received, so a test can
 --   see that submit_result passed it through.
--- - hot_or_cold: no scorer and no daily_games row, to test a game that isn't live yet.
+-- - hot_or_cold: its daily_games row is removed, to test a game that isn't live yet.
 create or replace function public.score_trivia(puzzle jsonb, guesses text[], hints_used int, graph_version text)
 returns public.daily_score language plpgsql as $$
 begin

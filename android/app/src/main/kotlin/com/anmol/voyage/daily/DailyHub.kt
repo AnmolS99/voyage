@@ -96,6 +96,7 @@ class DailyHub(
             outcome = outcome,
             onSave = { store.setProgress(it, game) },
             onFinish = ::finished,
+            onClose = ::close,
         )
         presented = session
         if (outcome != null) scope.launch { loadStats(session) }

@@ -101,6 +101,16 @@ class CountryHitTesterTest {
     }
 
     @Test
+    fun `every dot is tappable at its centre, though some overlap`() {
+        val dots = countries.filter { it.isPointCountry }
+        assertTrue(dots.isNotEmpty())
+        dots.forEach {
+            val point = it.pointCoordinate!!
+            assertEquals(it.name, hitTester.findCountry(point.lat, point.lon))
+        }
+    }
+
+    @Test
     fun `an unknown country has no center`() {
         assertNull(hitTester.center("Atlantis"))
     }

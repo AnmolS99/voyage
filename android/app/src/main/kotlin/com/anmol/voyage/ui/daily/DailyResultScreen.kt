@@ -79,7 +79,7 @@ private fun DailyResultScreen(session: DailyGameSession, outcome: DailyOutcome, 
         R.string.daily_share_text,
         stringResource(session.id.nameRes),
         session.day,
-        session.game.shareSummary(outcome, session.puzzle),
+        session.game.shareSummary(outcome, session.puzzle, session.progress.guesses),
     )
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(

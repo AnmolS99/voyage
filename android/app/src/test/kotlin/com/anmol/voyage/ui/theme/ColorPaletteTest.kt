@@ -80,4 +80,13 @@ class ColorPaletteTest {
         assertEquals(Color(0xFFA32D2D), VoyagePalette.nameRejectedLight)
         assertEquals(Color(0xFFF09595), VoyagePalette.nameRejectedDark)
     }
+
+    @Test
+    fun `hot or cold colors match iOS`() {
+        assertEquals(
+            listOf(0xFFA11D1D, 0xFFD63A2A, 0xFFEE6A2C, 0xFFF59A3A, 0xFFE9D27A, 0xFF9CC3DE, 0xFF5E86B8).map { Color(it) },
+            VoyagePalette.heat,
+        )
+        assertEquals(Color(0xFF1A8C40), VoyagePalette.hotOrColdAnswer)
+    }
 }
