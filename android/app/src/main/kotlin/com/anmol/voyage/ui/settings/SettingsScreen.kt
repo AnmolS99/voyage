@@ -37,12 +37,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -60,11 +58,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.anmol.voyage.BuildConfig
 import com.anmol.voyage.R
-import com.anmol.voyage.account.AccountSetupScreen
 import com.anmol.voyage.account.OnlineServices
 import com.anmol.voyage.account.RenameAccountDialog
 import com.anmol.voyage.account.UserAccount
@@ -205,7 +200,6 @@ private fun OnlineAccountSection(account: UserAccount) {
     var renaming by rememberSaveable { mutableStateOf(false) }
     var confirmingDelete by rememberSaveable { mutableStateOf(false) }
     var deleteFailed by rememberSaveable { mutableStateOf(false) }
-    var settingUp by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     if (hasAccount) {
@@ -242,11 +236,6 @@ private fun OnlineAccountSection(account: UserAccount) {
                 Text(stringResource(R.string.settings_online_delete))
             }
         }
-    } else if (BuildConfig.DEBUG) {
-        // Until the new Daily tab (#202) shows the setup screen.
-        OutlinedButton(onClick = { settingUp = true }, modifier = Modifier.fillMaxWidth()) {
-            Text("Set up online account")
-        }
     }
 
     if (renaming) RenameAccountDialog(account, onDismiss = { renaming = false })
@@ -280,15 +269,6 @@ private fun OnlineAccountSection(account: UserAccount) {
             text = { Text(stringResource(R.string.settings_online_delete_failed)) },
             confirmButton = { TextButton(onClick = { deleteFailed = false }) { Text(stringResource(android.R.string.ok)) } },
         )
-    }
-
-    if (settingUp) {
-        Dialog(onDismissRequest = { settingUp = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-            Surface(modifier = Modifier.fillMaxSize()) {
-                LaunchedEffect(hasAccount) { if (hasAccount) settingUp = false }
-                AccountSetupScreen(account, onNotNow = { settingUp = false })
-            }
-        }
     }
 }
 

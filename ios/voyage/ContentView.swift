@@ -8,7 +8,15 @@ struct ContentView: View {
     @State private var showDailyToast = false
     @Environment(\.colorScheme) private var colorScheme
 
+    private let daily = OnlineServices.shared.daily
+
     private static let badgeDateKey = "dailyBadgeNextDate"
+
+    /// The new daily badges the tab while one of today's games is unplayed; the old
+    /// one until the tab was visited that day.
+    private var dailyBadge: Bool {
+        daily.isLive ? daily.hasUnplayedGame : showDailyBadge
+    }
 
     /// The tab selection, seeing re-selections too: tapping the tab you are
     /// already on sets the same value again, which `onChange` never reports.
@@ -34,12 +42,12 @@ struct ContentView: View {
                 }
                 .tag(0)
 
-            ChallengeCalendarView(globeState: globeState)
+            DailyHubView(globeState: globeState, hub: daily)
                 .tabItem {
-                    Label("Daily", systemImage: "calendar")
+                    Label(DailyStrings.title, systemImage: "calendar")
                 }
                 .tag(1)
-                .badge(showDailyBadge ? "!" : nil)
+                .badge(dailyBadge ? "!" : nil)
 
             ChallengesView(globeState: globeState)
                 .tabItem {
@@ -83,7 +91,7 @@ struct ContentView: View {
                     HStack(spacing: 8) {
                         Image(systemName: "calendar.badge.exclamationmark")
                             .font(.system(size: 14, weight: .semibold))
-                        Text("New daily challenge available!")
+                        Text(daily.isLive ? DailyStrings.toast : "New daily challenge available!")
                             .font(.voyageText(14, weight: .medium))
                     }
                     .foregroundColor(.white)
@@ -101,19 +109,16 @@ struct ContentView: View {
             }
         }
         .onAppear {
+            guard !daily.isLive else { return }
             let nextDate = UserDefaults.standard.object(forKey: Self.badgeDateKey) as? Date ?? .distantPast
             let shouldShow = Date() >= nextDate
             showDailyBadge = shouldShow
-            if shouldShow {
-                withAnimation(.easeOut(duration: 0.3).delay(0.5)) {
-                    showDailyToast = true
-                }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
-                    withAnimation(.easeIn(duration: 0.3)) {
-                        showDailyToast = false
-                    }
-                }
-            }
+            if shouldShow { flashDailyToast() }
+        }
+        .onChange(of: daily.hasUnplayedGame, initial: true) { _, unplayed in
+            // Once a day, and only once today's puzzles are really here.
+            guard daily.isLive, unplayed, selectedTab != 1, daily.store.claimToast(for: daily.today) else { return }
+            flashDailyToast()
         }
         .onChange(of: selectedTab) {
             if selectedTab == 1 {
@@ -121,6 +126,17 @@ struct ContentView: View {
                 withAnimation { showDailyToast = false }
                 let tomorrow = Calendar.current.startOfDay(for: Calendar.current.date(byAdding: .day, value: 1, to: Date())!)
                 UserDefaults.standard.set(tomorrow, forKey: Self.badgeDateKey)
+            }
+        }
+    }
+
+    private func flashDailyToast() {
+        withAnimation(.easeOut(duration: 0.3).delay(0.5)) {
+            showDailyToast = true
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
+            withAnimation(.easeIn(duration: 0.3)) {
+                showDailyToast = false
             }
         }
     }

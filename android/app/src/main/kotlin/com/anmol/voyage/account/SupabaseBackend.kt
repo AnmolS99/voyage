@@ -1,7 +1,10 @@
 package com.anmol.voyage.account
 
+import com.anmol.voyage.daily.DailyGame
 import com.anmol.voyage.daily.DailyPuzzle
+import com.anmol.voyage.daily.DailyRecordedResult
 import com.anmol.voyage.daily.DailyResult
+import com.anmol.voyage.daily.DailyWorldStats
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.MemoryCodeVerifierCache
 import io.github.jan.supabase.auth.SignOutScope
@@ -18,6 +21,8 @@ import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.rpc
 import io.ktor.client.engine.HttpClientEngine
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.json.Json
@@ -64,6 +69,8 @@ interface AccountBackend {
 interface DailyBackend {
     suspend fun fetchPuzzles(day: String): List<DailyPuzzle>
     suspend fun submitResult(result: DailyResult)
+    suspend fun fetchStats(day: String, game: DailyGame): DailyWorldStats
+    suspend fun fetchMyResults(): List<DailyRecordedResult>
 }
 
 /** Everything the app's one client serves. */
@@ -155,6 +162,41 @@ class SupabaseBackend(
         }
     }
 
+    override suspend fun fetchStats(day: String, game: DailyGame): DailyWorldStats = mapErrors {
+        coroutineScope {
+            val stats = async {
+                client.postgrest.rpc(
+                    "get_daily_stats",
+                    buildJsonObject {
+                        put("day", day)
+                        put("game", game.serialName)
+                    },
+                ).decodeList<Stats>().single()
+            }
+            val buckets = async {
+                client.postgrest.from("daily_games")
+                    .select(Columns.list("bucket_floors")) { filter { eq("game", game.serialName) } }
+                    .decodeSingle<Buckets>()
+            }
+            val row = stats.await()
+            DailyWorldStats(row.players, row.solved, row.histogram, buckets.await().bucketFloors)
+        }
+    }
+
+    override suspend fun fetchMyResults(): List<DailyRecordedResult> = mapErrors {
+        client.postgrest.from("daily_results")
+            .select(Columns.list("date", "game", "score", "solved")) {
+                filter { isIn("game", DailyGame.entries.map { it.serialName }) }
+            }
+            .decodeList<DailyRecordedResult>()
+    }
+
+    @Serializable
+    private data class Stats(val players: Int, val solved: Int, val histogram: List<Int>)
+
+    @Serializable
+    private data class Buckets(@SerialName("bucket_floors") val bucketFloors: List<Int>)
+
     @Serializable
     private data class Profile(@SerialName("display_name") val displayName: String)
 
@@ -196,4 +238,6 @@ object UnconfiguredBackend : OnlineBackend {
     override suspend fun setDisplayName(name: String): String = throw BackendError.NotConfigured
     override suspend fun fetchPuzzles(day: String): List<DailyPuzzle> = throw BackendError.NotConfigured
     override suspend fun submitResult(result: DailyResult) = throw BackendError.NotConfigured
+    override suspend fun fetchStats(day: String, game: DailyGame): DailyWorldStats = throw BackendError.NotConfigured
+    override suspend fun fetchMyResults(): List<DailyRecordedResult> = throw BackendError.NotConfigured
 }

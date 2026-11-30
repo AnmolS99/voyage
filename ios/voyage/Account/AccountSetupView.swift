@@ -120,20 +120,10 @@ private struct GameBadges: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var raised = false
 
-    private let badges: [(symbol: String, badge: Color, ink: Color)] = [
-        ("point.topleft.down.to.point.bottomright.curvepath", AppColors.shortestRouteBadge, AppColors.shortestRouteSymbol),
-        ("lightbulb", AppColors.triviaBadge, AppColors.triviaSymbol),
-        ("flame", AppColors.hotOrColdBadge, AppColors.hotOrColdSymbol),
-    ]
-
     var body: some View {
         HStack(spacing: 14) {
-            ForEach(badges.indices, id: \.self) { index in
-                Image(systemName: badges[index].symbol)
-                    .font(.system(size: 24, weight: .semibold))
-                    .foregroundStyle(badges[index].ink)
-                    .frame(width: 58, height: 58)
-                    .background(badges[index].badge, in: Circle())
+            ForEach(Array(DailyGame.allCases.enumerated()), id: \.offset) { index, game in
+                DailyGameBadge(game: game)
                     .offset(y: raised ? -6 : 0)
                     .animation(
                         reduceMotion ? nil : .easeInOut(duration: 1.2).repeatForever().delay(Double(index) * 0.3),

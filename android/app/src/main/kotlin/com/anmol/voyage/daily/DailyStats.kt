@@ -1,0 +1,48 @@
+package com.anmol.voyage.daily
+
+/**
+ * How the world did on one day's game (`get_daily_stats`), with the game's
+ * histogram buckets (`daily_games.bucket_floors`) — iOS's `DailyWorldStats`.
+ */
+data class DailyWorldStats(
+    val players: Int,
+    val solved: Int,
+    val histogram: List<Int>,
+    val bucketFloors: List<Int>,
+)
+
+/**
+ * The result screen's maths — iOS's `DailyStats`, pinned by
+ * `shared/fixtures/daily/percentile.json`. Buckets run best to worst, and the
+ * last one holds the failures.
+ */
+object DailyStats {
+
+    /** The last bucket whose floor a solved score reaches, or the failures' bucket after them. */
+    fun bucket(outcome: DailyOutcome, floors: List<Int>): Int {
+        if (!outcome.solved) return floors.size
+        return maxOf(floors.count { it <= outcome.score } - 1, 0)
+    }
+
+    /** "1", "2", "3–4", …, "13+", then "✗" for the failures. */
+    fun bucketLabels(floors: List<Int>): List<String> = floors.mapIndexed { index, floor ->
+        val next = floors.getOrNull(index + 1) ?: return@mapIndexed "$floor+"
+        if (next - 1 > floor) "$floor–${next - 1}" else "$floor"
+    } + "✗"
+
+    /**
+     * The share of the other players this result beat, rounded down. Null for a
+     * failure or when nobody else has played. The histogram may already count the
+     * player, so one of their bucket's entries is taken to be them.
+     */
+    fun percentile(histogram: List<Int>, bucket: Int): Int? {
+        if (bucket !in histogram.indices || bucket >= histogram.size - 1) return null
+        val others = histogram.sum() - minOf(histogram[bucket], 1)
+        if (others <= 0) return null
+        return histogram.drop(bucket + 1).sum() * 100 / others
+    }
+
+    /** Solved players as a whole percentage, rounded half up. */
+    fun solveRate(players: Int, solved: Int): Int? =
+        if (players > 0) (solved * 200 + players) / (2 * players) else null
+}

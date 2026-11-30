@@ -29,4 +29,15 @@ final class DailyDateTests: XCTestCase {
         XCTAssertFalse(DailyDate.isWithinServerWindow("2026-11-30", now: noon))
         XCTAssertFalse(DailyDate.isWithinServerWindow("not a day", now: noon))
     }
+
+    func testCountsTheSecondsToTheNextLocalMidnight() {
+        XCTAssertEqual(DailyDate.secondsUntilMidnight(after: noon.addingTimeInterval(6 * 3600 + 48 * 60), in: utc), 18_720)
+        XCTAssertEqual(DailyDate.secondsUntilMidnight(after: noon, in: TimeZone(identifier: "Asia/Kolkata")!), 6.5 * 3600)
+    }
+
+    func testNumbersDaysAcrossMonthsAndLeapDays() {
+        XCTAssertEqual(DailyDate.dayNumber("1970-01-01"), 0)
+        XCTAssertEqual(DailyDate.dayNumber("2028-03-01").map { $0 - DailyDate.dayNumber("2028-02-28")! }, 2)
+        XCTAssertNil(DailyDate.dayNumber("not a day"))
+    }
 }

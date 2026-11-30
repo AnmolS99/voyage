@@ -1,7 +1,13 @@
 package com.anmol.voyage
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,6 +18,12 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.EventAvailable
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -21,11 +33,19 @@ import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
@@ -41,6 +61,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.anmol.voyage.account.OnlineServices
 import com.anmol.voyage.navigation.ChallengeRoutes
 import com.anmol.voyage.navigation.VoyageDestination
 import com.anmol.voyage.navigation.challengesToRegionsEnter
@@ -56,9 +77,13 @@ import com.anmol.voyage.ui.challenges.ChallengeGameScreen
 import com.anmol.voyage.ui.challenges.ChallengeSession
 import com.anmol.voyage.ui.challenges.ChallengesScreen
 import com.anmol.voyage.ui.challenges.RegionSelectScreen
+import com.anmol.voyage.ui.daily.DailyGameScreen
+import com.anmol.voyage.ui.daily.DailyScreen
 import com.anmol.voyage.ui.home.HomeScreen
 import com.anmol.voyage.ui.screens.PlaceholderScreen
 import com.anmol.voyage.ui.settings.SettingsScreen
+import com.anmol.voyage.ui.theme.VoyagePalette
+import kotlinx.coroutines.delay
 
 /**
  * App shell: a Material 3 [NavigationBar] — or, in a wide window, a
@@ -95,7 +120,21 @@ fun VoyageApp(state: VoyageState, modifier: Modifier = Modifier) {
     val session = backStackEntry
         ?.takeIf { it.destination.route == ChallengeRoutes.PLAY }
         ?.let { challengeSession(it, state) }
-    val showsNavigation = session == null
+    val daily = OnlineServices.instance.daily
+    val dailySession = daily.presented
+    val showsNavigation = session == null && dailySession == null
+    // Collected so the badge follows the account, which isn't Compose state.
+    val hasAccount by OnlineServices.instance.account.hasAccount.collectAsState()
+    val dailyBadge = hasAccount && daily.isLive && daily.hasUnplayedGame
+    var showsDailyToast by remember { mutableStateOf(false) }
+    LaunchedEffect(dailyBadge) {
+        // Once a day, and only once today's puzzles are really here.
+        if (!dailyBadge || currentTab == VoyageDestination.Daily || !daily.store.claimToast(daily.today)) return@LaunchedEffect
+        delay(500)
+        showsDailyToast = true
+        delay(4_000)
+        showsDailyToast = false
+    }
 
     AchievementUnlockCelebration(state)
 
@@ -129,11 +168,11 @@ fun VoyageApp(state: VoyageState, modifier: Modifier = Modifier) {
         Scaffold(
             modifier = Modifier.fillMaxSize(),
             bottomBar = {
-                if (showsNavigation && !useRail) VoyageNavigationBar(currentTab, onSelectTab)
+                if (showsNavigation && !useRail) VoyageNavigationBar(currentTab, dailyBadge, onSelectTab)
             },
         ) { scaffoldPadding ->
             Row(modifier = Modifier.fillMaxSize()) {
-                if (showsNavigation && useRail) VoyageNavigationRail(currentTab, onSelectTab)
+                if (showsNavigation && useRail) VoyageNavigationRail(currentTab, dailyBadge, onSelectTab)
                 VoyageContent(
                     state = state,
                     navController = navController,
@@ -150,6 +189,47 @@ fun VoyageApp(state: VoyageState, modifier: Modifier = Modifier) {
                 )
             }
         }
+        dailySession?.let { DailyGameScreen(daily, it) }
+        AnimatedVisibility(
+            visible = showsDailyToast && showsNavigation,
+            enter = slideInVertically { it } + fadeIn(),
+            exit = slideOutVertically { it } + fadeOut(),
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 136.dp),
+        ) {
+            DailyToast(onClick = {
+                showsDailyToast = false
+                onSelectTab(VoyageDestination.Daily)
+            })
+        }
+    }
+}
+
+/** "Today's puzzles are ready", once a day — iOS's daily toast. */
+@Composable
+private fun DailyToast(onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = VoyagePalette.buttonColor,
+        contentColor = Color.White,
+        shadowElevation = 8.dp,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(Icons.Rounded.EventAvailable, contentDescription = null, modifier = Modifier.size(16.dp))
+            Text(stringResource(R.string.daily_toast), style = MaterialTheme.typography.labelLarge)
+        }
+    }
+}
+
+/** A destination's icon, with the Daily tab's badge while one of today's games is unplayed. */
+@Composable
+private fun DestinationIcon(destination: VoyageDestination, dailyBadge: Boolean) {
+    BadgedBox(badge = { if (destination == VoyageDestination.Daily && dailyBadge) Badge { Text("!") } }) {
+        Icon(destination.icon, contentDescription = null)
     }
 }
 
@@ -210,7 +290,6 @@ private fun VoyageContent(
                     exitTransition = { if (isChallenges) challengesToRegionsExit() else ExitTransition.None },
                     popEnterTransition = { if (isChallenges) regionsToChallengesEnter() else EnterTransition.None },
                 ) {
-                    val subtitleRes = destination.subtitleRes
                     when {
                         // Drawn under this host instead; see the doc above.
                         // Empty, and empty of pointer handlers, so a tap reaches
@@ -218,15 +297,19 @@ private fun VoyageContent(
                         destination == VoyageDestination.Home -> Unit
                         destination == VoyageDestination.Achievements -> AchievementsScreen(state = state)
                         destination == VoyageDestination.Settings -> SettingsScreen(state = state)
+                        destination == VoyageDestination.Daily -> DailyScreen(
+                            hub = OnlineServices.instance.daily,
+                            account = OnlineServices.instance.account,
+                        ) {
+                            PlaceholderScreen(
+                                title = stringResource(destination.titleRes),
+                                subtitle = stringResource(R.string.placeholder_daily),
+                                icon = destination.icon,
+                            )
+                        }
                         isChallenges -> ChallengesScreen(
                             state = state,
                             onSelectMode = { navController.navigate(ChallengeRoutes.regionSelect(it)) },
-                        )
-                        // Destinations without a real screen yet.
-                        subtitleRes != null -> PlaceholderScreen(
-                            title = stringResource(destination.titleRes),
-                            subtitle = stringResource(subtitleRes),
-                            icon = destination.icon,
                         )
                     }
                 }
@@ -273,7 +356,7 @@ private fun PaddingValues.withoutStart(): PaddingValues {
  * chrome accent. The rail below shares them.
  */
 @Composable
-private fun VoyageNavigationBar(currentTab: VoyageDestination, onSelect: (VoyageDestination) -> Unit) {
+private fun VoyageNavigationBar(currentTab: VoyageDestination, dailyBadge: Boolean, onSelect: (VoyageDestination) -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val colors = NavigationBarItemDefaults.colors(
         selectedIconColor = scheme.onSecondaryContainer,
@@ -287,7 +370,7 @@ private fun VoyageNavigationBar(currentTab: VoyageDestination, onSelect: (Voyage
             NavigationBarItem(
                 selected = currentTab == destination,
                 onClick = { onSelect(destination) },
-                icon = { Icon(destination.icon, contentDescription = null) },
+                icon = { DestinationIcon(destination, dailyBadge) },
                 label = { NavigationLabel(destination) },
                 colors = colors,
                 modifier = Modifier.testTag(destinationTag(destination)),
@@ -298,7 +381,7 @@ private fun VoyageNavigationBar(currentTab: VoyageDestination, onSelect: (Voyage
 
 /** The wide window's navigation: the same destinations, down a [NavigationRail]. */
 @Composable
-private fun VoyageNavigationRail(currentTab: VoyageDestination, onSelect: (VoyageDestination) -> Unit) {
+private fun VoyageNavigationRail(currentTab: VoyageDestination, dailyBadge: Boolean, onSelect: (VoyageDestination) -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val colors = NavigationRailItemDefaults.colors(
         selectedIconColor = scheme.onSecondaryContainer,
@@ -315,7 +398,7 @@ private fun VoyageNavigationRail(currentTab: VoyageDestination, onSelect: (Voyag
             NavigationRailItem(
                 selected = currentTab == destination,
                 onClick = { onSelect(destination) },
-                icon = { Icon(destination.icon, contentDescription = null) },
+                icon = { DestinationIcon(destination, dailyBadge) },
                 label = { NavigationLabel(destination) },
                 colors = colors,
                 modifier = Modifier.testTag(destinationTag(destination)),

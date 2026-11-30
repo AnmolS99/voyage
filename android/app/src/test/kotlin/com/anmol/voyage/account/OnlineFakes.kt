@@ -1,7 +1,14 @@
 package com.anmol.voyage.account
 
+import androidx.compose.runtime.Composable
+import com.anmol.voyage.daily.DailyGame
+import com.anmol.voyage.daily.DailyGameSession
+import com.anmol.voyage.daily.DailyOutcome
 import com.anmol.voyage.daily.DailyPuzzle
+import com.anmol.voyage.daily.DailyRecordedResult
 import com.anmol.voyage.daily.DailyResult
+import com.anmol.voyage.daily.DailyWorldStats
+import com.anmol.voyage.daily.PlayableDailyGame
 import kotlinx.coroutines.delay
 
 class InMemoryCredentialStore : CredentialStore {
@@ -37,6 +44,10 @@ class FakeBackend : OnlineBackend {
     val submitErrors = ArrayDeque<BackendError>()
     val puzzles = mutableMapOf<String, List<DailyPuzzle>>()
     var signInDelayMillis = 0L
+    val stats = mutableMapOf<String, DailyWorldStats>()
+    var statsRequests = 0
+    var recorded = listOf<DailyRecordedResult>()
+    var resultFetches = 0
 
     private fun failIfAsked() {
         nextError?.let {
@@ -99,4 +110,28 @@ class FakeBackend : OnlineBackend {
         submitErrors.removeFirstOrNull()?.let { throw it }
         submitted += result
     }
+
+    override suspend fun fetchStats(day: String, game: DailyGame): DailyWorldStats {
+        statsRequests++
+        failIfAsked()
+        return stats["${game.serialName}|$day"] ?: throw BackendError.Unavailable
+    }
+
+    override suspend fun fetchMyResults(): List<DailyRecordedResult> {
+        failIfAsked()
+        resultFetches++
+        return recorded
+    }
+}
+
+/** A daily game that plays nothing — iOS's `FakeDailyGame`: enough for the hub to open it. */
+class FakeDailyGame(override val game: DailyGame) : PlayableDailyGame {
+    @Composable
+    override fun scoreText(outcome: DailyOutcome) = if (outcome.solved) "Solved in ${outcome.score}" else "Not solved"
+
+    @Composable
+    override fun shareSummary(outcome: DailyOutcome, puzzle: DailyPuzzle) = scoreText(outcome)
+
+    @Composable
+    override fun Play(puzzle: DailyPuzzle, session: DailyGameSession) = Unit
 }
