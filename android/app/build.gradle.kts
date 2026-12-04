@@ -51,7 +51,7 @@ android {
         versionCode = providers.gradleProperty("voyage.versionCode").orNull?.toInt() ?: 2
         // Aligned with the iOS MARKETING_VERSION at release time;
         // pre-parity scaffold builds stay on 0.x.
-        versionName = "1.13.0"
+        versionName = "1.14.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "SUPABASE_URL", secret("SUPABASE_URL"))
         buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", secret("SUPABASE_PUBLISHABLE_KEY"))
