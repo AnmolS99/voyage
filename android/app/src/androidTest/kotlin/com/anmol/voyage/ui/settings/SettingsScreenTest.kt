@@ -24,8 +24,8 @@ import org.junit.Test
 
 /**
  * The Settings tab driven as a user would: the theme's segments, the texture
- * pickers through their menus, the reset behind its dialog, and the privacy
- * policy link.
+ * pickers through their menus, the reset behind its dialog, and the rate and
+ * privacy policy links.
  *
  * The two menus list the same styles, so every item is found by a tag scoped to
  * its picker — the thing most likely to go wrong here is picking from the map's
@@ -184,5 +184,41 @@ class SettingsScreenTest {
         composeTestRule.onNodeWithTag(PRIVACY_POLICY_TAG).performScrollTo().performClick()
 
         assertEquals(listOf(PRIVACY_POLICY_URL), opened)
+    }
+
+    @Test
+    fun theRateRowOpensThePlayStore() {
+        val opened = mutableListOf<String>()
+        val uriHandler = object : UriHandler {
+            override fun openUri(uri: String) {
+                opened += uri
+            }
+        }
+        composeTestRule.setContent {
+            CompositionLocalProvider(LocalUriHandler provides uriHandler) { SettingsScreen(state = state) }
+        }
+
+        composeTestRule.onNodeWithTag(RATE_APP_TAG).performScrollTo().performClick()
+
+        assertEquals(listOf(PLAY_STORE_APP_URI), opened)
+    }
+
+    @Test
+    fun withoutThePlayStoreTheRateRowOpensTheWebPage() {
+        val opened = mutableListOf<String>()
+        val uriHandler = object : UriHandler {
+            override fun openUri(uri: String) {
+                // What Compose's handler throws when no app takes the link.
+                require(!uri.startsWith("market:")) { "No app for $uri" }
+                opened += uri
+            }
+        }
+        composeTestRule.setContent {
+            CompositionLocalProvider(LocalUriHandler provides uriHandler) { SettingsScreen(state = state) }
+        }
+
+        composeTestRule.onNodeWithTag(RATE_APP_TAG).performScrollTo().performClick()
+
+        assertEquals(listOf(PLAY_STORE_WEB_URL), opened)
     }
 }
