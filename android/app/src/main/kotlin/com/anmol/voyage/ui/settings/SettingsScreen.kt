@@ -1,5 +1,6 @@
 package com.anmol.voyage.ui.settings
 
+import android.content.ActivityNotFoundException
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -74,7 +75,7 @@ import kotlinx.coroutines.launch
 
 /**
  * The Settings tab — iOS's `SettingsView`, less its tip jar: Appearance, Data,
- * a link to the privacy policy and the version.
+ * a link to rate the app, a link to the privacy policy and the version.
  *
  * Appearance starts with the theme, as on iOS; it is the only place the theme
  * is chosen.
@@ -147,6 +148,7 @@ fun SettingsScreen(
         }
 
         SettingsSection(title = null, footer = R.string.settings_copyright) {
+            RateAppLink()
             PrivacyPolicyLink()
             Row(
                 modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
@@ -341,21 +343,50 @@ private fun TerrainSetting(checked: Boolean, onCheckedChange: (Boolean) -> Unit)
 }
 
 /**
- * Opens the privacy policy in the browser, as iOS's `Link` row does. The whole
- * row is the target, and it reads as one button to TalkBack.
+ * Opens voyage's Play Store page, where the rating is given, as iOS's "Rate
+ * voyage" row opens the App Store's review sheet. A button can't use Play's
+ * in-app review dialog: Google rations it, so a tap would often do nothing.
+ * Without the Play Store app the page opens in the browser instead.
  */
+@Composable
+private fun RateAppLink() {
+    val uriHandler = LocalUriHandler.current
+    ExternalLinkRow(label = R.string.settings_rate_app, tag = RATE_APP_TAG) {
+        try {
+            uriHandler.openUri(PLAY_STORE_APP_URI)
+        } catch (_: IllegalArgumentException) {
+            // Compose's handler reports a missing app this way.
+            uriHandler.openUri(PLAY_STORE_WEB_URL)
+        } catch (_: ActivityNotFoundException) {
+            uriHandler.openUri(PLAY_STORE_WEB_URL)
+        }
+    }
+}
+
+/** Opens the privacy policy in the browser, as iOS's `Link` row does. */
 @Composable
 private fun PrivacyPolicyLink() {
     val uriHandler = LocalUriHandler.current
+    ExternalLinkRow(label = R.string.settings_privacy_policy, tag = PRIVACY_POLICY_TAG) {
+        uriHandler.openUri(PRIVACY_POLICY_URL)
+    }
+}
+
+/**
+ * A row that leaves the app, with the open-in-new arrow iOS's link rows show.
+ * The whole row is the target, and it reads as one button to TalkBack.
+ */
+@Composable
+private fun ExternalLinkRow(@StringRes label: Int, tag: String, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(role = Role.Button) { uriHandler.openUri(PRIVACY_POLICY_URL) }
-            .testTag(PRIVACY_POLICY_TAG),
+            .clickable(role = Role.Button, onClick = onClick)
+            .testTag(tag),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(stringResource(R.string.settings_privacy_policy), style = MaterialTheme.typography.bodyLarge)
+        Text(stringResource(label), style = MaterialTheme.typography.bodyLarge)
         Icon(
             imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
             contentDescription = null,
@@ -467,3 +498,12 @@ internal const val PRIVACY_POLICY_URL = "https://voyage.anmol-singh.workers.dev/
 
 /** Test tag for the privacy policy row. */
 internal const val PRIVACY_POLICY_TAG = "settings_privacy_policy"
+
+/** voyage's page in the Play Store app. */
+internal const val PLAY_STORE_APP_URI = "market://details?id=com.anmol.voyage"
+
+/** The same page on the web, for devices without the Play Store app. */
+internal const val PLAY_STORE_WEB_URL = "https://play.google.com/store/apps/details?id=com.anmol.voyage"
+
+/** Test tag for the rate-the-app row. */
+internal const val RATE_APP_TAG = "settings_rate_app"

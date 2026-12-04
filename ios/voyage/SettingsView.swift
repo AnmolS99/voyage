@@ -36,6 +36,11 @@ struct SettingsView: View {
     /// The policy the marketing site renders from `PRIVACY.md` (see web/README.md).
     private static let privacyPolicyURL = URL(string: "https://voyage.anmol-singh.workers.dev/privacy")!
 
+    /// voyage's App Store page with the write-a-review sheet open. A button can't
+    /// use StoreKit's `requestReview`: Apple rations the prompt, so a tap would
+    /// often do nothing. Android's "Rate voyage" row opens the Play Store page.
+    private static let rateAppURL = URL(string: "https://apps.apple.com/app/id6758411779?action=write-review")!
+
     private var thankYouMessage: String {
         switch tipJarManager.lastPurchasedProductId {
         case "com.anmol.voyage.tip.small":
@@ -264,6 +269,17 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    Link(destination: Self.rateAppURL) {
+                        HStack {
+                            Text("Rate voyage")
+                                .foregroundColor(.primary)
+                            Spacer()
+                            Image(systemName: "arrow.up.right")
+                                .foregroundColor(.secondary)
+                        }
+                    }
+                    .listRowBackground(AppColors.cardBackground(isDarkMode: globeState.isDarkMode))
+
                     Link(destination: Self.privacyPolicyURL) {
                         HStack {
                             Text("Privacy Policy")
