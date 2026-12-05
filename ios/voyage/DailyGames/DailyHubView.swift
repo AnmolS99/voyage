@@ -208,7 +208,7 @@ private struct DailyGameScreen: View {
         if session.outcome == nil {
             session.game.playView(puzzle: session.puzzle, session: session, globe: globeState)
         } else {
-            DailyResultView(session: session, shareText: hub.shareText(for: session), streak: hub.streak(of: session.id), isDarkMode: globeState.isDarkMode) {
+            DailyResultView(session: session, shareText: hub.shareText(for: session), isDarkMode: globeState.isDarkMode) {
                 hub.presented = nil
             }
         }

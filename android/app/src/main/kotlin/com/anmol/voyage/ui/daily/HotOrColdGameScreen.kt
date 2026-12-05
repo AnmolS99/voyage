@@ -15,15 +15,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.FilledTonalIconButton
@@ -58,6 +55,7 @@ import com.anmol.voyage.daily.DailyPuzzle
 import com.anmol.voyage.daily.HotOrColdGame
 import com.anmol.voyage.daily.PlayableDailyGame
 import com.anmol.voyage.data.CountryDataCache
+import com.anmol.voyage.data.FlagEmoji
 import com.anmol.voyage.ui.challenges.ChallengeWorldScene
 import com.anmol.voyage.ui.challenges.ConfirmDialog
 import com.anmol.voyage.ui.challenges.ConfirmHintPill
@@ -86,6 +84,12 @@ object HotOrColdDailyGame : PlayableDailyGame {
         val score = scoreText(outcome)
         val answer = HotOrColdGame.answer(puzzle) ?: return score
         return HotOrColdGame.shareSummary(score, answer, guesses, CountryDataCache.shared::borderDistanceKm)
+    }
+
+    override fun answer(puzzle: DailyPuzzle): String? {
+        val code = HotOrColdGame.answer(puzzle) ?: return null
+        val name = CountryDataCache.shared.countryWithIsoCode(code)?.name ?: return null
+        return "$name ${FlagEmoji.of(code)}"
     }
 
     @Composable
@@ -274,7 +278,10 @@ private fun HotOrColdGameScreen(puzzle: DailyPuzzle, session: DailyGameSession) 
 
 private data object ConfirmHint
 
-/** The guesses, closest first, the newest one picked out; and Give up. */
+/**
+ * The closest guesses and the newest ([HotOrColdGame.listed]), and Give up: only
+ * as tall as what it shows, so the globe keeps the screen.
+ */
 @Composable
 private fun GuessCard(play: HotOrColdPlay, onGiveUp: () -> Unit) {
     val game = play.game
@@ -284,7 +291,7 @@ private fun GuessCard(play: HotOrColdPlay, onGiveUp: () -> Unit) {
         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
         shadowElevation = 2.dp,
     ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (game.guesses.isEmpty()) {
                 Text(
                     stringResource(R.string.daily_hot_or_cold_start),
@@ -296,13 +303,8 @@ private fun GuessCard(play: HotOrColdPlay, onGiveUp: () -> Unit) {
                 return@Column
             }
             val newest = game.guesses.last().code
-            Column(
-                modifier = Modifier.heightIn(max = 132.dp).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                game.guesses.withIndex()
-                    .sortedWith(compareBy({ it.value.km }, { -it.index }))
-                    .forEach { (_, guess) -> GuessRow(play, guess, isNewest = guess.code == newest) }
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                game.listed.forEach { GuessRow(play, it, isNewest = it.code == newest) }
             }
             if (game.outcome == null) {
                 TextButton(onClick = onGiveUp, modifier = Modifier.fillMaxWidth()) {

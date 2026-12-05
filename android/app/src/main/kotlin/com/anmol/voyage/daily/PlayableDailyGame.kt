@@ -26,6 +26,9 @@ interface PlayableDailyGame {
     @Composable
     fun shareSummary(outcome: DailyOutcome, puzzle: DailyPuzzle, guesses: List<String>): String
 
+    /** The day's answer for the result screen, once the game is over: "Peru 🇵🇪". */
+    fun answer(puzzle: DailyPuzzle): String?
+
     /**
      * The game, full screen. It resumes from [DailyGameSession.progress], saves each
      * move with [DailyGameSession.save], and ends with [DailyGameSession.finish]. A

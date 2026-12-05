@@ -14,6 +14,12 @@ struct HotOrColdDailyGame: PlayableDailyGame {
         return HotOrColdGame.shareSummary(for: outcome, answer: answer, guesses: guesses, distanceKm: CountryDataCache.shared.borderDistanceKm)
     }
 
+    func answer(in puzzle: DailyPuzzle) -> String? {
+        guard let code = HotOrColdGame.answer(in: puzzle),
+              let name = CountryDataCache.shared.countryWithIsoCode(code)?.name else { return nil }
+        return "\(name) \(flagEmojiFromCode(code))"
+    }
+
     func playView(puzzle: DailyPuzzle, session: DailyGameSession, globe: GlobeState) -> AnyView {
         AnyView(HotOrColdGameView(puzzle: puzzle, session: session, mainState: globe))
     }
@@ -175,24 +181,21 @@ struct HotOrColdGameView: View {
         .transition(.move(edge: .bottom).combined(with: .opacity))
     }
 
-    /// The guesses, closest first, the newest one picked out; and Give up.
+    /// The closest guesses and the newest (`HotOrColdGame.listed`), and Give up:
+    /// only as tall as what it shows, so the globe keeps the screen.
     private var guessCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 8) {
             if game.guesses.isEmpty {
                 Text(DailyStrings.HotOrCold.start)
                     .font(.voyageText(14))
                     .foregroundStyle(AppColors.textSecondary(isDarkMode: isDarkMode))
                     .frame(maxWidth: .infinity)
             } else {
-                ScrollView {
-                    VStack(spacing: 8) {
-                        ForEach(closestFirst, id: \.code) { guess in
-                            guessRow(guess, isNewest: guess.code == game.guesses.last?.code)
-                        }
+                VStack(spacing: 4) {
+                    ForEach(game.listed, id: \.code) { guess in
+                        guessRow(guess, isNewest: guess.code == game.guesses.last?.code)
                     }
                 }
-                .scrollBounceBehavior(.basedOnSize)
-                .frame(maxHeight: 132)
 
                 if game.outcome == nil {
                     Button { showGiveUp = true } label: {
@@ -206,14 +209,8 @@ struct HotOrColdGameView: View {
                 }
             }
         }
-        .padding(16)
+        .padding(12)
         .modifier(GlassCard(isDarkMode: isDarkMode))
-    }
-
-    private var closestFirst: [HotOrColdGame.Guess] {
-        game.guesses.enumerated()
-            .sorted { ($0.element.km, -$0.offset) < ($1.element.km, -$1.offset) }
-            .map(\.element)
     }
 
     private func guessRow(_ guess: HotOrColdGame.Guess, isNewest: Bool) -> some View {

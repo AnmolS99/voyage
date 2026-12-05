@@ -23,7 +23,7 @@
   "locked": "Set up an account to play the daily games.",
   "toast": "Today's puzzles are ready",
   "percentile": "You did better than {percent}% of players today.",
-  "players": "{players} played · {percent}% solved",
+  "players": "🌍 {players} played · {percent}% solved",
   "share": "Share",
   "done": "Done",
   "shareText": "{game} · {day}\n{summary}\nvoyage",

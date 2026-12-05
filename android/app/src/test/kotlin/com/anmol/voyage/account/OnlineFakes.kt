@@ -133,6 +133,8 @@ class FakeDailyGame(override val game: DailyGame) : PlayableDailyGame {
     override fun shareSummary(outcome: DailyOutcome, puzzle: DailyPuzzle, guesses: List<String>) =
         (listOf(scoreText(outcome)) + guesses).joinToString(" ")
 
+    override fun answer(puzzle: DailyPuzzle): String? = null
+
     @Composable
     override fun Play(puzzle: DailyPuzzle, session: DailyGameSession) = Unit
 }

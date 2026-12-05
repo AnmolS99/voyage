@@ -125,6 +125,10 @@ struct FakeDailyGame: PlayableDailyGame {
         ([scoreText(for: outcome)] + guesses).joined(separator: " ")
     }
 
+    func answer(in puzzle: DailyPuzzle) -> String? {
+        nil
+    }
+
     func playView(puzzle: DailyPuzzle, session: DailyGameSession, globe: GlobeState) -> AnyView {
         AnyView(EmptyView())
     }

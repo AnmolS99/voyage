@@ -71,8 +71,8 @@ Both apps have the same pieces, with the same names (`ios/voyage/DailyGames/`,
   `daily_puzzles` arrives, the tab keeps the old daily (iOS) or its placeholder
   (Android). Without an account the games are locked behind the setup screen.
 - **`PlayableDailyGame`** is what each game adds (to `DailyGames.playable`): its
-  score text, a spoiler-free share summary, and its screen, which saves moves and
-  finishes through a `DailyGameSession`. A game on the globe gets its own
+  score text, a spoiler-free share summary, the answer for the result screen, and
+  its screen, which saves moves and finishes through a `DailyGameSession`. A game on the globe gets its own
   in-memory `GlobeState` on iOS, and borrows Home's globe through the session's
   `scene` on Android.
 - **`DailyGamesStore`** keeps each finished result, the day's moves (until
@@ -81,7 +81,7 @@ Both apps have the same pieces, with the same names (`ios/voyage/DailyGames/`,
   has its streaks. Deleting the online data clears it.
 - **Streaks** are per game and count only days the puzzle was solved, so a
   failed puzzle ends the streak (`shared/fixtures/daily/streaks.json`).
-- **The result screen** shows the player's result, then, with an account and a
+- **The result screen** shows the player's result and the day's answer, then, with an account and a
   connection, the day's histogram (their bar highlighted), the share of other
   players they beat, and players with the solve rate. The maths is pinned by
   `shared/fixtures/daily/percentile.json`: a failure, or a day nobody else has

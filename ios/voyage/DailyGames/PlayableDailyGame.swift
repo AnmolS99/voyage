@@ -11,6 +11,8 @@ protocol PlayableDailyGame {
     /// A summary that gives nothing of the answer away. `guesses` are the day's
     /// moves on this device, empty when the game was played on another one.
     func shareSummary(for outcome: DailyOutcome, puzzle: DailyPuzzle, guesses: [String]) -> String
+    /// The day's answer for the result screen, once the game is over: "Peru 🇵🇪".
+    func answer(in puzzle: DailyPuzzle) -> String?
     /// The game, full screen. It resumes from `session.progress`, saves each move
     /// with `session.save`, and ends with `session.finish`. `globe` is the main
     /// globe, for a game globe that looks like it (`GlobeState.forGame`).

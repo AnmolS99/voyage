@@ -46,7 +46,6 @@ import com.anmol.voyage.daily.DailyGameSession
 import com.anmol.voyage.daily.DailyHub
 import com.anmol.voyage.daily.DailyOutcome
 import com.anmol.voyage.daily.DailyStats
-import com.anmol.voyage.daily.DailyStreak
 import com.anmol.voyage.daily.DailyWorldStats
 import com.anmol.voyage.ui.theme.LocalVoyageFonts
 import com.anmol.voyage.ui.theme.VoyagePalette
@@ -63,7 +62,7 @@ fun DailyGameScreen(hub: DailyHub, session: DailyGameSession) {
     if (outcome == null) {
         session.game.Play(session.puzzle, session)
     } else {
-        DailyResultScreen(session, outcome, hub.streak(session.id), onDone = hub::close)
+        DailyResultScreen(session, outcome, onDone = hub::close)
     }
 }
 
@@ -73,7 +72,7 @@ fun DailyGameScreen(hub: DailyHub, session: DailyGameSession) {
  * spoiler-free share.
  */
 @Composable
-private fun DailyResultScreen(session: DailyGameSession, outcome: DailyOutcome, streak: DailyStreak, onDone: () -> Unit) {
+private fun DailyResultScreen(session: DailyGameSession, outcome: DailyOutcome, onDone: () -> Unit) {
     val context = LocalContext.current
     val shareText = stringResource(
         R.string.daily_share_text,
@@ -106,11 +105,9 @@ private fun DailyResultScreen(session: DailyGameSession, outcome: DailyOutcome, 
                     fontWeight = FontWeight.Bold,
                     color = VoyagePalette.buttonColor,
                 )
-                Text(
-                    text = stringResource(R.string.daily_streak, streak.current, streak.best),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                session.game.answer(session.puzzle)?.let {
+                    Text(text = it, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+                }
             }
             when (val stats = session.stats) {
                 is DailyGameSession.StatsState.Loaded -> WorldStats(stats.stats, outcome)

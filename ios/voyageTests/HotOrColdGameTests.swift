@@ -9,6 +9,7 @@ final class HotOrColdGameTests: XCTestCase {
         struct Step: Decodable { let km, step: Int }
         struct Heat: Decodable { let name, guess, answer: String; let km, step: Int }
         struct Share: Decodable { let name, answer: String; let guesses: [String]; let solved: Bool; let summary: String }
+        struct Listed: Decodable { let name, answer: String; let guesses, listed: [String] }
         struct Case: Decodable {
             struct App: Decodable { let guesses: [String]; let outcome: DailyOutcome? }
             let name: String
@@ -21,6 +22,8 @@ final class HotOrColdGameTests: XCTestCase {
         let steps: [Step]
         let heat: [Heat]
         let share: [Share]
+        let listLimit: Int
+        let listed: [Listed]
         let cases: [Case]
     }
 
@@ -66,6 +69,20 @@ final class HotOrColdGameTests: XCTestCase {
                 vector.name
             )
         }
+    }
+
+    func testListsTheClosestAndTheNewest() {
+        XCTAssertEqual(HotOrColdGame.listLimit, Self.fixture.listLimit)
+        for vector in Self.fixture.listed {
+            let game = HotOrColdGame(answer: vector.answer, guesses: vector.guesses, distanceKm: distanceKm)
+            XCTAssertEqual(game.listed.map(\.code), vector.listed, vector.name)
+        }
+    }
+
+    @MainActor
+    func testTheResultScreenNamesTheAnswer() {
+        let puzzle = DailyPuzzle(date: "2026-12-05", game: .hotOrCold, payload: ["answer": .string("PE")])
+        XCTAssertEqual(HotOrColdDailyGame().answer(in: puzzle), "Peru 🇵🇪")
     }
 
     func testResumesFromSavedGuesses() {

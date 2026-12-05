@@ -39,6 +39,18 @@ class HotOrColdGame(
 
     val codes: List<String> get() = guesses.map { it.code }
 
+    /**
+     * What the guess list shows: the closest guesses first (the newer of a tie
+     * first), at most [LIST_LIMIT], always keeping the newest in view.
+     */
+    val listed: List<Guess>
+        get() {
+            val closest = guesses.withIndex().sortedWith(compareBy({ it.value.km }, { -it.index })).map { it.value }
+            val shown = closest.take(LIST_LIMIT)
+            val newest = guesses.lastOrNull() ?: return shown
+            return if (newest in shown) shown else shown.take(LIST_LIMIT - 1) + newest
+        }
+
     init {
         resumed.forEach(::guess)
     }
@@ -75,6 +87,7 @@ class HotOrColdGame(
         val SHARE_MARKS = listOf("🔥", "🟥", "🟧", "🟨", "🟩", "🟦", "⬜")
         const val SHARE_ANSWER_MARK = "✅"
         const val SHARE_LIMIT = 20
+        const val LIST_LIMIT = 3
 
         fun step(km: Int): Int {
             if (km <= 0) return 0

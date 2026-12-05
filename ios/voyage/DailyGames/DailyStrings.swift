@@ -36,7 +36,7 @@ enum DailyStrings {
     }
 
     static func players(_ players: String, solvedPercent: Int) -> String {
-        "\(players) played · \(solvedPercent)% solved"
+        "🌍 \(players) played · \(solvedPercent)% solved"
     }
 
     static func shareText(game: DailyGame, day: String, summary: String) -> String {

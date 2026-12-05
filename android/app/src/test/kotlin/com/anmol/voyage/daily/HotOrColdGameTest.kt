@@ -21,8 +21,13 @@ class HotOrColdGameTest {
         val steps: List<Step>,
         val heat: List<Heat>,
         val share: List<Share>,
+        val listLimit: Int,
+        val listed: List<Listed>,
         val cases: List<Case>,
     )
+
+    @Serializable
+    private data class Listed(val name: String, val answer: String, val guesses: List<String>, val listed: List<String>)
 
     @Serializable
     private data class Step(val km: Int, val step: Int)
@@ -80,6 +85,15 @@ class HotOrColdGameTest {
         fixture.share.forEach {
             val score = it.summary.lines().first()
             assertEquals(it.name, it.summary, HotOrColdGame.shareSummary(score, it.answer, it.guesses, distanceKm))
+        }
+    }
+
+    @Test
+    fun `lists the closest and the newest`() {
+        assertEquals(fixture.listLimit, HotOrColdGame.LIST_LIMIT)
+        fixture.listed.forEach {
+            val game = HotOrColdGame(it.answer, it.guesses, distanceKm)
+            assertEquals(it.name, it.listed, game.listed.map { guess -> guess.code })
         }
     }
 

@@ -24,6 +24,7 @@ struct HotOrColdGame {
     static let shareMarks = ["🔥", "🟥", "🟧", "🟨", "🟩", "🟦", "⬜"]
     static let shareAnswerMark = "✅"
     static let shareLimit = 20
+    static let listLimit = 3
 
     let answer: String
     private(set) var guesses: [Guess] = []
@@ -39,6 +40,17 @@ struct HotOrColdGame {
     }
 
     var codes: [String] { guesses.map(\.code) }
+
+    /// What the guess list shows: the closest guesses first (the newer of a tie
+    /// first), at most `listLimit`, always keeping the newest in view.
+    var listed: [Guess] {
+        let closest = guesses.enumerated()
+            .sorted { ($0.element.km, -$0.offset) < ($1.element.km, -$1.offset) }
+            .map(\.element)
+        let shown = Array(closest.prefix(Self.listLimit))
+        guard let newest = guesses.last, !shown.contains(newest) else { return shown }
+        return shown.prefix(Self.listLimit - 1) + [newest]
+    }
 
     static func step(km: Int) -> Int {
         guard km > 0 else { return 0 }
