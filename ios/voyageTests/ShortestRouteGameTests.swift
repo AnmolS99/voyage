@@ -12,7 +12,7 @@ final class ShortestRouteGameTests: XCTestCase {
     }
 
     private struct Fixture: Decodable {
-        struct Class: Decodable { let name, start, end, guess: String; let `class`: Int }
+        struct Detour: Decodable { let name, start, end, guess: String; let detour: Int }
         struct Route: Decodable { let name, start, end: String; let found, route: [String]; let next: String? }
         struct Initials: Decodable { let name, initials: String }
         struct Share: Decodable {
@@ -32,7 +32,7 @@ final class ShortestRouteGameTests: XCTestCase {
             let app: App?
         }
         let spareGuesses: Int
-        let classes: [Class]
+        let detours: [Detour]
         let routes: [Route]
         let initials: [Initials]
         let share: [Share]
@@ -56,9 +56,9 @@ final class ShortestRouteGameTests: XCTestCase {
         XCTAssertEqual(game("PT", "PL").budget, 3 + Self.fixture.spareGuesses)
     }
 
-    func testClasses() {
-        for vector in Self.fixture.classes {
-            XCTAssertEqual(game(vector.start, vector.end).distance(of: vector.guess), vector.class, vector.name)
+    func testDetours() {
+        for vector in Self.fixture.detours {
+            XCTAssertEqual(game(vector.start, vector.end).detour(of: vector.guess), vector.detour, vector.name)
         }
     }
 
@@ -103,7 +103,7 @@ final class ShortestRouteGameTests: XCTestCase {
         var game = game("PT", "PL")
         XCTAssertEqual(game.guess("ZZ"), .rejected(.unknown))
         XCTAssertEqual(game.guess("PL"), .rejected(.startOrEnd))
-        XCTAssertEqual(game.guess("IT"), .guessed(distance: 1))
+        XCTAssertEqual(game.guess("IT"), .guessed(detour: 2))
         XCTAssertEqual(game.guess("IT"), .rejected(.alreadyGuessed))
         XCTAssertEqual(game.guessesLeft, 7)
     }
@@ -154,7 +154,7 @@ final class ShortestRouteGameTests: XCTestCase {
             (AppColors.routeUI[3], 0xD94033),
             (AppColors.routeEndsUI, 0xD98C59),
         ]
-        XCTAssertEqual(AppColors.routeUI.count, ShortestRouteGame.farthest + 1)
+        XCTAssertEqual(AppColors.routeUI.count, ShortestRouteGame.maxDetour + 1)
         XCTAssertEqual(ShortestRouteGame.shareMarks.count, AppColors.routeUI.count)
         for (color, hex) in expected {
             var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0

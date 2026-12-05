@@ -1,16 +1,17 @@
 {
-  "_about": "Shortest Route rules, read by the iOS and Android tests (ShortestRouteGameTests on both) and, for cases with `server`, turned into pgTAP by scripts/generate_daily_puzzles.py. Everything about routes comes from borderCrossings (shared/data/border_crossings.json), never a route search: x is on a shortest route from start to end exactly when crossings(start, x) + crossings(x, end) == crossings(start, end), start and end included. A guess's class is its fewest crossings to such a country, capped at 3: 0 on a shortest route, 1 and 2 steps off, 3 further or unreachable. The budget is the payload's `shortest` plus `spareGuesses`. `route` is the shortest route through the most found countries (ties: the earliest country first, by ISO code, from the start); the next-country hint shows its first country not found yet, or none. A country's initials are the first letters of the words in its name (split on spaces and hyphens) that start with a capital. In `cases`, `guesses` are the countries entered, in order; `app` is what the game kept (`accepted`) and its outcome, or null while it is still being played; `hints_used` has a bit per hint (1 next country, 2 all borders, 4 initials), used before the guesses (the app may take one only before the game ends). The score is 0 for a Perfect, the shortest route with no hints, and otherwise the guesses beyond the shortest route plus one, so hints matter only to a Perfect: the shortest route with a hint scores 1, shown as +0, and a score s > 0 shows as +(s - 1).",
+  "_about": "Shortest Route rules, read by the iOS and Android tests (ShortestRouteGameTests on both) and, for cases with `server`, turned into pgTAP by scripts/generate_daily_puzzles.py. Everything about routes comes from borderCrossings (shared/data/border_crossings.json), never a route search: x is on a shortest route from start to end exactly when crossings(start, x) + crossings(x, end) == crossings(start, end), start and end included. A guess's detour is how many more countries the shortest route through it needs: crossings(start, guess) + crossings(guess, end) - crossings(start, end), capped at 3 (also 3 when there is no route through it). It picks the guess's colour and share mark: 0 on a shortest route, then 1, 2, and 3 or more extra. The budget is the payload's `shortest` plus `spareGuesses`. `route` is the shortest route through the most found countries (ties: the earliest country first, by ISO code, from the start); the next-country hint shows its first country not found yet, or none. A country's initials are the first letters of the words in its name (split on spaces and hyphens) that start with a capital. In `cases`, `guesses` are the countries entered, in order; `app` is what the game kept (`accepted`) and its outcome, or null while it is still being played; `hints_used` has a bit per hint (1 next country, 2 all borders, 4 initials), used before the guesses (the app may take one only before the game ends). The score is 0 for a Perfect, the shortest route with no hints, and otherwise the guesses beyond the shortest route plus one, so hints matter only to a Perfect: the shortest route with a hint scores 1, shown as +0, and a score s > 0 shows as +(s - 1).",
   "spareGuesses": 5,
-  "classes": [
-    { "name": "on the only shortest route", "start": "PT", "end": "PL", "guess": "ES", "class": 0 },
-    { "name": "on the route, next to the end", "start": "PT", "end": "PL", "guess": "DE", "class": 0 },
-    { "name": "a neighbour of the end", "start": "PT", "end": "PL", "guess": "RU", "class": 1 },
-    { "name": "one step off the route", "start": "PT", "end": "PL", "guess": "IT", "class": 1 },
-    { "name": "two steps off the route", "start": "PT", "end": "PL", "guess": "DZ", "class": 2 },
-    { "name": "two steps off, the other way round", "start": "PT", "end": "PL", "guess": "NO", "class": 2 },
-    { "name": "further away", "start": "PT", "end": "PL", "guess": "EG", "class": 3 },
-    { "name": "no route at all", "start": "PT", "end": "PL", "guess": "AU", "class": 3 },
-    { "name": "across a curated link", "start": "IE", "end": "BE", "guess": "GB", "class": 0 }
+  "detours": [
+    { "name": "on the only shortest route", "start": "PT", "end": "PL", "guess": "ES", "detour": 0 },
+    { "name": "on the route, next to the end", "start": "PT", "end": "PL", "guess": "DE", "detour": 0 },
+    { "name": "a route through it is one country longer", "start": "PT", "end": "PL", "guess": "CZ", "detour": 1 },
+    { "name": "one longer, beside the start", "start": "PT", "end": "PL", "guess": "AD", "detour": 1 },
+    { "name": "past the end: two longer, though it borders the end", "start": "PT", "end": "PL", "guess": "RU", "detour": 2 },
+    { "name": "a dead end off the route: two longer", "start": "PT", "end": "PL", "guess": "IT", "detour": 2 },
+    { "name": "four longer is capped at three", "start": "PT", "end": "PL", "guess": "NO", "detour": 3 },
+    { "name": "far away", "start": "PT", "end": "PL", "guess": "EG", "detour": 3 },
+    { "name": "no route at all", "start": "PT", "end": "PL", "guess": "AU", "detour": 3 },
+    { "name": "across a curated link", "start": "IE", "end": "BE", "guess": "GB", "detour": 0 }
   ],
   "routes": [
     { "name": "nothing found yet", "start": "FR", "end": "HU", "found": [], "route": ["CH", "AT"], "next": "CH" },
@@ -30,8 +31,8 @@
   "share": [
     { "name": "a perfect route", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": ["ES", "FR", "DE"], "hints_used": 0, "outcome": { "score": 0, "solved": true }, "summary": "Perfect\n🟩🟩🟩" },
     { "name": "the shortest route with a hint is +0, not Perfect", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": ["ES", "FR", "DE"], "hints_used": 4, "outcome": { "score": 1, "solved": true }, "summary": "+0\n🟩🟩🟩 💡" },
-    { "name": "detours and hints", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": ["ES", "IT", "FR", "DZ", "DE"], "hints_used": 5, "outcome": { "score": 3, "solved": true }, "summary": "+2\n🟩🟨🟩🟧🟩 💡💡" },
-    { "name": "out of guesses", "puzzle": { "start": "IE", "end": "BE", "shortest": 2 }, "guesses": ["ES", "IT", "EG", "AU", "PT", "MA", "DZ"], "hints_used": 0, "outcome": { "score": 6, "solved": false }, "summary": "Out of guesses\n🟨🟨🟥🟥🟧🟧🟥" }
+    { "name": "detours and hints", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": ["ES", "IT", "FR", "DZ", "DE"], "hints_used": 5, "outcome": { "score": 3, "solved": true }, "summary": "+2\n🟩🟧🟩🟥🟩 💡💡" },
+    { "name": "out of guesses", "puzzle": { "start": "IE", "end": "BE", "shortest": 2 }, "guesses": ["LU", "IT", "EG", "AU", "PT", "MA", "DZ"], "hints_used": 0, "outcome": { "score": 6, "solved": false }, "summary": "Out of guesses\n🟨🟧🟥🟥🟥🟥🟥" }
   ],
   "cases": [
     { "name": "a perfect route", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": ["ES", "FR", "DE"],

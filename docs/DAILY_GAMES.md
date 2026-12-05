@@ -108,9 +108,10 @@ once the guesses, with the start and end, hold a chain of neighbours; the score
 is 0 for a Perfect (the shortest route with no hints) and otherwise the guesses
 beyond the shortest route plus one, shown as "+0", "+1", …. So hints count only
 against a Perfect, and every solved score has a bar of its own:
-`bucket_floors` `{0,…,6}` is Perfect, +0 to +5, then ✗. Each guess is coloured by how far it
-is from any shortest route (`border_crossings.json`): on one, then 1, 2, or 3+
-borders off. The globe shows only the start, the end and the guesses' borders
+`bucket_floors` `{0,…,6}` is Perfect, +0 to +5, then ✗. Each guess is coloured by its detour
+(`border_crossings.json`): how many more countries the shortest route through
+it needs, so green on a shortest route, then yellow, orange and red for 1, 2,
+and 3 or more extra (or no route through it). The globe shows only the start, the end and the guesses' borders
 (`outlinedCountries`); a miss also outlines the route the player was nearest to.
 
 Three hints, each usable once: the next country on

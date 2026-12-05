@@ -33,8 +33,8 @@ struct ShortestRouteGame {
     }
 
     enum Entry: Equatable {
-        /// `distance` is the guess's steps from a shortest route (`distance(of:)`).
-        case guessed(distance: Int)
+        /// `detour` is `detour(of:)` the guess.
+        case guessed(detour: Int)
         case solved
         case outOfGuesses
         /// Refused without costing a guess.
@@ -50,8 +50,8 @@ struct ShortestRouteGame {
 
     /// Guesses allowed beyond the shortest route; the server's `spare`.
     static let spareGuesses = 5
-    /// The highest `distance(of:)`: three steps off a shortest route, or more.
-    static let farthest = 3
+    /// The highest `detour(of:)`: three extra countries, or more, or no route at all.
+    static let maxDetour = 3
     static let shareMarks = ["🟩", "🟨", "🟧", "🟥"]
     static let hintMark = "💡"
     /// The shortest route with no hints. With a hint the same game scores 1, "+0".
@@ -100,7 +100,7 @@ struct ShortestRouteGame {
             outcome = DailyOutcome(score: Self.score(extraGuesses: guesses.count - puzzle.shortest, hintsUsed: hintsUsed), solved: false)
             return .outOfGuesses
         }
-        return .guessed(distance: distance(of: code))
+        return .guessed(detour: detour(of: code))
     }
 
     /// Marks `hint` used. The next-country hint also picks its country, or does
@@ -119,17 +119,20 @@ struct ShortestRouteGame {
 
     /// Whether `code` is on some shortest route from start to end (both ends included).
     func isOnRoute(_ code: String) -> Bool {
-        guard let total = graph.borderCrossings(puzzle.start, puzzle.end),
-              let fromStart = graph.borderCrossings(puzzle.start, code),
-              let toEnd = graph.borderCrossings(code, puzzle.end) else { return false }
-        return fromStart + toEnd == total
+        extraCountries(via: code) == 0
     }
 
-    /// 0 on a shortest route, then the fewest borders to one, capped at `farthest`.
-    func distance(of code: String) -> Int {
-        let onRoute = graph.codes.filter(isOnRoute)
-        let nearest = onRoute.compactMap { graph.borderCrossings(code, $0) }.min()
-        return min(nearest ?? Self.farthest, Self.farthest)
+    /// How many more countries the shortest route through `code` needs than a
+    /// shortest route, capped at `maxDetour`: 0 on one, `maxDetour` when there is none.
+    func detour(of code: String) -> Int {
+        min(extraCountries(via: code) ?? Self.maxDetour, Self.maxDetour)
+    }
+
+    private func extraCountries(via code: String) -> Int? {
+        guard let total = graph.borderCrossings(puzzle.start, puzzle.end),
+              let fromStart = graph.borderCrossings(puzzle.start, code),
+              let toEnd = graph.borderCrossings(code, puzzle.end) else { return nil }
+        return fromStart + toEnd - total
     }
 
     /// The countries in between on the shortest route through the most guessed
@@ -205,11 +208,11 @@ struct ShortestRouteGame {
         return outcome.score == perfect ? DailyStrings.ShortestRoute.perfect : DailyStrings.ShortestRoute.over(extraGuesses(score: outcome.score))
     }
 
-    /// The score, then a mark per guess by its distance from a shortest route, and a
+    /// The score, then a mark per guess by its detour, and a
     /// bulb per hint.
     static func shareSummary(for outcome: DailyOutcome, puzzle: Puzzle, guesses: [String], hintsUsed: Int, graph: CountryGraph) -> String {
         let game = ShortestRouteGame(puzzle: puzzle, graph: graph)
-        let marks = guesses.map { shareMarks[game.distance(of: $0)] }.joined()
+        let marks = guesses.map { shareMarks[game.detour(of: $0)] }.joined()
         let hints = String(repeating: hintMark, count: hintCount(hintsUsed))
         let line = [marks, hints].filter { !$0.isEmpty }.joined(separator: " ")
         return line.isEmpty ? scoreText(for: outcome) : scoreText(for: outcome) + "\n" + line

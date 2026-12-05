@@ -39,8 +39,8 @@ class ShortestRouteGame(
     enum class Hint(val bit: Int) { NextCountry(1), AllOutlines(2), Initials(4) }
 
     sealed interface Entry {
-        /** [distance] is the guess's steps from a shortest route ([distance]). */
-        data class Guessed(val distance: Int) : Entry
+        /** [detour] is the guess's [ShortestRouteGame.detour]. */
+        data class Guessed(val detour: Int) : Entry
         data object Solved : Entry
         data object OutOfGuesses : Entry
 
@@ -85,7 +85,7 @@ class ShortestRouteGame(
             outcome = DailyOutcome(score(guesses.size - puzzle.shortest, hintsUsed), solved = false)
             return Entry.OutOfGuesses
         }
-        return Entry.Guessed(distance(code))
+        return Entry.Guessed(detour(code))
     }
 
     /**
@@ -100,17 +100,19 @@ class ShortestRouteGame(
     }
 
     /** Whether [code] is on some shortest route from start to end (both ends included). */
-    fun isOnRoute(code: String): Boolean {
-        val total = graph.borderCrossings(puzzle.start, puzzle.end) ?: return false
-        val fromStart = graph.borderCrossings(puzzle.start, code) ?: return false
-        val toEnd = graph.borderCrossings(code, puzzle.end) ?: return false
-        return fromStart + toEnd == total
-    }
+    fun isOnRoute(code: String): Boolean = extraCountries(code) == 0
 
-    /** 0 on a shortest route, then the fewest borders to one, capped at [FARTHEST]. */
-    fun distance(code: String): Int {
-        val nearest = graph.codes.filter(::isOnRoute).mapNotNull { graph.borderCrossings(code, it) }.minOrNull()
-        return minOf(nearest ?: FARTHEST, FARTHEST)
+    /**
+     * How many more countries the shortest route through [code] needs than a
+     * shortest route, capped at [MAX_DETOUR]: 0 on one, [MAX_DETOUR] when there is none.
+     */
+    fun detour(code: String): Int = minOf(extraCountries(code) ?: MAX_DETOUR, MAX_DETOUR)
+
+    private fun extraCountries(via: String): Int? {
+        val total = graph.borderCrossings(puzzle.start, puzzle.end) ?: return null
+        val fromStart = graph.borderCrossings(puzzle.start, via) ?: return null
+        val toEnd = graph.borderCrossings(via, puzzle.end) ?: return null
+        return fromStart + toEnd - total
     }
 
     /**
@@ -162,8 +164,8 @@ class ShortestRouteGame(
         /** Guesses allowed beyond the shortest route; the server's `spare`. */
         const val SPARE_GUESSES = 5
 
-        /** The highest [distance]: three steps off a shortest route, or more. */
-        const val FARTHEST = 3
+        /** The highest [detour]: three extra countries, or more, or no route at all. */
+        const val MAX_DETOUR = 3
         val SHARE_MARKS = listOf("🟩", "🟨", "🟧", "🟥")
         const val HINT_MARK = "💡"
 
@@ -182,10 +184,10 @@ class ShortestRouteGame(
         fun initials(name: String): String =
             name.split(' ', '-').mapNotNull { it.firstOrNull() }.filter { it.isUpperCase() }.joinToString("")
 
-        /** [score], then a mark per guess by its distance from a shortest route, and a bulb per hint. */
+        /** [score], then a mark per guess by its detour, and a bulb per hint. */
         fun shareSummary(score: String, puzzle: Puzzle, guesses: List<String>, hintsUsed: Int, graph: CountryGraph): String {
             val game = ShortestRouteGame(puzzle, graph)
-            val marks = guesses.joinToString("") { SHARE_MARKS[game.distance(it)] }
+            val marks = guesses.joinToString("") { SHARE_MARKS[game.detour(it)] }
             val hints = HINT_MARK.repeat(hintCount(hintsUsed))
             val line = listOf(marks, hints).filter { it.isNotEmpty() }.joinToString(" ")
             return if (line.isEmpty()) score else "$score\n$line"

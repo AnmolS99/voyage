@@ -28,7 +28,7 @@ class ShortestRouteGameTest {
     @Serializable
     private data class Fixture(
         val spareGuesses: Int,
-        val classes: List<Class>,
+        val detours: List<Detour>,
         val routes: List<Route>,
         val initials: List<Initials>,
         val share: List<Share>,
@@ -41,7 +41,7 @@ class ShortestRouteGameTest {
     }
 
     @Serializable
-    private data class Class(val name: String, val start: String, val end: String, val guess: String, @SerialName("class") val distance: Int)
+    private data class Detour(val name: String, val start: String, val end: String, val guess: String, val detour: Int)
 
     @Serializable
     private data class Route(val name: String, val start: String, val end: String, val found: List<String>, val route: List<String>, val next: String?)
@@ -83,8 +83,8 @@ class ShortestRouteGameTest {
     }
 
     @Test
-    fun classes() {
-        fixture.classes.forEach { assertEquals(it.name, it.distance, game(it.start, it.end).distance(it.guess)) }
+    fun detours() {
+        fixture.detours.forEach { assertEquals(it.name, it.detour, game(it.start, it.end).detour(it.guess)) }
     }
 
     @Test
@@ -133,7 +133,7 @@ class ShortestRouteGameTest {
         val rejected = ShortestRouteGame.Entry::Rejected
         assertEquals(rejected(ShortestRouteGame.Rejection.Unknown), game.guess("ZZ"))
         assertEquals(rejected(ShortestRouteGame.Rejection.StartOrEnd), game.guess("PL"))
-        assertEquals(ShortestRouteGame.Entry.Guessed(1), game.guess("IT"))
+        assertEquals(ShortestRouteGame.Entry.Guessed(2), game.guess("IT"))
         assertEquals(rejected(ShortestRouteGame.Rejection.AlreadyGuessed), game.guess("IT"))
         assertEquals(7, game.guessesLeft)
     }

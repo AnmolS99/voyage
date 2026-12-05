@@ -227,7 +227,7 @@ private class ShortestRoutePlay(
     private fun paint() {
         val hinted = game.hinted
         val colors = mapOf(game.puzzle.start to VoyagePalette.routeEnds, game.puzzle.end to VoyagePalette.routeEnds) +
-            game.guesses.associateWith { VoyagePalette.route[game.distance(it)] } +
+            game.guesses.associateWith { VoyagePalette.route[game.detour(it)] } +
             listOfNotNull(hinted).associateWith { VoyagePalette.routeEnds }
         colors.forEach { (code, color) -> scene.highlight(name(code), color) }
         if (hinted != null) scene.select(name(hinted)) else scene.deselect()
@@ -392,7 +392,7 @@ private fun GuessStrip(play: ShortestRoutePlay) {
                     Box(
                         modifier = Modifier
                             .size(10.dp)
-                            .background(VoyagePalette.route[play.game.distance(code)], CircleShape),
+                            .background(VoyagePalette.route[play.game.detour(code)], CircleShape),
                     )
                     Text(
                         play.name(code),

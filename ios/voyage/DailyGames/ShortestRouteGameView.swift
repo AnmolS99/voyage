@@ -210,7 +210,7 @@ struct ShortestRouteGameView: View {
         let puzzle = game.puzzle
         var colors = [name(of: puzzle.start): AppColors.routeEndsUI, name(of: puzzle.end): AppColors.routeEndsUI]
         for code in game.guesses {
-            colors[name(of: code)] = AppColors.routeUI[game.distance(of: code)]
+            colors[name(of: code)] = AppColors.routeUI[game.detour(of: code)]
         }
         if let hinted = game.hinted {
             colors[name(of: hinted)] = AppColors.routeEndsUI
@@ -286,7 +286,7 @@ struct ShortestRouteGameView: View {
                     ForEach(game.guesses, id: \.self) { code in
                         HStack(spacing: 6) {
                             Circle()
-                                .fill(AppColors.route[game.distance(of: code)])
+                                .fill(AppColors.route[game.detour(of: code)])
                                 .frame(width: 10, height: 10)
                             Text(name(of: code))
                                 .font(.voyageDisplay(15))
