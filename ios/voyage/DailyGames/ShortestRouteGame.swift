@@ -163,6 +163,11 @@ struct ShortestRouteGame {
         route.first { !guesses.contains($0) }
     }
 
+    /// The hint's country while it is still to be guessed, which the globe marks.
+    var hinted: String? {
+        revealed.flatMap { guesses.contains($0) ? nil : $0 }
+    }
+
     /// Whether the guesses, with the start and end, hold a chain of neighbours
     /// from one to the other.
     private func connects(_ codes: [String]) -> Bool {

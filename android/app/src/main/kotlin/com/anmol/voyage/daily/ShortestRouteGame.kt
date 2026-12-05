@@ -142,6 +142,9 @@ class ShortestRouteGame(
     /** What the next-country hint shows: the route's first country not guessed yet. */
     val nextCountry: String? get() = route.firstOrNull { it !in guesses }
 
+    /** The hint's country while it is still to be guessed, which the globe marks. */
+    val hinted: String? get() = revealed?.takeIf { it !in guesses }
+
     /** Whether [codes], with the start and end, hold a chain of neighbours from one to the other. */
     private fun connects(codes: List<String>): Boolean {
         val allowed = codes.toSet() + puzzle.start + puzzle.end

@@ -12,6 +12,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.BeforeClass
 import org.junit.Test
@@ -142,6 +143,7 @@ class ShortestRouteGameTest {
         val game = game("FR", "HU")
         assertTrue(game.use(ShortestRouteGame.Hint.NextCountry))
         assertEquals("CH", game.revealed)
+        assertEquals("CH", game.hinted)
         assertFalse(game.use(ShortestRouteGame.Hint.NextCountry))
         game.guess("IT")
         assertEquals("CH", game.revealed)
@@ -153,6 +155,10 @@ class ShortestRouteGameTest {
         assertEquals("CH", resumed.revealed)
         assertTrue(resumed.hasUsed(ShortestRouteGame.Hint.Initials))
         assertFalse(resumed.hasUsed(ShortestRouteGame.Hint.AllOutlines))
+
+        resumed.guess("CH")
+        assertEquals("CH", resumed.revealed)
+        assertNull(resumed.hinted)
     }
 
     @Test

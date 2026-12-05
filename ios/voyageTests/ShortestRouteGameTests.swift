@@ -112,6 +112,7 @@ final class ShortestRouteGameTests: XCTestCase {
         var game = game("FR", "HU")
         XCTAssertTrue(game.use(.nextCountry))
         XCTAssertEqual(game.revealed, "CH")
+        XCTAssertEqual(game.hinted, "CH")
         XCTAssertFalse(game.use(.nextCountry))
         _ = game.guess("IT")
         XCTAssertEqual(game.revealed, "CH")
@@ -119,10 +120,14 @@ final class ShortestRouteGameTests: XCTestCase {
         XCTAssertEqual(game.hintsUsed, 5)
         XCTAssertEqual(ShortestRouteGame.hintCount(game.hintsUsed), 2)
 
-        let resumed = ShortestRouteGame(puzzle: game.puzzle, guesses: game.guesses, hintsUsed: game.hintsUsed, revealed: game.revealed, graph: graph)
+        var resumed = ShortestRouteGame(puzzle: game.puzzle, guesses: game.guesses, hintsUsed: game.hintsUsed, revealed: game.revealed, graph: graph)
         XCTAssertEqual(resumed.revealed, "CH")
         XCTAssertTrue(resumed.hasUsed(.initials))
         XCTAssertFalse(resumed.hasUsed(.allOutlines))
+
+        _ = resumed.guess("CH")
+        XCTAssertEqual(resumed.revealed, "CH")
+        XCTAssertNil(resumed.hinted)
     }
 
     func testPuzzleFromThePayload() {

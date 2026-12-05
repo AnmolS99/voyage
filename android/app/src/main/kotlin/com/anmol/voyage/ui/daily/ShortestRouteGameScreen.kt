@@ -220,18 +220,18 @@ private class ShortestRoutePlay(
         session.finish(game.guesses, game.hintsUsed, game.revealed, cache.countryGraph.version, outcome)
 
     /**
-     * Fills the ends and the guesses, and outlines only them and the hint's
-     * country, unless the all-borders hint is on.
+     * Fills the ends and the guesses, and outlines only them unless the
+     * all-borders hint is on. The hint's country, until it is guessed, is
+     * selected in the ends' colour, so its border stands out either way.
      */
     private fun paint() {
+        val hinted = game.hinted
         val colors = mapOf(game.puzzle.start to VoyagePalette.routeEnds, game.puzzle.end to VoyagePalette.routeEnds) +
-            game.guesses.associateWith { VoyagePalette.route[game.distance(it)] }
+            game.guesses.associateWith { VoyagePalette.route[game.distance(it)] } +
+            listOfNotNull(hinted).associateWith { VoyagePalette.routeEnds }
         colors.forEach { (code, color) -> scene.highlight(name(code), color) }
-        scene.outlinedCountries = if (game.hasUsed(Hint.AllOutlines)) {
-            null
-        } else {
-            (colors.keys + listOfNotNull(game.revealed)).map(::name).toSet()
-        }
+        if (hinted != null) scene.select(name(hinted)) else scene.deselect()
+        scene.outlinedCountries = if (game.hasUsed(Hint.AllOutlines)) null else colors.keys.map(::name).toSet()
     }
 
     /** Follows the guesses at the current zoom. */

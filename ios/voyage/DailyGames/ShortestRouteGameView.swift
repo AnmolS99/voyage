@@ -203,25 +203,23 @@ struct ShortestRouteGameView: View {
 
     // MARK: - Globe
 
-    /// Fills the ends and the guesses, and outlines only them and the hint's
-    /// country, unless the all-borders hint is on.
+    /// Fills the ends and the guesses, and outlines only them unless the
+    /// all-borders hint is on. The hint's country, until it is guessed, is
+    /// selected in the ends' colour, so its border stands out either way.
     private func paintGlobe() {
         let puzzle = game.puzzle
         var colors = [name(of: puzzle.start): AppColors.routeEndsUI, name(of: puzzle.end): AppColors.routeEndsUI]
         for code in game.guesses {
             colors[name(of: code)] = AppColors.routeUI[game.distance(of: code)]
         }
-        gameGlobe.countryHighlightColors = colors
-
-        if game.hasUsed(.allOutlines) {
-            gameGlobe.outlinedCountries = nil
+        if let hinted = game.hinted {
+            colors[name(of: hinted)] = AppColors.routeEndsUI
+            gameGlobe.selectCountry(name(of: hinted))
         } else {
-            var outlined = Set(colors.keys)
-            if let revealed = game.revealed {
-                outlined.insert(name(of: revealed))
-            }
-            gameGlobe.outlinedCountries = outlined
+            gameGlobe.deselectCountry(resumeAutoRotation: false)
         }
+        gameGlobe.countryHighlightColors = colors
+        gameGlobe.outlinedCountries = game.hasUsed(.allOutlines) ? nil : Set(colors.keys)
     }
 
     private func frameStartAndEnd(aspect: CGFloat) {
