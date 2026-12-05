@@ -23,8 +23,22 @@
   "locked": "Set up an account to play the daily games.",
   "toast": "Today's puzzles are ready",
   "percentile": "You did better than {percent}% of players today.",
-  "players": "{players} played · {percent}% solved",
+  "players": "🌍 {players} played · {percent}% solved",
   "share": "Share",
   "done": "Done",
-  "shareText": "{game} · {day}\n{summary}\nvoyage"
+  "shareText": "{game} · {day}\n{summary}\nvoyage",
+  "hotOrCold": {
+    "prompt": "Find today's country",
+    "start": "Tap a country, then tap it again to guess.",
+    "confirm": "Tap again to confirm your guess",
+    "giveUp": "Give up",
+    "giveUpTitle": "Give up on today's country?",
+    "giveUpMessage": "It counts as not solved, and you'll see the answer.",
+    "keepPlaying": "Keep playing",
+    "km": "{km} km",
+    "neighbour": "Neighbour",
+    "found": { "one": "Found it in {n} guess", "other": "Found it in {n} guesses" },
+    "gaveUp": { "one": "Gave up after {n} guess", "other": "Gave up after {n} guesses" },
+    "itWas": "It was {country}"
+  }
 }

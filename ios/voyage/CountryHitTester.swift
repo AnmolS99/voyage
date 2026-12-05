@@ -74,12 +74,12 @@ final class CountryHitTester {
     /// Finds the country at a lat/lon, checking point countries first, then exact polygon
     /// containment, then an expanding-radius search so small countries stay tappable.
     func findCountry(lat: Double, lon: Double) -> String? {
-        let pointHitRadius = Self.pointHitRadius
-        for point in pointCountries {
-            let distance = ((lat - point.lat) * (lat - point.lat) + (lon - point.lon) * (lon - point.lon)).squareRoot()
-            if distance < pointHitRadius {
-                return point.name
-            }
+        // The nearest dot, since some overlap (Saint Lucia and Saint Vincent are 0.7° apart).
+        let distances = pointCountries.map { point in
+            (point.name, ((lat - point.lat) * (lat - point.lat) + (lon - point.lon) * (lon - point.lon)).squareRoot())
+        }
+        if let nearest = distances.filter({ $0.1 < Self.pointHitRadius }).min(by: { $0.1 < $1.1 }) {
+            return nearest.0
         }
 
         if let name = findCountryExact(lat: lat, lon: lon) {

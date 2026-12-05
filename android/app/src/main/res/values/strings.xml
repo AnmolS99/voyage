@@ -244,8 +244,25 @@
     <string name="daily_locked">Set up an account to play the daily games.</string>
     <string name="daily_toast">Today\'s puzzles are ready</string>
     <string name="daily_percentile">You did better than %1$d%% of players today.</string>
-    <string name="daily_players">%1$s played · %2$d%% solved</string>
+    <string name="daily_players">🌍 %1$s played · %2$d%% solved</string>
     <string name="daily_share">Share</string>
     <string name="daily_done">Done</string>
     <string name="daily_share_text">%1$s · %2$s\n%3$s\nvoyage</string>
+    <string name="daily_hot_or_cold_prompt">Find today\'s country</string>
+    <string name="daily_hot_or_cold_start">Tap a country, then tap it again to guess.</string>
+    <string name="daily_hot_or_cold_give_up">Give up</string>
+    <string name="daily_hot_or_cold_give_up_title">Give up on today\'s country?</string>
+    <string name="daily_hot_or_cold_give_up_message">It counts as not solved, and you\'ll see the answer.</string>
+    <string name="daily_hot_or_cold_keep_playing">Keep playing</string>
+    <string name="daily_hot_or_cold_km">%1$s km</string>
+    <string name="daily_hot_or_cold_neighbour">Neighbour</string>
+    <string name="daily_hot_or_cold_it_was">It was %1$s</string>
+    <plurals name="daily_hot_or_cold_found">
+        <item quantity="one">Found it in %d guess</item>
+        <item quantity="other">Found it in %d guesses</item>
+    </plurals>
+    <plurals name="daily_hot_or_cold_gave_up">
+        <item quantity="one">Gave up after %d guess</item>
+        <item quantity="other">Gave up after %d guesses</item>
+    </plurals>
 </resources>

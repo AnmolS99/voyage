@@ -130,7 +130,10 @@ class FakeDailyGame(override val game: DailyGame) : PlayableDailyGame {
     override fun scoreText(outcome: DailyOutcome) = if (outcome.solved) "Solved in ${outcome.score}" else "Not solved"
 
     @Composable
-    override fun shareSummary(outcome: DailyOutcome, puzzle: DailyPuzzle) = scoreText(outcome)
+    override fun shareSummary(outcome: DailyOutcome, puzzle: DailyPuzzle, guesses: List<String>) =
+        (listOf(scoreText(outcome)) + guesses).joinToString(" ")
+
+    override fun answer(puzzle: DailyPuzzle): String? = null
 
     @Composable
     override fun Play(puzzle: DailyPuzzle, session: DailyGameSession) = Unit

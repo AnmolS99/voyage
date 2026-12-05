@@ -163,6 +163,24 @@ object VoyagePalette {
     val challengeWrong = Color(0xFFD94033)
 
     /**
+     * Hot or Cold: a guess's fill by heat step (`HotOrColdGame.step`), neighbours
+     * deep red, warming down through orange and yellow to blue for the far side of
+     * the world.
+     */
+    val heat = listOf(
+        Color(0xFFA11D1D),
+        Color(0xFFD63A2A),
+        Color(0xFFEE6A2C),
+        Color(0xFFF59A3A),
+        Color(0xFFE9D27A),
+        Color(0xFF9CC3DE),
+        Color(0xFF5E86B8),
+    )
+
+    /** Hot or Cold's answer, once found or given up. */
+    val hotOrColdAnswer = challengeCorrect
+
+    /**
      * Confetti for a new best. iOS draws it in SwiftUI's system colors (`.red`,
      * `.orange`, … `.cyan`), which are these in light mode.
      */

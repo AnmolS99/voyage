@@ -170,6 +170,24 @@ enum AppColors {
     static let challengeWrong = Color(red: 0.85, green: 0.25, blue: 0.2)
     static let challengeWrongUI = UIColor(red: 0.85, green: 0.25, blue: 0.2, alpha: 1.0)
 
+    // MARK: - Hot or Cold
+
+    /// A guess's fill by heat step (`HotOrColdGame.step`): neighbours deep red,
+    /// warming down through orange and yellow to blue for the far side of the world.
+    static let heatUI = [
+        UIColor(red: 0.6314, green: 0.1137, blue: 0.1137, alpha: 1.0),
+        UIColor(red: 0.8392, green: 0.2275, blue: 0.1647, alpha: 1.0),
+        UIColor(red: 0.9333, green: 0.4157, blue: 0.1725, alpha: 1.0),
+        UIColor(red: 0.9608, green: 0.6039, blue: 0.2275, alpha: 1.0),
+        UIColor(red: 0.9137, green: 0.8235, blue: 0.4784, alpha: 1.0),
+        UIColor(red: 0.6118, green: 0.7647, blue: 0.8706, alpha: 1.0),
+        UIColor(red: 0.3686, green: 0.5255, blue: 0.7216, alpha: 1.0),
+    ]
+    static let heat = heatUI.map(Color.init)
+    /// The answer, once found or given up.
+    static let hotOrColdAnswerUI = challengeCorrectUI
+    static let hotOrColdAnswer = challengeCorrect
+
     // MARK: - Medal Colors (3D achievement medals)
 
     /// Bronze face gradient (bronze medal)

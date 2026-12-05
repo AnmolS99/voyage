@@ -121,11 +121,15 @@ struct FakeDailyGame: PlayableDailyGame {
         outcome.solved ? "Solved in \(outcome.score)" : "Not solved"
     }
 
-    func shareSummary(for outcome: DailyOutcome, puzzle: DailyPuzzle) -> String {
-        scoreText(for: outcome)
+    func shareSummary(for outcome: DailyOutcome, puzzle: DailyPuzzle, guesses: [String]) -> String {
+        ([scoreText(for: outcome)] + guesses).joined(separator: " ")
     }
 
-    func playView(puzzle: DailyPuzzle, session: DailyGameSession) -> AnyView {
+    func answer(in puzzle: DailyPuzzle) -> String? {
+        nil
+    }
+
+    func playView(puzzle: DailyPuzzle, session: DailyGameSession, globe: GlobeState) -> AnyView {
         AnyView(EmptyView())
     }
 }

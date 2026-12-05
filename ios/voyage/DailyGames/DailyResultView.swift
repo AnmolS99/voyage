@@ -5,7 +5,6 @@ import SwiftUI
 struct DailyResultView: View {
     let session: DailyGameSession
     let shareText: String?
-    let streak: DailyStreak
     let isDarkMode: Bool
     let onDone: () -> Void
 
@@ -53,10 +52,13 @@ struct DailyResultView: View {
                 Text(session.game.scoreText(for: outcome))
                     .font(.voyageText(22, weight: .bold))
                     .foregroundStyle(AppColors.buttonColor)
+                if let answer = session.game.answer(in: session.puzzle) {
+                    Text(answer)
+                        .font(.voyageDisplay(24))
+                        .foregroundStyle(AppColors.textPrimary(isDarkMode: isDarkMode))
+                        .multilineTextAlignment(.center)
+                }
             }
-            Text(DailyStrings.streak(streak))
-                .font(.voyageText(14, weight: .medium))
-                .foregroundStyle(AppColors.textSecondary(isDarkMode: isDarkMode))
         }
     }
 }

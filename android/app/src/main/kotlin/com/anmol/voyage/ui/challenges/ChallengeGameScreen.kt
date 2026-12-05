@@ -332,23 +332,28 @@ private fun SweepBanner(session: ChallengeSession) {
     ) { banner ->
         when (banner) {
             is SweepFeedback -> FeedbackBanner(banner, onDismiss = session::dismissFeedback)
-            // Neutral on purpose: naming the marked country would give the answer away.
-            ConfirmHint -> HudPill {
-                Row(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Icon(Icons.Rounded.TouchApp, null, tint = VoyagePalette.buttonColor, modifier = Modifier.size(16.dp))
-                    Text(stringResource(R.string.challenge_tap_to_confirm), style = MaterialTheme.typography.labelLarge)
-                }
-            }
+            ConfirmHint -> ConfirmHintPill()
             else -> Unit
         }
     }
 }
 
 private data object ConfirmHint
+
+/** How to confirm a marked country. Neutral on purpose: naming it would give the answer away. */
+@Composable
+internal fun ConfirmHintPill() {
+    HudPill {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Icon(Icons.Rounded.TouchApp, null, tint = VoyagePalette.buttonColor, modifier = Modifier.size(16.dp))
+            Text(stringResource(R.string.challenge_tap_to_confirm), style = MaterialTheme.typography.labelLarge)
+        }
+    }
+}
 
 /**
  * The pill after a guess. A small, dimmed × at its end hints that a tap
@@ -357,8 +362,6 @@ private data object ConfirmHint
  */
 @Composable
 private fun FeedbackBanner(feedback: SweepFeedback, onDismiss: () -> Unit) {
-    val dismissDistance = with(LocalDensity.current) { BANNER_DISMISS_DISTANCE.toPx() }
-    var dragOffset by remember { mutableFloatStateOf(0f) }
     val text = when (feedback) {
         is SweepFeedback.Correct -> stringResource(R.string.challenge_feedback_correct, feedback.answer)
         is SweepFeedback.CountryIsHere ->
@@ -375,6 +378,13 @@ private fun FeedbackBanner(feedback: SweepFeedback, onDismiss: () -> Unit) {
         is SweepFeedback.FlagOf -> stringResource(R.string.challenge_feedback_flag, feedback.country, feedback.flag)
     }
     val color = if (feedback is SweepFeedback.Correct) VoyagePalette.challengeCorrect else VoyagePalette.challengeWrong
+    FeedbackBanner(text, color, onDismiss)
+}
+
+@Composable
+internal fun FeedbackBanner(text: String, color: Color, onDismiss: () -> Unit) {
+    val dismissDistance = with(LocalDensity.current) { BANNER_DISMISS_DISTANCE.toPx() }
+    var dragOffset by remember { mutableFloatStateOf(0f) }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -529,7 +539,7 @@ private fun RestartButton(onClick: () -> Unit) {
 
 /** A capsule of the card color, iOS's `GlassPill` without the glass. */
 @Composable
-private fun HudPill(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+internal fun HudPill(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Surface(
         modifier = modifier,
         shape = CircleShape,
@@ -658,7 +668,14 @@ private fun SweepResultOverlay(session: ChallengeSession, onPlayAgain: () -> Uni
 }
 
 @Composable
-private fun ConfirmDialog(title: Int, message: Int, confirm: Int, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+internal fun ConfirmDialog(
+    title: Int,
+    message: Int,
+    confirm: Int,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+    dismiss: Int = R.string.challenge_keep_playing,
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(title)) },
@@ -672,7 +689,7 @@ private fun ConfirmDialog(title: Int, message: Int, confirm: Int, onConfirm: () 
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.challenge_keep_playing)) }
+            TextButton(onClick = onDismiss) { Text(stringResource(dismiss)) }
         },
     )
 }

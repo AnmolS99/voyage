@@ -2,6 +2,7 @@ package com.anmol.voyage.data
 
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
 
@@ -65,11 +66,12 @@ class CountryHitTester(countries: List<GeoJsonCountry>) {
      * shrinking (see `GlobeCamera.dotRadiusInWorld`).
      */
     fun findCountry(lat: Double, lon: Double, pointHitRadius: Double = POINT_HIT_RADIUS): String? {
-        for ((name, coord) in pointCountries) {
-            val dLat = lat - coord.lat
-            val dLon = lon - coord.lon
-            if (sqrt(dLat * dLat + dLon * dLon) < pointHitRadius) return name
-        }
+        // The nearest dot, since some overlap (Saint Lucia and Saint Vincent are 0.7° apart).
+        pointCountries
+            .map { (name, coord) -> name to sqrt((lat - coord.lat).pow(2) + (lon - coord.lon).pow(2)) }
+            .filter { it.second < pointHitRadius }
+            .minByOrNull { it.second }
+            ?.let { return it.first }
 
         findCountryExact(lat, lon)?.let { return it }
 

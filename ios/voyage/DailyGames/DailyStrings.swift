@@ -36,10 +36,37 @@ enum DailyStrings {
     }
 
     static func players(_ players: String, solvedPercent: Int) -> String {
-        "\(players) played · \(solvedPercent)% solved"
+        "🌍 \(players) played · \(solvedPercent)% solved"
     }
 
     static func shareText(game: DailyGame, day: String, summary: String) -> String {
         "\(name(of: game)) · \(day)\n\(summary)\nvoyage"
+    }
+
+    enum HotOrCold {
+        static let prompt = "Find today's country"
+        static let start = "Tap a country, then tap it again to guess."
+        static let confirm = "Tap again to confirm your guess"
+        static let giveUp = "Give up"
+        static let giveUpTitle = "Give up on today's country?"
+        static let giveUpMessage = "It counts as not solved, and you'll see the answer."
+        static let keepPlaying = "Keep playing"
+        static let neighbour = "Neighbour"
+
+        static func km(_ km: Int) -> String {
+            "\(km.formatted()) km"
+        }
+
+        static func found(_ guesses: Int) -> String {
+            guesses == 1 ? "Found it in 1 guess" : "Found it in \(guesses) guesses"
+        }
+
+        static func gaveUp(_ guesses: Int) -> String {
+            guesses == 1 ? "Gave up after 1 guess" : "Gave up after \(guesses) guesses"
+        }
+
+        static func itWas(_ country: String) -> String {
+            "It was \(country)"
+        }
     }
 }

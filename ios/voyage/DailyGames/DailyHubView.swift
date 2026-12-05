@@ -77,7 +77,7 @@ struct DailyHubView: View {
             if has { Task { await hub.refresh() } }
         }
         .fullScreenCover(item: $hub.presented) { session in
-            DailyGameScreen(session: session, hub: hub, isDarkMode: isDarkMode)
+            DailyGameScreen(session: session, hub: hub, globeState: globeState)
         }
     }
 
@@ -202,13 +202,13 @@ struct DailyGameCard: View {
 private struct DailyGameScreen: View {
     let session: DailyGameSession
     let hub: DailyHub
-    let isDarkMode: Bool
+    let globeState: GlobeState
 
     var body: some View {
         if session.outcome == nil {
-            session.game.playView(puzzle: session.puzzle, session: session)
+            session.game.playView(puzzle: session.puzzle, session: session, globe: globeState)
         } else {
-            DailyResultView(session: session, shareText: hub.shareText(for: session), streak: hub.streak(of: session.id), isDarkMode: isDarkMode) {
+            DailyResultView(session: session, shareText: hub.shareText(for: session), isDarkMode: globeState.isDarkMode) {
                 hub.presented = nil
             }
         }

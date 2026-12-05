@@ -71,19 +71,32 @@ Both apps have the same pieces, with the same names (`ios/voyage/DailyGames/`,
   `daily_puzzles` arrives, the tab keeps the old daily (iOS) or its placeholder
   (Android). Without an account the games are locked behind the setup screen.
 - **`PlayableDailyGame`** is what each game adds (to `DailyGames.playable`): its
-  score text, a spoiler-free share summary, and its screen, which saves moves and
-  finishes through a `DailyGameSession`.
-- **`DailyGamesStore`** keeps each finished result, the game in progress and the
-  cutover. On iOS results sync through iCloud (`GlobeState.resolveSynced`); on
+  score text, a spoiler-free share summary, the answer for the result screen, and
+  its screen, which saves moves and finishes through a `DailyGameSession`. A game on the globe gets its own
+  in-memory `GlobeState` on iOS, and borrows Home's globe through the session's
+  `scene` on Android.
+- **`DailyGamesStore`** keeps each finished result, the day's moves (until
+  midnight, so a finished game can still be shared) and the cutover. On iOS results sync through iCloud (`GlobeState.resolveSynced`); on
   both, the player's `daily_results` are merged in once a launch, so a new device
   has its streaks. Deleting the online data clears it.
 - **Streaks** are per game and count only days the puzzle was solved, so a
   failed puzzle ends the streak (`shared/fixtures/daily/streaks.json`).
-- **The result screen** shows the player's result, then, with an account and a
+- **The result screen** shows the player's result and the day's answer, then, with an account and a
   connection, the day's histogram (their bar highlighted), the share of other
   players they beat, and players with the solve rate. The maths is pinned by
   `shared/fixtures/daily/percentile.json`: a failure, or a day nobody else has
   played, gets no percentile line.
+
+## Hot or Cold
+
+Find the day's country by tapping countries on the globe: tap to mark, tap
+again to guess. Each guess is filled by its heat, from its border distance to
+the answer (`border_distances.json`): neighbours (0 km), then under 500, 1000,
+2000, 4000 and 8000 km, then the rest. The score is the number of guesses;
+Give up, once there is a guess, ends it unsolved. Any country can be the
+answer, microstate dots included, except Antarctica. The server only counts
+guesses. Rules, heat steps and the share line are pinned by
+`shared/fixtures/daily/hot_or_cold.json`.
 
 ## Histogram buckets
 
@@ -114,6 +127,8 @@ A game's PR adds, on both platforms and the server together:
 ```bash
 python3 scripts/generate_daily_puzzles.py --through 2027-06-30   # --check is what CI runs
 ```
+
+With no options it only rewrites the pgTAP tests generated from the vectors.
 
 Each run appends the days after every game's last puzzle as a new
 `*_add_daily_puzzles.sql` migration, which deploys like any other. Puzzles are

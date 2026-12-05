@@ -117,7 +117,7 @@ final class DailyHub {
         return DailyStrings.shareText(
             game: session.game.game,
             day: session.day,
-            summary: session.game.shareSummary(for: outcome, puzzle: session.puzzle)
+            summary: session.game.shareSummary(for: outcome, puzzle: session.puzzle, guesses: session.progress.guesses)
         )
     }
 
