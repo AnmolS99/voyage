@@ -9,9 +9,9 @@ struct HotOrColdDailyGame: PlayableDailyGame {
         HotOrColdGame.scoreText(for: outcome)
     }
 
-    func shareSummary(for outcome: DailyOutcome, puzzle: DailyPuzzle, guesses: [String]) -> String {
+    func shareSummary(for outcome: DailyOutcome, puzzle: DailyPuzzle, progress: DailyGamesStore.Progress) -> String {
         guard let answer = HotOrColdGame.answer(in: puzzle) else { return scoreText(for: outcome) }
-        return HotOrColdGame.shareSummary(for: outcome, answer: answer, guesses: guesses, distanceKm: CountryDataCache.shared.borderDistanceKm)
+        return HotOrColdGame.shareSummary(for: outcome, answer: answer, guesses: progress.guesses, distanceKm: CountryDataCache.shared.borderDistanceKm)
     }
 
     func answer(in puzzle: DailyPuzzle) -> String? {
@@ -235,8 +235,8 @@ struct HotOrColdGameView: View {
     }
 }
 
-/// `GlassPill`'s look for a rounded card.
-private struct GlassCard: ViewModifier {
+/// `GlassPill`'s look for a rounded card, for the daily games' HUDs.
+struct GlassCard: ViewModifier {
     let isDarkMode: Bool
 
     func body(content: Content) -> some View {

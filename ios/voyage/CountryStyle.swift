@@ -21,13 +21,18 @@ struct CountryStyle: Equatable {
         case visitedAndWishlist
         /// A color a challenge game gives a country (`GlobeState.countryHighlightColors`).
         case custom(UIColor)
+        /// A border not drawn at all: a game showing only some outlines
+        /// (`GlobeState.outlinedCountries`).
+        case none
     }
 
     let fill: Paint
     let border: Paint
     let isSelected: Bool
 
-    init(isVisited: Bool, isWishlist: Bool, isSelected: Bool, override: UIColor? = nil) {
+    /// `isOutlined` false hides the border, for a game that draws only some
+    /// countries' outlines; a selected country keeps its border.
+    init(isVisited: Bool, isWishlist: Bool, isSelected: Bool, override: UIColor? = nil, isOutlined: Bool = true) {
         let status: Paint
         if let override {
             status = .custom(override)
@@ -42,7 +47,7 @@ struct CountryStyle: Equatable {
         }
 
         self.fill = isSelected ? .plain : status
-        self.border = isSelected ? status : .plain
+        self.border = isSelected ? status : isOutlined ? .plain : .none
         self.isSelected = isSelected
     }
 }

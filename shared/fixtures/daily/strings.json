@@ -27,6 +27,21 @@
   "share": "Share",
   "done": "Done",
   "shareText": "{game} · {day}\n{summary}\nvoyage",
+  "shortestRoute": {
+    "prompt": "{start} to {end}",
+    "placeholder": "Name a country on the way",
+    "guessesLeft": { "one": "{n} guess left", "other": "{n} guesses left" },
+    "perfect": "Perfect",
+    "over": "+{n}",
+    "outOfGuesses": "Out of guesses",
+    "alreadyGuessed": "You've already guessed {country}",
+    "startOrEnd": "{country} is already on the map",
+    "unknown": "No country called {name}",
+    "nextCountry": "Next country",
+    "allOutlines": "All borders",
+    "initials": "Initials",
+    "hintsUsed": { "one": "{n} hint used", "other": "{n} hints used" }
+  },
   "hotOrCold": {
     "prompt": "Find today's country",
     "start": "Tap a country, then tap it again to guess.",

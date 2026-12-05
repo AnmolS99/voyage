@@ -93,6 +93,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.anmol.voyage.R
+import com.anmol.voyage.data.CountrySearchIndex
 import com.anmol.voyage.challenges.ChallengeGameMode
 import com.anmol.voyage.challenges.ClickCountryGame
 import com.anmol.voyage.challenges.NameCapitalGame
@@ -435,18 +436,42 @@ private val BANNER_DISMISS_DISTANCE = 16.dp
 @Composable
 private fun GuessEntry(session: ChallengeSession, onRestart: () -> Unit, modifier: Modifier = Modifier) {
     val index = session.suggestions ?: return
+    GuessField(
+        index = index,
+        onSubmit = session::submit,
+        finished = session.game.phase == RegionSweepGame.Phase.Finished,
+        modifier = modifier,
+    ) {
+        RestartButton(onClick = onRestart)
+    }
+}
+
+/**
+ * A guess field over [index]'s suggestions, which open upward above it, with
+ * [trailing] at its side. With [autofocus] it takes the keyboard at once; it
+ * gives it back once [finished], so a result is not hidden behind it.
+ */
+@Composable
+internal fun GuessField(
+    index: CountrySearchIndex<String>,
+    onSubmit: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    placeholder: String = stringResource(R.string.challenge_guess_placeholder),
+    autofocus: Boolean = true,
+    finished: Boolean = false,
+    trailing: @Composable () -> Unit = {},
+) {
     var query by rememberSaveable { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
 
     fun submit(guess: String) {
-        session.submit(guess)
+        onSubmit(guess)
         query = ""
     }
 
-    LaunchedEffect(Unit) { focusRequester.requestFocus() }
-    val finished = session.game.phase == RegionSweepGame.Phase.Finished
+    LaunchedEffect(Unit) { if (autofocus) focusRequester.requestFocus() }
     LaunchedEffect(finished) {
         if (finished) {
             focusManager.clearFocus()
@@ -497,7 +522,7 @@ private fun GuessEntry(session: ChallengeSession, onRestart: () -> Unit, modifie
                 modifier = Modifier
                     .weight(1f)
                     .focusRequester(focusRequester),
-                placeholder = { Text(stringResource(R.string.challenge_guess_placeholder)) },
+                placeholder = { Text(placeholder) },
                 leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                 trailingIcon = {
                     if (query.isNotEmpty()) {
@@ -525,7 +550,7 @@ private fun GuessEntry(session: ChallengeSession, onRestart: () -> Unit, modifie
                 // up for the next country.
                 keyboardActions = KeyboardActions(onDone = { submit(matches.firstOrNull()?.item ?: query) }),
             )
-            RestartButton(onClick = onRestart)
+            trailing()
         }
     }
 }

@@ -1,0 +1,212 @@
+import Foundation
+
+/// Shortest Route's rules (#206): get from the start to the end through
+/// neighbouring countries in as few guesses as possible. Everything about routes
+/// comes from `CountryGraph.borderCrossings`, never a route search. Pinned by
+/// `shared/fixtures/daily/shortest_route.json`; Android's `ShortestRouteGame` matches.
+struct ShortestRouteGame {
+    struct Puzzle: Equatable {
+        let start: String
+        let end: String
+        /// Countries in between on a shortest route, as the server scores it.
+        let shortest: Int
+
+        init(start: String, end: String, shortest: Int) {
+            self.start = start
+            self.end = end
+            self.shortest = shortest
+        }
+
+        init?(_ puzzle: DailyPuzzle) {
+            guard let start = puzzle.payload["start"]?.stringValue,
+                  let end = puzzle.payload["end"]?.stringValue,
+                  let shortest = puzzle.payload["shortest"]?.intValue else { return nil }
+            self.init(start: start, end: end, shortest: shortest)
+        }
+    }
+
+    /// Each one usable once. The raw values are the bits of `hintsUsed`, as the server takes it.
+    enum Hint: Int, CaseIterable {
+        case nextCountry = 1
+        case allOutlines = 2
+        case initials = 4
+    }
+
+    enum Entry: Equatable {
+        /// `distance` is the guess's steps from a shortest route (`distance(of:)`).
+        case guessed(distance: Int)
+        case solved
+        case outOfGuesses
+        /// Refused without costing a guess.
+        case rejected(Rejection)
+    }
+
+    enum Rejection: Equatable {
+        case unknown
+        case alreadyGuessed
+        case startOrEnd
+        case gameOver
+    }
+
+    /// Guesses allowed beyond the shortest route; the server's `spare`.
+    static let spareGuesses = 5
+    /// The highest `distance(of:)`: three steps off a shortest route, or more.
+    static let farthest = 3
+    static let shareMarks = ["🟩", "🟨", "🟧", "🟥"]
+    static let hintMark = "💡"
+    /// The shortest route with no hints. With a hint the same game scores 1, "+0".
+    static let perfect = 0
+
+    let puzzle: Puzzle
+    private(set) var guesses: [String] = []
+    private(set) var hintsUsed = 0
+    /// The country the next-country hint showed, kept so a resumed game shows the same one.
+    private(set) var revealed: String?
+    private(set) var outcome: DailyOutcome?
+    private let graph: CountryGraph
+
+    /// `guesses`, `hintsUsed` and `revealed` resume a game in progress.
+    init(puzzle: Puzzle, guesses: [String] = [], hintsUsed: Int = 0, revealed: String? = nil, graph: CountryGraph) {
+        self.puzzle = puzzle
+        self.graph = graph
+        self.hintsUsed = hintsUsed
+        self.revealed = revealed
+        guesses.forEach { _ = guess($0) }
+    }
+
+    var budget: Int { puzzle.shortest + Self.spareGuesses }
+    var guessesLeft: Int { budget - guesses.count }
+
+    func hasUsed(_ hint: Hint) -> Bool {
+        hintsUsed & hint.rawValue != 0
+    }
+
+    static func hintCount(_ hintsUsed: Int) -> Int {
+        Hint.allCases.filter { hintsUsed & $0.rawValue != 0 }.count
+    }
+
+    mutating func guess(_ code: String) -> Entry {
+        guard outcome == nil else { return .rejected(.gameOver) }
+        guard graph.borderCrossings(code, code) == 0 else { return .rejected(.unknown) }
+        guard code != puzzle.start, code != puzzle.end else { return .rejected(.startOrEnd) }
+        guard !guesses.contains(code) else { return .rejected(.alreadyGuessed) }
+
+        guesses.append(code)
+        if connects(guesses) {
+            outcome = DailyOutcome(score: Self.score(extraGuesses: max(guesses.count - puzzle.shortest, 0), hintsUsed: hintsUsed), solved: true)
+            return .solved
+        }
+        if guesses.count >= budget {
+            outcome = DailyOutcome(score: Self.score(extraGuesses: guesses.count - puzzle.shortest, hintsUsed: hintsUsed), solved: false)
+            return .outOfGuesses
+        }
+        return .guessed(distance: distance(of: code))
+    }
+
+    /// Marks `hint` used. The next-country hint also picks its country, or does
+    /// nothing when every country of the route is found.
+    mutating func use(_ hint: Hint) -> Bool {
+        guard outcome == nil, !hasUsed(hint) else { return false }
+        if hint == .nextCountry {
+            guard let next = nextCountry else { return false }
+            revealed = next
+        }
+        hintsUsed |= hint.rawValue
+        return true
+    }
+
+    // MARK: - Routes
+
+    /// Whether `code` is on some shortest route from start to end (both ends included).
+    func isOnRoute(_ code: String) -> Bool {
+        guard let total = graph.borderCrossings(puzzle.start, puzzle.end),
+              let fromStart = graph.borderCrossings(puzzle.start, code),
+              let toEnd = graph.borderCrossings(code, puzzle.end) else { return false }
+        return fromStart + toEnd == total
+    }
+
+    /// 0 on a shortest route, then the fewest borders to one, capped at `farthest`.
+    func distance(of code: String) -> Int {
+        let onRoute = graph.codes.filter(isOnRoute)
+        let nearest = onRoute.compactMap { graph.borderCrossings(code, $0) }.min()
+        return min(nearest ?? Self.farthest, Self.farthest)
+    }
+
+    /// The countries in between on the shortest route through the most guessed
+    /// countries, start's side first; a tie takes the earliest country by ISO code.
+    var route: [String] {
+        let found = Set(guesses)
+        var best: [String: (found: Int, path: [String])] = [:]
+
+        func bestFrom(_ code: String) -> (found: Int, path: [String]) {
+            if code == puzzle.end { return (0, []) }
+            if let known = best[code] { return known }
+            let step = (graph.borderCrossings(puzzle.start, code) ?? 0) + 1
+            var top: (found: Int, path: [String])?
+            for next in graph.neighbors(of: code) where isOnRoute(next) && graph.borderCrossings(puzzle.start, next) == step {
+                let rest = bestFrom(next)
+                let count = rest.found + (found.contains(next) ? 1 : 0)
+                if count > top?.found ?? -1 {
+                    top = (count, [next] + rest.path)
+                }
+            }
+            let result = top ?? (0, [])
+            best[code] = result
+            return result
+        }
+
+        return Array(bestFrom(puzzle.start).path.dropLast())
+    }
+
+    /// What the next-country hint shows: the route's first country not guessed yet.
+    var nextCountry: String? {
+        route.first { !guesses.contains($0) }
+    }
+
+    /// Whether the guesses, with the start and end, hold a chain of neighbours
+    /// from one to the other.
+    private func connects(_ codes: [String]) -> Bool {
+        let allowed = Set(codes).union([puzzle.start, puzzle.end])
+        var reached: Set<String> = [puzzle.start]
+        var frontier = [puzzle.start]
+        while let code = frontier.popLast() {
+            for next in graph.neighbors(of: code) where allowed.contains(next) && reached.insert(next).inserted {
+                frontier.append(next)
+            }
+        }
+        return reached.contains(puzzle.end)
+    }
+
+    // MARK: - Text
+
+    /// The first letters of the words in `name` that start with a capital: "DRC".
+    static func initials(of name: String) -> String {
+        name.split { $0 == " " || $0 == "-" }
+            .compactMap(\.first)
+            .filter(\.isUppercase)
+            .map(String.init)
+            .joined()
+    }
+
+    /// As the server scores it: `perfect`, or the guesses beyond the shortest route plus one.
+    static func score(extraGuesses: Int, hintsUsed: Int) -> Int {
+        extraGuesses == 0 && hintsUsed == 0 ? perfect : extraGuesses + 1
+    }
+
+    static func extraGuesses(score: Int) -> Int { score - 1 }
+
+    static func scoreText(for outcome: DailyOutcome) -> String {
+        guard outcome.solved else { return DailyStrings.ShortestRoute.outOfGuesses }
+        return outcome.score == perfect ? DailyStrings.ShortestRoute.perfect : DailyStrings.ShortestRoute.over(extraGuesses(score: outcome.score))
+    }
+
+    /// The score, then a mark per guess by its distance from a shortest route, and a
+    /// bulb per hint.
+    static func shareSummary(for outcome: DailyOutcome, puzzle: Puzzle, guesses: [String], hintsUsed: Int, graph: CountryGraph) -> String {
+        let game = ShortestRouteGame(puzzle: puzzle, graph: graph)
+        let marks = guesses.map { shareMarks[game.distance(of: $0)] }.joined()
+        let hints = String(repeating: hintMark, count: hintCount(hintsUsed))
+        let line = [marks, hints].filter { !$0.isEmpty }.joined(separator: " ")
+        return line.isEmpty ? scoreText(for: outcome) : scoreText(for: outcome) + "\n" + line
+    }
+}

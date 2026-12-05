@@ -13,6 +13,8 @@ final class DailyGamesStore {
         let day: String
         var guesses: [String] = []
         var hintsUsed = 0
+        /// A country a hint showed, so a resumed game shows the same one.
+        var revealed: String?
     }
 
     /// Keyed `game|day`.

@@ -1,4 +1,5 @@
 import Foundation
+import simd
 
 /// Shared country hit-testing for the globe and map views.
 /// Precomputes per-polygon bounding boxes so lookups stay fast with high-detail
@@ -204,6 +205,27 @@ struct CountryFocus {
         self.lat = lat
         self.lon = lon
         self.radiusDegrees = radiusDegrees
+    }
+
+    /// The smallest cap holding both caps: what a game frames to show two
+    /// countries at once. Android `CountryFocus.enclosing`.
+    static func enclosing(_ a: CountryFocus, _ b: CountryFocus) -> CountryFocus {
+        func unit(_ focus: CountryFocus) -> simd_double3 {
+            let lat = focus.lat * .pi / 180, lon = focus.lon * .pi / 180
+            return simd_double3(cos(lat) * cos(lon), cos(lat) * sin(lon), sin(lat))
+        }
+        let (pa, pb) = (unit(a), unit(b))
+        let apart = acos(max(-1, min(1, simd_dot(pa, pb)))) * 180 / .pi
+        if apart + b.radiusDegrees <= a.radiusDegrees { return a }
+        if apart + a.radiusDegrees <= b.radiusDegrees { return b }
+
+        let radius = (apart + a.radiusDegrees + b.radiusDegrees) / 2
+        // The center sits on the great circle from a to b, `radius - a.radius` from a.
+        let along = (radius - a.radiusDegrees) * .pi / 180
+        let theta = apart * .pi / 180
+        guard sin(theta) > 1e-9 else { return CountryFocus(lat: a.lat, lon: a.lon, radiusDegrees: radius) }
+        let center = (sin(theta - along) * pa + sin(along) * pb) / sin(theta)
+        return CountryFocus(lat: asin(center.z) * 180 / .pi, lon: atan2(center.y, center.x) * 180 / .pi, radiusDegrees: radius)
     }
 
     init?(_ country: GeoJSONCountry) {

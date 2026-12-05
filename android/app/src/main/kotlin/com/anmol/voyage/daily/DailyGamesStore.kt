@@ -17,7 +17,13 @@ class DailyGamesStore(private val file: File) {
 
     /** A game started today and not finished: the guesses so far, so it can resume. */
     @Serializable
-    data class Progress(val day: String, val guesses: List<String> = emptyList(), val hintsUsed: Int = 0)
+    data class Progress(
+        val day: String,
+        val guesses: List<String> = emptyList(),
+        val hintsUsed: Int = 0,
+        /** A country a hint showed, so a resumed game shows the same one. */
+        val revealed: String? = null,
+    )
 
     @Serializable
     private data class Saved(

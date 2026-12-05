@@ -78,7 +78,7 @@ private fun DailyResultScreen(session: DailyGameSession, outcome: DailyOutcome, 
         R.string.daily_share_text,
         stringResource(session.id.nameRes),
         session.day,
-        session.game.shareSummary(outcome, session.puzzle, session.progress.guesses),
+        session.game.shareSummary(outcome, session.puzzle, session.progress),
     )
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
@@ -105,12 +105,15 @@ private fun DailyResultScreen(session: DailyGameSession, outcome: DailyOutcome, 
                     fontWeight = FontWeight.Bold,
                     color = VoyagePalette.buttonColor,
                 )
+                session.game.detail(session.progress)?.let {
+                    Text(text = it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 session.game.answer(session.puzzle)?.let {
                     Text(text = it, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
                 }
             }
             when (val stats = session.stats) {
-                is DailyGameSession.StatsState.Loaded -> WorldStats(stats.stats, outcome)
+                is DailyGameSession.StatsState.Loaded -> WorldStats(stats.stats, outcome, session.game.bucketLabels(stats.stats.bucketFloors))
                 DailyGameSession.StatsState.Loading -> CircularProgressIndicator(color = VoyagePalette.buttonColor)
                 DailyGameSession.StatsState.Unavailable -> Unit
             }
@@ -132,9 +135,8 @@ private fun DailyResultScreen(session: DailyGameSession, outcome: DailyOutcome, 
 
 /** The day's histogram with the player's bar highlighted, the percentile line, and players with the solve rate. */
 @Composable
-private fun WorldStats(stats: DailyWorldStats, outcome: DailyOutcome) {
+private fun WorldStats(stats: DailyWorldStats, outcome: DailyOutcome, labels: List<String>) {
     val bucket = DailyStats.bucket(outcome, stats.bucketFloors)
-    val labels = DailyStats.bucketLabels(stats.bucketFloors)
     val largest = maxOf(stats.histogram.maxOrNull() ?: 0, 1)
     val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val numbers = NumberFormat.getIntegerInstance()
@@ -159,7 +161,7 @@ private fun WorldStats(stats: DailyWorldStats, outcome: DailyOutcome) {
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.End,
-                            modifier = Modifier.width(44.dp),
+                            modifier = Modifier.width(56.dp),
                         )
                         BoxWithConstraints(Modifier.weight(1f).height(18.dp)) {
                             Box(

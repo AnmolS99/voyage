@@ -71,7 +71,8 @@ Both apps have the same pieces, with the same names (`ios/voyage/DailyGames/`,
   `daily_puzzles` arrives, the tab keeps the old daily (iOS) or its placeholder
   (Android). Without an account the games are locked behind the setup screen.
 - **`PlayableDailyGame`** is what each game adds (to `DailyGames.playable`): its
-  score text, a spoiler-free share summary, the answer for the result screen, and
+  score text, a spoiler-free share summary, the answer for the result screen, its
+  histogram labels (numbers by default), and
   its screen, which saves moves and finishes through a `DailyGameSession`. A game on the globe gets its own
   in-memory `GlobeState` on iOS, and borrows Home's globe through the session's
   `scene` on Android.
@@ -97,6 +98,29 @@ Give up, once there is a guess, ends it unsolved. Any country can be the
 answer, microstate dots included, except Antarctica. The server only counts
 guesses. Rules, heat steps and the share line are pinned by
 `shared/fixtures/daily/hot_or_cold.json`.
+
+## Shortest Route
+
+Get from the start to the end through neighbouring countries by typing their
+names. Puzzles have at least 2 countries in between on a shortest route, with
+no upper limit, and the player gets that many guesses plus 5. The game is won
+once the guesses, with the start and end, hold a chain of neighbours; the score
+is 0 for a Perfect (the shortest route with no hints) and otherwise the guesses
+beyond the shortest route plus one, shown as "+0", "+1", …. So hints count only
+against a Perfect, and every solved score has a bar of its own:
+`bucket_floors` `{0,…,6}` is Perfect, +0 to +5, then ✗. Each guess is coloured by how far it
+is from any shortest route (`border_crossings.json`): on one, then 1, 2, or 3+
+borders off. The globe shows only the start, the end and the guesses' borders
+(`outlinedCountries`); a miss also outlines the route the player was nearest to.
+
+Three hints, each usable once: the next country on
+that route (kept in `Progress.revealed`, so a resumed game shows the same one),
+every border, and the initials of the route's countries. `hints_used` is a bitmask (1, 2, 4).
+
+The server rebuilds the route from `country_neighbors`. A client with an older
+`graph_version` is scored leniently: a game that ended before the budget counts
+as solved. Rules, routes, colours and the share line are pinned by
+`shared/fixtures/daily/shortest_route.json`.
 
 ## Histogram buckets
 

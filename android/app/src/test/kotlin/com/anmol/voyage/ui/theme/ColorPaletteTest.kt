@@ -89,4 +89,10 @@ class ColorPaletteTest {
         )
         assertEquals(Color(0xFF1A8C40), VoyagePalette.hotOrColdAnswer)
     }
+
+    @Test
+    fun `shortest route colors match iOS`() {
+        assertEquals(listOf(0xFF1A8C40, 0xFFEBB93A, 0xFFEE6A2C, 0xFFD94033).map { Color(it) }, VoyagePalette.route)
+        assertEquals(Color(0xFFD98C59), VoyagePalette.routeEnds)
+    }
 }

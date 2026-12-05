@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import com.anmol.voyage.R
 import com.anmol.voyage.daily.DailyGame
 import com.anmol.voyage.daily.DailyGameSession
+import com.anmol.voyage.daily.DailyGamesStore
 import com.anmol.voyage.daily.DailyOutcome
 import com.anmol.voyage.daily.DailyPuzzle
 import com.anmol.voyage.daily.HotOrColdGame
@@ -80,10 +81,10 @@ object HotOrColdDailyGame : PlayableDailyGame {
     )
 
     @Composable
-    override fun shareSummary(outcome: DailyOutcome, puzzle: DailyPuzzle, guesses: List<String>): String {
+    override fun shareSummary(outcome: DailyOutcome, puzzle: DailyPuzzle, progress: DailyGamesStore.Progress): String {
         val score = scoreText(outcome)
         val answer = HotOrColdGame.answer(puzzle) ?: return score
-        return HotOrColdGame.shareSummary(score, answer, guesses, CountryDataCache.shared::borderDistanceKm)
+        return HotOrColdGame.shareSummary(score, answer, progress.guesses, CountryDataCache.shared::borderDistanceKm)
     }
 
     override fun answer(puzzle: DailyPuzzle): String? {

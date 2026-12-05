@@ -181,6 +181,16 @@ object VoyagePalette {
     val hotOrColdAnswer = challengeCorrect
 
     /**
+     * Shortest Route: a guess's fill by its steps from a shortest route
+     * (`ShortestRouteGame.distance`) — on one green, one step off yellow, two
+     * orange, further red.
+     */
+    val route = listOf(challengeCorrect, Color(0xFFEBB93A), Color(0xFFEE6A2C), challengeWrong)
+
+    /** Shortest Route's start and end. */
+    val routeEnds = buttonColor
+
+    /**
      * Confetti for a new best. iOS draws it in SwiftUI's system colors (`.red`,
      * `.orange`, … `.cyan`), which are these in light mode.
      */

@@ -1,0 +1,70 @@
+{
+  "_about": "Shortest Route rules, read by the iOS and Android tests (ShortestRouteGameTests on both) and, for cases with `server`, turned into pgTAP by scripts/generate_daily_puzzles.py. Everything about routes comes from borderCrossings (shared/data/border_crossings.json), never a route search: x is on a shortest route from start to end exactly when crossings(start, x) + crossings(x, end) == crossings(start, end), start and end included. A guess's class is its fewest crossings to such a country, capped at 3: 0 on a shortest route, 1 and 2 steps off, 3 further or unreachable. The budget is the payload's `shortest` plus `spareGuesses`. `route` is the shortest route through the most found countries (ties: the earliest country first, by ISO code, from the start); the next-country hint shows its first country not found yet, or none. A country's initials are the first letters of the words in its name (split on spaces and hyphens) that start with a capital. In `cases`, `guesses` are the countries entered, in order; `app` is what the game kept (`accepted`) and its outcome, or null while it is still being played; `hints_used` has a bit per hint (1 next country, 2 all borders, 4 initials), used before the guesses (the app may take one only before the game ends). The score is 0 for a Perfect, the shortest route with no hints, and otherwise the guesses beyond the shortest route plus one, so hints matter only to a Perfect: the shortest route with a hint scores 1, shown as +0, and a score s > 0 shows as +(s - 1).",
+  "spareGuesses": 5,
+  "classes": [
+    { "name": "on the only shortest route", "start": "PT", "end": "PL", "guess": "ES", "class": 0 },
+    { "name": "on the route, next to the end", "start": "PT", "end": "PL", "guess": "DE", "class": 0 },
+    { "name": "a neighbour of the end", "start": "PT", "end": "PL", "guess": "RU", "class": 1 },
+    { "name": "one step off the route", "start": "PT", "end": "PL", "guess": "IT", "class": 1 },
+    { "name": "two steps off the route", "start": "PT", "end": "PL", "guess": "DZ", "class": 2 },
+    { "name": "two steps off, the other way round", "start": "PT", "end": "PL", "guess": "NO", "class": 2 },
+    { "name": "further away", "start": "PT", "end": "PL", "guess": "EG", "class": 3 },
+    { "name": "no route at all", "start": "PT", "end": "PL", "guess": "AU", "class": 3 },
+    { "name": "across a curated link", "start": "IE", "end": "BE", "guess": "GB", "class": 0 }
+  ],
+  "routes": [
+    { "name": "nothing found yet", "start": "FR", "end": "HU", "found": [], "route": ["CH", "AT"], "next": "CH" },
+    { "name": "through a found country", "start": "FR", "end": "HU", "found": ["IT"], "route": ["IT", "AT"], "next": "AT" },
+    { "name": "found near the end", "start": "FR", "end": "HU", "found": ["SI"], "route": ["IT", "SI"], "next": "IT" },
+    { "name": "off-route guesses don't steer it", "start": "FR", "end": "HU", "found": ["DE", "ES"], "route": ["DE", "AT"], "next": "AT" },
+    { "name": "the start's side first", "start": "PT", "end": "PL", "found": ["DE"], "route": ["ES", "FR", "DE"], "next": "ES" },
+    { "name": "every country found", "start": "PT", "end": "PL", "found": ["ES", "FR", "DE"], "route": ["ES", "FR", "DE"], "next": null }
+  ],
+  "initials": [
+    { "name": "France", "initials": "F" },
+    { "name": "Democratic Republic of the Congo", "initials": "DRC" },
+    { "name": "Bosnia and Herzegovina", "initials": "BH" },
+    { "name": "Timor-Leste", "initials": "TL" },
+    { "name": "Côte d'Ivoire", "initials": "C" }
+  ],
+  "share": [
+    { "name": "a perfect route", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": ["ES", "FR", "DE"], "hints_used": 0, "outcome": { "score": 0, "solved": true }, "summary": "Perfect\n🟩🟩🟩" },
+    { "name": "the shortest route with a hint is +0, not Perfect", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": ["ES", "FR", "DE"], "hints_used": 4, "outcome": { "score": 1, "solved": true }, "summary": "+0\n🟩🟩🟩 💡" },
+    { "name": "detours and hints", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": ["ES", "IT", "FR", "DZ", "DE"], "hints_used": 5, "outcome": { "score": 3, "solved": true }, "summary": "+2\n🟩🟨🟩🟧🟩 💡💡" },
+    { "name": "out of guesses", "puzzle": { "start": "IE", "end": "BE", "shortest": 2 }, "guesses": ["ES", "IT", "EG", "AU", "PT", "MA", "DZ"], "hints_used": 0, "outcome": { "score": 6, "solved": false }, "summary": "Out of guesses\n🟨🟨🟥🟥🟧🟧🟥" }
+  ],
+  "cases": [
+    { "name": "a perfect route", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": ["ES", "FR", "DE"],
+      "app": { "accepted": ["ES", "FR", "DE"], "outcome": { "score": 0, "solved": true } }, "server": { "score": 0, "solved": true } },
+    { "name": "two detours", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": ["ES", "IT", "FR", "CH", "DE"],
+      "app": { "accepted": ["ES", "IT", "FR", "CH", "DE"], "outcome": { "score": 3, "solved": true } }, "server": { "score": 3, "solved": true } },
+    { "name": "out of guesses", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": ["ES", "FR", "IT", "AT", "CH", "BE", "NL", "LU"],
+      "app": { "accepted": ["ES", "FR", "IT", "AT", "CH", "BE", "NL", "LU"], "outcome": { "score": 6, "solved": false } }, "server": { "score": 6, "solved": false } },
+    { "name": "through the Channel Tunnel", "puzzle": { "start": "IE", "end": "BE", "shortest": 2 }, "guesses": ["GB", "FR"],
+      "app": { "accepted": ["GB", "FR"], "outcome": { "score": 0, "solved": true } }, "server": { "score": 0, "solved": true } },
+    { "name": "still being played", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": ["ES", "FR"],
+      "app": { "accepted": ["ES", "FR"], "outcome": null }, "server": { "error": "The guesses don't reach the end" } },
+    { "name": "a repeated guess", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": ["ES", "ES", "FR", "DE"],
+      "app": { "accepted": ["ES", "FR", "DE"], "outcome": { "score": 0, "solved": true } }, "server": { "error": "Guesses must not repeat" } },
+    { "name": "the start and end can't be guessed", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": ["PT", "ES", "PL", "FR", "DE"],
+      "app": { "accepted": ["ES", "FR", "DE"], "outcome": { "score": 0, "solved": true } }, "server": { "error": "The start and end can't be guessed" } },
+    { "name": "an unknown country is refused", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": ["ZZ", "ES", "FR", "DE"],
+      "app": { "accepted": ["ES", "FR", "DE"], "outcome": { "score": 0, "solved": true } } },
+    { "name": "an unknown code is a wrong guess", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": ["ZZ", "ES", "FR", "DE"],
+      "server": { "score": 2, "solved": true } },
+    { "name": "nothing after the route is finished", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": ["ES", "FR", "DE", "IT"],
+      "app": { "accepted": ["ES", "FR", "DE"], "outcome": { "score": 0, "solved": true } }, "server": { "error": "No guess may follow the finished route" } },
+    { "name": "nothing after the budget", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": ["ES", "FR", "IT", "AT", "CH", "BE", "NL", "LU", "MA"],
+      "app": { "accepted": ["ES", "FR", "IT", "AT", "CH", "BE", "NL", "LU"], "outcome": { "score": 6, "solved": false } }, "server": { "error": "More guesses than the budget" } },
+    { "name": "a hint turns Perfect into +0", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": ["ES", "FR", "DE"], "hints_used": 7,
+      "app": { "accepted": ["ES", "FR", "DE"], "outcome": { "score": 1, "solved": true } }, "server": { "score": 1, "solved": true } },
+    { "name": "an unknown hint", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": ["ES", "FR", "DE"], "hints_used": 8,
+      "server": { "error": "Unknown hints" } },
+    { "name": "no guesses", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": [],
+      "server": { "error": "A result needs a guess" } },
+    { "name": "an older graph finished early", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": ["ES", "FR"], "graph_version": "000000000000",
+      "server": { "score": 0, "solved": true } },
+    { "name": "an older graph out of guesses", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": ["ES", "FR", "IT", "AT", "CH", "BE", "NL", "LU"], "graph_version": "000000000000",
+      "server": { "score": 6, "solved": false } }
+  ]
+}

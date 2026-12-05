@@ -8,20 +8,29 @@ protocol PlayableDailyGame {
     var game: DailyGame { get }
     /// "Perfect", "+2", "3 clicks", "Solved in 2".
     func scoreText(for outcome: DailyOutcome) -> String
-    /// A summary that gives nothing of the answer away. `guesses` are the day's
-    /// moves on this device, empty when the game was played on another one.
-    func shareSummary(for outcome: DailyOutcome, puzzle: DailyPuzzle, guesses: [String]) -> String
+    /// A summary that gives nothing of the answer away. `progress` holds the
+    /// day's moves on this device, none when the game was played on another one.
+    func shareSummary(for outcome: DailyOutcome, puzzle: DailyPuzzle, progress: DailyGamesStore.Progress) -> String
     /// The day's answer for the result screen, once the game is over: "Peru 🇵🇪".
     func answer(in puzzle: DailyPuzzle) -> String?
+    /// A line under the score on the result screen, such as the hints used.
+    func detail(for progress: DailyGamesStore.Progress) -> String?
+    /// The histogram's labels, a bar per floor of `daily_games.bucket_floors`, then the failures'.
+    func bucketLabels(floors: [Int]) -> [String]
     /// The game, full screen. It resumes from `session.progress`, saves each move
     /// with `session.save`, and ends with `session.finish`. `globe` is the main
     /// globe, for a game globe that looks like it (`GlobeState.forGame`).
     func playView(puzzle: DailyPuzzle, session: DailyGameSession, globe: GlobeState) -> AnyView
 }
 
+extension PlayableDailyGame {
+    func detail(for progress: DailyGamesStore.Progress) -> String? { nil }
+    func bucketLabels(floors: [Int]) -> [String] { DailyStats.bucketLabels(floors: floors) }
+}
+
 @MainActor
 enum DailyGames {
-    static let playable: [any PlayableDailyGame] = [HotOrColdDailyGame()]
+    static let playable: [any PlayableDailyGame] = [ShortestRouteDailyGame(), HotOrColdDailyGame()]
 }
 
 /// One game opened from the hub, for today: being played, then its result.
@@ -64,17 +73,18 @@ final class DailyGameSession: Identifiable {
         self.onFinish = onFinish
     }
 
-    func save(guesses: [String], hintsUsed: Int = 0) {
+    func save(guesses: [String], hintsUsed: Int = 0, revealed: String? = nil) {
         guard outcome == nil else { return }
         progress.guesses = guesses
         progress.hintsUsed = hintsUsed
+        progress.revealed = revealed
         onSave(progress)
     }
 
     /// The game is over: `outcome` is the game's own scoring, which the server repeats.
-    func finish(guesses: [String], hintsUsed: Int = 0, graphVersion: String? = nil, outcome: DailyOutcome) {
+    func finish(guesses: [String], hintsUsed: Int = 0, revealed: String? = nil, graphVersion: String? = nil, outcome: DailyOutcome) {
         guard self.outcome == nil else { return }
-        save(guesses: guesses, hintsUsed: hintsUsed)
+        save(guesses: guesses, hintsUsed: hintsUsed, revealed: revealed)
         self.outcome = outcome
         let result = DailyResult(day: day, game: game.game, guesses: guesses, hintsUsed: hintsUsed, graphVersion: graphVersion)
         onFinish(self, result, outcome)

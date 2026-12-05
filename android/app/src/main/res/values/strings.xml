@@ -248,6 +248,25 @@
     <string name="daily_share">Share</string>
     <string name="daily_done">Done</string>
     <string name="daily_share_text">%1$s · %2$s\n%3$s\nvoyage</string>
+    <string name="daily_shortest_route_prompt">%1$s to %2$s</string>
+    <string name="daily_shortest_route_placeholder">Name a country on the way</string>
+    <string name="daily_shortest_route_perfect">Perfect</string>
+    <string name="daily_shortest_route_over">+%1$d</string>
+    <string name="daily_shortest_route_out_of_guesses">Out of guesses</string>
+    <string name="daily_shortest_route_already_guessed">You\'ve already guessed %1$s</string>
+    <string name="daily_shortest_route_start_or_end">%1$s is already on the map</string>
+    <string name="daily_shortest_route_unknown">No country called %1$s</string>
+    <string name="daily_shortest_route_next_country">Next country</string>
+    <string name="daily_shortest_route_all_outlines">All borders</string>
+    <string name="daily_shortest_route_initials">Initials</string>
+    <plurals name="daily_shortest_route_guesses_left">
+        <item quantity="one">%d guess left</item>
+        <item quantity="other">%d guesses left</item>
+    </plurals>
+    <plurals name="daily_shortest_route_hints_used">
+        <item quantity="one">%d hint used</item>
+        <item quantity="other">%d hints used</item>
+    </plurals>
     <string name="daily_hot_or_cold_prompt">Find today\'s country</string>
     <string name="daily_hot_or_cold_start">Tap a country, then tap it again to guess.</string>
     <string name="daily_hot_or_cold_give_up">Give up</string>

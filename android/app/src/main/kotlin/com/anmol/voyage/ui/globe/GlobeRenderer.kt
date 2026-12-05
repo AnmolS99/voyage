@@ -120,6 +120,13 @@ internal class GlobeRenderer(assets: AssetManager) {
     private var outlineMaterial: MaterialInstance? = null
     private val outlineSectors = mutableListOf<OutlineSector>()
 
+    /**
+     * While a game draws only some borders ([setCountryOutlines]): each outlined
+     * country's own border, drawn with [outlineMaterial], and the sectors left out.
+     */
+    private val countryOutlines = mutableMapOf<String, Renderable>()
+    private var sectorsHidden = false
+
     /** The selected country's overlay outline, rebuilt whenever the selection changes. */
     private var selectedOutline: Renderable? = null
     private var selectedOutlineMaterial: MaterialInstance? = null
@@ -134,6 +141,8 @@ internal class GlobeRenderer(assets: AssetManager) {
     private class Dot(
         val ring: MaterialInstance,
         val fill: MaterialInstance,
+        /** Leaves the scene when the border is hidden. */
+        val ringEntity: Int,
         /** Leaves the scene when the fill is unpainted, leaving the ring. */
         val fillEntity: Int,
     ) {
@@ -292,7 +301,7 @@ internal class GlobeRenderer(assets: AssetManager) {
      * answer, and only when it changes.
      */
     private fun cullFarSideOutlineSectors(globeCamera: GlobeCamera) {
-        if (outlineSectors.isEmpty()) return
+        if (outlineSectors.isEmpty() || sectorsHidden) return
 
         for (sector in outlineSectors) {
             val visible = !globeCamera.isBeyondHorizon(sector.mesh.center, sector.mesh.boundingRadius)
@@ -383,10 +392,11 @@ internal class GlobeRenderer(assets: AssetManager) {
             val fill = materials.outline.createInstance()
             materialInstances += ring
             materialInstances += fill
-            track(addMarkerRenderable(dot.ring, ring))
+            val ringRenderable = addMarkerRenderable(dot.ring, ring)
+            track(ringRenderable)
             val fillRenderable = addMarkerRenderable(dot.fill, fill)
             track(fillRenderable)
-            dots[dot.name] = Dot(ring = ring, fill = fill, fillEntity = fillRenderable.entity)
+            dots[dot.name] = Dot(ring = ring, fill = fill, ringEntity = ringRenderable.entity, fillEntity = fillRenderable.entity)
         }
     }
 
@@ -456,13 +466,14 @@ internal class GlobeRenderer(assets: AssetManager) {
     fun setDotAppearance(
         name: String,
         fill: GlobeFill?,
-        border: GlobeFill,
+        border: GlobeFill?,
         radiusPx: Float,
         ringPx: Float,
         isSelected: Boolean,
     ) {
         val dot = dots[name] ?: return
-        dot.ring.setFill(border)
+        setShown(dot.ringEntity, border != null)
+        border?.let { dot.ring.setFill(it) }
         setShown(dot.fillEntity, fill != null)
         fill?.let { dot.fill.setFill(it) }
         dot.minRadiusPx = radiusPx
@@ -528,6 +539,44 @@ internal class GlobeRenderer(assets: AssetManager) {
             material = instance,
             boundingBox = outline.box(),
         )
+    }
+
+    /**
+     * Draws only [outlines]' borders, by country name, in place of every
+     * sector's — iOS's `GlobeState.outlinedCountries`. Null brings the sectors
+     * back. Countries already drawn keep their upload.
+     */
+    fun setCountryOutlines(outlines: Map<String, OutlineMesh>?) {
+        val material = outlineMaterial ?: return
+        for (name in countryOutlines.keys - outlines?.keys.orEmpty()) {
+            countryOutlines.remove(name)?.let { destroy(it) }
+        }
+        outlines?.forEach { (name, mesh) ->
+            countryOutlines.getOrPut(name) {
+                addRenderable(
+                    positions = mesh.positions,
+                    secondary = Secondary.offsets(mesh.miters),
+                    indices = mesh.indices,
+                    material = material,
+                    boundingBox = mesh.box(),
+                )
+            }
+        }
+
+        val hidden = outlines != null
+        if (hidden == sectorsHidden) return
+        sectorsHidden = hidden
+        for (sector in outlineSectors) {
+            // Hidden, or left for the next cull to bring back those in view.
+            scene.removeEntity(sector.entity)
+            sector.visible = false
+        }
+    }
+
+    private fun releaseCountryOutlines() {
+        countryOutlines.values.forEach(::destroy)
+        countryOutlines.clear()
+        sectorsHidden = false
     }
 
     /** Paints one country, or takes it out of the scene when [fill] is null. */
@@ -706,6 +755,7 @@ internal class GlobeRenderer(assets: AssetManager) {
 
     private fun releaseGeometry() {
         releaseSelectedOutline()
+        releaseCountryOutlines()
         releaseCapitalSeal()
         for (entity in entities) {
             scene.removeEntity(entity)

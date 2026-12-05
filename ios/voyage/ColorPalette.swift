@@ -188,6 +188,21 @@ enum AppColors {
     static let hotOrColdAnswerUI = challengeCorrectUI
     static let hotOrColdAnswer = challengeCorrect
 
+    // MARK: - Shortest Route
+
+    /// A guess's fill by its steps from a shortest route (`ShortestRouteGame.distance`):
+    /// on one green, one step off yellow, two orange, further red.
+    static let routeUI = [
+        challengeCorrectUI,
+        UIColor(red: 0.9216, green: 0.7255, blue: 0.2275, alpha: 1.0),
+        UIColor(red: 0.9333, green: 0.4157, blue: 0.1725, alpha: 1.0),
+        challengeWrongUI,
+    ]
+    static let route = routeUI.map(Color.init)
+    /// The start and the end.
+    static let routeEndsUI = UIColor(buttonColor)
+    static let routeEnds = buttonColor
+
     // MARK: - Medal Colors (3D achievement medals)
 
     /// Bronze face gradient (bronze medal)

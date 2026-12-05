@@ -330,6 +330,20 @@ private fun BoxScope.GlobeBody(
         }
     }
 
+    // A game drawing only some borders: theirs, built off the main thread like the selection's.
+    val outlinedNames = scene?.outlinedCountries
+    val countryOutlines by produceState<Map<String, OutlineMesh>?>(null, outlinedNames, data) {
+        val names = outlinedNames
+        val countries = data?.countries
+        value = if (names == null || countries == null) {
+            null
+        } else {
+            withContext(Dispatchers.Default) {
+                names.mapNotNull { name -> SelectedOutlineCache.of(countries, name)?.let { name to it } }.toMap()
+            }
+        }
+    }
+
     if (geometry == null || hitTester == null || texture == null || scene == null) {
         if (visible) HomeLoading()
         return
@@ -344,7 +358,7 @@ private fun BoxScope.GlobeBody(
         GlobeDotStyle(
             name = dot.name,
             fill = style.fill.toGlobeFillOrNull(),
-            border = style.border.toGlobeFill(),
+            border = style.border.toGlobeFillOrNull(),
             isSelected = dot.name == scene.selectedCountry,
         )
     }
@@ -377,6 +391,7 @@ private fun BoxScope.GlobeBody(
             ?.map { LatLon(lat = it.lat, lon = it.lon) }
             .orEmpty(),
         selectedOutline = selectedOutline,
+        countryOutlines = countryOutlines,
         // A texture only ever changes fills, so it does not come into the border.
         selectedOutlineColor = selectedName?.let { scene.styleFor(it, hasTexture = true).border.toGlobeFill() },
     )

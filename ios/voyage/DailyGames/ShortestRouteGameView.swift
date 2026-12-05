@@ -1,0 +1,344 @@
+import SwiftUI
+import UIKit
+
+/// Shortest Route on the daily hub.
+struct ShortestRouteDailyGame: PlayableDailyGame {
+    let game = DailyGame.shortestRoute
+
+    private var graph: CountryGraph { CountryDataCache.shared.countryGraph }
+
+    func scoreText(for outcome: DailyOutcome) -> String {
+        ShortestRouteGame.scoreText(for: outcome)
+    }
+
+    /// Every solved score has a bar of its own: Perfect, +0, …, +5.
+    func bucketLabels(floors: [Int]) -> [String] {
+        floors.map { scoreText(for: DailyOutcome(score: $0, solved: true)) } + [DailyStats.failureLabel]
+    }
+
+    func shareSummary(for outcome: DailyOutcome, puzzle: DailyPuzzle, progress: DailyGamesStore.Progress) -> String {
+        guard let route = ShortestRouteGame.Puzzle(puzzle) else { return scoreText(for: outcome) }
+        return ShortestRouteGame.shareSummary(for: outcome, puzzle: route, guesses: progress.guesses, hintsUsed: progress.hintsUsed, graph: graph)
+    }
+
+    /// A shortest route, start to end: "Portugal → Spain → France → Germany → Poland".
+    func answer(in puzzle: DailyPuzzle) -> String? {
+        guard let route = ShortestRouteGame.Puzzle(puzzle) else { return nil }
+        let game = ShortestRouteGame(puzzle: route, graph: graph)
+        return ([route.start] + game.route + [route.end])
+            .map { CountryDataCache.shared.countryWithIsoCode($0)?.name ?? $0 }
+            .joined(separator: " → ")
+    }
+
+    func detail(for progress: DailyGamesStore.Progress) -> String? {
+        let hints = ShortestRouteGame.hintCount(progress.hintsUsed)
+        return hints == 0 ? nil : DailyStrings.ShortestRoute.hintsUsed(hints)
+    }
+
+    func playView(puzzle: DailyPuzzle, session: DailyGameSession, globe: GlobeState) -> AnyView {
+        guard let route = ShortestRouteGame.Puzzle(puzzle) else { return AnyView(EmptyView()) }
+        return AnyView(ShortestRouteGameView(puzzle: route, session: session, mainState: globe))
+    }
+}
+
+/// Get from the start to the end by naming the countries in between. Only the
+/// start, the end and the guesses are outlined, each guess filled by how far it
+/// is from a shortest route. Runs on its own in-memory `GlobeState`. Android
+/// `ShortestRouteGameScreen`.
+struct ShortestRouteGameView: View {
+    let session: DailyGameSession
+
+    @State private var game: ShortestRouteGame
+    @State private var gameGlobe: GlobeState
+    @State private var searchText = ""
+    @State private var banner: Banner?
+    @State private var hasFramed = false
+    @Environment(\.dismiss) private var dismiss
+
+    private let isDarkMode: Bool
+    private let cache = CountryDataCache.shared
+    private let suggestions = CountrySearchIndex<String>.countryNames()
+
+    /// How long the finished route stays on the globe before the result.
+    private static let revealSeconds = 2.2
+
+    private struct Banner: Equatable {
+        let text: String
+        let color: Color
+    }
+
+    init(puzzle: ShortestRouteGame.Puzzle, session: DailyGameSession, mainState: GlobeState) {
+        self.session = session
+        isDarkMode = mainState.isDarkMode
+        _game = State(initialValue: ShortestRouteGame(
+            puzzle: puzzle,
+            guesses: session.progress.guesses,
+            hintsUsed: session.progress.hintsUsed,
+            revealed: session.progress.revealed,
+            graph: CountryDataCache.shared.countryGraph
+        ))
+        _gameGlobe = State(initialValue: .forGame(matching: mainState))
+    }
+
+    var body: some View {
+        ZStack {
+            GlobeBackdrop(isDarkMode: isDarkMode)
+
+            GlobeView(globeState: gameGlobe, onCountryTapped: { _ in })
+                .ignoresSafeArea()
+
+            VStack(spacing: 10) {
+                topBar
+                if game.hasUsed(.initials) {
+                    initialsPill
+                }
+                Spacer()
+                if let banner {
+                    SweepFeedbackBanner(text: banner.text, color: banner.color) {
+                        self.banner = nil
+                    }
+                }
+                if !game.guesses.isEmpty {
+                    guessStrip
+                }
+                if game.outcome == nil {
+                    hintRow
+                    ChallengeSearchField(
+                        searchText: $searchText,
+                        suggestions: suggestions,
+                        guessedItems: Set(game.guesses.map(name(of:))),
+                        isDarkMode: isDarkMode,
+                        usesGlass: true,
+                        onSubmit: { text in
+                            submit(text)
+                            searchText = ""
+                        }
+                    )
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 12)
+            .padding(.bottom, 24)
+            .animation(.spring(response: 0.3, dampingFraction: 0.8), value: banner)
+        }
+        .onGeometryChange(for: CGSize.self, of: \.size) { size in
+            guard !hasFramed, size.width > 0, size.height > 0 else { return }
+            hasFramed = true
+            frameStartAndEnd(aspect: size.width / size.height)
+        }
+        .onAppear(perform: paintGlobe)
+        .preferredColorScheme(isDarkMode ? .dark : .light)
+    }
+
+    // MARK: - Playing
+
+    private func submit(_ text: String) {
+        let typed = suggestions.guessToSubmit(for: text)
+        guard let code = cache.countryNamed(typed)?.flagCode else {
+            reject(DailyStrings.ShortestRoute.unknown(text.trimmingCharacters(in: .whitespaces)))
+            return
+        }
+        switch game.guess(code) {
+        case .rejected(.unknown):
+            reject(DailyStrings.ShortestRoute.unknown(typed))
+        case .rejected(.alreadyGuessed):
+            reject(DailyStrings.ShortestRoute.alreadyGuessed(typed))
+        case .rejected(.startOrEnd):
+            reject(DailyStrings.ShortestRoute.startOrEnd(typed))
+        case .rejected(.gameOver):
+            break
+        case .guessed:
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            banner = nil
+            paintGlobe()
+            fly(to: code)
+            save()
+        case .solved, .outOfGuesses:
+            paintGlobe()
+            fly(to: code)
+            if let outcome = game.outcome { end(outcome) }
+        }
+    }
+
+    private func use(_ hint: ShortestRouteGame.Hint) {
+        guard game.use(hint) else { return }
+        UISelectionFeedbackGenerator().selectionChanged()
+        paintGlobe()
+        if hint == .nextCountry, let revealed = game.revealed {
+            fly(to: revealed)
+        }
+        save()
+    }
+
+    private func save() {
+        session.save(guesses: game.guesses, hintsUsed: game.hintsUsed, revealed: game.revealed)
+    }
+
+    /// Shows how it went, and on a miss a shortest route, then hands over to the result.
+    private func end(_ outcome: DailyOutcome) {
+        if outcome.solved {
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+        } else {
+            gameGlobe.outlinedCountries?.formUnion(game.route.map(name(of:)))
+        }
+        banner = Banner(text: ShortestRouteGame.scoreText(for: outcome), color: outcome.solved ? AppColors.route[0] : AppColors.challengeWrong)
+        let game = game
+        Task {
+            try? await Task.sleep(for: .seconds(Self.revealSeconds))
+            session.finish(
+                guesses: game.guesses,
+                hintsUsed: game.hintsUsed,
+                revealed: game.revealed,
+                graphVersion: cache.countryGraph.version,
+                outcome: outcome
+            )
+        }
+    }
+
+    /// Refused without costing a guess.
+    private func reject(_ text: String) {
+        UINotificationFeedbackGenerator().notificationOccurred(.warning)
+        banner = Banner(text: text, color: AppColors.challengeWrong)
+    }
+
+    // MARK: - Globe
+
+    /// Fills the ends and the guesses, and outlines only them and the hint's
+    /// country, unless the all-borders hint is on.
+    private func paintGlobe() {
+        let puzzle = game.puzzle
+        var colors = [name(of: puzzle.start): AppColors.routeEndsUI, name(of: puzzle.end): AppColors.routeEndsUI]
+        for code in game.guesses {
+            colors[name(of: code)] = AppColors.routeUI[game.distance(of: code)]
+        }
+        gameGlobe.countryHighlightColors = colors
+
+        if game.hasUsed(.allOutlines) {
+            gameGlobe.outlinedCountries = nil
+        } else {
+            var outlined = Set(colors.keys)
+            if let revealed = game.revealed {
+                outlined.insert(name(of: revealed))
+            }
+            gameGlobe.outlinedCountries = outlined
+        }
+    }
+
+    private func frameStartAndEnd(aspect: CGFloat) {
+        guard let start = CountryHitTester.shared.focus(of: name(of: game.puzzle.start)),
+              let end = CountryHitTester.shared.focus(of: name(of: game.puzzle.end)) else { return }
+        let both = CountryFocus.enclosing(start, end)
+        let distance = GlobeCamera.distanceToFit(radiusDegrees: both.radiusDegrees, latitude: both.lat, aspect: Double(aspect))
+        gameGlobe.flyTo(.init(lat: both.lat, lon: both.lon, distance: distance))
+    }
+
+    /// Follows the guesses at the current zoom.
+    private func fly(to code: String) {
+        guard let center = CountryHitTester.shared.center(of: name(of: code)) else { return }
+        gameGlobe.flyTo(.init(lat: center.lat, lon: center.lon, distance: nil))
+    }
+
+    private func name(of code: String) -> String {
+        cache.countryWithIsoCode(code)?.name ?? code
+    }
+
+    // MARK: - HUD
+
+    private var topBar: some View {
+        HStack(spacing: 12) {
+            SweepHUDButton(icon: "xmark", isDarkMode: isDarkMode, size: ChallengeSearchField.fieldHeight) {
+                dismiss()
+            }
+            GlassPill(isDarkMode: isDarkMode) {
+                VStack(spacing: 2) {
+                    Text(DailyStrings.ShortestRoute.prompt(from: name(of: game.puzzle.start), to: name(of: game.puzzle.end)))
+                        .font(.voyageDisplay(17))
+                        .foregroundStyle(AppColors.textPrimary(isDarkMode: isDarkMode))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    Text(DailyStrings.ShortestRoute.guessesLeft(game.guessesLeft))
+                        .font(.voyageText(13, weight: .semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(AppColors.buttonColor)
+                }
+                .padding(.horizontal, 18)
+                .frame(maxWidth: .infinity)
+                .frame(height: ChallengeSearchField.fieldHeight + 8)
+            }
+        }
+    }
+
+    /// The initials of the route's countries, start's side first: "S · F · G".
+    private var initialsPill: some View {
+        GlassPill(isDarkMode: isDarkMode) {
+            Text(game.route.map { ShortestRouteGame.initials(of: name(of: $0)) }.joined(separator: " · "))
+                .font(.voyageText(15, weight: .semibold))
+                .foregroundStyle(AppColors.textPrimary(isDarkMode: isDarkMode))
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+        }
+        .transition(.opacity)
+    }
+
+    /// Every guess so far, oldest first, scrolled to the newest.
+    private var guessStrip: some View {
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    ForEach(game.guesses, id: \.self) { code in
+                        HStack(spacing: 6) {
+                            Circle()
+                                .fill(AppColors.route[game.distance(of: code)])
+                                .frame(width: 10, height: 10)
+                            Text(name(of: code))
+                                .font(.voyageDisplay(15))
+                                .foregroundStyle(AppColors.textPrimary(isDarkMode: isDarkMode))
+                                .lineLimit(1)
+                        }
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .id(code)
+                    }
+                }
+                .padding(6)
+            }
+            .modifier(GlassCard(isDarkMode: isDarkMode))
+            .onAppear { proxy.scrollTo(game.guesses.last, anchor: .trailing) }
+            .onChange(of: game.guesses) { _, guesses in
+                withAnimation { proxy.scrollTo(guesses.last, anchor: .trailing) }
+            }
+        }
+    }
+
+    private var hintRow: some View {
+        HStack(spacing: 8) {
+            hintButton(.nextCountry, icon: "scope", label: DailyStrings.ShortestRoute.nextCountry)
+            hintButton(.allOutlines, icon: "map", label: DailyStrings.ShortestRoute.allOutlines)
+            hintButton(.initials, icon: "textformat", label: DailyStrings.ShortestRoute.initials)
+        }
+    }
+
+    private func hintButton(_ hint: ShortestRouteGame.Hint, icon: String, label: String) -> some View {
+        let used = game.hasUsed(hint)
+        return Button { use(hint) } label: {
+            GlassPill(isDarkMode: isDarkMode) {
+                HStack(spacing: 5) {
+                    Image(systemName: used ? "checkmark" : icon)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(AppColors.buttonColor)
+                    Text(label)
+                        .font(.voyageText(13, weight: .semibold))
+                        .foregroundStyle(AppColors.textPrimary(isDarkMode: isDarkMode))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 8)
+                .frame(maxWidth: .infinity)
+            }
+            .opacity(used ? 0.5 : 1)
+        }
+        .buttonStyle(.plain)
+        .disabled(used)
+    }
+}

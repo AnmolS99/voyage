@@ -86,6 +86,8 @@ object CountryStyles {
      *   green when found, red when revealed. It is a status like the others and
      *   outranks them, as iOS's `countryHighlightColors` does; games play on a
      *   scene with nothing visited, so in practice it stands alone.
+     * @param isOutlined false hides the border, for a game that draws only some
+     *   countries' outlines; a selected country keeps its border.
      */
     fun of(
         isVisited: Boolean,
@@ -93,6 +95,7 @@ object CountryStyles {
         isSelected: Boolean,
         hasTexture: Boolean,
         highlight: Color? = null,
+        isOutlined: Boolean = true,
     ): CountryStyle {
         val status = when {
             highlight != null -> MapShading.Solid(highlight)
@@ -111,7 +114,7 @@ object CountryStyles {
         } else {
             CountryStyle(
                 fill = status ?: land,
-                border = BORDER,
+                border = if (isOutlined) BORDER else MapShading.None,
                 borderWidth = BORDER_WIDTH,
             )
         }

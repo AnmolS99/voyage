@@ -19,14 +19,16 @@ enum DailyStats {
         return max(floors.filter { $0 <= outcome.score }.count - 1, 0)
     }
 
-    /// "1", "2", "3–4", …, "13+", then "✗" for the failures.
+    static let failureLabel = "✗"
+
+    /// "1", "2", "3–4", …, "13+", then `failureLabel`.
     static func bucketLabels(floors: [Int]) -> [String] {
         floors.indices.map { index in
             let floor = floors[index]
             guard index + 1 < floors.count else { return "\(floor)+" }
             let top = floors[index + 1] - 1
             return top > floor ? "\(floor)–\(top)" : "\(floor)"
-        } + ["✗"]
+        } + [failureLabel]
     }
 
     /// The share of the other players this result beat, rounded down. Nil for a
