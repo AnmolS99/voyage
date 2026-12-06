@@ -3,6 +3,7 @@ package com.anmol.voyage.account
 import androidx.compose.runtime.Composable
 import com.anmol.voyage.daily.DailyGame
 import com.anmol.voyage.daily.DailyGameSession
+import com.anmol.voyage.daily.DailyGamesStore
 import com.anmol.voyage.daily.DailyOutcome
 import com.anmol.voyage.daily.DailyPuzzle
 import com.anmol.voyage.daily.DailyRecordedResult
@@ -130,8 +131,8 @@ class FakeDailyGame(override val game: DailyGame) : PlayableDailyGame {
     override fun scoreText(outcome: DailyOutcome) = if (outcome.solved) "Solved in ${outcome.score}" else "Not solved"
 
     @Composable
-    override fun shareSummary(outcome: DailyOutcome, puzzle: DailyPuzzle, guesses: List<String>) =
-        (listOf(scoreText(outcome)) + guesses).joinToString(" ")
+    override fun shareSummary(outcome: DailyOutcome, puzzle: DailyPuzzle, progress: DailyGamesStore.Progress) =
+        (listOf(scoreText(outcome)) + progress.guesses).joinToString(" ")
 
     override fun answer(puzzle: DailyPuzzle): String? = null
 

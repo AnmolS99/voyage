@@ -24,11 +24,13 @@ object DailyStats {
         return maxOf(floors.count { it <= outcome.score } - 1, 0)
     }
 
-    /** "1", "2", "3–4", …, "13+", then "✗" for the failures. */
+    const val FAILURE_LABEL = "✗"
+
+    /** "1", "2", "3–4", …, "13+", then [FAILURE_LABEL]. */
     fun bucketLabels(floors: List<Int>): List<String> = floors.mapIndexed { index, floor ->
         val next = floors.getOrNull(index + 1) ?: return@mapIndexed "$floor+"
         if (next - 1 > floor) "$floor–${next - 1}" else "$floor"
-    } + "✗"
+    } + FAILURE_LABEL
 
     /**
      * The share of the other players this result beat, rounded down. Null for a

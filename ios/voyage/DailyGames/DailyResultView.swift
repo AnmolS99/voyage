@@ -14,7 +14,7 @@ struct DailyResultView: View {
                 VStack(spacing: 24) {
                     header
                     if case .loaded(let stats) = session.stats, let outcome = session.outcome {
-                        WorldStatsView(stats: stats, outcome: outcome, isDarkMode: isDarkMode)
+                        WorldStatsView(stats: stats, outcome: outcome, labels: session.game.bucketLabels(floors: stats.bucketFloors), isDarkMode: isDarkMode)
                     } else if session.stats == .loading {
                         ProgressView()
                             .padding(.vertical, 24)
@@ -52,6 +52,11 @@ struct DailyResultView: View {
                 Text(session.game.scoreText(for: outcome))
                     .font(.voyageText(22, weight: .bold))
                     .foregroundStyle(AppColors.buttonColor)
+                if let detail = session.game.detail(for: session.progress) {
+                    Text(detail)
+                        .font(.voyageText(15))
+                        .foregroundStyle(AppColors.textSecondary(isDarkMode: isDarkMode))
+                }
                 if let answer = session.game.answer(in: session.puzzle) {
                     Text(answer)
                         .font(.voyageDisplay(24))
@@ -68,6 +73,7 @@ struct DailyResultView: View {
 private struct WorldStatsView: View {
     let stats: DailyWorldStats
     let outcome: DailyOutcome
+    let labels: [String]
     let isDarkMode: Bool
 
     private var bucket: Int { DailyStats.bucket(for: outcome, floors: stats.bucketFloors) }
@@ -92,7 +98,6 @@ private struct WorldStatsView: View {
     }
 
     private var histogram: some View {
-        let labels = DailyStats.bucketLabels(floors: stats.bucketFloors)
         let largest = max(stats.histogram.max() ?? 0, 1)
         return VStack(spacing: 6) {
             ForEach(Array(zip(labels, stats.histogram).enumerated()), id: \.offset) { index, entry in
@@ -101,7 +106,7 @@ private struct WorldStatsView: View {
                     Text(entry.0)
                         .font(.voyageText(13, weight: .medium))
                         .foregroundStyle(AppColors.textSecondary(isDarkMode: isDarkMode))
-                        .frame(width: 44, alignment: .trailing)
+                        .frame(width: 56, alignment: .trailing)
                     GeometryReader { proxy in
                         RoundedRectangle(cornerRadius: 4)
                             .fill(isMine ? AppColors.buttonColor : AppColors.track(isDarkMode: isDarkMode))

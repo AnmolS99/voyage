@@ -33,6 +33,13 @@ interface WorldScene {
     /** Whether the globe turns on its own while nothing else is moving it. */
     val isAutoRotating: Boolean
 
+    /**
+     * The only countries whose borders the globe draws, for a game played on
+     * outlines (Shortest Route); null draws every border — iOS's
+     * `GlobeState.outlinedCountries`.
+     */
+    val outlinedCountries: Set<String>? get() = null
+
     /** How [name] is painted right now. */
     fun styleFor(name: String, hasTexture: Boolean): CountryStyle
 

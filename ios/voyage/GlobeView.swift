@@ -55,6 +55,7 @@ struct GlobeView: UIViewRepresentable {
              globeState.pendingCameraTarget, globeState.homeRequest,
              globeState.isAutoRotating, globeState.visitedCountries,
              globeState.wishlistCountries, globeState.countryHighlightColors,
+             globeState.outlinedCountries,
              globeState.globeStyle, globeState.showsTerrain, globeState.viewMode)
     }
 
@@ -95,6 +96,11 @@ struct GlobeView: UIViewRepresentable {
         private var selectedOutlineGeometries: [String: SCNGeometry] = [:]
         /// The selection `selectedOutlineNode` was last updated for.
         private var selectedOutlineCountry: String?
+        /// While `GlobeState.outlinedCountries` is set: the shared border sectors are
+        /// hidden, and each outlined polygon country draws its own outline here.
+        private var countryOutlineNodes: [String: SCNNode] = [:]
+        /// Read on the render thread by the sector culling.
+        private var hidesSharedOutlines = false
 
         /// Outline sector nodes with precomputed bounding spheres, culled per frame
         /// when beyond the globe's horizon (see renderer(_:updateAtTime:))
@@ -332,6 +338,9 @@ struct GlobeView: UIViewRepresentable {
             currentOutlineScale = scale
 
             sharedOutlineMaterial?.setValue(Self.baseOutlineThickness * scale, forKey: "outlineThickness")
+            for node in countryOutlineNodes.values {
+                node.geometry?.firstMaterial?.setValue(Self.baseOutlineThickness * scale, forKey: "outlineThickness")
+            }
             if let selectedGeometry = selectedOutlineNode?.geometry {
                 for material in selectedGeometry.materials {
                     material.setValue(Self.baseOutlineThickness * scale * Self.selectedOutlineFactor, forKey: "outlineThickness")
@@ -792,18 +801,25 @@ struct GlobeView: UIViewRepresentable {
             let wishlist = globeState.wishlistCountries
             let overrides = globeState.countryHighlightColors
             let selected = globeState.selectedCountry
+            let outlined = globeState.outlinedCountries
+            if updateSharedOutlines(hidden: outlined != nil) {
+                // Which outline a border takes (shared or the country's own) changed for all.
+                appliedStyles.removeAll()
+            }
 
             var selectedStyleChanged = false
             for (name, node) in countryNodes {
                 let style = CountryStyle(isVisited: visited.contains(name),
                                          isWishlist: wishlist.contains(name),
                                          isSelected: selected == name,
-                                         override: overrides[name])
+                                         override: overrides[name],
+                                         isOutlined: outlined?.contains(name) ?? true)
                 guard appliedStyles[name] != style else { continue }
                 appliedStyles[name] = style
                 if style.isSelected { selectedStyleChanged = true }
 
                 applyFill(style.fill, to: node)
+                updateCountryOutline(of: name, shown: outlined != nil && style.border == .plain)
 
                 // Point countries have their own outline node (dot ring/disc); polygon
                 // countries share one merged outline node, with the selected country's
@@ -824,7 +840,7 @@ struct GlobeView: UIViewRepresentable {
         /// A country's fill node is an overlay on the Earth texture: shown only
         /// while it has a paint to show.
         private func applyFill(_ paint: CountryStyle.Paint, to node: SCNNode) {
-            guard paint != .plain, let geometry = node.geometry else {
+            guard paint != .plain, paint != .none, let geometry = node.geometry else {
                 node.isHidden = true
                 return
             }
@@ -832,7 +848,7 @@ struct GlobeView: UIViewRepresentable {
 
             let color: UIColor
             switch paint {
-            case .plain:
+            case .plain, .none:
                 return
             case .visitedAndWishlist:
                 // The gradient is its own light and shade
@@ -859,7 +875,7 @@ struct GlobeView: UIViewRepresentable {
         /// to paint) and a disc behind the fill otherwise. The shapes are shared
         /// (see `dotRingGeometry`), so this only swaps which one the node draws.
         private func applyDotOutline(_ style: CountryStyle, to outlineNode: SCNNode) {
-            outlineNode.isHidden = false
+            outlineNode.isHidden = style.border == .none
             if style.isSelected {
                 selectedDotRingGeometry.firstMaterial?.diffuse.contents = borderContents(style.border)
                 outlineNode.geometry = selectedDotRingGeometry
@@ -873,12 +889,49 @@ struct GlobeView: UIViewRepresentable {
         /// What a border material's diffuse takes for `paint`.
         private func borderContents(_ paint: CountryStyle.Paint) -> Any {
             switch paint {
-            case .plain: return UIColor.black
+            case .plain, .none: return UIColor.black
             case .visited: return AppColors.visitedUI
             case .wishlist: return AppColors.wishlistUI
             case .visitedAndWishlist: return AppColors.visitedWishlistGradient
             case .custom(let color): return color
             }
+        }
+
+        /// Hides or shows the merged border sectors at once; the per-frame culling
+        /// keeps them hidden while `hidesSharedOutlines` is set. True when it changed.
+        private func updateSharedOutlines(hidden: Bool) -> Bool {
+            guard hidden != hidesSharedOutlines else { return false }
+            hidesSharedOutlines = hidden
+            if hidden {
+                outlineSectors.forEach { $0.node.isHidden = true }
+            } else {
+                cullFarSideOutlineSectors()
+            }
+            return true
+        }
+
+        /// One polygon country's own black border, for a globe that draws only some
+        /// (`GlobeState.outlinedCountries`). Built on first use and kept.
+        private func updateCountryOutline(of name: String, shown: Bool) {
+            if !shown {
+                countryOutlineNodes[name]?.isHidden = true
+                return
+            }
+            if let node = countryOutlineNodes[name] {
+                node.isHidden = false
+                return
+            }
+            guard let globeNode,
+                  let country = CountryDataCache.shared.countryNamed(name),
+                  !country.isPointCountry,
+                  let geometry = PolygonTriangulator.createBorderOutlineGeometry(polygons: country.polygons) else { return }
+            let material = GlobeScene.makeOutlineMaterial()
+            material.setValue(Self.baseOutlineThickness * currentOutlineScale, forKey: "outlineThickness")
+            geometry.materials = [material]
+            let node = SCNNode(geometry: geometry)
+            node.name = "\(name)_game_outline"
+            globeNode.addChildNode(node)
+            countryOutlineNodes[name] = node
         }
 
         /// Shows the selected polygon country's outline as an overlay node: thicker,
@@ -1076,7 +1129,7 @@ extension GlobeView.Coordinator: SCNSceneRendererDelegate {
         let cameraDirection = camera / distance
 
         for sector in outlineSectors {
-            let hidden = GlobeView.Coordinator.isBeyondHorizon(center: sector.center,
+            let hidden = hidesSharedOutlines || GlobeView.Coordinator.isBeyondHorizon(center: sector.center,
                                                               radius: sector.radius,
                                                               cameraDirection: cameraDirection,
                                                               distance: distance)

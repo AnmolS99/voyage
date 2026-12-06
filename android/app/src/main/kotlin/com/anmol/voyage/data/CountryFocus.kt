@@ -34,6 +34,36 @@ data class CountryFocus(val center: LatLon, val radiusDegrees: Double) {
         /** Steps of the Bădoiu–Clarkson enclosing-ball iteration. */
         const val ITERATIONS = 100
 
+        /**
+         * The smallest cap holding both caps: what a game frames to show two
+         * countries at once — iOS `CountryFocus.enclosing`.
+         */
+        fun enclosing(a: CountryFocus, b: CountryFocus): CountryFocus {
+            val pa = unit(a.center)
+            val pb = unit(b.center)
+            val dot = (pa[0] * pb[0] + pa[1] * pb[1] + pa[2] * pb[2]).coerceIn(-1.0, 1.0)
+            val apart = Math.toDegrees(acos(dot))
+            if (apart + b.radiusDegrees <= a.radiusDegrees) return a
+            if (apart + a.radiusDegrees <= b.radiusDegrees) return b
+
+            val radius = (apart + a.radiusDegrees + b.radiusDegrees) / 2
+            // The center sits on the great circle from a to b, `radius - a.radius` from a.
+            val along = Math.toRadians(radius - a.radiusDegrees)
+            val theta = Math.toRadians(apart)
+            if (sin(theta) <= 1e-9) return CountryFocus(a.center, radius)
+            val center = DoubleArray(3) { (sin(theta - along) * pa[it] + sin(along) * pb[it]) / sin(theta) }
+            return CountryFocus(
+                LatLon(lat = Math.toDegrees(asin(center[2])), lon = Math.toDegrees(atan2(center[1], center[0]))),
+                radius,
+            )
+        }
+
+        private fun unit(point: LatLon): DoubleArray {
+            val lat = Math.toRadians(point.lat)
+            val lon = Math.toRadians(point.lon)
+            return doubleArrayOf(cos(lat) * cos(lon), cos(lat) * sin(lon), sin(lat))
+        }
+
         fun of(country: GeoJsonCountry): CountryFocus? {
             if (country.isPointCountry) {
                 return country.pointCoordinate?.let { CountryFocus(it, 0.0) }

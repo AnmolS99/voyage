@@ -33,6 +33,8 @@ class ChallengeWorldScene(private val onTap: (String) -> Unit) : WorldScene {
 
     override val isAutoRotating: Boolean get() = false
 
+    override var outlinedCountries: Set<String>? by mutableStateOf(null)
+
     private val highlights = mutableStateMapOf<String, Color>()
 
     private var flights = 0
@@ -43,6 +45,7 @@ class ChallengeWorldScene(private val onTap: (String) -> Unit) : WorldScene {
         isSelected = selectedCountry == name,
         hasTexture = hasTexture,
         highlight = highlights[name],
+        isOutlined = outlinedCountries?.contains(name) ?: true,
     )
 
     override fun onCountryTapped(name: String?) {
@@ -63,6 +66,12 @@ class ChallengeWorldScene(private val onTap: (String) -> Unit) : WorldScene {
         }
     }
 
+    /** Flies to frame [focus] without selecting anything. */
+    fun frame(focus: CountryFocus) {
+        flights += 1
+        cameraFocus = CameraFocus.country(focus, request = flights)
+    }
+
     fun deselect() {
         selectedCountry = null
     }
@@ -81,5 +90,6 @@ class ChallengeWorldScene(private val onTap: (String) -> Unit) : WorldScene {
     fun reset() {
         selectedCountry = null
         highlights.clear()
+        outlinedCountries = null
     }
 }

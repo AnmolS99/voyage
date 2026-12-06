@@ -43,6 +43,43 @@ enum DailyStrings {
         "\(name(of: game)) · \(day)\n\(summary)\nvoyage"
     }
 
+    enum ShortestRoute {
+        static let placeholder = "Name a country on the way"
+        static let perfect = "Perfect"
+        static let outOfGuesses = "Out of guesses"
+        static let nextCountry = "Next country"
+        static let allOutlines = "All borders"
+        static let initials = "Initials"
+
+        static func prompt(from start: String, to end: String) -> String {
+            "\(start) to \(end)"
+        }
+
+        static func guessesLeft(_ count: Int) -> String {
+            count == 1 ? "1 guess left" : "\(count) guesses left"
+        }
+
+        static func over(_ guesses: Int) -> String {
+            "+\(guesses)"
+        }
+
+        static func alreadyGuessed(_ country: String) -> String {
+            "You've already guessed \(country)"
+        }
+
+        static func startOrEnd(_ country: String) -> String {
+            "\(country) is already on the map"
+        }
+
+        static func unknown(_ name: String) -> String {
+            "No country called \(name)"
+        }
+
+        static func hintsUsed(_ count: Int) -> String {
+            count == 1 ? "1 hint used" : "\(count) hints used"
+        }
+    }
+
     enum HotOrCold {
         static let prompt = "Find today's country"
         static let start = "Tap a country, then tap it again to guess."

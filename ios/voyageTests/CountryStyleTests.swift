@@ -43,6 +43,16 @@ final class CountryStyleTests: XCTestCase {
         XCTAssertEqual(selected.border, .custom(.red))
     }
 
+    func testAnUnoutlinedCountryHidesItsBorderUnlessSelected() {
+        let hidden = CountryStyle(isVisited: false, isWishlist: false, isSelected: false, override: .red, isOutlined: false)
+        XCTAssertEqual(hidden.fill, .custom(.red))
+        XCTAssertEqual(hidden.border, .none)
+        XCTAssertNotEqual(hidden, CountryStyle(isVisited: false, isWishlist: false, isSelected: false, override: .red))
+
+        let selected = CountryStyle(isVisited: false, isWishlist: false, isSelected: true, isOutlined: false)
+        XCTAssertEqual(selected.border, .plain)
+    }
+
     /// What lets a renderer skip a country: the same inputs give an equal style,
     /// and any change that shows gives a different one.
     func testStylesCompareByWhatIsDrawn() {

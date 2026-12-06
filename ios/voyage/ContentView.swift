@@ -222,6 +222,9 @@ final class GlobeState {
     /// Temporary per-country fill colors (challenge games); takes precedence
     /// over visited/wishlist coloring on the globe. Not persisted.
     var countryHighlightColors: [String: UIColor] = [:]
+    /// The only countries whose borders the globe draws, for a game played on
+    /// outlines (Shortest Route); nil draws every border. Not persisted.
+    var outlinedCountries: Set<String>?
     /// Whether selecting a country shows its capital marker on the globe.
     /// Challenge games turn this off — the marker is irrelevant there and
     /// would hint at the answer. Not persisted.

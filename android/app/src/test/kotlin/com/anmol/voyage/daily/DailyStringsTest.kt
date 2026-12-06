@@ -97,6 +97,28 @@ class DailyStringsTest {
     }
 
     @Test
+    fun `Shortest Route matches the fixture`() {
+        val route = fixture.getValue("shortestRoute").jsonObject
+        assertEquals(fill(route.text("prompt"), "start" to "Portugal", "end" to "Poland"), format("daily_shortest_route_prompt", "Portugal", "Poland"))
+        assertEquals(route.text("placeholder"), strings["daily_shortest_route_placeholder"])
+        assertEquals(route.text("perfect"), strings["daily_shortest_route_perfect"])
+        assertEquals(fill(route.text("over"), "n" to 2), format("daily_shortest_route_over", 2))
+        assertEquals(route.text("outOfGuesses"), strings["daily_shortest_route_out_of_guesses"])
+        assertEquals(fill(route.text("alreadyGuessed"), "country" to "Spain"), format("daily_shortest_route_already_guessed", "Spain"))
+        assertEquals(fill(route.text("startOrEnd"), "country" to "Poland"), format("daily_shortest_route_start_or_end", "Poland"))
+        assertEquals(fill(route.text("unknown"), "name" to "Atlantis"), format("daily_shortest_route_unknown", "Atlantis"))
+        assertEquals(route.text("nextCountry"), strings["daily_shortest_route_next_country"])
+        assertEquals(route.text("allOutlines"), strings["daily_shortest_route_all_outlines"])
+        assertEquals(route.text("initials"), strings["daily_shortest_route_initials"])
+        listOf("guessesLeft" to "daily_shortest_route_guesses_left", "hintsUsed" to "daily_shortest_route_hints_used").forEach { (key, name) ->
+            val expected = route.getValue(key).jsonObject
+            val items = plurals.getValue(name)
+            assertEquals(fill(expected.text("one"), "n" to 1), String.format(items.getValue("one"), 1))
+            assertEquals(fill(expected.text("other"), "n" to 4), String.format(items.getValue("other"), 4))
+        }
+    }
+
+    @Test
     fun `the countdown rounds up to the minute`() {
         fixture.getValue("countdownVectors").jsonArray.forEach {
             val vector = it.jsonObject

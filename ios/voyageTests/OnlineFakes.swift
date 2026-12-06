@@ -121,8 +121,8 @@ struct FakeDailyGame: PlayableDailyGame {
         outcome.solved ? "Solved in \(outcome.score)" : "Not solved"
     }
 
-    func shareSummary(for outcome: DailyOutcome, puzzle: DailyPuzzle, guesses: [String]) -> String {
-        ([scoreText(for: outcome)] + guesses).joined(separator: " ")
+    func shareSummary(for outcome: DailyOutcome, puzzle: DailyPuzzle, progress: DailyGamesStore.Progress) -> String {
+        ([scoreText(for: outcome)] + progress.guesses).joined(separator: " ")
     }
 
     func answer(in puzzle: DailyPuzzle) -> String? {

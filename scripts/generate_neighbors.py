@@ -23,6 +23,12 @@ Rules (restated in docs/DATA.md):
   point. Natural Earth borders are shared arcs, and mapshaper simplifies them
   as one topology, so neighbours share exact coordinates. A border the
   simplification pulled apart goes in neighbor_links.json (IL-SY).
+* **Exclaves don't border anything.** A route is a walk from A to B, and an
+  exclave doesn't connect to the rest of its country, so its outline's borders
+  don't count (Kaliningrad gives no RU-PL). The exclaves are listed by hand in
+  neighbor_links.json, each by a point inside it; only ones whose borders the
+  rest of the country doesn't already have are worth listing. Their outlines
+  still count for distances.
 * **Point countries** (the microstates drawn as dots) have no outline, so none
   of them borders anything by geometry. Their land borders are listed by hand
   in neighbor_links.json, like the bridges and tunnels.
@@ -93,11 +99,11 @@ TOUCHING_CHORD = 1e-9
 # pairs that are neighbours, the same, far apart, joined through a link and
 # not joined at all; and distances across one border, one strait and half the
 # world.
-VECTOR_NEIGHBORS = ["FR", "DE", "CN", "LS", "VA", "GB", "AU", "SG"]
+VECTOR_NEIGHBORS = ["FR", "DE", "CN", "LS", "VA", "GB", "AU", "SG", "AZ", "PL"]
 VECTOR_CROSSINGS = [
     ("FR", "DE"), ("FR", "FR"), ("PT", "DE"), ("ES", "PL"), ("NO", "IT"),
     ("GB", "IT"), ("DK", "AT"), ("FI", "TR"), ("MX", "AR"), ("ZA", "KE"),
-    ("FR", "AU"), ("IS", "NO"),
+    ("FR", "AU"), ("IS", "NO"), ("DE", "TR"), ("PT", "MA"),
 ]
 VECTOR_DISTANCES = [
     ("FR", "DE"), ("GB", "FR"), ("IE", "IS"), ("ES", "MA"), ("NZ", "ES"),
@@ -322,11 +328,33 @@ def load_links(path: Path, codes: set[str]) -> list[dict]:
     return links
 
 
-def land_neighbors(countries: list[Country]) -> dict[str, set[str]]:
-    """Polygon countries that share an outline coordinate (point countries never do)."""
+def load_exclaves(path: Path, countries: list[Country]) -> set[tuple[str, int]]:
+    """(ISO, polygon index) of every exclave in neighbor_links.json."""
+    with path.open() as handle:
+        exclaves = json.load(handle)["exclaves"]
+    by_iso = {c.iso: c for c in countries}
+    found = set()
+    for exclave in exclaves:
+        iso, (lon, lat) = exclave["country"], exclave["at"]
+        if not exclave.get("note"):
+            raise SystemExit(f"neighbor_links.json: the {iso} exclave at {lon}, {lat} has no note")
+        country = by_iso.get(iso)
+        if country is None or country.is_point:
+            raise SystemExit(f"neighbor_links.json: {iso} is not a polygon country in world.geojson")
+        hits = [i for i, (outer, _) in enumerate(country.polygons) if point_in_ring(lon, lat, outer)]
+        if len(hits) != 1:
+            raise SystemExit(f"neighbor_links.json: {lon}, {lat} is in {len(hits)} of {iso}'s outlines, not 1")
+        found.add((iso, hits[0]))
+    return found
+
+
+def land_neighbors(countries: list[Country], exclaves: set[tuple[str, int]]) -> dict[str, set[str]]:
+    """Polygon countries that share an outline coordinate, outside their exclaves (point countries never do)."""
     owners: dict[tuple[float, float], set[str]] = {}
     for country in countries:
-        for outer, holes in country.polygons:
+        for index, (outer, holes) in enumerate(country.polygons):
+            if (country.iso, index) in exclaves:
+                continue
             for ring in [outer, *holes]:
                 for lon, lat in ring:
                     owners.setdefault((lon, lat), set()).add(country.iso)
@@ -337,10 +365,10 @@ def land_neighbors(countries: list[Country]) -> dict[str, set[str]]:
     return neighbors
 
 
-def build_graph(countries: list[Country], raw_km: list[list[float]], links: list[dict]):
+def build_graph(countries: list[Country], raw_km: list[list[float]], links: list[dict], exclaves: set[tuple[str, int]]):
     codes = [c.iso for c in countries]
     index = {code: i for i, code in enumerate(codes)}
-    neighbors = land_neighbors(countries)
+    neighbors = land_neighbors(countries, exclaves)
     for link in links:
         a, b = link["between"]
         if b in neighbors[a]:
@@ -535,7 +563,8 @@ def main() -> int:
 
     countries = load_countries(SOURCE)
     links = load_links(LINKS, {c.iso for c in countries})
-    codes, index, neighbors, km = build_graph(countries, border_distances(countries), links)
+    exclaves = load_exclaves(LINKS, countries)
+    codes, index, neighbors, km = build_graph(countries, border_distances(countries), links, exclaves)
     check_graph(codes, neighbors, km, links)
     version = graph_version(neighbors)
     crossings = border_crossings(codes, neighbors)

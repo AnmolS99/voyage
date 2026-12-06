@@ -326,6 +326,8 @@ struct MapView: View {
                     endPoint: CGPoint(x: rect.maxX, y: rect.minY))
             case .custom(let color):
                 return .color(Color(color))
+            case .none:
+                return .color(.clear)
             }
         }
 

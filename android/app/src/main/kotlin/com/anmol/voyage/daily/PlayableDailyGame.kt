@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.anmol.voyage.ui.daily.HotOrColdDailyGame
+import com.anmol.voyage.ui.daily.ShortestRouteDailyGame
 import com.anmol.voyage.ui.map.WorldScene
 
 /**
@@ -20,14 +21,22 @@ interface PlayableDailyGame {
     fun scoreText(outcome: DailyOutcome): String
 
     /**
-     * A summary that gives nothing of the answer away. [guesses] are the day's moves
-     * on this device, empty when the game was played on another one.
+     * A summary that gives nothing of the answer away. [progress] holds the day's
+     * moves on this device, none when the game was played on another one.
      */
     @Composable
-    fun shareSummary(outcome: DailyOutcome, puzzle: DailyPuzzle, guesses: List<String>): String
+    fun shareSummary(outcome: DailyOutcome, puzzle: DailyPuzzle, progress: DailyGamesStore.Progress): String
 
     /** The day's answer for the result screen, once the game is over: "Peru 🇵🇪". */
     fun answer(puzzle: DailyPuzzle): String?
+
+    /** A line under the score on the result screen, such as the hints used. */
+    @Composable
+    fun detail(progress: DailyGamesStore.Progress): String? = null
+
+    /** The histogram's labels, a bar per floor of `daily_games.bucket_floors`, then the failures'. */
+    @Composable
+    fun bucketLabels(floors: List<Int>): List<String> = DailyStats.bucketLabels(floors)
 
     /**
      * The game, full screen. It resumes from [DailyGameSession.progress], saves each
@@ -39,7 +48,7 @@ interface PlayableDailyGame {
 }
 
 object DailyGames {
-    val playable: List<PlayableDailyGame> = listOf(HotOrColdDailyGame)
+    val playable: List<PlayableDailyGame> = listOf(ShortestRouteDailyGame, HotOrColdDailyGame)
 }
 
 /** One game opened from the hub, for today: being played, then its result — iOS's `DailyGameSession`. */
@@ -73,16 +82,22 @@ class DailyGameSession(
     /** What the game shows on Home's globe while it is played, like a challenge's scene. */
     var scene: WorldScene? by mutableStateOf(null)
 
-    fun save(guesses: List<String>, hintsUsed: Int = 0) {
+    fun save(guesses: List<String>, hintsUsed: Int = 0, revealed: String? = null) {
         if (outcome != null) return
-        progress = progress.copy(guesses = guesses, hintsUsed = hintsUsed)
+        progress = progress.copy(guesses = guesses, hintsUsed = hintsUsed, revealed = revealed)
         onSave(progress)
     }
 
     /** The game is over: [outcome] is the game's own scoring, which the server repeats. */
-    fun finish(guesses: List<String>, hintsUsed: Int = 0, graphVersion: String? = null, outcome: DailyOutcome) {
+    fun finish(
+        guesses: List<String>,
+        hintsUsed: Int = 0,
+        revealed: String? = null,
+        graphVersion: String? = null,
+        outcome: DailyOutcome,
+    ) {
         if (this.outcome != null) return
-        save(guesses, hintsUsed)
+        save(guesses, hintsUsed, revealed)
         this.outcome = outcome
         onFinish(this, DailyResult(day, id, guesses, hintsUsed, graphVersion), outcome)
     }

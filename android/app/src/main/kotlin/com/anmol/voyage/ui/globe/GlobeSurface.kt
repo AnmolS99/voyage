@@ -60,7 +60,8 @@ internal class GlobeDotStyle(
     val name: String,
     /** Null over an Earth texture for an unmarked dot, which is then only its ring. */
     val fill: GlobeFill?,
-    val border: GlobeFill,
+    /** Null for a dot whose border a game hides (`WorldScene.outlinedCountries`). */
+    val border: GlobeFill?,
     val isSelected: Boolean,
 )
 
@@ -117,6 +118,7 @@ internal fun GlobeSurface(
     capitals: List<LatLon> = emptyList(),
     selectedOutline: OutlineMesh? = null,
     selectedOutlineColor: GlobeFill? = null,
+    countryOutlines: Map<String, OutlineMesh>? = null,
     focus: CameraFocus? = null,
     homeRequest: Int = 0,
     autoRotating: Boolean = false,
@@ -174,6 +176,13 @@ internal fun GlobeSurface(
     // on both the shape and its color and re-runs only when one of them changes.
     DisposableEffect(host, selectedOutline, selectedOutlineColor) {
         host.setSelectedOutline(selectedOutline, selectedOutlineColor)
+        onDispose { }
+    }
+
+    // Only some borders, for a game; null draws every sector. After the geometry,
+    // whose border material they share.
+    DisposableEffect(host, countryOutlines, outlineSectors) {
+        host.setCountryOutlines(countryOutlines)
         onDispose { }
     }
 
@@ -676,6 +685,12 @@ internal class GlobeSurfaceHost(assets: AssetManager) {
     fun setSelectedOutline(outline: OutlineMesh?, color: GlobeFill?) {
         if (destroyed) return
         renderer.setSelectedOutline(outline, color)
+        frames.request()
+    }
+
+    fun setCountryOutlines(outlines: Map<String, OutlineMesh>?) {
+        if (destroyed) return
+        renderer.setCountryOutlines(outlines)
         frames.request()
     }
 

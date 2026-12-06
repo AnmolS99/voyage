@@ -11,6 +11,13 @@ final class DailyStringsTests: XCTestCase {
         let streak, locked, toast, percentile, players, share, done, shareText: String
         let countdownVectors: [Countdown]
         let hotOrCold: HotOrCold
+        let shortestRoute: ShortestRoute
+    }
+
+    private struct ShortestRoute: Decodable {
+        let prompt, placeholder, perfect, over, outOfGuesses, alreadyGuessed, startOrEnd, unknown: String
+        let nextCountry, allOutlines, initials: String
+        let guessesLeft, hintsUsed: HotOrCold.Plural
     }
 
     private struct HotOrCold: Decodable {
@@ -21,6 +28,27 @@ final class DailyStringsTests: XCTestCase {
 
     private func fill(_ template: String, _ values: [String: Any]) -> String {
         values.reduce(template) { $0.replacingOccurrences(of: "{\($1.key)}", with: "\($1.value)") }
+    }
+
+    func testShortestRouteStringsMatchTheSharedFixture() throws {
+        let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "strings", withExtension: "json"))
+        let route = try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: url)).shortestRoute
+        typealias Strings = DailyStrings.ShortestRoute
+        XCTAssertEqual(Strings.prompt(from: "Portugal", to: "Poland"), fill(route.prompt, ["start": "Portugal", "end": "Poland"]))
+        XCTAssertEqual(Strings.placeholder, route.placeholder)
+        XCTAssertEqual(Strings.perfect, route.perfect)
+        XCTAssertEqual(Strings.over(2), fill(route.over, ["n": 2]))
+        XCTAssertEqual(Strings.outOfGuesses, route.outOfGuesses)
+        XCTAssertEqual(Strings.alreadyGuessed("Spain"), fill(route.alreadyGuessed, ["country": "Spain"]))
+        XCTAssertEqual(Strings.startOrEnd("Poland"), fill(route.startOrEnd, ["country": "Poland"]))
+        XCTAssertEqual(Strings.unknown("Atlantis"), fill(route.unknown, ["name": "Atlantis"]))
+        XCTAssertEqual(Strings.nextCountry, route.nextCountry)
+        XCTAssertEqual(Strings.allOutlines, route.allOutlines)
+        XCTAssertEqual(Strings.initials, route.initials)
+        XCTAssertEqual(Strings.guessesLeft(1), fill(route.guessesLeft.one, ["n": 1]))
+        XCTAssertEqual(Strings.guessesLeft(8), fill(route.guessesLeft.other, ["n": 8]))
+        XCTAssertEqual(Strings.hintsUsed(1), fill(route.hintsUsed.one, ["n": 1]))
+        XCTAssertEqual(Strings.hintsUsed(3), fill(route.hintsUsed.other, ["n": 3]))
     }
 
     func testStringsMatchTheSharedFixture() throws {
