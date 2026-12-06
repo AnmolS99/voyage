@@ -102,7 +102,8 @@ guesses. Rules, heat steps and the share line are pinned by
 ## Shortest Route
 
 Get from the start to the end through neighbouring countries by typing their
-names. Puzzles have at least 2 countries in between on a shortest route, with
+names: a walk, where bridges and tunnels count and exclaves don't (Kaliningrad
+gives Russia no border with Poland; see [DATA.md](DATA.md)). Puzzles have at least 2 countries in between on a shortest route, with
 no upper limit, and the player gets that many guesses plus 5. The game is won
 once the guesses, with the start and end, hold a chain of neighbours; the score
 is 0 for a Perfect (the shortest route with no hints) and otherwise the guesses

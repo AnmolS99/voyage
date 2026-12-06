@@ -2,9 +2,9 @@
 -- the vectors the iOS and Android graph tests read too (Postgres has the graph alone,
 -- so only its version and neighbours). Do not edit: regenerate.
 begin;
-select plan(9);
+select plan(11);
 
-select is(public.country_graph_version(), 'ddaab188e9a4', 'the graph version');
+select is(public.country_graph_version(), 'c565bd900e89', 'the graph version');
 
 select is(
   (select coalesce(array_agg(b order by b), '{}') from public.country_neighbors where a = 'FR'),
@@ -52,6 +52,18 @@ select is(
   (select coalesce(array_agg(b order by b), '{}') from public.country_neighbors where a = 'SG'),
   array['MY']::text[],
   'neighbours of SG'
+);
+
+select is(
+  (select coalesce(array_agg(b order by b), '{}') from public.country_neighbors where a = 'AZ'),
+  array['AM', 'GE', 'IR', 'RU']::text[],
+  'neighbours of AZ'
+);
+
+select is(
+  (select coalesce(array_agg(b order by b), '{}') from public.country_neighbors where a = 'PL'),
+  array['BY', 'CZ', 'DE', 'LT', 'SK', 'UA']::text[],
+  'neighbours of PL'
 );
 
 select * from finish();

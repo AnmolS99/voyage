@@ -62,6 +62,15 @@ Rules:
   the Golan line, and CA–GL, whose only land border is on Hans Island, below the
   10 km² island cut. If one ever comes back by geometry, the script fails until
   the link is removed.
+- **Exclaves border nothing.** A route is a walk from one country to another, as
+  in Travle: bridges and tunnels count, exclaves don't. An exclave in
+  `neighbor_links.json` (a point inside it picks the outline) keeps its outline for
+  distances, but its borders don't count: Kaliningrad (no RU–PL, RU–LT),
+  Nakhchivan (no AZ–TR), Ceuta and Melilla (no ES–MA) and Cabinda (no AO–CG). Gaza
+  counts as Palestine, so PS–EG stays. Only an exclave whose borders the rest of
+  its country doesn't already have is worth listing. Separate pieces that aren't exclaves keep their
+  borders: Northern Ireland gives GB–IE, and Borneo, Timor and New Guinea join
+  Indonesia to Malaysia, Brunei, Timor-Leste and Papua New Guinea.
 - **Point countries** (the microstates drawn as dots) border nothing by geometry.
   Their land borders are listed in `neighbor_links.json` too.
 - **Fixed links** in `neighbor_links.json` count as borders: GB–FR (Channel
@@ -78,13 +87,12 @@ Rules:
 - **Border distance:** great-circle km between the closest points of two outlines
   (a point country's outline is its point, and a point inside a polygon is 0 km
   from it), rounded. It is 0 exactly for neighbours and links, and at least 1 for
-  everything else.
+  everything else, so an exclave's touching neighbours are 1 km apart.
 - **Graph version:** 12 hex digits of SHA-256 over the borders (not the
   distances). It is `version` in `neighbors.json` (`CountryGraph.version` in both
   apps) and `country_graph_version()` in Postgres.
 
-Known consequences of the geometry: ES–MA border by land through Ceuta and
-Melilla. Any change to `neighbors.json` changes Shortest Route answers, so review its diff by hand.
+Any change to `neighbors.json` changes Shortest Route answers, so review its diff by hand.
 
 **Changing the graph after release:** every installed build keeps the
 `neighbors.json` it shipped with, while Postgres takes the new graph on the next
