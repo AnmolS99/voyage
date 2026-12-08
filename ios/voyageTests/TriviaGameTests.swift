@@ -89,6 +89,12 @@ final class TriviaGameTests: XCTestCase {
         XCTAssertNil(parse(["question": "?", "answer_type": "capital", "answer": "La Paz", "hint": "…"]))
     }
 
+    func testReadsMoreAtAnHttpsSourceOnly() throws {
+        let payload = try XCTUnwrap(Self.fixture.cases.first?.puzzle)
+        XCTAssertEqual(try puzzle(payload).source?.absoluteString, payload["source"])
+        XCTAssertNil(try puzzle(payload.merging(["source": "http://example.com"]) { $1 }).source)
+    }
+
     func testShareSummaries() {
         for vector in Self.fixture.share {
             let outcome = DailyOutcome(score: vector.guesses.count, solved: vector.solved)

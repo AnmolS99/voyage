@@ -18,6 +18,8 @@ struct TriviaGame {
         /// The ISO code of the country the answer is, or is the capital of.
         let country: String
         let hint: String
+        /// Where the fact comes from, for the player to read more once the game is over.
+        let source: URL?
 
         init?(_ puzzle: DailyPuzzle) {
             let payload = puzzle.payload
@@ -29,6 +31,7 @@ struct TriviaGame {
             self.answerType = answerType
             self.answer = answer
             self.hint = hint
+            source = payload["source"]?.stringValue.flatMap(URL.init(string:)).flatMap { $0.scheme == "https" ? $0 : nil }
             switch answerType {
             case .country: country = answer
             case .capital:

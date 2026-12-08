@@ -135,8 +135,9 @@ other capital, is wrong. So the search offers only capitals then, and `guesses`
 are names. The hint is opt-in: its button opens after 2 wrong guesses, and
 using it doesn't change the score, the number of guesses (✗ when unsolved).
 `hints_used` is 1 once it is shown, and the result screen and share line say
-so. Questions come from a reviewed bank, each dated for the day it runs
-([TRIVIA_QUESTIONS.md](TRIVIA_QUESTIONS.md)). Rules and the share line are
+so. Once the game is over, the result screen links to the question's source
+(**Read more**). Questions come from a reviewed bank, each dated for the day it
+runs ([TRIVIA_QUESTIONS.md](TRIVIA_QUESTIONS.md)). Rules and the share line are
 pinned by `shared/fixtures/daily/trivia.json`.
 
 ## Histogram buckets

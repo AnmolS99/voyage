@@ -57,12 +57,23 @@ Each entry is the day it runs, then the puzzle payload exactly as the apps get i
 
 ## A good question
 
+Trivia should be **fun**. The best question makes the player think "no way,
+really?" when the answer comes, then want to read more about it. A question that
+is only hard, or only a lookup, isn't worth a day.
+
+- **Surprising.** Prefer a fact that sounds wrong until you learn it: an odd
+  record, a quirk of history or geography, a story behind a name, a border, a
+  flag, a food or a festival. Skip what most players already know (largest
+  country, most populous) unless the angle on it is new.
+- **Has a story.** A question whose answer has background worth reading, since
+  the result screen links to the source.
+- **Mixes it up.** Vary the topics (nature, history, culture, sport, food,
+  language, records) and the regions across a batch, so the week doesn't feel
+  like one quiz. Mix easy and hard too.
 - **One right answer, true today.** Pin down anything a superlative depends on:
   "by land area", "including overseas territories", "official capital". If
   sources disagree, drop the question.
 - **Says what to answer.** Start with "Which country…" or "Which capital…".
-- **Interesting.** Something a player is glad to learn, not a lookup.
-  Mix easy and hard.
 - **Gives nothing away.** The question and the hint never name the answer, its
   capital (for a country question), its country (for a capital question), or
   an obvious derivative ("Brazilian", "Parisian").
@@ -85,16 +96,19 @@ player can open it only after 2 wrong guesses, so it can be fairly direct.
 
 ## The source
 
-A URL to a reputable page that states the fact (an official statistics office,
-an encyclopedia, Wikipedia), opened when the question was written. It is stored
-with the puzzle, so the answer can be checked later if a player disputes it.
+An `https://` link to a reputable page that states the fact (an official
+statistics office, an encyclopedia, Wikipedia), opened when the question was
+written. Once the game is over, solved or not, the result screen shows it as
+**Read more**, so pick the page a curious player would enjoy most: the article
+about the story behind the fact rather than a bare table. It also lets the
+answer be checked if a player disputes it.
 
 ## What the tools check
 
 `python3 scripts/daily_puzzles/trivia.py` and the generator refuse a bank where
 an entry is missing a field or has an empty one, a date isn't a day or has two
-questions, a question is over 150 characters, an ISO code isn't in
-`world.geojson`, a capital isn't one of its country's capitals, or a question
-appears twice. `trivia.py` also flags gaps between dates and an answer's country
-coming back within 60 days, which the generator refuses too. Whether the facts
-are true is up to the review.
+questions, a question is over 150 characters, a source isn't an `https://`
+link, an ISO code isn't in `world.geojson`, a capital isn't one of its
+country's capitals, or a question appears twice. `trivia.py` also flags gaps
+between dates and an answer's country coming back within 60 days, which the
+generator refuses too. Whether the facts are true, and fun, is up to the review.

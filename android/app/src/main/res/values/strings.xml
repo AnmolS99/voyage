@@ -246,6 +246,7 @@
     <string name="daily_percentile">You did better than %1$d%% of players today.</string>
     <string name="daily_players">🌍 %1$s played · %2$d%% solved</string>
     <string name="daily_share">Share</string>
+    <string name="daily_read_more">Read more</string>
     <string name="daily_done">Done</string>
     <string name="daily_share_text">%1$s · %2$s\n%3$s\nvoyage</string>
     <string name="daily_out_of_guesses">Out of guesses</string>

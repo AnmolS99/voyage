@@ -63,6 +63,7 @@ class DailyStringsTest {
         assertEquals(fixture.text("locked"), strings["daily_locked"])
         assertEquals(fixture.text("toast"), strings["daily_toast"])
         assertEquals(fixture.text("share"), strings["daily_share"])
+        assertEquals(fixture.text("readMore"), strings["daily_read_more"])
         assertEquals(fixture.text("done"), strings["daily_done"])
         assertEquals(fixture.text("outOfGuesses"), strings["daily_out_of_guesses"])
         assertEquals(fill(fixture.text("alreadyGuessed"), "country" to "Spain"), format("daily_already_guessed", "Spain"))

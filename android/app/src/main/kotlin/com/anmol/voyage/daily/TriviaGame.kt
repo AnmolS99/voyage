@@ -24,7 +24,8 @@ class TriviaGame(
 
     /**
      * [answer] is an ISO code, or a capital's name exactly as in the dataset;
-     * [country] the ISO code of the country it is, or is the capital of.
+     * [country] the ISO code of the country it is, or is the capital of; [source]
+     * where the fact comes from, an https link for the player to read more.
      */
     data class Puzzle(
         val question: String,
@@ -32,6 +33,7 @@ class TriviaGame(
         val answer: String,
         val country: String,
         val hint: String,
+        val source: String?,
     ) {
         companion object {
             fun of(puzzle: DailyPuzzle): Puzzle? {
@@ -43,7 +45,8 @@ class TriviaGame(
                 }
                 val answer = text("answer") ?: return null
                 val country = if (type == AnswerType.Country) answer else text("country") ?: return null
-                return Puzzle(text("question") ?: return null, type, answer, country, text("hint") ?: return null)
+                val source = text("source")?.takeIf { it.startsWith("https://") }
+                return Puzzle(text("question") ?: return null, type, answer, country, text("hint") ?: return null, source)
             }
         }
     }

@@ -86,6 +86,8 @@ def validate(payload: dict, world) -> list[str]:
     found = [f"{key} must not be empty" for key in TEXT_KEYS if not isinstance(payload[key], str) or not payload[key].strip()]
     if isinstance(payload["question"], str) and len(payload["question"]) > MAX_QUESTION_LENGTH:
         found.append(f"the question is {len(payload['question'])} characters, over {MAX_QUESTION_LENGTH}")
+    if isinstance(payload["source"], str) and not payload["source"].startswith("https://"):
+        found.append("source must be an https:// link, which the result screen opens")
     answer = payload["answer"]
     if answer_type == "country":
         if answer not in world.countries:

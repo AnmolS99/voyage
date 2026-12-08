@@ -26,6 +26,10 @@ struct TriviaDailyGame: PlayableDailyGame {
         progress.hintsUsed > 0 ? DailyStrings.Trivia.hintUsed : nil
     }
 
+    func readMore(in puzzle: DailyPuzzle) -> URL? {
+        TriviaGame.Puzzle(puzzle)?.source
+    }
+
     func playView(puzzle: DailyPuzzle, session: DailyGameSession, globe: GlobeState) -> AnyView {
         guard let trivia = TriviaGame.Puzzle(puzzle) else { return AnyView(EmptyView()) }
         return AnyView(TriviaGameView(puzzle: trivia, session: session, isDarkMode: globe.isDarkMode))

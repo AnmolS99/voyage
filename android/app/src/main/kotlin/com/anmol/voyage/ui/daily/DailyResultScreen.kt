@@ -20,6 +20,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -36,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -110,6 +112,18 @@ private fun DailyResultScreen(session: DailyGameSession, outcome: DailyOutcome, 
                 }
                 session.game.answer(session.puzzle)?.let {
                     Text(text = it, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+                }
+                session.game.readMore(session.puzzle)?.let { source ->
+                    val uriHandler = LocalUriHandler.current
+                    TextButton(onClick = { uriHandler.openUri(source) }) {
+                        Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, tint = VoyagePalette.buttonColor, modifier = Modifier.size(18.dp))
+                        Text(
+                            stringResource(R.string.daily_read_more),
+                            fontWeight = FontWeight.SemiBold,
+                            color = VoyagePalette.buttonColor,
+                            modifier = Modifier.padding(start = 6.dp),
+                        )
+                    }
                 }
             }
             when (val stats = session.stats) {

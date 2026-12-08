@@ -8,7 +8,7 @@ final class DailyStringsTests: XCTestCase {
         struct Countdown: Decodable { let seconds: Double, text: String }
         let games: [String: String]
         let title, countdown, countdownMinutes, notStarted, inProgress, unavailable: String
-        let streak, locked, toast, percentile, players, share, done, shareText: String
+        let streak, locked, toast, percentile, players, share, done, readMore, shareText: String
         let outOfGuesses, alreadyGuessed, unknownCountry, itWas: String
         let guessesLeft: HotOrCold.Plural
         let countdownVectors: [Countdown]
@@ -80,6 +80,7 @@ final class DailyStringsTests: XCTestCase {
         XCTAssertEqual(DailyStrings.locked, fixture.locked)
         XCTAssertEqual(DailyStrings.toast, fixture.toast)
         XCTAssertEqual(DailyStrings.share, fixture.share)
+        XCTAssertEqual(DailyStrings.readMore, fixture.readMore)
         XCTAssertEqual(DailyStrings.done, fixture.done)
         XCTAssertEqual(DailyStrings.outOfGuesses, fixture.outOfGuesses)
         XCTAssertEqual(DailyStrings.alreadyGuessed("Spain"), fill(fixture.alreadyGuessed, ["country": "Spain"]))

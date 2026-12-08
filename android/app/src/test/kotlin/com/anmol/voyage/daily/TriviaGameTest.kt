@@ -97,6 +97,13 @@ class TriviaGameTest {
     }
 
     @Test
+    fun `reads more at an https source only`() {
+        val payload = fixture.cases.first().puzzle
+        assertEquals(payload["source"], puzzle(payload).source)
+        assertNull(puzzle(payload + ("source" to "http://example.com")).source)
+    }
+
+    @Test
     fun `share summaries`() {
         fixture.share.forEach {
             val score = it.summary.lines().first()

@@ -35,6 +35,9 @@ interface PlayableDailyGame {
     @Composable
     fun detail(progress: DailyGamesStore.Progress): String? = null
 
+    /** A page about the answer, linked from the result screen. */
+    fun readMore(puzzle: DailyPuzzle): String? = null
+
     /** The histogram's labels, a bar per floor of `daily_games.bucket_floors`, then the failures'. */
     @Composable
     fun bucketLabels(floors: List<Int>): List<String> = DailyStats.bucketLabels(floors)

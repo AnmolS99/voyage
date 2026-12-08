@@ -100,6 +100,8 @@ object TriviaDailyGame : PlayableDailyGame {
     override fun detail(progress: DailyGamesStore.Progress): String? =
         if (progress.hintsUsed > 0) stringResource(R.string.daily_trivia_hint_used) else null
 
+    override fun readMore(puzzle: DailyPuzzle): String? = TriviaGame.Puzzle.of(puzzle)?.source
+
     @Composable
     override fun Play(puzzle: DailyPuzzle, session: DailyGameSession) {
         val trivia = TriviaGame.Puzzle.of(puzzle) ?: return

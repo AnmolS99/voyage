@@ -11,6 +11,7 @@ enum DailyStrings {
     static let toast = "Today's puzzles are ready"
     static let share = "Share"
     static let done = "Done"
+    static let readMore = "Read more"
     static let outOfGuesses = "Out of guesses"
 
     static func name(of game: DailyGame) -> String {
