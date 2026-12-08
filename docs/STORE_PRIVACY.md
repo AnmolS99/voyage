@@ -17,11 +17,13 @@ App Store Connect → the app → **App Privacy** → Data Types → Edit.
 | Data type | Linked to the user | Used for tracking | Purposes |
 | --- | --- | --- | --- |
 | Identifiers → **User ID** (display name, account ID) | Yes | No | App Functionality |
-| Usage Data → **Gameplay Content** (daily results) | Yes | No | App Functionality |
+| Usage Data → **Gameplay Content** (daily results) | Yes | No | App Functionality, Analytics |
 
-Everything else: not collected. Both are linked because they are stored under
-the account, even though it holds no real identity. The tip jar goes through
-Apple and adds nothing. The privacy policy URL is
+Analytics covers the developer looking at results to judge how hard puzzles
+are and how many people play each game; the world statistics players see are
+App Functionality. Everything else: not collected. Both are linked because they
+are stored under the account, even though it holds no real identity. The tip
+jar goes through Apple and adds nothing. The privacy policy URL is
 `https://voyage.<account subdomain>.workers.dev/privacy` (see
 [web/README.md](../web/README.md)).
 
@@ -39,7 +41,7 @@ Play Console → the app → **Policy and programs → App content → Data safe
 | Data type | Collected | Shared | Optional | Purposes |
 | --- | --- | --- | --- | --- |
 | Personal info → **User IDs** (display name, account ID) | Yes | No | Yes | App functionality, Account management |
-| App activity → **Other actions** (daily results) | Yes | No | Yes | App functionality |
+| App activity → **Other actions** (daily results) | Yes | No | Yes | App functionality, Analytics |
 
 Not processed ephemerally: both are stored until the player deletes them.
 Supabase is a service provider processing on the developer's behalf, which Play

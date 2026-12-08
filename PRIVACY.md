@@ -75,7 +75,9 @@ password) that you never see.
 Your results are used to show the day's world statistics (how many people
 played, how many solved it, and how you did against them), to keep your
 results and streaks in step across your devices and, in a future version, to
-compare with friends you choose. Your name and results are never shown to other
+compare with friends you choose. The developer also looks at results to see how
+hard each day's puzzles were and how many people play each game, to make the
+games better. Your name and results are never shown to other
 players today, and are never sold or used for advertising.
 
 ### Your other devices
