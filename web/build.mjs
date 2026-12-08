@@ -138,7 +138,7 @@ cpSync(join(ICONS, "voyage_icon_dark.png"), join(DIST, "icon-dark.png"));
 
 page("index.html", {
   title: "voyage — track the countries you've visited",
-  description: "A free 3D globe for iPhone and Android to track the countries you've visited and the ones you dream of. No ads, no accounts.",
+  description: "A free 3D globe for iPhone and Android to track the countries you've visited and the ones you dream of. No ads, no tracking.",
   main: fill(read(join(SRC, "index.html")), { ...common, globe: await globeSvg() }),
 });
 

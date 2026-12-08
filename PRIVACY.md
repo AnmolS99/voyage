@@ -1,27 +1,30 @@
 # Privacy Policy
 
-_Last updated: 18 October 2026_
+_Last updated: 8 December 2026_
 
 voyage is an app for exploring a 3D globe and keeping track of the countries
 you have visited and want to visit. It is made by Anmol Singh, an independent
 developer. This policy explains what happens to your data when you use voyage
 on iOS or Android.
 
-**In short: voyage has no accounts, no ads, no analytics and no tracking. Your
-travel data stays on your device and in your own iCloud or Google backup — the
-developer never receives it.**
+**In short: voyage has no ads, no analytics and no tracking. Your travel data
+stays on your device and in your own iCloud or Google backup, and the developer
+never receives it. The online daily games are optional: only if you set up an
+online account does voyage store your chosen name and your daily game results
+on its server, and you can delete them in the app at any time.**
 
-## What voyage stores
+## What voyage stores on your device
 
 voyage saves the things you enter so it can show them back to you:
 
 - the countries you have marked as visited or on your wishlist
 - the cities and attractions you have checked off
 - your settings (theme, globe style, view mode and similar)
-- your progress in challenges and the daily quiz
+- your progress in challenges and the daily games
 
-This data is stored on your device only. It is never sent to the developer or
-to any server operated by the developer.
+This data is stored on your device. Apart from the daily game results described
+under "Daily games" below, it is never sent to the developer or to any server
+operated by the developer.
 
 ### iOS: iCloud sync
 
@@ -40,16 +43,64 @@ handled by Google under your Google Account and covered by
 [Google's Privacy Policy](https://policies.google.com/privacy). The developer
 cannot access them.
 
-## Network access
+## Daily games
 
-The Android app makes no network connections.
+The Daily tab has new puzzles every day. Anyone can download them: those
+requests contain no personal data or identifiers.
 
-The iOS app connects to the internet for the Daily Challenge only: it downloads
-each day's question from a database hosted by
-[Supabase](https://supabase.com/privacy). These requests contain no personal
-data or identifiers. Like any web request, they reveal your device's IP
-address to Supabase, which may keep it in short-lived server logs. Your answers
-are not sent anywhere — they are saved only on your device.
+Playing the daily games online, to see how you did against other players and to
+keep your results and streaks across your devices, needs an **online account**.
+It is optional. Until you set one up on the daily games' setup screen, nothing
+about you or your play is sent.
+
+### What an online account stores
+
+When you tap **Set up account**, voyage creates an account on its server that
+holds:
+
+- **the display name you choose.** As you type it, the name is sent to the
+  server to check that it is allowed (2–20 characters, not on a list of
+  offensive words), but it is stored only when you set up the account.
+- **a random account ID**, made up by the server.
+- **your daily game results:** for each game and day, your guesses, the hints
+  you used, your score and whether you solved it.
+
+The account has no email address, password of yours, phone number, location or
+device identifier. To sign in, the app makes up a random login (an address
+ending in `@device.voyage.invalid`, which can never receive email, and a random
+password) that you never see.
+
+### Why
+
+Your results are used to show the day's world statistics (how many people
+played, how many solved it, and how you did against them), to keep your
+results and streaks in step across your devices and, in a future version, to
+compare with friends you choose. Your name and results are never shown to other
+players today, and are never sold or used for advertising.
+
+### Your other devices
+
+The random login is saved in your iCloud Keychain on iOS, or with your Google
+account through Android's Block Store, so your other devices on the same
+account sign in as you. Apple and Google keep it encrypted, under their privacy
+policies. Signing in on another platform (for example moving from iPhone to
+Android) starts a new, separate account.
+
+### Where it is kept
+
+The daily games' server is hosted by [Supabase](https://supabase.com/privacy),
+which processes the data on the developer's behalf. Data is encrypted in
+transit. Like any web request, requests to Supabase reveal your device's IP
+address, which Supabase may keep in short-lived server logs. voyage does not
+store it.
+
+Your account and results are kept until you delete them.
+
+## Daily Challenge (iOS)
+
+The iOS app's Daily Challenge downloads each day's question, and the list of
+past days, from the same Supabase database. Those requests contain no personal
+data, and your Daily Challenge answers are saved only on your device.
 
 ## Tips (in-app purchases)
 
@@ -59,7 +110,7 @@ app only whether a purchase succeeded.
 
 ## What voyage does not do
 
-- no account or sign-in
+- no sign-in with an email, phone number or social account
 - no analytics, crash reporting or advertising SDKs
 - no tracking across apps or websites, and no advertising identifiers
 - no access to your location, contacts, photos, camera or microphone
@@ -67,23 +118,35 @@ app only whether a purchase succeeded.
 
 ## Children
 
-voyage is suitable for all ages and does not knowingly collect personal data
-from anyone, including children.
+voyage is suitable for all ages. The online account asks only for a display
+name, checked against a list of offensive words, and stores no contact details.
+
+<a id="deleting-your-data"></a>
 
 ## Deleting your data
 
-Because your data lives only on your device and in your own backups, you
+**Online account.** In voyage, go to **Settings → Online account → Delete my
+online data**. This deletes your account, your display name and all your daily
+game results from the server straight away, and signs out your other devices.
+World statistics keep their counts, which no longer point to you. If you
+deleted the app without doing this, reinstall it on a device signed in to the
+same Apple or Google account: it signs back in, and you can delete your data
+from Settings. If that isn't possible, contact the developer (below) with your
+display name and roughly when you played.
+
+**Everything else** lives only on your device and in your own backups, so you
 control it entirely. Deleting the app removes the data on that device. On iOS,
-you can stop the iCloud copy syncing by turning off iCloud for voyage. On Android, you can manage backups in your Google
-Account settings.
+you can stop the iCloud copy syncing by turning off iCloud for voyage. On
+Android, you can manage backups in your Google Account settings.
 
 ## Your rights
 
 If you are in the EU/EEA or the UK, the GDPR gives you rights to access, correct
-and delete your personal data. The developer holds no personal data about you,
-so in practice the data that exists is the data on your devices and in your own
-cloud accounts, described above. You can still contact the developer with any
-question or request.
+and delete your personal data. For the online account, you can see and change
+your display name and delete everything in the app, as described above, or
+contact the developer. All other data is on your own devices and in your own
+cloud accounts. The legal basis for the online account is your consent, given
+when you set it up, which you can withdraw by deleting it.
 
 ## Changes to this policy
 
@@ -93,5 +156,5 @@ app's release notes.
 
 ## Contact
 
-Questions about this policy? Open an issue at
+Questions about this policy, or a request about your data? Open an issue at
 <https://github.com/AnmolS99/voyage/issues>.

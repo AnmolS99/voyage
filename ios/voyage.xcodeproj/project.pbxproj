@@ -46,6 +46,7 @@
 		E81234560046 /* GlobeInertia.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550051 /* GlobeInertia.swift */; };
 		E81234560161 /* GlobeCamera.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550161 /* GlobeCamera.swift */; };
 		E81234560019 /* globe.scn in Resources */ = {isa = PBXBuildFile; fileRef = E81234550019 /* globe.scn */; };
+		E81234560267 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = E81234550267 /* PrivacyInfo.xcprivacy */; };
 		E81234560020 /* voyageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550020 /* voyageTests.swift */; };
 		E81234560021 /* AchievementsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550021 /* AchievementsView.swift */; };
 		E81234560047 /* MedalOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550052 /* MedalOverlayView.swift */; };
@@ -201,6 +202,7 @@
 		E81234550051 /* GlobeInertia.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlobeInertia.swift; sourceTree = "<group>"; };
 		E81234550161 /* GlobeCamera.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlobeCamera.swift; sourceTree = "<group>"; };
 		E81234550019 /* globe.scn */ = {isa = PBXFileReference; lastKnownFileType = file.bplist; path = globe.scn; sourceTree = "<group>"; };
+		E81234550267 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		E81234550020 /* voyageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = voyageTests.swift; sourceTree = "<group>"; };
 		E81234550021 /* AchievementsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AchievementsView.swift; sourceTree = "<group>"; };
 		E81234550052 /* MedalOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MedalOverlayView.swift; sourceTree = "<group>"; };
@@ -398,6 +400,7 @@
 				E812345500F4 /* SchibstedGrotesk-SemiBold.ttf */,
 				E812345500F5 /* SchibstedGrotesk-Bold.ttf */,
 				E81234550019 /* globe.scn */,
+				E81234550267 /* PrivacyInfo.xcprivacy */,
 			);
 			path = voyage;
 			sourceTree = "<group>";
@@ -646,6 +649,7 @@
 				E81234560006 /* Assets.xcassets in Resources */,
 				E81234560010 /* world.geojson in Resources */,
 				E81234560019 /* globe.scn in Resources */,
+				E81234560267 /* PrivacyInfo.xcprivacy in Resources */,
 				E81234560027 /* TipJar.storekit in Resources */,
 				E81234560035 /* country_highlights.json in Resources */,
 				E81234560105 /* country_aliases.json in Resources */,
