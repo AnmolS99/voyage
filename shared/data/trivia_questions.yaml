@@ -2,4 +2,97 @@
 # apps get it. How to write and review questions: docs/TRIVIA_QUESTIONS.md. Trivia starts on the
 # first dated question, and from then on every day scripts/generate_daily_puzzles.py generates
 # needs one.
-[]
+
+- date: 2026-12-09
+  question: Which country's calendar has 13 months and runs about 7 years behind the one most of the world uses?
+  answer_type: country
+  answer: ET
+  hint: It's in the Horn of Africa, and its New Year falls in September.
+  source: https://en.wikipedia.org/wiki/Ethiopian_calendar
+
+- date: 2026-12-10
+  question: The Nobel prizes are handed out today in Stockholm, all except the Peace Prize. Which capital hosts that ceremony?
+  answer_type: capital
+  answer: Oslo
+  country: "NO"
+  hint: Nobel's will had another country's parliament choose the committee for that prize.
+  source: https://en.wikipedia.org/wiki/Nobel_Peace_Prize
+
+- date: 2026-12-11
+  question: Which country made almost everyone 1 or 2 years younger overnight in 2023, by changing how it counts ages?
+  answer_type: country
+  answer: KR
+  hint: Babies there used to turn 1 at birth, and everyone aged a year on 1 January.
+  source: https://en.wikipedia.org/wiki/East_Asian_age_reckoning
+
+- date: 2026-12-12
+  question: Which is the only country whose flag shows a different emblem on its front and its back?
+  answer_type: country
+  answer: PY
+  hint: It's landlocked in South America, and Guaraní is one of its official languages.
+  source: https://en.wikipedia.org/wiki/Flag_of_Paraguay
+
+- date: 2026-12-13
+  question: Which is the only country named after a female saint?
+  answer_type: country
+  answer: LC
+  hint: Her feast day, 13 December, is also the island's national day.
+  source: https://en.wikipedia.org/wiki/Saint_Lucia
+
+- date: 2026-12-14
+  question: Which country got 8.4% of its government's revenue in 2019 from renting out its internet domain?
+  answer_type: country
+  answer: TV
+  hint: It's 3 reef islands and 6 atolls, about midway between Hawaii and Australia.
+  source: https://en.wikipedia.org/wiki/.tv
+
+- date: 2026-12-15
+  question: Which capital was built from scratch in just 41 months and inaugurated on 21 April 1960?
+  answer_type: capital
+  answer: Brasilia
+  country: BR
+  hint: Its plan is often likened to an aeroplane, though its planner drew it as a cross.
+  source: https://en.wikipedia.org/wiki/Bras%C3%ADlia
+
+- date: 2026-12-16
+  question: Which country starts its Christmas season in September, and is often said to have the longest one in the world?
+  answer_type: country
+  answer: PH
+  hint: Its 9 dawn Masses before Christmas, Simbang Gabi, begin today.
+  source: https://en.wikipedia.org/wiki/Christmas_in_the_Philippines
+
+- date: 2026-12-17
+  question: Which capital took down its first traffic lights before they were ever switched on, and kept police who direct cars by hand?
+  answer_type: capital
+  answer: Thimphu
+  country: BT
+  hint: It's in the Himalayas, in a country that measures Gross National Happiness.
+  source: https://en.wikipedia.org/wiki/Thimphu
+
+- date: 2026-12-18
+  question: Which country has more than 3 million saunas, for a population of about 5.6 million?
+  answer_type: country
+  answer: FI
+  hint: The word for its steam bath is one of the few words its language gave to English.
+  source: https://en.wikipedia.org/wiki/Finnish_sauna
+
+- date: 2026-12-19
+  question: Which country stops for 3 hours on the last Saturday of each month, so everyone aged 18 to 65 can do community work?
+  answer_type: country
+  answer: RW
+  hint: It's a small, hilly country in East Africa, nicknamed the land of a thousand hills.
+  source: https://en.wikipedia.org/wiki/Umuganda
+
+- date: 2026-12-20
+  question: Which landlocked country has a navy of about 5,000 sailors?
+  answer_type: country
+  answer: BO
+  hint: They patrol Lake Titicaca and thousands of miles of rivers.
+  source: https://en.wikipedia.org/wiki/Bolivian_Navy
+
+- date: 2026-12-21
+  question: Which country has a tomb older than Stonehenge whose inner chamber is lit by the sunrise on the winter solstice?
+  answer_type: country
+  answer: IE
+  hint: The tomb is Newgrange, in the Boyne Valley.
+  source: https://en.wikipedia.org/wiki/Newgrange
