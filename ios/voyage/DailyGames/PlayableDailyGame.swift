@@ -15,6 +15,8 @@ protocol PlayableDailyGame {
     func answer(in puzzle: DailyPuzzle) -> String?
     /// A line under the score on the result screen, such as the hints used.
     func detail(for progress: DailyGamesStore.Progress) -> String?
+    /// A page about the answer, linked from the result screen.
+    func readMore(in puzzle: DailyPuzzle) -> URL?
     /// The histogram's labels, a bar per floor of `daily_games.bucket_floors`, then the failures'.
     func bucketLabels(floors: [Int]) -> [String]
     /// The game, full screen. It resumes from `session.progress`, saves each move
@@ -25,12 +27,13 @@ protocol PlayableDailyGame {
 
 extension PlayableDailyGame {
     func detail(for progress: DailyGamesStore.Progress) -> String? { nil }
+    func readMore(in puzzle: DailyPuzzle) -> URL? { nil }
     func bucketLabels(floors: [Int]) -> [String] { DailyStats.bucketLabels(floors: floors) }
 }
 
 @MainActor
 enum DailyGames {
-    static let playable: [any PlayableDailyGame] = [ShortestRouteDailyGame(), HotOrColdDailyGame()]
+    static let playable: [any PlayableDailyGame] = [ShortestRouteDailyGame(), TriviaDailyGame(), HotOrColdDailyGame()]
 }
 
 /// One game opened from the hub, for today: being played, then its result.

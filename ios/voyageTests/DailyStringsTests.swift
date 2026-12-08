@@ -8,21 +8,29 @@ final class DailyStringsTests: XCTestCase {
         struct Countdown: Decodable { let seconds: Double, text: String }
         let games: [String: String]
         let title, countdown, countdownMinutes, notStarted, inProgress, unavailable: String
-        let streak, locked, toast, percentile, players, share, done, shareText: String
+        let streak, locked, toast, percentile, players, share, done, readMore, shareText: String
+        let outOfGuesses, alreadyGuessed, unknownCountry, itWas: String
+        let guessesLeft: HotOrCold.Plural
         let countdownVectors: [Countdown]
         let hotOrCold: HotOrCold
         let shortestRoute: ShortestRoute
+        let trivia: Trivia
     }
 
     private struct ShortestRoute: Decodable {
-        let prompt, placeholder, perfect, over, outOfGuesses, alreadyGuessed, startOrEnd, unknown: String
+        let prompt, placeholder, perfect, over, startOrEnd: String
         let nextCountry, allOutlines, initials: String
-        let guessesLeft, hintsUsed: HotOrCold.Plural
+        let hintsUsed: HotOrCold.Plural
+    }
+
+    private struct Trivia: Decodable {
+        let countryPlaceholder, capitalPlaceholder, unknownCapital, showHint, hintLocked, hintUsed: String
+        let solved: HotOrCold.Plural
     }
 
     private struct HotOrCold: Decodable {
         struct Plural: Decodable { let one, other: String }
-        let prompt, start, confirm, giveUp, giveUpTitle, giveUpMessage, keepPlaying, km, neighbour, itWas: String
+        let prompt, start, confirm, giveUp, giveUpTitle, giveUpMessage, keepPlaying, km, neighbour: String
         let found, gaveUp: Plural
     }
 
@@ -38,17 +46,26 @@ final class DailyStringsTests: XCTestCase {
         XCTAssertEqual(Strings.placeholder, route.placeholder)
         XCTAssertEqual(Strings.perfect, route.perfect)
         XCTAssertEqual(Strings.over(2), fill(route.over, ["n": 2]))
-        XCTAssertEqual(Strings.outOfGuesses, route.outOfGuesses)
-        XCTAssertEqual(Strings.alreadyGuessed("Spain"), fill(route.alreadyGuessed, ["country": "Spain"]))
         XCTAssertEqual(Strings.startOrEnd("Poland"), fill(route.startOrEnd, ["country": "Poland"]))
-        XCTAssertEqual(Strings.unknown("Atlantis"), fill(route.unknown, ["name": "Atlantis"]))
         XCTAssertEqual(Strings.nextCountry, route.nextCountry)
         XCTAssertEqual(Strings.allOutlines, route.allOutlines)
         XCTAssertEqual(Strings.initials, route.initials)
-        XCTAssertEqual(Strings.guessesLeft(1), fill(route.guessesLeft.one, ["n": 1]))
-        XCTAssertEqual(Strings.guessesLeft(8), fill(route.guessesLeft.other, ["n": 8]))
         XCTAssertEqual(Strings.hintsUsed(1), fill(route.hintsUsed.one, ["n": 1]))
         XCTAssertEqual(Strings.hintsUsed(3), fill(route.hintsUsed.other, ["n": 3]))
+    }
+
+    func testTriviaStringsMatchTheSharedFixture() throws {
+        let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "strings", withExtension: "json"))
+        let trivia = try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: url)).trivia
+        typealias Strings = DailyStrings.Trivia
+        XCTAssertEqual(Strings.countryPlaceholder, trivia.countryPlaceholder)
+        XCTAssertEqual(Strings.capitalPlaceholder, trivia.capitalPlaceholder)
+        XCTAssertEqual(Strings.unknownCapital("Atlantis"), fill(trivia.unknownCapital, ["name": "Atlantis"]))
+        XCTAssertEqual(Strings.showHint, trivia.showHint)
+        XCTAssertEqual(Strings.hintLocked, trivia.hintLocked)
+        XCTAssertEqual(Strings.hintUsed, trivia.hintUsed)
+        XCTAssertEqual(Strings.solved(1), fill(trivia.solved.one, ["n": 1]))
+        XCTAssertEqual(Strings.solved(4), fill(trivia.solved.other, ["n": 4]))
     }
 
     func testStringsMatchTheSharedFixture() throws {
@@ -63,7 +80,14 @@ final class DailyStringsTests: XCTestCase {
         XCTAssertEqual(DailyStrings.locked, fixture.locked)
         XCTAssertEqual(DailyStrings.toast, fixture.toast)
         XCTAssertEqual(DailyStrings.share, fixture.share)
+        XCTAssertEqual(DailyStrings.readMore, fixture.readMore)
         XCTAssertEqual(DailyStrings.done, fixture.done)
+        XCTAssertEqual(DailyStrings.outOfGuesses, fixture.outOfGuesses)
+        XCTAssertEqual(DailyStrings.alreadyGuessed("Spain"), fill(fixture.alreadyGuessed, ["country": "Spain"]))
+        XCTAssertEqual(DailyStrings.unknownCountry("Atlantis"), fill(fixture.unknownCountry, ["name": "Atlantis"]))
+        XCTAssertEqual(DailyStrings.itWas("Peru"), fill(fixture.itWas, ["answer": "Peru"]))
+        XCTAssertEqual(DailyStrings.guessesLeft(1), fill(fixture.guessesLeft.one, ["n": 1]))
+        XCTAssertEqual(DailyStrings.guessesLeft(8), fill(fixture.guessesLeft.other, ["n": 8]))
         XCTAssertEqual(DailyStrings.streak(DailyStreak(current: 3, best: 12)), fill(fixture.streak, ["current": 3, "best": 12]))
         XCTAssertEqual(DailyStrings.percentile(78), fill(fixture.percentile, ["percent": 78]))
         XCTAssertEqual(DailyStrings.players("12,340", solvedPercent: 64), fill(fixture.players, ["players": "12,340", "percent": 64]))
@@ -88,7 +112,6 @@ final class DailyStringsTests: XCTestCase {
         XCTAssertEqual(Strings.keepPlaying, hotOrCold.keepPlaying)
         XCTAssertEqual(Strings.neighbour, hotOrCold.neighbour)
         XCTAssertEqual(Strings.km(554), fill(hotOrCold.km, ["km": 554]))
-        XCTAssertEqual(Strings.itWas("Peru"), fill(hotOrCold.itWas, ["country": "Peru"]))
         XCTAssertEqual(Strings.found(1), fill(hotOrCold.found.one, ["n": 1]))
         XCTAssertEqual(Strings.found(4), fill(hotOrCold.found.other, ["n": 4]))
         XCTAssertEqual(Strings.gaveUp(1), fill(hotOrCold.gaveUp.one, ["n": 1]))

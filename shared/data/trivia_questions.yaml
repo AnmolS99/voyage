@@ -1,0 +1,5 @@
+# The Trivia question bank: each entry is the day it runs and the puzzle payload exactly as the
+# apps get it. How to write and review questions: docs/TRIVIA_QUESTIONS.md. Trivia starts on the
+# first dated question, and from then on every day scripts/generate_daily_puzzles.py generates
+# needs one.
+[]

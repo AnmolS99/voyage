@@ -6,7 +6,6 @@ struct ChallengePlayView: View {
     @StateObject private var viewModel = DailyChallengeViewModel()
     @State private var searchText = ""
     @State private var showConfetti = false
-    @FocusState private var isSearchFocused: Bool
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -94,86 +93,21 @@ struct ChallengePlayView: View {
     @ViewBuilder
     private var playingView: some View {
         if let challenge = viewModel.challenge {
-            let clues = ScrollView {
+            GuessSearchPage(
+                searchText: $searchText,
+                suggestions: viewModel.suggestions,
+                guessedItems: Set(viewModel.guesses),
+                isDarkMode: isDarkMode,
+                onSubmit: viewModel.submitGuess
+            ) {
                 VStack(spacing: 24) {
-                    // Question type header
                     questionHeader(challenge.questionType)
-
-                    // Clue card
                     clueCard(challenge)
-
-                    // Attempt indicators
                     attemptIndicators
-
-                    // Previous guesses
                     if !viewModel.guesses.isEmpty {
                         guessList
                     }
                 }
-                .padding(.vertical, 24)
-            }
-
-            if #available(iOS 26, *) {
-                // Native path: the same bottom-bar search the Challenges game
-                // modes use — the system's liquid-glass field pinned to the
-                // bottom toolbar, with a compact suggestion dropdown floating
-                // above it. Scoped to the playing state so it disappears on the
-                // result screen.
-                // The dropdown floats above the scrolling clues as a bottom
-                // ZStack layer (not a `.overlay`): the ZStack hands it a
-                // definite full-width proposal so `maxWidth: .infinity` fills
-                // the screen. As an overlay it was instead proposed a
-                // content-sized width and collapsed to the widest row — the
-                // same full-width layout the Challenges game modes use.
-                ZStack(alignment: .bottom) {
-                    clues
-                    GuessSuggestionDropdown(
-                        suggestions: viewModel.suggestions,
-                        query: searchText,
-                        guessedItems: Set(viewModel.guesses),
-                        isDarkMode: isDarkMode,
-                        usesGlass: true,
-                        onSelect: { guess in
-                            viewModel.submitGuess(guess)
-                            searchText = ""
-                        }
-                    )
-                    .frame(maxWidth: .infinity)
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 12)
-                }
-                .bottomBarGuessSearch(text: $searchText, focused: $isSearchFocused) { guess in
-                    // Enter submits the dropdown's top row
-                    viewModel.submitGuess(viewModel.suggestions.guessToSubmit(for: guess))
-                }
-                .onAppear {
-                    // Auto-focus the guess field so the user can start typing
-                    // right away. A short hop past the first layout pass lets
-                    // the search field install before it claims focus.
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                        isSearchFocused = true
-                    }
-                }
-            } else {
-                // Pre-iOS 26 fallback: the custom search bar with its own
-                // suggestion dropdown, inset above the bottom safe area.
-                clues
-                    .safeAreaInset(edge: .bottom) {
-                        ChallengeSearchField(
-                            searchText: $searchText,
-                            suggestions: viewModel.suggestions,
-                            guessedItems: Set(viewModel.guesses),
-                            isDarkMode: isDarkMode,
-                            autofocus: true,
-                            onSubmit: { guess in
-                                viewModel.submitGuess(guess)
-                                searchText = ""
-                            }
-                        )
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 12)
-                        .background(AppColors.pageBackground(isDarkMode: isDarkMode))
-                    }
             }
         }
     }

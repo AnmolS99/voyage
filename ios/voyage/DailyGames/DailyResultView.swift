@@ -63,6 +63,13 @@ struct DailyResultView: View {
                         .foregroundStyle(AppColors.textPrimary(isDarkMode: isDarkMode))
                         .multilineTextAlignment(.center)
                 }
+                if let source = session.game.readMore(in: session.puzzle) {
+                    Link(destination: source) {
+                        Label(DailyStrings.readMore, systemImage: "arrow.up.right")
+                            .font(.voyageText(15, weight: .semibold))
+                            .foregroundStyle(AppColors.buttonColor)
+                    }
+                }
             }
         }
     }

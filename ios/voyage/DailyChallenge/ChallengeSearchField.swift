@@ -216,6 +216,7 @@ struct ChallengeSearchField: View {
     /// When true, the field grabs keyboard focus as soon as it appears so the
     /// user can start typing immediately (used by the daily challenge).
     var autofocus: Bool = false
+    var placeholder = "Type your guess..."
     let onSubmit: (String) -> Void
 
     @State private var showSuggestions = false
@@ -275,7 +276,7 @@ struct ChallengeSearchField: View {
             Image(systemName: "magnifyingglass")
                 .foregroundColor(AppColors.textMuted(isDarkMode: isDarkMode))
 
-            TextField("Type your guess...", text: $searchText)
+            TextField(placeholder, text: $searchText)
                 .textFieldStyle(.plain)
                 .font(.voyageText(16))
                 .foregroundColor(AppColors.textPrimary(isDarkMode: isDarkMode))
@@ -304,5 +305,81 @@ struct ChallengeSearchField: View {
         // Card (daily challenge): original padding-derived height.
         .frame(height: usesGlass ? Self.fieldHeight : nil)
         .padding(.vertical, usesGlass ? 0 : 12)
+    }
+}
+
+/// A scrolling page of clues with the guess search at the bottom: on iOS 26 the
+/// system's bottom-bar search field with suggestions floating above it, before
+/// that a `ChallengeSearchField`. `onSubmit` gets the suggestion to guess: the
+/// tapped one, or the top match for typed text. Hosts sit in a `NavigationStack`.
+/// The daily challenge and Trivia use it.
+struct GuessSearchPage<Content: View>: View {
+    @Binding var searchText: String
+    let suggestions: CountrySearchIndex<String>
+    var guessedItems: Set<String> = []
+    let isDarkMode: Bool
+    var prompt = "Type your guess..."
+    let onSubmit: (String) -> Void
+    @ViewBuilder let content: () -> Content
+
+    @FocusState private var isSearchFocused: Bool
+
+    var body: some View {
+        let page = ScrollView {
+            content()
+                .padding(.vertical, 24)
+        }
+
+        if #available(iOS 26, *) {
+            // The dropdown is a bottom ZStack layer, not an `.overlay`: the
+            // ZStack proposes the full width, so `maxWidth: .infinity` fills the
+            // screen instead of collapsing to the widest row.
+            ZStack(alignment: .bottom) {
+                page
+                GuessSuggestionDropdown(
+                    suggestions: suggestions,
+                    query: searchText,
+                    guessedItems: guessedItems,
+                    isDarkMode: isDarkMode,
+                    usesGlass: true,
+                    onSelect: { guess in
+                        onSubmit(guess)
+                        searchText = ""
+                    }
+                )
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, 20)
+                .padding(.bottom, 12)
+            }
+            .bottomBarGuessSearch(text: $searchText, prompt: prompt, focused: $isSearchFocused) { typed in
+                onSubmit(suggestions.guessToSubmit(for: typed))
+            }
+            .onAppear {
+                // A short hop past the first layout pass lets the search field
+                // install before it claims focus.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                    isSearchFocused = true
+                }
+            }
+        } else {
+            page
+                .safeAreaInset(edge: .bottom) {
+                    ChallengeSearchField(
+                        searchText: $searchText,
+                        suggestions: suggestions,
+                        guessedItems: guessedItems,
+                        isDarkMode: isDarkMode,
+                        autofocus: true,
+                        placeholder: prompt,
+                        onSubmit: { typed in
+                            onSubmit(suggestions.guessToSubmit(for: typed))
+                            searchText = ""
+                        }
+                    )
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 12)
+                    .background(AppColors.pageBackground(isDarkMode: isDarkMode))
+                }
+        }
     }
 }

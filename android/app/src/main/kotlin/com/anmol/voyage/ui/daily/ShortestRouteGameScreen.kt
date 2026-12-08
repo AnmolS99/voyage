@@ -93,7 +93,7 @@ object ShortestRouteDailyGame : PlayableDailyGame {
 
     @Composable
     override fun scoreText(outcome: DailyOutcome): String = when {
-        !outcome.solved -> stringResource(R.string.daily_shortest_route_out_of_guesses)
+        !outcome.solved -> stringResource(R.string.daily_out_of_guesses)
         outcome.score == ShortestRouteGame.PERFECT -> stringResource(R.string.daily_shortest_route_perfect)
         else -> stringResource(R.string.daily_shortest_route_over, ShortestRouteGame.extraGuesses(outcome.score))
     }
@@ -300,7 +300,7 @@ private fun ShortestRouteGameScreen(puzzle: ShortestRouteGame.Puzzle, session: D
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        pluralStringResource(R.plurals.daily_shortest_route_guesses_left, game.guessesLeft, game.guessesLeft),
+                        pluralStringResource(R.plurals.daily_guesses_left, game.guessesLeft, game.guessesLeft),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold,
                         color = VoyagePalette.buttonColor,
@@ -361,9 +361,9 @@ private fun ShortestRouteGameScreen(puzzle: ShortestRouteGame.Puzzle, session: D
 
 @Composable
 private fun refusal(banner: ShortestRoutePlay.Banner.Refused): String = when (banner.why) {
-    Rejection.AlreadyGuessed -> stringResource(R.string.daily_shortest_route_already_guessed, banner.country)
+    Rejection.AlreadyGuessed -> stringResource(R.string.daily_already_guessed, banner.country)
     Rejection.StartOrEnd -> stringResource(R.string.daily_shortest_route_start_or_end, banner.country)
-    Rejection.Unknown, Rejection.GameOver -> stringResource(R.string.daily_shortest_route_unknown, banner.country)
+    Rejection.Unknown, Rejection.GameOver -> stringResource(R.string.daily_unknown_country, banner.country)
 }
 
 /** Every guess so far, oldest first, scrolled to the newest. */

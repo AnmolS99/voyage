@@ -78,7 +78,9 @@ Journey header layout. When you change one side, find the port on the other
 - Colors live only in `ios/voyage/ColorPalette.swift` and
   `android/.../ui/theme/ColorPalette.kt`. Never hardcode them elsewhere.
 - Fonts: Newsreader for titles, country names and prompts. Schibsted Grotesk
-  for everything else. Never put numbers or buttons in Newsreader.
+  for everything else. Never put buttons or standalone numbers (scores, stats,
+  counters) in Newsreader; a number inside Newsreader text, like a year in a
+  Trivia question, stays Newsreader.
 
 ## Globe and map consistency
 

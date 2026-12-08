@@ -1,5 +1,5 @@
 begin;
-select plan(52);
+select plan(57);
 
 -- Fake scorers, so these tests check the platform without the games' real rules:
 -- - trivia: solved when the last guess is the answer; score = number of guesses.
@@ -93,6 +93,12 @@ select throws_ok($$ select public.daily_guess_codes('["FRA"]') $$, '22023', 'Gue
 select throws_ok($$ select public.daily_guess_codes('["fr"]') $$, '22023', 'Guesses must be ISO codes',
   'codes are upper case');
 select throws_ok($$ select public.daily_guess_codes('["FR", "DE", "FR"]') $$, '22023', 'Guesses must not repeat');
+select is(public.daily_guess_texts('["La Paz", "Sucre"]'), array['La Paz', 'Sucre'], 'names come back as text, in order');
+select throws_ok($$ select public.daily_guess_texts('"La Paz"') $$, '22023', 'Guesses must be an array');
+select throws_ok($$ select public.daily_guess_texts('["La Paz", 7]') $$, '22023', 'Guesses must be text');
+select throws_ok($$ select public.daily_guess_texts('["La Paz", " "]') $$, '22023', 'Guesses must be text',
+  'a blank guess is refused');
+select throws_ok($$ select public.daily_guess_texts('["Sucre", "Sucre"]') $$, '22023', 'Guesses must not repeat');
 
 -- Submitting
 

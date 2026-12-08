@@ -11,6 +11,8 @@ enum DailyStrings {
     static let toast = "Today's puzzles are ready"
     static let share = "Share"
     static let done = "Done"
+    static let readMore = "Read more"
+    static let outOfGuesses = "Out of guesses"
 
     static func name(of game: DailyGame) -> String {
         switch game {
@@ -43,10 +45,25 @@ enum DailyStrings {
         "\(name(of: game)) · \(day)\n\(summary)\nvoyage"
     }
 
+    static func guessesLeft(_ count: Int) -> String {
+        count == 1 ? "1 guess left" : "\(count) guesses left"
+    }
+
+    static func alreadyGuessed(_ country: String) -> String {
+        "You've already guessed \(country)"
+    }
+
+    static func unknownCountry(_ name: String) -> String {
+        "No country called \(name)"
+    }
+
+    static func itWas(_ answer: String) -> String {
+        "It was \(answer)"
+    }
+
     enum ShortestRoute {
         static let placeholder = "Name a country on the way"
         static let perfect = "Perfect"
-        static let outOfGuesses = "Out of guesses"
         static let nextCountry = "Next country"
         static let allOutlines = "All borders"
         static let initials = "Initials"
@@ -55,24 +72,12 @@ enum DailyStrings {
             "\(start) to \(end)"
         }
 
-        static func guessesLeft(_ count: Int) -> String {
-            count == 1 ? "1 guess left" : "\(count) guesses left"
-        }
-
         static func over(_ guesses: Int) -> String {
             "+\(guesses)"
         }
 
-        static func alreadyGuessed(_ country: String) -> String {
-            "You've already guessed \(country)"
-        }
-
         static func startOrEnd(_ country: String) -> String {
             "\(country) is already on the map"
-        }
-
-        static func unknown(_ name: String) -> String {
-            "No country called \(name)"
         }
 
         static func hintsUsed(_ count: Int) -> String {
@@ -101,9 +106,21 @@ enum DailyStrings {
         static func gaveUp(_ guesses: Int) -> String {
             guesses == 1 ? "Gave up after 1 guess" : "Gave up after \(guesses) guesses"
         }
+    }
 
-        static func itWas(_ country: String) -> String {
-            "It was \(country)"
+    enum Trivia {
+        static let countryPlaceholder = "Name a country"
+        static let capitalPlaceholder = "Name a capital"
+        static let showHint = "Show hint"
+        static let hintLocked = "Hint after 2 wrong guesses"
+        static let hintUsed = "Hint used"
+
+        static func unknownCapital(_ name: String) -> String {
+            "No capital called \(name)"
+        }
+
+        static func solved(_ guesses: Int) -> String {
+            guesses == 1 ? "Solved in 1 guess" : "Solved in \(guesses) guesses"
         }
     }
 }

@@ -12,7 +12,8 @@ Each game is a plugin, scripts/daily_puzzles/<game>.py, which defines:
 
   GAME = "hot_or_cold"                           a public.daily_game value
   def pick(draw: Draw) -> dict | None            the payload for draw.day, or None
-                                                 when no answer is free
+                                                 when no answer is free (a game with no
+                                                 puzzles yet then doesn't start that day)
   def answers(payload: dict) -> set[str]         the ISO codes it gives away
   def validate(payload: dict, world: World) -> list[str]
                                                  what is wrong with it, if anything
@@ -220,6 +221,7 @@ def generate(existing: list[Puzzle], plugins: dict, world: World, start: dt.date
         for game in plugins
     }
     new = []
+    waiting = set()
     day = min(first_day.values(), default=through + dt.timedelta(days=1))
     while day <= through:
         for game in sorted(g for g in plugins if first_day[g] <= day):
@@ -233,6 +235,11 @@ def generate(existing: list[Puzzle], plugins: dict, world: World, start: dt.date
             )
             draw = Draw(day, world, random.Random(f"{game}:{day.isoformat()}"), blocked, [p.payload for p in used])
             payload = plugin.pick(draw)
+            if payload is None and not used:
+                if game not in waiting:
+                    print(f"{game} has nothing to pick on {day}, so it doesn't start yet")
+                    waiting.add(game)
+                continue
             if payload is None:
                 raise SystemExit(f"{game} has no free answer on {day}")
             puzzle = Puzzle(day, game, payload)

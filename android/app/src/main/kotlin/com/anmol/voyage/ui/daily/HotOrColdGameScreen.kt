@@ -251,7 +251,7 @@ private fun HotOrColdGameScreen(puzzle: DailyPuzzle, session: DailyGameSession) 
                 is HotOrColdPlay.Banner.Found ->
                     FeedbackBanner(HotOrColdDailyGame.scoreText(shown.outcome), VoyagePalette.hotOrColdAnswer) { play.banner = null }
                 is HotOrColdPlay.Banner.ItWas ->
-                    FeedbackBanner(stringResource(R.string.daily_hot_or_cold_it_was, shown.country), VoyagePalette.challengeWrong) {
+                    FeedbackBanner(stringResource(R.string.daily_it_was, shown.country), VoyagePalette.challengeWrong) {
                         play.banner = null
                     }
                 ConfirmHint -> ConfirmHintPill()

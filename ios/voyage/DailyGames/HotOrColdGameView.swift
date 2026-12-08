@@ -125,7 +125,7 @@ struct HotOrColdGameView: View {
         let answer = name(of: game.answer)
         gameGlobe.setCountryHighlight(AppColors.hotOrColdAnswerUI, for: answer)
         gameGlobe.selectCountry(answer, center: CountryHitTester.shared.center(of: answer))
-        banner = outcome.solved ? HotOrColdGame.scoreText(for: outcome) : DailyStrings.HotOrCold.itWas(answer)
+        banner = outcome.solved ? HotOrColdGame.scoreText(for: outcome) : DailyStrings.itWas(answer)
         let codes = game.codes
         Task {
             try? await Task.sleep(for: .seconds(Self.flightSeconds))

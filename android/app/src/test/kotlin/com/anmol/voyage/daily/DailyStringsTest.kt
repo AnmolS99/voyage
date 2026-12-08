@@ -63,7 +63,13 @@ class DailyStringsTest {
         assertEquals(fixture.text("locked"), strings["daily_locked"])
         assertEquals(fixture.text("toast"), strings["daily_toast"])
         assertEquals(fixture.text("share"), strings["daily_share"])
+        assertEquals(fixture.text("readMore"), strings["daily_read_more"])
         assertEquals(fixture.text("done"), strings["daily_done"])
+        assertEquals(fixture.text("outOfGuesses"), strings["daily_out_of_guesses"])
+        assertEquals(fill(fixture.text("alreadyGuessed"), "country" to "Spain"), format("daily_already_guessed", "Spain"))
+        assertEquals(fill(fixture.text("unknownCountry"), "name" to "Atlantis"), format("daily_unknown_country", "Atlantis"))
+        assertEquals(fill(fixture.text("itWas"), "answer" to "Peru"), format("daily_it_was", "Peru"))
+        assertPlural(fixture.getValue("guessesLeft").jsonObject, "daily_guesses_left")
         assertEquals(fill(fixture.text("streak"), "current" to 3, "best" to 12), format("daily_streak", 3, 12))
         assertEquals(fill(fixture.text("percentile"), "percent" to 78), format("daily_percentile", 78))
         assertEquals(fill(fixture.text("players"), "players" to "12,340", "percent" to 64), format("daily_players", "12,340", 64))
@@ -87,13 +93,8 @@ class DailyStringsTest {
         assertEquals(hotOrCold.text("keepPlaying"), strings["daily_hot_or_cold_keep_playing"])
         assertEquals(hotOrCold.text("neighbour"), strings["daily_hot_or_cold_neighbour"])
         assertEquals(fill(hotOrCold.text("km"), "km" to "554"), format("daily_hot_or_cold_km", "554"))
-        assertEquals(fill(hotOrCold.text("itWas"), "country" to "Peru"), format("daily_hot_or_cold_it_was", "Peru"))
-        listOf("found" to "daily_hot_or_cold_found", "gaveUp" to "daily_hot_or_cold_gave_up").forEach { (key, name) ->
-            val expected = hotOrCold.getValue(key).jsonObject
-            val items = plurals.getValue(name)
-            assertEquals(fill(expected.text("one"), "n" to 1), String.format(items.getValue("one"), 1))
-            assertEquals(fill(expected.text("other"), "n" to 4), String.format(items.getValue("other"), 4))
-        }
+        assertPlural(hotOrCold.getValue("found").jsonObject, "daily_hot_or_cold_found")
+        assertPlural(hotOrCold.getValue("gaveUp").jsonObject, "daily_hot_or_cold_gave_up")
     }
 
     @Test
@@ -103,19 +104,29 @@ class DailyStringsTest {
         assertEquals(route.text("placeholder"), strings["daily_shortest_route_placeholder"])
         assertEquals(route.text("perfect"), strings["daily_shortest_route_perfect"])
         assertEquals(fill(route.text("over"), "n" to 2), format("daily_shortest_route_over", 2))
-        assertEquals(route.text("outOfGuesses"), strings["daily_shortest_route_out_of_guesses"])
-        assertEquals(fill(route.text("alreadyGuessed"), "country" to "Spain"), format("daily_shortest_route_already_guessed", "Spain"))
         assertEquals(fill(route.text("startOrEnd"), "country" to "Poland"), format("daily_shortest_route_start_or_end", "Poland"))
-        assertEquals(fill(route.text("unknown"), "name" to "Atlantis"), format("daily_shortest_route_unknown", "Atlantis"))
         assertEquals(route.text("nextCountry"), strings["daily_shortest_route_next_country"])
         assertEquals(route.text("allOutlines"), strings["daily_shortest_route_all_outlines"])
         assertEquals(route.text("initials"), strings["daily_shortest_route_initials"])
-        listOf("guessesLeft" to "daily_shortest_route_guesses_left", "hintsUsed" to "daily_shortest_route_hints_used").forEach { (key, name) ->
-            val expected = route.getValue(key).jsonObject
-            val items = plurals.getValue(name)
-            assertEquals(fill(expected.text("one"), "n" to 1), String.format(items.getValue("one"), 1))
-            assertEquals(fill(expected.text("other"), "n" to 4), String.format(items.getValue("other"), 4))
-        }
+        assertPlural(route.getValue("hintsUsed").jsonObject, "daily_shortest_route_hints_used")
+    }
+
+    @Test
+    fun `Trivia matches the fixture`() {
+        val trivia = fixture.getValue("trivia").jsonObject
+        assertEquals(trivia.text("countryPlaceholder"), strings["daily_trivia_country_placeholder"])
+        assertEquals(trivia.text("capitalPlaceholder"), strings["daily_trivia_capital_placeholder"])
+        assertEquals(fill(trivia.text("unknownCapital"), "name" to "Atlantis"), format("daily_trivia_unknown_capital", "Atlantis"))
+        assertEquals(trivia.text("showHint"), strings["daily_trivia_show_hint"])
+        assertEquals(trivia.text("hintLocked"), strings["daily_trivia_hint_locked"])
+        assertEquals(trivia.text("hintUsed"), strings["daily_trivia_hint_used"])
+        assertPlural(trivia.getValue("solved").jsonObject, "daily_trivia_solved")
+    }
+
+    private fun assertPlural(expected: JsonObject, name: String) {
+        val items = plurals.getValue(name)
+        assertEquals(fill(expected.text("one"), "n" to 1), String.format(items.getValue("one"), 1))
+        assertEquals(fill(expected.text("other"), "n" to 4), String.format(items.getValue("other"), 4))
     }
 
     @Test

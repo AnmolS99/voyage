@@ -109,6 +109,7 @@ struct ShortestRouteGameView: View {
                         guessedItems: Set(game.guesses.map(name(of:))),
                         isDarkMode: isDarkMode,
                         usesGlass: true,
+                        placeholder: DailyStrings.ShortestRoute.placeholder,
                         onSubmit: { text in
                             submit(text)
                             searchText = ""
@@ -135,14 +136,14 @@ struct ShortestRouteGameView: View {
     private func submit(_ text: String) {
         let typed = suggestions.guessToSubmit(for: text)
         guard let code = cache.countryNamed(typed)?.flagCode else {
-            reject(DailyStrings.ShortestRoute.unknown(text.trimmingCharacters(in: .whitespaces)))
+            reject(DailyStrings.unknownCountry(text.trimmingCharacters(in: .whitespaces)))
             return
         }
         switch game.guess(code) {
         case .rejected(.unknown):
-            reject(DailyStrings.ShortestRoute.unknown(typed))
+            reject(DailyStrings.unknownCountry(typed))
         case .rejected(.alreadyGuessed):
-            reject(DailyStrings.ShortestRoute.alreadyGuessed(typed))
+            reject(DailyStrings.alreadyGuessed(typed))
         case .rejected(.startOrEnd):
             reject(DailyStrings.ShortestRoute.startOrEnd(typed))
         case .rejected(.gameOver):
@@ -254,7 +255,7 @@ struct ShortestRouteGameView: View {
                         .foregroundStyle(AppColors.textPrimary(isDarkMode: isDarkMode))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                    Text(DailyStrings.ShortestRoute.guessesLeft(game.guessesLeft))
+                    Text(DailyStrings.guessesLeft(game.guessesLeft))
                         .font(.voyageText(13, weight: .semibold))
                         .monospacedDigit()
                         .foregroundStyle(AppColors.buttonColor)
