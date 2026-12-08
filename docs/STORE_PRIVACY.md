@@ -33,16 +33,20 @@ Play Console → the app → **Policy and programs → App content → Data safe
 
 - **Does your app collect or share any of the required user data types?** Yes.
 - **Is all of the user data collected by your app encrypted in transit?** Yes.
-- **Do you provide a way for users to request that their data is deleted?**
-  Yes. In the app, and on the web at
-  `https://voyage.<account subdomain>.workers.dev/privacy#deleting-your-data`,
-  which Play asks for because the app lets players create an account.
+- **Account creation methods:** Other, described as "Optional anonymous account
+  for the daily games. The player only chooses a display name; the app
+  generates a random login the player never sees."
+- **Delete account URL:**
+  `https://voyage.anmol-singh.workers.dev/privacy#deleting-your-data`, which
+  Play asks for because the app lets players create an account.
+- **Can users delete some or all data without deleting their account?** No.
 
 | Data type | Collected | Shared | Optional | Purposes |
 | --- | --- | --- | --- | --- |
-| Personal info → **User IDs** (display name, account ID) | Yes | No | Yes | App functionality, Account management |
+| Personal info → **Name** (display name; Play's Name includes nicknames) | Yes | No | Yes | App functionality, Account management |
+| Personal info → **User IDs** (account ID) | Yes | No | Yes | App functionality, Account management |
 | App activity → **Other actions** (daily results) | Yes | No | Yes | App functionality, Analytics |
 
-Not processed ephemerally: both are stored until the player deletes them.
+None is processed ephemerally: all are stored until the player deletes them.
 Supabase is a service provider processing on the developer's behalf, which Play
 doesn't count as sharing.
