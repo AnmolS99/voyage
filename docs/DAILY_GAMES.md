@@ -27,7 +27,8 @@ submit_result(day date, game daily_game, guesses jsonb, hints_used int = 0, grap
   → { score, solved }
 ```
 
-- `guesses` is a JSON array of ISO codes, in the order they were made.
+- `guesses` is a JSON array of ISO codes, in the order they were made. A Trivia
+  capital question takes capital names instead.
 - `graph_version` is the app's `CountryGraph.version`. Shortest Route needs it, and
   the other games send `null`.
 - The server scores the guesses again itself, stores the result, and adds it
@@ -41,7 +42,7 @@ retry only network and 5xx failures:
 | SQLSTATE | When |
 | --- | --- |
 | `42501` | Not signed in |
-| `22023` | `day` isn't within a day of UTC today, the game isn't playable yet, or the guesses are malformed: not an array of distinct two-letter ISO codes, or broken by the game's own rules |
+| `22023` | `day` isn't within a day of UTC today, the game isn't playable yet, or the guesses are malformed: not an array of distinct two-letter ISO codes (distinct names for a Trivia capital question), or broken by the game's own rules |
 | `P0002` | No puzzle for that day and game |
 
 `get_daily_stats(day, game)` returns `{ players, solved, histogram }`, with
@@ -124,6 +125,20 @@ The server rebuilds the route from `country_neighbors`. A client with an older
 as solved. Rules, routes, colours and the share line are pinned by
 `shared/fixtures/daily/shortest_route.json`.
 
+## Trivia
+
+Answer the day's question with a country or a capital, typed with the search
+field, in up to 5 guesses; a repeated guess costs nothing. A capital question
+is answered with one capital's name exactly as in `world.geojson`, and only
+that capital counts: for the highest capital, La Paz solves and Sucre, Bolivia's
+other capital, is wrong. So the search offers only capitals then, and `guesses`
+are names. The hint is opt-in: its button opens after 2 wrong guesses, and
+using it doesn't change the score, the number of guesses (✗ when unsolved).
+`hints_used` is 1 once it is shown, and the result screen and share line say
+so. Questions come from a reviewed bank, each dated for the day it runs
+([TRIVIA_QUESTIONS.md](TRIVIA_QUESTIONS.md)). Rules and the share line are
+pinned by `shared/fixtures/daily/trivia.json`.
+
 ## Histogram buckets
 
 `daily_games.bucket_floors` lists the lowest score in each solved bucket. A
@@ -141,7 +156,7 @@ A game's PR adds, on both platforms and the server together:
      returns public.daily_score  -- (score int, solved boolean)
    ```
    `guesses` arrive already checked as distinct two-letter codes (an unknown
-   code is simply a wrong guess). The scorer checks the game's own rules
+   code is simply a wrong guess), or for Trivia as distinct non-blank text. The scorer checks the game's own rules
    (limits, hints) and raises `22023` for anything malformed. `public.score_daily` already dispatches to it.
 2. A generator plugin, `scripts/daily_puzzles/<game>.py` (the contract is in
    the docstring of `scripts/generate_daily_puzzles.py`).
@@ -164,4 +179,6 @@ edits to it, and a second row for a day fails the deploy. The first day in
 
 Every puzzle is validated: its answers are real countries, each game has a
 puzzle every day from its first, and an answer doesn't come back within 60 days
-in the same game. Different games may share an answer.
+in the same game. Different games may share an answer. A game with no puzzles
+yet starts on the first day its plugin can pick one, so Trivia waits until the
+first day in its question bank.

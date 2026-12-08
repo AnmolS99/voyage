@@ -204,7 +204,7 @@ struct ShortestRouteGame {
     static func extraGuesses(score: Int) -> Int { score - 1 }
 
     static func scoreText(for outcome: DailyOutcome) -> String {
-        guard outcome.solved else { return DailyStrings.ShortestRoute.outOfGuesses }
+        guard outcome.solved else { return DailyStrings.outOfGuesses }
         return outcome.score == perfect ? DailyStrings.ShortestRoute.perfect : DailyStrings.ShortestRoute.over(extraGuesses(score: outcome.score))
     }
 

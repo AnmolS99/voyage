@@ -30,7 +30,7 @@ extension PlayableDailyGame {
 
 @MainActor
 enum DailyGames {
-    static let playable: [any PlayableDailyGame] = [ShortestRouteDailyGame(), HotOrColdDailyGame()]
+    static let playable: [any PlayableDailyGame] = [ShortestRouteDailyGame(), TriviaDailyGame(), HotOrColdDailyGame()]
 }
 
 /// One game opened from the hub, for today: being played, then its result.

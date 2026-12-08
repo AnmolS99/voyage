@@ -248,21 +248,22 @@
     <string name="daily_share">Share</string>
     <string name="daily_done">Done</string>
     <string name="daily_share_text">%1$s · %2$s\n%3$s\nvoyage</string>
+    <string name="daily_out_of_guesses">Out of guesses</string>
+    <string name="daily_already_guessed">You\'ve already guessed %1$s</string>
+    <string name="daily_unknown_country">No country called %1$s</string>
+    <string name="daily_it_was">It was %1$s</string>
+    <plurals name="daily_guesses_left">
+        <item quantity="one">%d guess left</item>
+        <item quantity="other">%d guesses left</item>
+    </plurals>
     <string name="daily_shortest_route_prompt">%1$s to %2$s</string>
     <string name="daily_shortest_route_placeholder">Name a country on the way</string>
     <string name="daily_shortest_route_perfect">Perfect</string>
     <string name="daily_shortest_route_over">+%1$d</string>
-    <string name="daily_shortest_route_out_of_guesses">Out of guesses</string>
-    <string name="daily_shortest_route_already_guessed">You\'ve already guessed %1$s</string>
     <string name="daily_shortest_route_start_or_end">%1$s is already on the map</string>
-    <string name="daily_shortest_route_unknown">No country called %1$s</string>
     <string name="daily_shortest_route_next_country">Next country</string>
     <string name="daily_shortest_route_all_outlines">All borders</string>
     <string name="daily_shortest_route_initials">Initials</string>
-    <plurals name="daily_shortest_route_guesses_left">
-        <item quantity="one">%d guess left</item>
-        <item quantity="other">%d guesses left</item>
-    </plurals>
     <plurals name="daily_shortest_route_hints_used">
         <item quantity="one">%d hint used</item>
         <item quantity="other">%d hints used</item>
@@ -275,7 +276,6 @@
     <string name="daily_hot_or_cold_keep_playing">Keep playing</string>
     <string name="daily_hot_or_cold_km">%1$s km</string>
     <string name="daily_hot_or_cold_neighbour">Neighbour</string>
-    <string name="daily_hot_or_cold_it_was">It was %1$s</string>
     <plurals name="daily_hot_or_cold_found">
         <item quantity="one">Found it in %d guess</item>
         <item quantity="other">Found it in %d guesses</item>
@@ -283,5 +283,15 @@
     <plurals name="daily_hot_or_cold_gave_up">
         <item quantity="one">Gave up after %d guess</item>
         <item quantity="other">Gave up after %d guesses</item>
+    </plurals>
+    <string name="daily_trivia_country_placeholder">Name a country</string>
+    <string name="daily_trivia_capital_placeholder">Name a capital</string>
+    <string name="daily_trivia_unknown_capital">No capital called %1$s</string>
+    <string name="daily_trivia_show_hint">Show hint</string>
+    <string name="daily_trivia_hint_locked">Hint after 2 wrong guesses</string>
+    <string name="daily_trivia_hint_used">Hint used</string>
+    <plurals name="daily_trivia_solved">
+        <item quantity="one">Solved in %d guess</item>
+        <item quantity="other">Solved in %d guesses</item>
     </plurals>
 </resources>

@@ -141,6 +141,10 @@
 		E81234560260 /* ShortestRouteGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550260 /* ShortestRouteGameView.swift */; };
 		E81234560261 /* ShortestRouteGameTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550261 /* ShortestRouteGameTests.swift */; };
 		E81234560262 /* shortest_route.json in Resources */ = {isa = PBXBuildFile; fileRef = E81234550262 /* shortest_route.json */; };
+		E81234560263 /* TriviaGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550263 /* TriviaGame.swift */; };
+		E81234560264 /* TriviaGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550264 /* TriviaGameView.swift */; };
+		E81234560265 /* TriviaGameTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550265 /* TriviaGameTests.swift */; };
+		E81234560266 /* trivia.json in Resources */ = {isa = PBXBuildFile; fileRef = E81234550266 /* trivia.json */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -289,6 +293,10 @@
 		E81234550260 /* ShortestRouteGameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortestRouteGameView.swift; sourceTree = "<group>"; };
 		E81234550261 /* ShortestRouteGameTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortestRouteGameTests.swift; sourceTree = "<group>"; };
 		E81234550262 /* shortest_route.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = shortest_route.json; path = "../../shared/fixtures/daily/shortest_route.json"; sourceTree = "<group>"; };
+		E81234550263 /* TriviaGame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TriviaGame.swift; sourceTree = "<group>"; };
+		E81234550264 /* TriviaGameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TriviaGameView.swift; sourceTree = "<group>"; };
+		E81234550265 /* TriviaGameTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TriviaGameTests.swift; sourceTree = "<group>"; };
+		E81234550266 /* trivia.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = trivia.json; path = "../../shared/fixtures/daily/trivia.json"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -432,6 +440,7 @@
 				E81234550250 /* DailyStringsTests.swift */,
 				E81234550257 /* HotOrColdGameTests.swift */,
 				E81234550261 /* ShortestRouteGameTests.swift */,
+				E81234550265 /* TriviaGameTests.swift */,
 				E81234550251 /* DailyHubTests.swift */,
 				E81234550228 /* DailyDateTests.swift */,
 				E81234550229 /* OnlineFakes.swift */,
@@ -441,6 +450,7 @@
 				E81234550254 /* strings.json */,
 				E81234550258 /* hot_or_cold.json */,
 				E81234550262 /* shortest_route.json */,
+				E81234550266 /* trivia.json */,
 			);
 			path = voyageTests;
 			sourceTree = "<group>";
@@ -517,6 +527,8 @@
 				E81234550256 /* HotOrColdGameView.swift */,
 				E81234550259 /* ShortestRouteGame.swift */,
 				E81234550260 /* ShortestRouteGameView.swift */,
+				E81234550263 /* TriviaGame.swift */,
+				E81234550264 /* TriviaGameView.swift */,
 				E81234550246 /* DailyHubView.swift */,
 				E81234550247 /* DailyResultView.swift */,
 			);
@@ -667,6 +679,7 @@
 				E81234560254 /* strings.json in Resources */,
 				E81234560258 /* hot_or_cold.json in Resources */,
 				E81234560262 /* shortest_route.json in Resources */,
+				E81234560266 /* trivia.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -747,6 +760,8 @@
 				E81234560256 /* HotOrColdGameView.swift in Sources */,
 				E81234560259 /* ShortestRouteGame.swift in Sources */,
 				E81234560260 /* ShortestRouteGameView.swift in Sources */,
+				E81234560263 /* TriviaGame.swift in Sources */,
+				E81234560264 /* TriviaGameView.swift in Sources */,
 				E81234560246 /* DailyHubView.swift in Sources */,
 				E81234560247 /* DailyResultView.swift in Sources */,
 				E81234560224 /* ResultOutbox.swift in Sources */,
@@ -781,6 +796,7 @@
 				E81234560250 /* DailyStringsTests.swift in Sources */,
 				E81234560257 /* HotOrColdGameTests.swift in Sources */,
 				E81234560261 /* ShortestRouteGameTests.swift in Sources */,
+				E81234560265 /* TriviaGameTests.swift in Sources */,
 				E81234560251 /* DailyHubTests.swift in Sources */,
 				E81234560228 /* DailyDateTests.swift in Sources */,
 				E81234560229 /* OnlineFakes.swift in Sources */,

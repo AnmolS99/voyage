@@ -1,0 +1,199 @@
+{
+  "_about": "Trivia rules, read by the iOS and Android tests (TriviaGameTests on both) and, for cases with `server`, turned into pgTAP by scripts/generate_daily_puzzles.py. A country question is answered with an ISO code; a capital question with one capital's name exactly as in world.geojson, so another capital of the same country is a wrong guess. Up to `maxGuesses` guesses; a repeated guess is refused without costing one. The hint is opt-in: it can be used once, after `hintAfterWrongGuesses` wrong guesses, while the game is on, and doesn't change the score. The score is the number of guesses; a game that isn't solved uses every guess. In `cases`, `moves` are played in order: \"hint\" asks for the hint, anything else is a guess. `app` is what the game holds after them: its guesses, hints used (0 or 1) and outcome, or null while it is still being played. `guesses` and `hints_used` are what the server gets. In `share`, a mark per guess: `right` for the answer, `wrong` for the rest, then the hint mark after a space when the hint was used.",
+  "maxGuesses": 5,
+  "hintAfterWrongGuesses": 2,
+  "shareMarks": { "right": "🟩", "wrong": "🟥", "hint": "💡" },
+  "share": [
+    {
+      "name": "solved on the first guess",
+      "answer": "FR",
+      "guesses": ["FR"],
+      "hints_used": 0,
+      "solved": true,
+      "summary": "Solved in 1 guess\n🟩"
+    },
+    {
+      "name": "solved with the hint",
+      "answer": "FR",
+      "guesses": ["RU", "US", "FR"],
+      "hints_used": 1,
+      "solved": true,
+      "summary": "Solved in 3 guesses\n🟥🟥🟩 💡"
+    },
+    {
+      "name": "out of guesses",
+      "answer": "La Paz",
+      "guesses": ["Quito", "Lima", "Sucre", "Kathmandu", "Thimphu"],
+      "hints_used": 0,
+      "solved": false,
+      "summary": "Out of guesses\n🟥🟥🟥🟥🟥"
+    }
+  ],
+  "cases": [
+    {
+      "name": "solved on the first guess",
+      "puzzle": { "answer": "FR", "answer_type": "country", "hint": "Its overseas territories span every ocean.", "question": "Which country has the most time zones?", "source": "https://en.wikipedia.org/wiki/Time_in_France" },
+      "moves": ["FR"],
+      "guesses": ["FR"],
+      "app": { "guesses": ["FR"], "hints_used": 0, "outcome": { "score": 1, "solved": true } },
+      "server": { "score": 1, "solved": true }
+    },
+    {
+      "name": "solved on the fifth guess",
+      "puzzle": { "answer": "FR", "answer_type": "country", "hint": "Its overseas territories span every ocean.", "question": "Which country has the most time zones?", "source": "https://en.wikipedia.org/wiki/Time_in_France" },
+      "moves": ["RU", "US", "GB", "AU", "FR"],
+      "guesses": ["RU", "US", "GB", "AU", "FR"],
+      "app": { "guesses": ["RU", "US", "GB", "AU", "FR"], "hints_used": 0, "outcome": { "score": 5, "solved": true } },
+      "server": { "score": 5, "solved": true }
+    },
+    {
+      "name": "failed",
+      "puzzle": { "answer": "FR", "answer_type": "country", "hint": "Its overseas territories span every ocean.", "question": "Which country has the most time zones?", "source": "https://en.wikipedia.org/wiki/Time_in_France" },
+      "moves": ["RU", "US", "GB", "AU", "CN"],
+      "guesses": ["RU", "US", "GB", "AU", "CN"],
+      "app": { "guesses": ["RU", "US", "GB", "AU", "CN"], "hints_used": 0, "outcome": { "score": 5, "solved": false } },
+      "server": { "score": 5, "solved": false }
+    },
+    {
+      "name": "a repeated guess is ignored",
+      "puzzle": { "answer": "FR", "answer_type": "country", "hint": "Its overseas territories span every ocean.", "question": "Which country has the most time zones?", "source": "https://en.wikipedia.org/wiki/Time_in_France" },
+      "moves": ["RU", "RU", "FR"],
+      "guesses": ["RU", "FR"],
+      "app": { "guesses": ["RU", "FR"], "hints_used": 0, "outcome": { "score": 2, "solved": true } },
+      "server": { "score": 2, "solved": true }
+    },
+    {
+      "name": "the exact capital solves",
+      "puzzle": { "answer": "La Paz", "answer_type": "capital", "country": "BO", "hint": "It sits on the Altiplano, in the Andes.", "question": "Which capital is the highest above sea level?", "source": "https://en.wikipedia.org/wiki/List_of_capital_cities_by_elevation" },
+      "moves": ["Quito", "La Paz"],
+      "guesses": ["Quito", "La Paz"],
+      "app": { "guesses": ["Quito", "La Paz"], "hints_used": 0, "outcome": { "score": 2, "solved": true } },
+      "server": { "score": 2, "solved": true }
+    },
+    {
+      "name": "another capital of the same country is wrong",
+      "puzzle": { "answer": "La Paz", "answer_type": "capital", "country": "BO", "hint": "It sits on the Altiplano, in the Andes.", "question": "Which capital is the highest above sea level?", "source": "https://en.wikipedia.org/wiki/List_of_capital_cities_by_elevation" },
+      "moves": ["Sucre"],
+      "guesses": ["Sucre"],
+      "app": { "guesses": ["Sucre"], "hints_used": 0, "outcome": null }
+    },
+    {
+      "name": "the hint opens after the second wrong guess",
+      "puzzle": { "answer": "FR", "answer_type": "country", "hint": "Its overseas territories span every ocean.", "question": "Which country has the most time zones?", "source": "https://en.wikipedia.org/wiki/Time_in_France" },
+      "moves": ["RU", "hint", "US", "hint", "FR"],
+      "guesses": ["RU", "US", "FR"],
+      "hints_used": 1,
+      "app": { "guesses": ["RU", "US", "FR"], "hints_used": 1, "outcome": { "score": 3, "solved": true } },
+      "server": { "score": 3, "solved": true }
+    },
+    {
+      "name": "the hint doesn't change the score",
+      "puzzle": { "answer": "FR", "answer_type": "country", "hint": "Its overseas territories span every ocean.", "question": "Which country has the most time zones?", "source": "https://en.wikipedia.org/wiki/Time_in_France" },
+      "moves": ["RU", "US", "FR"],
+      "guesses": ["RU", "US", "FR"],
+      "app": { "guesses": ["RU", "US", "FR"], "hints_used": 0, "outcome": { "score": 3, "solved": true } },
+      "server": { "score": 3, "solved": true }
+    },
+    {
+      "name": "the hint is closed before two wrong guesses",
+      "puzzle": { "answer": "FR", "answer_type": "country", "hint": "Its overseas territories span every ocean.", "question": "Which country has the most time zones?", "source": "https://en.wikipedia.org/wiki/Time_in_France" },
+      "moves": ["hint", "RU", "hint"],
+      "app": { "guesses": ["RU"], "hints_used": 0, "outcome": null }
+    },
+    {
+      "name": "failed with the hint",
+      "puzzle": { "answer": "FR", "answer_type": "country", "hint": "Its overseas territories span every ocean.", "question": "Which country has the most time zones?", "source": "https://en.wikipedia.org/wiki/Time_in_France" },
+      "moves": ["RU", "US", "GB", "AU", "hint", "CN"],
+      "guesses": ["RU", "US", "GB", "AU", "CN"],
+      "hints_used": 1,
+      "app": { "guesses": ["RU", "US", "GB", "AU", "CN"], "hints_used": 1, "outcome": { "score": 5, "solved": false } },
+      "server": { "score": 5, "solved": false }
+    },
+    {
+      "name": "the hint is closed once the game is over",
+      "puzzle": { "answer": "FR", "answer_type": "country", "hint": "Its overseas territories span every ocean.", "question": "Which country has the most time zones?", "source": "https://en.wikipedia.org/wiki/Time_in_France" },
+      "moves": ["RU", "US", "FR", "hint"],
+      "app": { "guesses": ["RU", "US", "FR"], "hints_used": 0, "outcome": { "score": 3, "solved": true } }
+    },
+    {
+      "name": "guesses after the game are ignored",
+      "puzzle": { "answer": "FR", "answer_type": "country", "hint": "Its overseas territories span every ocean.", "question": "Which country has the most time zones?", "source": "https://en.wikipedia.org/wiki/Time_in_France" },
+      "moves": ["RU", "US", "GB", "AU", "CN", "FR"],
+      "app": { "guesses": ["RU", "US", "GB", "AU", "CN"], "hints_used": 0, "outcome": { "score": 5, "solved": false } }
+    },
+    {
+      "name": "an unknown code is a wrong guess",
+      "puzzle": { "answer": "FR", "answer_type": "country", "hint": "Its overseas territories span every ocean.", "question": "Which country has the most time zones?", "source": "https://en.wikipedia.org/wiki/Time_in_France" },
+      "guesses": ["ZZ", "FR"],
+      "server": { "score": 2, "solved": true }
+    },
+    {
+      "name": "the hint before two wrong guesses",
+      "puzzle": { "answer": "FR", "answer_type": "country", "hint": "Its overseas territories span every ocean.", "question": "Which country has the most time zones?", "source": "https://en.wikipedia.org/wiki/Time_in_France" },
+      "guesses": ["RU", "FR"],
+      "hints_used": 1,
+      "server": { "error": "The hint opens after 2 wrong guesses" }
+    },
+    {
+      "name": "an unknown hint",
+      "puzzle": { "answer": "FR", "answer_type": "country", "hint": "Its overseas territories span every ocean.", "question": "Which country has the most time zones?", "source": "https://en.wikipedia.org/wiki/Time_in_France" },
+      "guesses": ["RU", "US", "FR"],
+      "hints_used": 2,
+      "server": { "error": "Unknown hints" }
+    },
+    {
+      "name": "too many guesses",
+      "puzzle": { "answer": "FR", "answer_type": "country", "hint": "Its overseas territories span every ocean.", "question": "Which country has the most time zones?", "source": "https://en.wikipedia.org/wiki/Time_in_France" },
+      "guesses": ["RU", "US", "GB", "AU", "CN", "FR"],
+      "server": { "error": "Trivia allows 5 guesses" }
+    },
+    {
+      "name": "a guess after the answer",
+      "puzzle": { "answer": "FR", "answer_type": "country", "hint": "Its overseas territories span every ocean.", "question": "Which country has the most time zones?", "source": "https://en.wikipedia.org/wiki/Time_in_France" },
+      "guesses": ["FR", "RU"],
+      "server": { "error": "No guess may follow the answer" }
+    },
+    {
+      "name": "an unsolved game ends early",
+      "puzzle": { "answer": "FR", "answer_type": "country", "hint": "Its overseas territories span every ocean.", "question": "Which country has the most time zones?", "source": "https://en.wikipedia.org/wiki/Time_in_France" },
+      "guesses": ["RU", "US"],
+      "server": { "error": "An unsolved game uses every guess" }
+    },
+    {
+      "name": "no guesses",
+      "puzzle": { "answer": "FR", "answer_type": "country", "hint": "Its overseas territories span every ocean.", "question": "Which country has the most time zones?", "source": "https://en.wikipedia.org/wiki/Time_in_France" },
+      "guesses": [],
+      "server": { "error": "A result needs a guess" }
+    },
+    {
+      "name": "a repeated guess is refused",
+      "puzzle": { "answer": "FR", "answer_type": "country", "hint": "Its overseas territories span every ocean.", "question": "Which country has the most time zones?", "source": "https://en.wikipedia.org/wiki/Time_in_France" },
+      "guesses": ["RU", "RU", "FR"],
+      "server": { "error": "Guesses must not repeat" }
+    },
+    {
+      "name": "a country question takes ISO codes",
+      "puzzle": { "answer": "FR", "answer_type": "country", "hint": "Its overseas territories span every ocean.", "question": "Which country has the most time zones?", "source": "https://en.wikipedia.org/wiki/Time_in_France" },
+      "guesses": ["France"],
+      "server": { "error": "Guesses must be ISO codes" }
+    },
+    {
+      "name": "a capital question takes names",
+      "puzzle": { "answer": "La Paz", "answer_type": "capital", "country": "BO", "hint": "It sits on the Altiplano, in the Andes.", "question": "Which capital is the highest above sea level?", "source": "https://en.wikipedia.org/wiki/List_of_capital_cities_by_elevation" },
+      "guesses": ["BO", "Sucre", "La Paz"],
+      "server": { "score": 3, "solved": true }
+    },
+    {
+      "name": "a blank guess",
+      "puzzle": { "answer": "La Paz", "answer_type": "capital", "country": "BO", "hint": "It sits on the Altiplano, in the Andes.", "question": "Which capital is the highest above sea level?", "source": "https://en.wikipedia.org/wiki/List_of_capital_cities_by_elevation" },
+      "guesses": [" ", "La Paz"],
+      "server": { "error": "Guesses must be text" }
+    },
+    {
+      "name": "an unknown answer type",
+      "puzzle": { "answer": "FR", "answer_type": "city", "hint": "…", "question": "…", "source": "…" },
+      "guesses": ["FR"],
+      "server": { "error": "The puzzle has no answer" }
+    }
+  ]
+}

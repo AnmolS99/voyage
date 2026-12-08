@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.anmol.voyage.ui.daily.HotOrColdDailyGame
 import com.anmol.voyage.ui.daily.ShortestRouteDailyGame
+import com.anmol.voyage.ui.daily.TriviaDailyGame
 import com.anmol.voyage.ui.map.WorldScene
 
 /**
@@ -48,7 +49,7 @@ interface PlayableDailyGame {
 }
 
 object DailyGames {
-    val playable: List<PlayableDailyGame> = listOf(ShortestRouteDailyGame, HotOrColdDailyGame)
+    val playable: List<PlayableDailyGame> = listOf(ShortestRouteDailyGame, TriviaDailyGame, HotOrColdDailyGame)
 }
 
 /** One game opened from the hub, for today: being played, then its result — iOS's `DailyGameSession`. */

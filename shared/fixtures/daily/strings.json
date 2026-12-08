@@ -27,16 +27,17 @@
   "share": "Share",
   "done": "Done",
   "shareText": "{game} · {day}\n{summary}\nvoyage",
+  "guessesLeft": { "one": "{n} guess left", "other": "{n} guesses left" },
+  "outOfGuesses": "Out of guesses",
+  "alreadyGuessed": "You've already guessed {country}",
+  "unknownCountry": "No country called {name}",
+  "itWas": "It was {answer}",
   "shortestRoute": {
     "prompt": "{start} to {end}",
     "placeholder": "Name a country on the way",
-    "guessesLeft": { "one": "{n} guess left", "other": "{n} guesses left" },
     "perfect": "Perfect",
     "over": "+{n}",
-    "outOfGuesses": "Out of guesses",
-    "alreadyGuessed": "You've already guessed {country}",
     "startOrEnd": "{country} is already on the map",
-    "unknown": "No country called {name}",
     "nextCountry": "Next country",
     "allOutlines": "All borders",
     "initials": "Initials",
@@ -53,7 +54,15 @@
     "km": "{km} km",
     "neighbour": "Neighbour",
     "found": { "one": "Found it in {n} guess", "other": "Found it in {n} guesses" },
-    "gaveUp": { "one": "Gave up after {n} guess", "other": "Gave up after {n} guesses" },
-    "itWas": "It was {country}"
+    "gaveUp": { "one": "Gave up after {n} guess", "other": "Gave up after {n} guesses" }
+  },
+  "trivia": {
+    "countryPlaceholder": "Name a country",
+    "capitalPlaceholder": "Name a capital",
+    "unknownCapital": "No capital called {name}",
+    "showHint": "Show hint",
+    "hintLocked": "Hint after 2 wrong guesses",
+    "hintUsed": "Hint used",
+    "solved": { "one": "Solved in {n} guess", "other": "Solved in {n} guesses" }
   }
 }
