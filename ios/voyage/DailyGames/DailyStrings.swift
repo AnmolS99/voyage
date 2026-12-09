@@ -29,8 +29,9 @@ enum DailyStrings {
             : "New puzzles in \(minutes)m"
     }
 
-    static func streak(_ streak: DailyStreak) -> String {
-        "Streak \(streak.current) · Best \(streak.best)"
+    /// The current streak, in days.
+    static func streak(_ days: Int) -> String {
+        days == 1 ? "🔥 1 day" : "🔥 \(days) days"
     }
 
     static func percentile(_ percent: Int) -> String {

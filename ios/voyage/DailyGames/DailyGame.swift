@@ -1,10 +1,11 @@
 import Foundation
 import PostgREST
 
-/// The server's `daily_game` values (docs/DAILY_GAMES.md).
+/// The server's `daily_game` values (docs/DAILY_GAMES.md), in the order the
+/// Daily tab lists them.
 enum DailyGame: String, Codable, CaseIterable, Sendable {
-    case shortestRoute = "shortest_route"
     case trivia
+    case shortestRoute = "shortest_route"
     case hotOrCold = "hot_or_cold"
 }
 

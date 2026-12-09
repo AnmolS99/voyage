@@ -240,7 +240,10 @@
     <string name="daily_not_started">Play today\'s puzzle</string>
     <string name="daily_in_progress">In progress</string>
     <string name="daily_unavailable">No puzzle today</string>
-    <string name="daily_streak">Streak %1$d · Best %2$d</string>
+    <plurals name="daily_streak">
+        <item quantity="one">🔥 %d day</item>
+        <item quantity="other">🔥 %d days</item>
+    </plurals>
     <string name="daily_locked">Set up an account to play the daily games.</string>
     <string name="daily_toast">Today\'s puzzles are ready</string>
     <string name="daily_percentile">You did better than %1$d%% of players today.</string>

@@ -84,13 +84,6 @@ struct DailyHubView: View {
     private var cards: some View {
         ScrollView {
             VStack(spacing: 12) {
-                TimelineView(.everyMinute) { _ in
-                    Label(DailyStrings.countdown(secondsLeft: hub.secondsUntilNewPuzzles()), systemImage: "clock")
-                        .font(.voyageText(14, weight: .medium))
-                        .foregroundStyle(AppColors.textSecondary(isDarkMode: isDarkMode))
-                }
-                .padding(.bottom, 4)
-
                 if hub.isLocked {
                     lockedBanner
                 }
@@ -110,6 +103,13 @@ struct DailyHubView: View {
                     .disabled(hub.isLocked || state == .unavailable)
                     .opacity(hub.isLocked ? 0.5 : 1)
                 }
+
+                TimelineView(.everyMinute) { _ in
+                    Label(DailyStrings.countdown(secondsLeft: hub.secondsUntilNewPuzzles()), systemImage: "clock")
+                        .font(.voyageText(14, weight: .medium))
+                        .foregroundStyle(AppColors.textSecondary(isDarkMode: isDarkMode))
+                }
+                .padding(.top, 8)
             }
             .padding(20)
         }
@@ -135,7 +135,8 @@ struct DailyHubView: View {
     }
 }
 
-/// One of today's games on the hub: where it stands, the score once done, and its streak.
+/// One of today's games on the hub: where it stands, the score once done, and its
+/// current streak. Started, solved and failed games are outlined (`DailyCardMark`).
 struct DailyGameCard: View {
     let game: DailyGame
     let state: DailyCardState
@@ -153,23 +154,15 @@ struct DailyGameCard: View {
                     .foregroundStyle(AppColors.textPrimary(isDarkMode: isDarkMode))
                 Text(status)
                     .font(.voyageText(14, weight: .medium))
-                    .foregroundStyle(statusColor)
-                Text(DailyStrings.streak(streak))
+                    .foregroundStyle(accent ?? AppColors.textSecondary(isDarkMode: isDarkMode))
+                Text(DailyStrings.streak(streak.current))
                     .font(.voyageText(12, weight: .medium))
                     .foregroundStyle(AppColors.textTertiary(isDarkMode: isDarkMode))
             }
 
             Spacer()
 
-            if case .done = state {
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 22))
-                    .foregroundStyle(AppColors.buttonColor)
-            } else if state != .unavailable {
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(AppColors.textMuted(isDarkMode: isDarkMode))
-            }
+            trailingIcon
         }
         .padding(16)
         .background(
@@ -177,8 +170,35 @@ struct DailyGameCard: View {
                 .fill(AppColors.cardBackground(isDarkMode: isDarkMode))
                 .shadow(color: .black.opacity(isDarkMode ? 0.2 : 0.06), radius: 8, y: 2)
         )
+        .overlay {
+            if let accent {
+                RoundedRectangle(cornerRadius: 16).strokeBorder(accent, lineWidth: 2)
+            }
+        }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private var trailingIcon: some View {
+        if let symbol = markSymbol, let accent {
+            Image(systemName: symbol)
+                .font(.system(size: 22))
+                .foregroundStyle(accent)
+        } else if state != .unavailable {
+            Image(systemName: "chevron.right")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(AppColors.textMuted(isDarkMode: isDarkMode))
+        }
+    }
+
+    private var markSymbol: String? {
+        switch state.mark {
+        case .unmarked: nil
+        case .inProgress: "play.circle.fill"
+        case .solved: "checkmark.circle.fill"
+        case .failed: "xmark.circle.fill"
+        }
     }
 
     private var status: String {
@@ -190,10 +210,13 @@ struct DailyGameCard: View {
         }
     }
 
-    private var statusColor: Color {
-        switch state {
-        case .done, .inProgress: AppColors.buttonColor
-        case .notStarted, .unavailable: AppColors.textSecondary(isDarkMode: isDarkMode)
+    /// The outline, status and icon color, or nil for an unmarked card.
+    private var accent: Color? {
+        switch state.mark {
+        case .unmarked: nil
+        case .inProgress: AppColors.dailyInProgress
+        case .solved: AppColors.dailySolved(isDarkMode: isDarkMode)
+        case .failed: AppColors.dailyFailed
         }
     }
 }

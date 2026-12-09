@@ -17,7 +17,21 @@ sealed interface DailyCardState {
     data object NotStarted : DailyCardState
     data object InProgress : DailyCardState
     data class Done(val outcome: DailyOutcome) : DailyCardState
+
+    /** How the card is marked: its outline, status color and trailing icon. */
+    val mark: DailyCardMark
+        get() = when (this) {
+            Unavailable, NotStarted -> DailyCardMark.Unmarked
+            InProgress -> DailyCardMark.InProgress
+            is Done -> if (outcome.solved) DailyCardMark.Solved else DailyCardMark.Failed
+        }
 }
+
+/**
+ * A card's mark on the hub — iOS's `DailyCardMark`: started games in terracotta,
+ * solved in green, failed in red, the rest unmarked.
+ */
+enum class DailyCardMark { Unmarked, InProgress, Solved, Failed }
 
 /**
  * The Daily tab — iOS's `DailyHub`: today's three games, their streaks, and the

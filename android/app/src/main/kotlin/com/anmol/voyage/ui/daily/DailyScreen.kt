@@ -1,5 +1,6 @@
 package com.anmol.voyage.ui.daily
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,7 +15,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Cancel
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -35,7 +38,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -43,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import com.anmol.voyage.R
 import com.anmol.voyage.account.AccountSetupScreen
 import com.anmol.voyage.account.UserAccount
+import com.anmol.voyage.daily.DailyCardMark
 import com.anmol.voyage.daily.DailyCardState
 import com.anmol.voyage.daily.DailyCountdown
 import com.anmol.voyage.daily.DailyGame
@@ -92,7 +98,6 @@ private fun DailyCards(hub: DailyHub, locked: Boolean, onSetUp: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Countdown(hub)
         if (locked) LockedBanner(onSetUp)
         DailyGame.entries.forEach { game ->
             val state = hub.cardState(game)
@@ -106,11 +111,12 @@ private fun DailyCards(hub: DailyHub, locked: Boolean, onSetUp: () -> Unit) {
                 modifier = Modifier.alpha(if (locked) 0.5f else 1f),
             )
         }
+        Countdown(hub, Modifier.padding(top = 8.dp))
     }
 }
 
 @Composable
-private fun Countdown(hub: DailyHub) {
+private fun Countdown(hub: DailyHub, modifier: Modifier = Modifier) {
     var minute by remember { mutableLongStateOf(0L) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -120,7 +126,7 @@ private fun Countdown(hub: DailyHub) {
     }
     val seconds = remember(minute, hub.today) { hub.secondsUntilNewPuzzles() }
     val resources = LocalResources.current
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Icon(Icons.Rounded.Schedule, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
         Text(
             text = DailyCountdown.text(
@@ -163,7 +169,11 @@ private fun LockedBanner(onSetUp: () -> Unit) {
     }
 }
 
-/** One of today's games on the hub — iOS's `DailyGameCard`: where it stands, the score once done, and its streak. */
+/**
+ * One of today's games on the hub — iOS's `DailyGameCard`: where it stands, the score
+ * once done, and its current streak. Started, solved and failed games are outlined
+ * ([DailyCardMark]).
+ */
 @Composable
 private fun DailyGameCard(
     game: DailyGame,
@@ -174,6 +184,13 @@ private fun DailyGameCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val accent = when (state.mark) {
+        DailyCardMark.Unmarked -> null
+        DailyCardMark.InProgress -> VoyagePalette.dailyInProgress
+        DailyCardMark.Solved -> VoyagePalette.dailySolved(isDark)
+        DailyCardMark.Failed -> VoyagePalette.dailyFailed
+    }
     Card(
         onClick = onClick,
         enabled = enabled,
@@ -181,6 +198,7 @@ private fun DailyGameCard(
         shape = RoundedCornerShape(16.dp),
         colors = voyageCardColors().copy(disabledContainerColor = MaterialTheme.colorScheme.surface, disabledContentColor = MaterialTheme.colorScheme.onSurface),
         elevation = voyageCardElevation(),
+        border = accent?.let { BorderStroke(2.dp, it) },
     ) {
         Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             DailyGameBadge(game, size = 52.dp)
@@ -195,21 +213,23 @@ private fun DailyGameCard(
                         is DailyCardState.Done -> scoreText(state.outcome)
                     },
                     style = MaterialTheme.typography.bodyMedium,
-                    color = when (state) {
-                        is DailyCardState.Done, DailyCardState.InProgress -> VoyagePalette.buttonColor
-                        else -> MaterialTheme.colorScheme.onSurfaceVariant
-                    },
+                    color = accent ?: MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
-                    text = stringResource(R.string.daily_streak, streak.current, streak.best),
+                    text = pluralStringResource(R.plurals.daily_streak, streak.current, streak.current),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            when (state) {
-                is DailyCardState.Done ->
-                    Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = VoyagePalette.buttonColor)
-                DailyCardState.Unavailable -> Unit
+            val markIcon = when (state.mark) {
+                DailyCardMark.Unmarked -> null
+                DailyCardMark.InProgress -> Icons.Rounded.PlayCircle
+                DailyCardMark.Solved -> Icons.Rounded.CheckCircle
+                DailyCardMark.Failed -> Icons.Rounded.Cancel
+            }
+            when {
+                markIcon != null && accent != null -> Icon(markIcon, contentDescription = null, tint = accent)
+                state == DailyCardState.Unavailable -> Unit
                 else -> Icon(
                     Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                     contentDescription = null,
