@@ -22,7 +22,7 @@
   "streak": { "one": "🔥 {n} day", "other": "🔥 {n} days" },
   "locked": "Set up an account to play the daily games.",
   "toast": "Today's puzzles are ready",
-  "percentile": "You did better than {percent}% of players today.",
+  "topPercent": "You're in the top {percent}% of players today.",
   "players": "🌍 {players} played · {percent}% solved",
   "share": "Share",
   "done": "Done",

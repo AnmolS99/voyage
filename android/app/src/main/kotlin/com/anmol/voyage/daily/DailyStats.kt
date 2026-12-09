@@ -33,15 +33,34 @@ object DailyStats {
     } + FAILURE_LABEL
 
     /**
-     * The share of the other players this result beat, rounded down. Null for a
+     * Where this result ranks today, as "the top N%": the players who did better,
+     * plus the player, over everyone who played. Ties count in the player's favour,
+     * and it rounds up, so the best of 1,000 is in the top 1%, never 0%. Null for a
      * failure or when nobody else has played. The histogram may already count the
      * player, so one of their bucket's entries is taken to be them.
      */
-    fun percentile(histogram: List<Int>, bucket: Int): Int? {
+    fun topPercent(histogram: List<Int>, bucket: Int): Int? {
         if (bucket !in histogram.indices || bucket >= histogram.size - 1) return null
         val others = histogram.sum() - minOf(histogram[bucket], 1)
         if (others <= 0) return null
-        return histogram.drop(bucket + 1).sum() * 100 / others
+        val everyone = others + 1
+        val ahead = histogram.take(bucket).sum() + 1
+        return (ahead * 100 + everyone - 1) / everyone
+    }
+
+    /**
+     * How the result screen's histogram comes in — iOS's `DailyStats.HistogramMotion`,
+     * pinned by `histogramMotion` in the fixture: the bars grow from nothing,
+     * [STAGGER_MILLIS] apart, then the player's bar turns the accent colour once the
+     * last one is full.
+     */
+    object HistogramMotion {
+        const val GROW_MILLIS = 700
+        const val STAGGER_MILLIS = 60
+        const val HIGHLIGHT_MILLIS = 300
+
+        /** When the player's bar starts turning the accent colour. */
+        fun highlightDelayMillis(bars: Int): Int = STAGGER_MILLIS * maxOf(bars - 1, 0) + GROW_MILLIS
     }
 
     /** Solved players as a whole percentage, rounded half up. */

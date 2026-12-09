@@ -71,7 +71,7 @@ class DailyStringsTest {
         assertEquals(fill(fixture.text("itWas"), "answer" to "Peru"), format("daily_it_was", "Peru"))
         assertPlural(fixture.getValue("guessesLeft").jsonObject, "daily_guesses_left")
         assertPlural(fixture.getValue("streak").jsonObject, "daily_streak")
-        assertEquals(fill(fixture.text("percentile"), "percent" to 78), format("daily_percentile", 78))
+        assertEquals(fill(fixture.text("topPercent"), "percent" to 12), format("daily_top_percent", 12))
         assertEquals(fill(fixture.text("players"), "players" to "12,340", "percent" to 64), format("daily_players", "12,340", 64))
         assertEquals(
             fill(fixture.text("shareText"), "game" to "Hot or Cold", "day" to "2026-11-30", "summary" to "Solved in 2"),

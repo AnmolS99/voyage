@@ -13,6 +13,9 @@ protocol PlayableDailyGame {
     func shareSummary(for outcome: DailyOutcome, puzzle: DailyPuzzle, progress: DailyGamesStore.Progress) -> String
     /// The day's answer for the result screen, once the game is over: "Peru 🇵🇪".
     func answer(in puzzle: DailyPuzzle) -> String?
+    /// Whether the result screen leads with the answer, large, and the score under
+    /// it, rather than the score and then the answer.
+    var leadsWithAnswer: Bool { get }
     /// A line under the score on the result screen, such as the hints used.
     func detail(for progress: DailyGamesStore.Progress) -> String?
     /// A page about the answer, linked from the result screen.
@@ -26,6 +29,7 @@ protocol PlayableDailyGame {
 }
 
 extension PlayableDailyGame {
+    var leadsWithAnswer: Bool { false }
     func detail(for progress: DailyGamesStore.Progress) -> String? { nil }
     func readMore(in puzzle: DailyPuzzle) -> URL? { nil }
     func bucketLabels(floors: [Int]) -> [String] { DailyStats.bucketLabels(floors: floors) }

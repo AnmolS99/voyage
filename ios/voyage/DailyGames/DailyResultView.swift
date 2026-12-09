@@ -49,19 +49,29 @@ struct DailyResultView: View {
                 .font(.voyageDisplay(28))
                 .foregroundStyle(AppColors.textPrimary(isDarkMode: isDarkMode))
             if let outcome = session.outcome {
-                Text(session.game.scoreText(for: outcome))
-                    .font(.voyageText(22, weight: .bold))
-                    .foregroundStyle(AppColors.buttonColor)
-                if let detail = session.game.detail(for: session.progress) {
-                    Text(detail)
-                        .font(.voyageText(15))
-                        .foregroundStyle(AppColors.textSecondary(isDarkMode: isDarkMode))
-                }
-                if let answer = session.game.answer(in: session.puzzle) {
+                let score = session.game.scoreText(for: outcome)
+                let answer = session.game.answer(in: session.puzzle)
+                if session.game.leadsWithAnswer, let answer {
                     Text(answer)
-                        .font(.voyageDisplay(24))
+                        .font(.voyageDisplay(36))
                         .foregroundStyle(AppColors.textPrimary(isDarkMode: isDarkMode))
                         .multilineTextAlignment(.center)
+                        .padding(.top, 6)
+                    Text(score)
+                        .font(.voyageText(17, weight: .semibold))
+                        .foregroundStyle(AppColors.buttonColor)
+                    detail
+                } else {
+                    Text(score)
+                        .font(.voyageText(22, weight: .bold))
+                        .foregroundStyle(AppColors.buttonColor)
+                    detail
+                    if let answer {
+                        Text(answer)
+                            .font(.voyageDisplay(24))
+                            .foregroundStyle(AppColors.textPrimary(isDarkMode: isDarkMode))
+                            .multilineTextAlignment(.center)
+                    }
                 }
                 if let source = session.game.readMore(in: session.puzzle) {
                     Link(destination: source) {
@@ -73,23 +83,38 @@ struct DailyResultView: View {
             }
         }
     }
+
+    @ViewBuilder
+    private var detail: some View {
+        if let detail = session.game.detail(for: session.progress) {
+            Text(detail)
+                .font(.voyageText(15))
+                .foregroundStyle(AppColors.textSecondary(isDarkMode: isDarkMode))
+        }
+    }
 }
 
-/// The day's histogram with the player's bar highlighted, the percentile line, and
-/// players with the solve rate.
+/// The day's histogram, the player's rank, and players with the solve rate. The
+/// bars grow in, then the player's turns the accent colour (`HistogramMotion`).
 private struct WorldStatsView: View {
     let stats: DailyWorldStats
     let outcome: DailyOutcome
     let labels: [String]
     let isDarkMode: Bool
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var grown = false
+    @State private var highlighted = false
+
+    private typealias Motion = DailyStats.HistogramMotion
+
     private var bucket: Int { DailyStats.bucket(for: outcome, floors: stats.bucketFloors) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             histogram
-            if let percent = DailyStats.percentile(histogram: stats.histogram, bucket: bucket) {
-                Text(DailyStrings.percentile(percent))
+            if let percent = DailyStats.topPercent(histogram: stats.histogram, bucket: bucket) {
+                Text(DailyStrings.topPercent(percent))
                     .font(.voyageText(15, weight: .medium))
                     .foregroundStyle(AppColors.textPrimary(isDarkMode: isDarkMode))
             }
@@ -102,6 +127,15 @@ private struct WorldStatsView: View {
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(AppColors.cardBackground(isDarkMode: isDarkMode), in: RoundedRectangle(cornerRadius: 16))
+        .task {
+            guard !grown else { return }
+            grown = true
+            if !reduceMotion {
+                let delay = Motion.highlightDelay(bars: stats.histogram.count)
+                try? await Task.sleep(for: .seconds(delay))
+            }
+            highlighted = true
+        }
     }
 
     private var histogram: some View {
@@ -115,13 +149,19 @@ private struct WorldStatsView: View {
                         .foregroundStyle(AppColors.textSecondary(isDarkMode: isDarkMode))
                         .frame(width: 56, alignment: .trailing)
                     GeometryReader { proxy in
+                        let full = max(proxy.size.width * CGFloat(entry.1) / CGFloat(largest), 4)
                         RoundedRectangle(cornerRadius: 4)
-                            .fill(isMine ? AppColors.buttonColor : AppColors.track(isDarkMode: isDarkMode))
-                            .frame(width: max(proxy.size.width * CGFloat(entry.1) / CGFloat(largest), 4))
+                            .fill(isMine && highlighted ? AppColors.buttonColor : AppColors.track(isDarkMode: isDarkMode))
+                            .animation(reduceMotion ? nil : .easeInOut(duration: Motion.highlight), value: highlighted)
+                            .frame(width: grown ? full : 0)
+                            .animation(
+                                reduceMotion ? nil : .easeOut(duration: Motion.grow).delay(Motion.stagger * Double(index)),
+                                value: grown
+                            )
                     }
                     .frame(height: 18)
                     Text(entry.1.formatted())
-                        .font(.voyageText(12, weight: isMine ? .bold : .regular))
+                        .font(.voyageText(12, weight: isMine && highlighted ? .bold : .regular))
                         .foregroundStyle(AppColors.textSecondary(isDarkMode: isDarkMode))
                         .frame(minWidth: 36, alignment: .trailing)
                 }

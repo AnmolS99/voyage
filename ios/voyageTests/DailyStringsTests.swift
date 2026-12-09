@@ -8,7 +8,7 @@ final class DailyStringsTests: XCTestCase {
         struct Countdown: Decodable { let seconds: Double, text: String }
         let games: [String: String]
         let title, countdown, countdownMinutes, notStarted, inProgress, unavailable: String
-        let locked, toast, percentile, players, share, done, readMore, shareText: String
+        let locked, toast, topPercent, players, share, done, readMore, shareText: String
         let outOfGuesses, alreadyGuessed, unknownCountry, itWas: String
         let guessesLeft, streak: HotOrCold.Plural
         let countdownVectors: [Countdown]
@@ -90,7 +90,7 @@ final class DailyStringsTests: XCTestCase {
         XCTAssertEqual(DailyStrings.guessesLeft(8), fill(fixture.guessesLeft.other, ["n": 8]))
         XCTAssertEqual(DailyStrings.streak(1), fill(fixture.streak.one, ["n": 1]))
         XCTAssertEqual(DailyStrings.streak(3), fill(fixture.streak.other, ["n": 3]))
-        XCTAssertEqual(DailyStrings.percentile(78), fill(fixture.percentile, ["percent": 78]))
+        XCTAssertEqual(DailyStrings.topPercent(12), fill(fixture.topPercent, ["percent": 12]))
         XCTAssertEqual(DailyStrings.players("12,340", solvedPercent: 64), fill(fixture.players, ["players": "12,340", "percent": 64]))
         XCTAssertEqual(
             DailyStrings.shareText(game: .hotOrCold, day: "2026-11-30", summary: "Solved in 2"),

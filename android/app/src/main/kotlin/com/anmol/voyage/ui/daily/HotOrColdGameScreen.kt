@@ -72,6 +72,7 @@ import kotlinx.coroutines.launch
 /** Hot or Cold on the daily hub — iOS's `HotOrColdDailyGame`. */
 object HotOrColdDailyGame : PlayableDailyGame {
     override val game = DailyGame.HotOrCold
+    override val leadsWithAnswer = true
 
     @Composable
     override fun scoreText(outcome: DailyOutcome): String = pluralStringResource(

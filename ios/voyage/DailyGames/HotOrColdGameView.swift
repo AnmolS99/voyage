@@ -4,6 +4,7 @@ import UIKit
 /// Hot or Cold on the daily hub.
 struct HotOrColdDailyGame: PlayableDailyGame {
     let game = DailyGame.hotOrCold
+    let leadsWithAnswer = true
 
     func scoreText(for outcome: DailyOutcome) -> String {
         HotOrColdGame.scoreText(for: outcome)

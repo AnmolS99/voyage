@@ -31,6 +31,12 @@ interface PlayableDailyGame {
     /** The day's answer for the result screen, once the game is over: "Peru 🇵🇪". */
     fun answer(puzzle: DailyPuzzle): String?
 
+    /**
+     * Whether the result screen leads with the answer, large, and the score under
+     * it, rather than the score and then the answer.
+     */
+    val leadsWithAnswer: Boolean get() = false
+
     /** A line under the score on the result screen, such as the hints used. */
     @Composable
     fun detail(progress: DailyGamesStore.Progress): String? = null

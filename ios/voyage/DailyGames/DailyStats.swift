@@ -31,15 +31,32 @@ enum DailyStats {
         } + [failureLabel]
     }
 
-    /// The share of the other players this result beat, rounded down. Nil for a
+    /// Where this result ranks today, as "the top N%": the players who did better,
+    /// plus the player, over everyone who played. Ties count in the player's favour,
+    /// and it rounds up, so the best of 1,000 is in the top 1%, never 0%. Nil for a
     /// failure or when nobody else has played. The histogram may already count the
     /// player, so one of their bucket's entries is taken to be them.
-    static func percentile(histogram: [Int], bucket: Int) -> Int? {
+    static func topPercent(histogram: [Int], bucket: Int) -> Int? {
         guard histogram.indices.contains(bucket), bucket < histogram.count - 1 else { return nil }
         let others = histogram.reduce(0, +) - min(histogram[bucket], 1)
         guard others > 0 else { return nil }
-        let worse = histogram[(bucket + 1)...].reduce(0, +)
-        return worse * 100 / others
+        let everyone = others + 1
+        let ahead = histogram[..<bucket].reduce(0, +) + 1
+        return (ahead * 100 + everyone - 1) / everyone
+    }
+
+    /// How the result screen's histogram comes in, pinned by `histogramMotion` in
+    /// the fixture: the bars grow from nothing, `stagger` apart, then the player's
+    /// bar turns the accent colour once the last one is full.
+    enum HistogramMotion {
+        static let grow: TimeInterval = 0.7
+        static let stagger: TimeInterval = 0.06
+        static let highlight: TimeInterval = 0.3
+
+        /// When the player's bar starts turning the accent colour.
+        static func highlightDelay(bars: Int) -> TimeInterval {
+            stagger * Double(max(bars - 1, 0)) + grow
+        }
     }
 
     /// Solved players as a whole percentage, rounded half up.

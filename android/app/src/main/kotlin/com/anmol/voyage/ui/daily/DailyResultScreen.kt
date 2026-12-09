@@ -2,6 +2,11 @@ package com.anmol.voyage.ui.daily
 
 import android.content.Intent
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.EaseInOut
+import androidx.compose.animation.core.EaseOut
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,6 +37,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -52,9 +62,11 @@ import com.anmol.voyage.daily.DailyWorldStats
 import com.anmol.voyage.ui.theme.LocalVoyageFonts
 import com.anmol.voyage.ui.theme.VoyagePalette
 import com.anmol.voyage.ui.theme.readableWidth
+import com.anmol.voyage.ui.theme.rememberReduceMotion
 import com.anmol.voyage.ui.theme.voyageCardColors
 import com.anmol.voyage.ui.theme.voyageCardElevation
 import java.text.NumberFormat
+import kotlinx.coroutines.delay
 
 /** A game opened from the hub, full screen: the game itself, then its result — iOS's `DailyGameScreen`. */
 @Composable
@@ -101,17 +113,35 @@ private fun DailyResultScreen(session: DailyGameSession, outcome: DailyOutcome, 
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 DailyGameBadge(session.id)
                 Text(stringResource(session.id.nameRes), style = MaterialTheme.typography.headlineMedium)
-                Text(
-                    text = session.game.scoreText(outcome),
-                    style = MaterialTheme.typography.headlineSmall.copy(fontFamily = LocalVoyageFonts.current.text),
-                    fontWeight = FontWeight.Bold,
-                    color = VoyagePalette.buttonColor,
-                )
-                session.game.detail(session.progress)?.let {
-                    Text(text = it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                session.game.answer(session.puzzle)?.let {
-                    Text(text = it, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+                val score = session.game.scoreText(outcome)
+                val detail = session.game.detail(session.progress)
+                val answer = session.game.answer(session.puzzle)
+                if (session.game.leadsWithAnswer && answer != null) {
+                    Text(
+                        text = answer,
+                        style = MaterialTheme.typography.displaySmall,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
+                    Text(
+                        text = score,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = VoyagePalette.buttonColor,
+                    )
+                    detail?.let { ResultDetail(it) }
+                } else {
+                    Text(
+                        text = score,
+                        style = MaterialTheme.typography.headlineSmall.copy(fontFamily = LocalVoyageFonts.current.text),
+                        fontWeight = FontWeight.Bold,
+                        color = VoyagePalette.buttonColor,
+                    )
+                    detail?.let { ResultDetail(it) }
+                    answer?.let {
+                        Text(text = it, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+                    }
                 }
                 session.game.readMore(session.puzzle)?.let { source ->
                     val uriHandler = LocalUriHandler.current
@@ -147,13 +177,29 @@ private fun DailyResultScreen(session: DailyGameSession, outcome: DailyOutcome, 
     }
 }
 
-/** The day's histogram with the player's bar highlighted, the percentile line, and players with the solve rate. */
+@Composable
+private fun ResultDetail(text: String) {
+    Text(text = text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+/**
+ * The day's histogram, the player's rank, and players with the solve rate. The
+ * bars grow in, then the player's turns the accent colour ([DailyStats.HistogramMotion]).
+ */
 @Composable
 private fun WorldStats(stats: DailyWorldStats, outcome: DailyOutcome, labels: List<String>) {
     val bucket = DailyStats.bucket(outcome, stats.bucketFloors)
     val largest = maxOf(stats.histogram.maxOrNull() ?: 0, 1)
     val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val numbers = NumberFormat.getIntegerInstance()
+    val reduceMotion = rememberReduceMotion()
+    var grown by remember { mutableStateOf(reduceMotion) }
+    var highlighted by remember { mutableStateOf(reduceMotion) }
+    LaunchedEffect(Unit) {
+        grown = true
+        if (!reduceMotion) delay(DailyStats.HistogramMotion.highlightDelayMillis(stats.histogram.size).toLong())
+        highlighted = true
+    }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -165,6 +211,20 @@ private fun WorldStats(stats: DailyWorldStats, outcome: DailyOutcome, labels: Li
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 labels.zip(stats.histogram).forEachIndexed { index, (label, count) ->
                     val isMine = index == bucket
+                    val growth by animateFloatAsState(
+                        targetValue = if (grown) 1f else 0f,
+                        animationSpec = tween(
+                            durationMillis = DailyStats.HistogramMotion.GROW_MILLIS,
+                            delayMillis = DailyStats.HistogramMotion.STAGGER_MILLIS * index,
+                            easing = EaseOut,
+                        ),
+                        label = "bar growth",
+                    )
+                    val barColor by animateColorAsState(
+                        targetValue = if (isMine && highlighted) VoyagePalette.buttonColor else VoyagePalette.track(isDark),
+                        animationSpec = tween(DailyStats.HistogramMotion.HIGHLIGHT_MILLIS, easing = EaseInOut),
+                        label = "bar colour",
+                    )
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -180,18 +240,15 @@ private fun WorldStats(stats: DailyWorldStats, outcome: DailyOutcome, labels: Li
                         BoxWithConstraints(Modifier.weight(1f).height(18.dp)) {
                             Box(
                                 Modifier
-                                    .width(maxOf(maxWidth * (count.toFloat() / largest), 4.dp))
+                                    .width(maxOf(maxWidth * (count.toFloat() / largest), 4.dp) * growth)
                                     .height(18.dp)
-                                    .background(
-                                        if (isMine) VoyagePalette.buttonColor else VoyagePalette.track(isDark),
-                                        RoundedCornerShape(4.dp),
-                                    ),
+                                    .background(barColor, RoundedCornerShape(4.dp)),
                             )
                         }
                         Text(
                             text = numbers.format(count),
                             style = MaterialTheme.typography.labelMedium,
-                            fontWeight = if (isMine) FontWeight.Bold else FontWeight.Normal,
+                            fontWeight = if (isMine && highlighted) FontWeight.Bold else FontWeight.Normal,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.End,
                             modifier = Modifier.widthIn(min = 36.dp),
@@ -199,8 +256,8 @@ private fun WorldStats(stats: DailyWorldStats, outcome: DailyOutcome, labels: Li
                     }
                 }
             }
-            DailyStats.percentile(stats.histogram, bucket)?.let {
-                Text(stringResource(R.string.daily_percentile, it), style = MaterialTheme.typography.titleMedium)
+            DailyStats.topPercent(stats.histogram, bucket)?.let {
+                Text(stringResource(R.string.daily_top_percent, it), style = MaterialTheme.typography.titleMedium)
             }
             DailyStats.solveRate(stats.players, stats.solved)?.let {
                 Text(

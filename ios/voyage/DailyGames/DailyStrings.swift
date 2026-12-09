@@ -34,8 +34,8 @@ enum DailyStrings {
         days == 1 ? "🔥 1 day" : "🔥 \(days) days"
     }
 
-    static func percentile(_ percent: Int) -> String {
-        "You did better than \(percent)% of players today."
+    static func topPercent(_ percent: Int) -> String {
+        "You're in the top \(percent)% of players today."
     }
 
     static func players(_ players: String, solvedPercent: Int) -> String {

@@ -1,5 +1,5 @@
 {
-  "_about": "The world-stats maths on the daily result screen. iOS DailyStats and Android DailyStats must give these exact answers (DailyStatsTests on both). Buckets run best to worst, the last one being the failures; histograms are get_daily_stats's and may already count the player.",
+  "_about": "The world-stats maths on the daily result screen. iOS DailyStats and Android DailyStats must give these exact answers, and both result screens use histogramMotion (DailyStatsTests on both). Buckets run best to worst, the last one being the failures; histograms are get_daily_stats's and may already count the player.",
   "buckets": [
     { "floors": [1, 2, 3, 5, 8, 13], "score": 1, "solved": true, "bucket": 0 },
     { "floors": [1, 2, 3, 5, 8, 13], "score": 4, "solved": true, "bucket": 2 },
@@ -13,17 +13,19 @@
     { "floors": [1, 2, 3, 5, 8, 13], "labels": ["1", "2", "3–4", "5–7", "8–12", "13+", "✗"] },
     { "floors": [1, 2, 3, 4, 5], "labels": ["1", "2", "3", "4", "5+", "✗"] }
   ],
-  "percentile": [
-    { "name": "best bucket", "histogram": [10, 20, 30, 40], "bucket": 0, "percentile": 90 },
-    { "name": "middle bucket", "histogram": [10, 20, 30, 40], "bucket": 1, "percentile": 70 },
-    { "name": "worst solved bucket", "histogram": [10, 20, 30, 40], "bucket": 2, "percentile": 40 },
-    { "name": "failed", "histogram": [10, 20, 30, 40], "bucket": 3, "percentile": null },
-    { "name": "the only player", "histogram": [1, 0, 0, 0], "bucket": 0, "percentile": null },
-    { "name": "nobody yet", "histogram": [0, 0, 0], "bucket": 0, "percentile": null },
-    { "name": "not counted yet", "histogram": [0, 5, 5], "bucket": 0, "percentile": 100 },
-    { "name": "everyone tied", "histogram": [5, 0, 0], "bucket": 0, "percentile": 0 },
-    { "name": "one other, worse", "histogram": [1, 1, 0], "bucket": 0, "percentile": 100 },
-    { "name": "rounds down", "histogram": [2, 1, 1], "bucket": 0, "percentile": 66 }
+  "topPercent": [
+    { "name": "best bucket", "histogram": [10, 20, 30, 40], "bucket": 0, "topPercent": 1 },
+    { "name": "middle bucket", "histogram": [10, 20, 30, 40], "bucket": 1, "topPercent": 11 },
+    { "name": "worst solved bucket", "histogram": [10, 20, 30, 40], "bucket": 2, "topPercent": 31 },
+    { "name": "failed", "histogram": [10, 20, 30, 40], "bucket": 3, "topPercent": null },
+    { "name": "the only player", "histogram": [1, 0, 0, 0], "bucket": 0, "topPercent": null },
+    { "name": "nobody yet", "histogram": [0, 0, 0], "bucket": 0, "topPercent": null },
+    { "name": "not counted yet", "histogram": [0, 5, 5], "bucket": 0, "topPercent": 10 },
+    { "name": "everyone tied, ties count in the player's favour", "histogram": [5, 0, 0], "bucket": 0, "topPercent": 20 },
+    { "name": "one other, worse", "histogram": [1, 1, 0], "bucket": 0, "topPercent": 50 },
+    { "name": "one other, better", "histogram": [1, 1, 0], "bucket": 1, "topPercent": 100 },
+    { "name": "second of four", "histogram": [1, 1, 0, 1, 1, 0, 0], "bucket": 1, "topPercent": 50 },
+    { "name": "rounds up", "histogram": [1, 1, 1], "bucket": 0, "topPercent": 34 }
   ],
   "solveRate": [
     { "players": 0, "solved": 0, "percent": null },
@@ -32,5 +34,15 @@
     { "players": 8, "solved": 1, "percent": 13 },
     { "players": 1, "solved": 1, "percent": 100 },
     { "players": 5, "solved": 0, "percent": 0 }
-  ]
+  ],
+  "histogramMotion": {
+    "_about": "The bars grow from nothing, a stagger apart, then the player's bar turns the accent colour once the last one is full. Reduce Motion shows them at once.",
+    "growMillis": 700,
+    "staggerMillis": 60,
+    "highlightMillis": 300,
+    "highlightDelay": [
+      { "bars": 7, "millis": 1060 },
+      { "bars": 1, "millis": 700 }
+    ]
+  }
 }
