@@ -125,7 +125,7 @@ struct FakeDailyGame: PlayableDailyGame {
         ([scoreText(for: outcome)] + progress.guesses).joined(separator: " ")
     }
 
-    func answer(in puzzle: DailyPuzzle) -> String? {
+    func answer(in puzzle: DailyPuzzle, progress: DailyGamesStore.Progress) -> String? {
         nil
     }
 

@@ -12,8 +12,15 @@ protocol PlayableDailyGame {
     /// day's moves on this device, none when the game was played on another one.
     func shareSummary(for outcome: DailyOutcome, puzzle: DailyPuzzle, progress: DailyGamesStore.Progress) -> String
     /// The day's answer for the result screen, once the game is over: "Peru 🇵🇪".
-    func answer(in puzzle: DailyPuzzle) -> String?
-    /// A line under the score on the result screen, such as the hints used.
+    /// `progress` holds the day's moves on this device, none when played on another.
+    func answer(in puzzle: DailyPuzzle, progress: DailyGamesStore.Progress) -> String?
+    /// What the result screen shows under the badge, such as Trivia's question.
+    func headline(in puzzle: DailyPuzzle) -> String?
+    /// Whether the answer is long, such as a route, and set smaller.
+    var answerIsLong: Bool { get }
+    /// The result screen's line under the answer: by default `scoreText`.
+    func resultLine(for outcome: DailyOutcome, progress: DailyGamesStore.Progress) -> String
+    /// A muted note beside the result line, such as the hint used.
     func detail(for progress: DailyGamesStore.Progress) -> String?
     /// A page about the answer, linked from the result screen.
     func readMore(in puzzle: DailyPuzzle) -> URL?
@@ -26,6 +33,9 @@ protocol PlayableDailyGame {
 }
 
 extension PlayableDailyGame {
+    func headline(in puzzle: DailyPuzzle) -> String? { nil }
+    var answerIsLong: Bool { false }
+    func resultLine(for outcome: DailyOutcome, progress: DailyGamesStore.Progress) -> String { scoreText(for: outcome) }
     func detail(for progress: DailyGamesStore.Progress) -> String? { nil }
     func readMore(in puzzle: DailyPuzzle) -> URL? { nil }
     func bucketLabels(floors: [Int]) -> [String] { DailyStats.bucketLabels(floors: floors) }

@@ -15,7 +15,13 @@ class DailyStatsTest {
     private data class Labels(val floors: List<Int>, val labels: List<String>)
 
     @Serializable
-    private data class Percentile(val name: String, val histogram: List<Int>, val bucket: Int, val percentile: Int?)
+    private data class BetterThan(val name: String, val histogram: List<Int>, val bucket: Int, val betterThan: Int?)
+
+    @Serializable
+    private data class Delay(val bars: Int, val millis: Int)
+
+    @Serializable
+    private data class Motion(val growMillis: Int, val staggerMillis: Int, val highlightMillis: Int, val highlightDelay: List<Delay>)
 
     @Serializable
     private data class SolveRate(val players: Int, val solved: Int, val percent: Int?)
@@ -24,8 +30,9 @@ class DailyStatsTest {
     private data class Fixture(
         val buckets: List<Bucket>,
         val labels: List<Labels>,
-        val percentile: List<Percentile>,
+        val betterThan: List<BetterThan>,
         val solveRate: List<SolveRate>,
+        val histogramMotion: Motion,
     )
 
     private val fixture = json
@@ -42,8 +49,19 @@ class DailyStatsTest {
     }
 
     @Test
-    fun percentiles() = fixture.percentile.forEach {
-        assertEquals(it.name, it.percentile, DailyStats.percentile(it.histogram, it.bucket))
+    fun `better than`() = fixture.betterThan.forEach {
+        assertEquals(it.name, it.betterThan, DailyStats.betterThan(it.histogram, it.bucket))
+    }
+
+    @Test
+    fun `histogram motion`() {
+        val motion = fixture.histogramMotion
+        assertEquals(motion.growMillis, DailyStats.HistogramMotion.GROW_MILLIS)
+        assertEquals(motion.staggerMillis, DailyStats.HistogramMotion.STAGGER_MILLIS)
+        assertEquals(motion.highlightMillis, DailyStats.HistogramMotion.HIGHLIGHT_MILLIS)
+        motion.highlightDelay.forEach {
+            assertEquals("${it.bars} bars", it.millis, DailyStats.HistogramMotion.highlightDelayMillis(it.bars))
+        }
     }
 
     @Test

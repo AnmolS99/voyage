@@ -28,10 +28,23 @@ interface PlayableDailyGame {
     @Composable
     fun shareSummary(outcome: DailyOutcome, puzzle: DailyPuzzle, progress: DailyGamesStore.Progress): String
 
-    /** The day's answer for the result screen, once the game is over: "Peru 🇵🇪". */
-    fun answer(puzzle: DailyPuzzle): String?
+    /**
+     * The day's answer for the result screen, once the game is over: "Peru 🇵🇪".
+     * [progress] holds the day's moves on this device, none when played on another.
+     */
+    fun answer(puzzle: DailyPuzzle, progress: DailyGamesStore.Progress): String?
 
-    /** A line under the score on the result screen, such as the hints used. */
+    /** What the result screen shows under the badge, such as Trivia's question. */
+    fun headline(puzzle: DailyPuzzle): String? = null
+
+    /** Whether the answer is long, such as a route, and set smaller. */
+    val answerIsLong: Boolean get() = false
+
+    /** The result screen's line under the answer: by default [scoreText]. */
+    @Composable
+    fun resultLine(outcome: DailyOutcome, progress: DailyGamesStore.Progress): String = scoreText(outcome)
+
+    /** A muted note beside the result line, such as the hint used. */
     @Composable
     fun detail(progress: DailyGamesStore.Progress): String? = null
 

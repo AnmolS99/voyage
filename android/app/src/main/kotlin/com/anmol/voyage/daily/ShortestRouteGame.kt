@@ -141,6 +141,39 @@ class ShortestRouteGame(
             return bestFrom(puzzle.start).second.dropLast(1)
         }
 
+    /**
+     * The countries in between on the shortest chain of neighbours the guesses
+     * make from start to end, start's side first; a tie takes the earliest country
+     * by ISO code. Null until the guesses connect them.
+     */
+    val foundRoute: List<String>?
+        get() {
+            val allowed = guesses.toSet() + puzzle.start + puzzle.end
+            val distance = hashMapOf(puzzle.end to 0)
+            var frontier = listOf(puzzle.end)
+            while (frontier.isNotEmpty()) {
+                val next = mutableListOf<String>()
+                for (code in frontier) {
+                    for (neighbor in graph.neighbors(code)) {
+                        if (neighbor in allowed && neighbor !in distance) {
+                            distance[neighbor] = distance.getValue(code) + 1
+                            next += neighbor
+                        }
+                    }
+                }
+                frontier = next
+            }
+            var steps = distance[puzzle.start] ?: return null
+            var code = puzzle.start
+            val path = mutableListOf<String>()
+            while (steps > 1) {
+                steps -= 1
+                code = graph.neighbors(code).filter { distance[it] == steps }.minOrNull() ?: return null
+                path += code
+            }
+            return path
+        }
+
     /** What the next-country hint shows: the route's first country not guessed yet. */
     val nextCountry: String? get() = route.firstOrNull { it !in guesses }
 
@@ -178,6 +211,13 @@ class ShortestRouteGame(
 
         fun extraGuesses(score: Int): Int = score - 1
 
+        /** [hints] is how many were used, null when the game was played on another device. */
+        fun resultLine(outcome: DailyOutcome, hints: Int?): ResultLine = when {
+            !outcome.solved -> ResultLine.OutOfGuesses
+            outcome.score == PERFECT -> ResultLine.Perfect
+            else -> ResultLine.Extra(extraGuesses(outcome.score), hints?.takeIf { it > 0 })
+        }
+
         fun hintCount(hintsUsed: Int): Int = Hint.entries.count { hintsUsed and it.bit != 0 }
 
         /** The first letters of the words in [name] that start with a capital: "DRC". */
@@ -193,4 +233,13 @@ class ShortestRouteGame(
             return if (line.isEmpty()) score else "$score\n$line"
         }
     }
+}
+
+/** The result screen's line under the route — iOS `ShortestRouteGame.ResultLine`. */
+sealed interface ResultLine {
+    data object Perfect : ResultLine
+    data object OutOfGuesses : ResultLine
+
+    /** [hints] is null when none were used, or this device doesn't know. */
+    data class Extra(val guesses: Int, val hints: Int?) : ResultLine
 }

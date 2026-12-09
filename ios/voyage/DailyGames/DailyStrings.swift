@@ -34,7 +34,7 @@ enum DailyStrings {
         days == 1 ? "🔥 1 day" : "🔥 \(days) days"
     }
 
-    static func percentile(_ percent: Int) -> String {
+    static func betterThan(_ percent: Int) -> String {
         "You did better than \(percent)% of players today."
     }
 
@@ -83,6 +83,31 @@ enum DailyStrings {
 
         static func hintsUsed(_ count: Int) -> String {
             count == 1 ? "1 hint used" : "\(count) hints used"
+        }
+
+        static let resultPerfect = "Perfect! No extra guesses or hints used"
+        static let someHintsUsed = "hints used"
+
+        static func extraGuesses(_ count: Int) -> String {
+            count == 1 ? "1 extra guess" : "\(count) extra guesses"
+        }
+
+        static func noExtraGuesses(_ hints: String) -> String {
+            "No extra guesses, but \(hints)"
+        }
+
+        static func extraGuessesAndHints(_ guesses: String, _ hints: String) -> String {
+            "\(guesses) and \(hints)"
+        }
+
+        static func resultLine(_ line: ShortestRouteGame.ResultLine) -> String {
+            switch line {
+            case .perfect: resultPerfect
+            case .outOfGuesses: DailyStrings.outOfGuesses
+            case .extra(0, let hints): noExtraGuesses(hints.map(hintsUsed) ?? someHintsUsed)
+            case .extra(let guesses, nil): extraGuesses(guesses)
+            case .extra(let guesses, let hints?): extraGuessesAndHints(extraGuesses(guesses), hintsUsed(hints))
+            }
         }
     }
 

@@ -14,7 +14,7 @@ struct HotOrColdDailyGame: PlayableDailyGame {
         return HotOrColdGame.shareSummary(for: outcome, answer: answer, guesses: progress.guesses, distanceKm: CountryDataCache.shared.borderDistanceKm)
     }
 
-    func answer(in puzzle: DailyPuzzle) -> String? {
+    func answer(in puzzle: DailyPuzzle, progress: DailyGamesStore.Progress) -> String? {
         guard let code = HotOrColdGame.answer(in: puzzle),
               let name = CountryDataCache.shared.countryWithIsoCode(code)?.name else { return nil }
         return "\(name) \(flagEmojiFromCode(code))"

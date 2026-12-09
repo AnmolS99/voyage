@@ -15,11 +15,15 @@ struct TriviaDailyGame: PlayableDailyGame {
     }
 
     /// "France 🇫🇷", or for a capital "La Paz, Bolivia 🇧🇴".
-    func answer(in puzzle: DailyPuzzle) -> String? {
+    func answer(in puzzle: DailyPuzzle, progress: DailyGamesStore.Progress) -> String? {
         guard let trivia = TriviaGame.Puzzle(puzzle),
               let country = CountryDataCache.shared.countryWithIsoCode(trivia.country)?.name else { return nil }
         let flag = flagEmojiFromCode(trivia.country)
         return trivia.answerType == .capital ? "\(trivia.answer), \(country) \(flag)" : "\(country) \(flag)"
+    }
+
+    func headline(in puzzle: DailyPuzzle) -> String? {
+        TriviaGame.Puzzle(puzzle)?.question
     }
 
     func detail(for progress: DailyGamesStore.Progress) -> String? {

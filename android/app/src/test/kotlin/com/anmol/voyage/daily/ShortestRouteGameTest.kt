@@ -30,6 +30,8 @@ class ShortestRouteGameTest {
         val spareGuesses: Int,
         val detours: List<Detour>,
         val routes: List<Route>,
+        val foundRoutes: List<FoundRoute>,
+        val resultLines: List<ResultLineVector>,
         val initials: List<Initials>,
         val share: List<Share>,
         val cases: List<Case>,
@@ -45,6 +47,15 @@ class ShortestRouteGameTest {
 
     @Serializable
     private data class Route(val name: String, val start: String, val end: String, val found: List<String>, val route: List<String>, val next: String?)
+
+    @Serializable
+    private data class FoundRoute(val name: String, val start: String, val end: String, val guesses: List<String>, val route: List<String>?)
+
+    @Serializable
+    private data class Line(val kind: String, val extraGuesses: Int? = null, val hints: Int? = null)
+
+    @Serializable
+    private data class ResultLineVector(val name: String, val outcome: DailyOutcome, val hints: Int?, val line: Line)
 
     @Serializable
     private data class Initials(val name: String, val initials: String)
@@ -93,6 +104,23 @@ class ShortestRouteGameTest {
             val game = game(it.start, it.end, it.found)
             assertEquals(it.name, it.route, game.route)
             assertEquals(it.name, it.next, game.nextCountry)
+        }
+    }
+
+    @Test
+    fun `found routes`() {
+        fixture.foundRoutes.forEach { assertEquals(it.name, it.route, game(it.start, it.end, it.guesses).foundRoute) }
+    }
+
+    @Test
+    fun `result lines`() {
+        fixture.resultLines.forEach {
+            val expected = when (it.line.kind) {
+                "perfect" -> ResultLine.Perfect
+                "outOfGuesses" -> ResultLine.OutOfGuesses
+                else -> ResultLine.Extra(it.line.extraGuesses ?: -1, it.line.hints)
+            }
+            assertEquals(it.name, expected, ShortestRouteGame.resultLine(it.outcome, it.hints))
         }
     }
 

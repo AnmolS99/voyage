@@ -22,7 +22,7 @@
   "streak": { "one": "🔥 {n} day", "other": "🔥 {n} days" },
   "locked": "Set up an account to play the daily games.",
   "toast": "Today's puzzles are ready",
-  "percentile": "You did better than {percent}% of players today.",
+  "betterThan": "You did better than {percent}% of players today.",
   "players": "🌍 {players} played · {percent}% solved",
   "share": "Share",
   "done": "Done",
@@ -42,6 +42,11 @@
     "nextCountry": "Next country",
     "allOutlines": "All borders",
     "initials": "Initials",
+    "resultPerfect": "Perfect! No extra guesses or hints used",
+    "extraGuesses": { "one": "{n} extra guess", "other": "{n} extra guesses" },
+    "noExtraGuesses": "No extra guesses, but {hints}",
+    "someHintsUsed": "hints used",
+    "extraGuessesAndHints": "{guesses} and {hints}",
     "hintsUsed": { "one": "{n} hint used", "other": "{n} hints used" }
   },
   "hotOrCold": {

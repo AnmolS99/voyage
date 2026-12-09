@@ -8,7 +8,7 @@ final class DailyStringsTests: XCTestCase {
         struct Countdown: Decodable { let seconds: Double, text: String }
         let games: [String: String]
         let title, countdown, countdownMinutes, notStarted, inProgress, unavailable: String
-        let locked, toast, percentile, players, share, done, readMore, shareText: String
+        let locked, toast, betterThan, players, share, done, readMore, shareText: String
         let outOfGuesses, alreadyGuessed, unknownCountry, itWas: String
         let guessesLeft, streak: HotOrCold.Plural
         let countdownVectors: [Countdown]
@@ -20,7 +20,8 @@ final class DailyStringsTests: XCTestCase {
     private struct ShortestRoute: Decodable {
         let prompt, placeholder, perfect, over, startOrEnd: String
         let nextCountry, allOutlines, initials: String
-        let hintsUsed: HotOrCold.Plural
+        let resultPerfect, noExtraGuesses, someHintsUsed, extraGuessesAndHints: String
+        let hintsUsed, extraGuesses: HotOrCold.Plural
     }
 
     private struct Trivia: Decodable {
@@ -52,6 +53,15 @@ final class DailyStringsTests: XCTestCase {
         XCTAssertEqual(Strings.initials, route.initials)
         XCTAssertEqual(Strings.hintsUsed(1), fill(route.hintsUsed.one, ["n": 1]))
         XCTAssertEqual(Strings.hintsUsed(3), fill(route.hintsUsed.other, ["n": 3]))
+        XCTAssertEqual(Strings.resultPerfect, route.resultPerfect)
+        XCTAssertEqual(Strings.extraGuesses(1), fill(route.extraGuesses.one, ["n": 1]))
+        XCTAssertEqual(Strings.extraGuesses(4), fill(route.extraGuesses.other, ["n": 4]))
+        XCTAssertEqual(Strings.noExtraGuesses("2 hints used"), fill(route.noExtraGuesses, ["hints": "2 hints used"]))
+        XCTAssertEqual(Strings.someHintsUsed, route.someHintsUsed)
+        XCTAssertEqual(
+            Strings.extraGuessesAndHints("1 extra guess", "1 hint used"),
+            fill(route.extraGuessesAndHints, ["guesses": "1 extra guess", "hints": "1 hint used"])
+        )
     }
 
     func testTriviaStringsMatchTheSharedFixture() throws {
@@ -90,7 +100,7 @@ final class DailyStringsTests: XCTestCase {
         XCTAssertEqual(DailyStrings.guessesLeft(8), fill(fixture.guessesLeft.other, ["n": 8]))
         XCTAssertEqual(DailyStrings.streak(1), fill(fixture.streak.one, ["n": 1]))
         XCTAssertEqual(DailyStrings.streak(3), fill(fixture.streak.other, ["n": 3]))
-        XCTAssertEqual(DailyStrings.percentile(78), fill(fixture.percentile, ["percent": 78]))
+        XCTAssertEqual(DailyStrings.betterThan(12), fill(fixture.betterThan, ["percent": 12]))
         XCTAssertEqual(DailyStrings.players("12,340", solvedPercent: 64), fill(fixture.players, ["players": "12,340", "percent": 64]))
         XCTAssertEqual(
             DailyStrings.shareText(game: .hotOrCold, day: "2026-11-30", summary: "Solved in 2"),

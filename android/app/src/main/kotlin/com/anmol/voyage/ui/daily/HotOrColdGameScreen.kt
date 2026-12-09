@@ -87,7 +87,7 @@ object HotOrColdDailyGame : PlayableDailyGame {
         return HotOrColdGame.shareSummary(score, answer, progress.guesses, CountryDataCache.shared::borderDistanceKm)
     }
 
-    override fun answer(puzzle: DailyPuzzle): String? {
+    override fun answer(puzzle: DailyPuzzle, progress: DailyGamesStore.Progress): String? {
         val code = HotOrColdGame.answer(puzzle) ?: return null
         val name = CountryDataCache.shared.countryWithIsoCode(code)?.name ?: return null
         return "$name ${FlagEmoji.of(code)}"

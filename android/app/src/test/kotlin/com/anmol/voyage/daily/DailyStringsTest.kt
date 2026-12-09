@@ -71,7 +71,7 @@ class DailyStringsTest {
         assertEquals(fill(fixture.text("itWas"), "answer" to "Peru"), format("daily_it_was", "Peru"))
         assertPlural(fixture.getValue("guessesLeft").jsonObject, "daily_guesses_left")
         assertPlural(fixture.getValue("streak").jsonObject, "daily_streak")
-        assertEquals(fill(fixture.text("percentile"), "percent" to 78), format("daily_percentile", 78))
+        assertEquals(fill(fixture.text("betterThan"), "percent" to 12), format("daily_better_than", 12))
         assertEquals(fill(fixture.text("players"), "players" to "12,340", "percent" to 64), format("daily_players", "12,340", 64))
         assertEquals(
             fill(fixture.text("shareText"), "game" to "Hot or Cold", "day" to "2026-11-30", "summary" to "Solved in 2"),
@@ -109,6 +109,14 @@ class DailyStringsTest {
         assertEquals(route.text("allOutlines"), strings["daily_shortest_route_all_outlines"])
         assertEquals(route.text("initials"), strings["daily_shortest_route_initials"])
         assertPlural(route.getValue("hintsUsed").jsonObject, "daily_shortest_route_hints_used")
+        assertEquals(route.text("resultPerfect"), strings["daily_shortest_route_result_perfect"])
+        assertPlural(route.getValue("extraGuesses").jsonObject, "daily_shortest_route_extra_guesses")
+        assertEquals(fill(route.text("noExtraGuesses"), "hints" to "2 hints used"), format("daily_shortest_route_no_extra_guesses", "2 hints used"))
+        assertEquals(route.text("someHintsUsed"), strings["daily_shortest_route_some_hints_used"])
+        assertEquals(
+            fill(route.text("extraGuessesAndHints"), "guesses" to "1 extra guess", "hints" to "1 hint used"),
+            format("daily_shortest_route_extra_guesses_and_hints", "1 extra guess", "1 hint used"),
+        )
     }
 
     @Test

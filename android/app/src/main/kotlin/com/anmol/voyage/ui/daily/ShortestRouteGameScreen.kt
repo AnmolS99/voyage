@@ -68,6 +68,7 @@ import com.anmol.voyage.daily.DailyOutcome
 import com.anmol.voyage.daily.DailyPuzzle
 import com.anmol.voyage.daily.DailyStats
 import com.anmol.voyage.daily.PlayableDailyGame
+import com.anmol.voyage.daily.ResultLine
 import com.anmol.voyage.daily.ShortestRouteGame
 import com.anmol.voyage.daily.ShortestRouteGame.Entry
 import com.anmol.voyage.daily.ShortestRouteGame.Hint
@@ -88,6 +89,7 @@ import kotlinx.coroutines.launch
 /** Shortest Route on the daily hub — iOS's `ShortestRouteDailyGame`. */
 object ShortestRouteDailyGame : PlayableDailyGame {
     override val game = DailyGame.ShortestRoute
+    override val answerIsLong = true
 
     private val graph get() = CountryDataCache.shared.countryGraph
 
@@ -110,19 +112,37 @@ object ShortestRouteDailyGame : PlayableDailyGame {
         return ShortestRouteGame.shareSummary(score, route, progress.guesses, progress.hintsUsed, graph)
     }
 
-    /** A shortest route, start to end: "Portugal → Spain → France → Germany → Poland". */
-    override fun answer(puzzle: DailyPuzzle): String? {
+    /**
+     * The player's route, start to end: "Portugal → Spain → France → Germany → Poland".
+     * Without one, a shortest route through the most of their guesses.
+     */
+    override fun answer(puzzle: DailyPuzzle, progress: DailyGamesStore.Progress): String? {
         val route = ShortestRouteGame.Puzzle.of(puzzle) ?: return null
-        val game = ShortestRouteGame(route, graph)
+        val game = ShortestRouteGame(route, graph, progress.guesses)
         val cache = CountryDataCache.shared
-        return (listOf(route.start) + game.route + route.end)
+        return (listOf(route.start) + (game.foundRoute ?: game.route) + route.end)
             .joinToString(" → ") { cache.countryWithIsoCode(it)?.name ?: it }
     }
 
     @Composable
-    override fun detail(progress: DailyGamesStore.Progress): String? {
-        val hints = ShortestRouteGame.hintCount(progress.hintsUsed)
-        return if (hints == 0) null else pluralStringResource(R.plurals.daily_shortest_route_hints_used, hints, hints)
+    override fun resultLine(outcome: DailyOutcome, progress: DailyGamesStore.Progress): String {
+        val hints = if (progress.guesses.isEmpty()) null else ShortestRouteGame.hintCount(progress.hintsUsed)
+        return when (val line = ShortestRouteGame.resultLine(outcome, hints)) {
+            ResultLine.Perfect -> stringResource(R.string.daily_shortest_route_result_perfect)
+            ResultLine.OutOfGuesses -> stringResource(R.string.daily_out_of_guesses)
+            is ResultLine.Extra -> {
+                val hintsUsed = line.hints?.let { pluralStringResource(R.plurals.daily_shortest_route_hints_used, it, it) }
+                val extraGuesses = pluralStringResource(R.plurals.daily_shortest_route_extra_guesses, line.guesses, line.guesses)
+                when {
+                    line.guesses == 0 -> stringResource(
+                        R.string.daily_shortest_route_no_extra_guesses,
+                        hintsUsed ?: stringResource(R.string.daily_shortest_route_some_hints_used),
+                    )
+                    hintsUsed == null -> extraGuesses
+                    else -> stringResource(R.string.daily_shortest_route_extra_guesses_and_hints, extraGuesses, hintsUsed)
+                }
+            }
+        }
     }
 
     @Composable

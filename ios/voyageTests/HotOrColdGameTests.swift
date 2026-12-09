@@ -82,7 +82,7 @@ final class HotOrColdGameTests: XCTestCase {
     @MainActor
     func testTheResultScreenNamesTheAnswer() {
         let puzzle = DailyPuzzle(date: "2026-12-05", game: .hotOrCold, payload: ["answer": .string("PE")])
-        XCTAssertEqual(HotOrColdDailyGame().answer(in: puzzle), "Peru 🇵🇪")
+        XCTAssertEqual(HotOrColdDailyGame().answer(in: puzzle, progress: .init(day: puzzle.date)), "Peru 🇵🇪")
     }
 
     func testResumesFromSavedGuesses() {
