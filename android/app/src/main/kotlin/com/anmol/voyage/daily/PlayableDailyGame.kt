@@ -32,6 +32,12 @@ interface PlayableDailyGame {
     fun answer(puzzle: DailyPuzzle): String?
 
     /**
+     * What the result screen shows under the badge in place of the game's name,
+     * such as Trivia's question.
+     */
+    fun headline(puzzle: DailyPuzzle): String? = null
+
+    /**
      * Whether the result screen leads with the answer, large, and the score under
      * it, rather than the score and then the answer.
      */

@@ -96,6 +96,10 @@ object TriviaDailyGame : PlayableDailyGame {
         return if (trivia.answerType == AnswerType.Capital) "${trivia.answer}, $country $flag" else "$country $flag"
     }
 
+    override val leadsWithAnswer = true
+
+    override fun headline(puzzle: DailyPuzzle): String? = TriviaGame.Puzzle.of(puzzle)?.question
+
     @Composable
     override fun detail(progress: DailyGamesStore.Progress): String? =
         if (progress.hintsUsed > 0) stringResource(R.string.daily_trivia_hint_used) else null

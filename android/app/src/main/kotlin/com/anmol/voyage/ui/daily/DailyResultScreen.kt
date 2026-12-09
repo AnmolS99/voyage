@@ -8,6 +8,7 @@ import androidx.compose.animation.core.EaseOut
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -25,7 +26,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -49,10 +49,13 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.anmol.voyage.R
 import com.anmol.voyage.daily.DailyGameSession
 import com.anmol.voyage.daily.DailyHub
@@ -112,25 +115,44 @@ private fun DailyResultScreen(session: DailyGameSession, outcome: DailyOutcome, 
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 DailyGameBadge(session.id)
-                Text(stringResource(session.id.nameRes), style = MaterialTheme.typography.headlineMedium)
+                val headline = session.game.headline(session.puzzle)
+                if (headline != null) {
+                    Text(
+                        text = headline,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontSize = 19.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                } else {
+                    Text(stringResource(session.id.nameRes), style = MaterialTheme.typography.headlineMedium)
+                }
                 val score = session.game.scoreText(outcome)
                 val detail = session.game.detail(session.progress)
                 val answer = session.game.answer(session.puzzle)
                 if (session.game.leadsWithAnswer && answer != null) {
-                    Text(
-                        text = answer,
-                        style = MaterialTheme.typography.displaySmall,
-                        fontWeight = FontWeight.SemiBold,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(top = 6.dp),
-                    )
-                    Text(
-                        text = score,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = VoyagePalette.buttonColor,
-                    )
-                    detail?.let { ResultDetail(it) }
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                        modifier = Modifier.padding(top = 18.dp),
+                    ) {
+                        Text(
+                            text = answer,
+                            style = MaterialTheme.typography.displaySmall,
+                            fontSize = 34.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            textAlign = TextAlign.Center,
+                        )
+                        ReadMore(session.game.readMore(session.puzzle))
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        val style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
+                        Text(text = score, style = style, color = VoyagePalette.buttonColor)
+                        detail?.let {
+                            Text(text = "·\u00A0$it", style = style, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
                 } else {
                     Text(
                         text = score,
@@ -142,18 +164,7 @@ private fun DailyResultScreen(session: DailyGameSession, outcome: DailyOutcome, 
                     answer?.let {
                         Text(text = it, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
                     }
-                }
-                session.game.readMore(session.puzzle)?.let { source ->
-                    val uriHandler = LocalUriHandler.current
-                    TextButton(onClick = { uriHandler.openUri(source) }) {
-                        Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, tint = VoyagePalette.buttonColor, modifier = Modifier.size(18.dp))
-                        Text(
-                            stringResource(R.string.daily_read_more),
-                            fontWeight = FontWeight.SemiBold,
-                            color = VoyagePalette.buttonColor,
-                            modifier = Modifier.padding(start = 6.dp),
-                        )
-                    }
+                    ReadMore(session.game.readMore(session.puzzle))
                 }
             }
             when (val stats = session.stats) {
@@ -180,6 +191,19 @@ private fun DailyResultScreen(session: DailyGameSession, outcome: DailyOutcome, 
 @Composable
 private fun ResultDetail(text: String) {
     Text(text = text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+@Composable
+private fun ReadMore(source: String?) {
+    source ?: return
+    val uriHandler = LocalUriHandler.current
+    Text(
+        text = stringResource(R.string.daily_read_more),
+        style = MaterialTheme.typography.bodySmall,
+        textDecoration = TextDecoration.Underline,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.clickable(role = Role.Button) { uriHandler.openUri(source) },
+    )
 }
 
 /**

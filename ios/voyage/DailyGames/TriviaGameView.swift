@@ -4,6 +4,7 @@ import UIKit
 /// Trivia on the daily hub.
 struct TriviaDailyGame: PlayableDailyGame {
     let game = DailyGame.trivia
+    let leadsWithAnswer = true
 
     func scoreText(for outcome: DailyOutcome) -> String {
         TriviaGame.scoreText(for: outcome)
@@ -20,6 +21,10 @@ struct TriviaDailyGame: PlayableDailyGame {
               let country = CountryDataCache.shared.countryWithIsoCode(trivia.country)?.name else { return nil }
         let flag = flagEmojiFromCode(trivia.country)
         return trivia.answerType == .capital ? "\(trivia.answer), \(country) \(flag)" : "\(country) \(flag)"
+    }
+
+    func headline(in puzzle: DailyPuzzle) -> String? {
+        TriviaGame.Puzzle(puzzle)?.question
     }
 
     func detail(for progress: DailyGamesStore.Progress) -> String? {
