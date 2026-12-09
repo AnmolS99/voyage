@@ -109,6 +109,14 @@ class DailyStringsTest {
         assertEquals(route.text("allOutlines"), strings["daily_shortest_route_all_outlines"])
         assertEquals(route.text("initials"), strings["daily_shortest_route_initials"])
         assertPlural(route.getValue("hintsUsed").jsonObject, "daily_shortest_route_hints_used")
+        assertEquals(route.text("resultPerfect"), strings["daily_shortest_route_result_perfect"])
+        assertPlural(route.getValue("extraGuesses").jsonObject, "daily_shortest_route_extra_guesses")
+        assertEquals(fill(route.text("noExtraGuesses"), "hints" to "2 hints used"), format("daily_shortest_route_no_extra_guesses", "2 hints used"))
+        assertEquals(route.text("someHintsUsed"), strings["daily_shortest_route_some_hints_used"])
+        assertEquals(
+            fill(route.text("extraGuessesAndHints"), "guesses" to "1 extra guess", "hints" to "1 hint used"),
+            format("daily_shortest_route_extra_guesses_and_hints", "1 extra guess", "1 hint used"),
+        )
     }
 
     @Test

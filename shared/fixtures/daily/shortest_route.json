@@ -23,6 +23,23 @@
     { "name": "the start's side first", "start": "PT", "end": "PL", "found": ["DE"], "route": ["ES", "FR", "DE"], "next": "ES" },
     { "name": "every country found", "start": "PT", "end": "PL", "found": ["ES", "FR", "DE"], "route": ["ES", "FR", "DE"], "next": null }
   ],
+  "foundRoutes": [
+    { "name": "the shortest route", "start": "PT", "end": "PL", "guesses": ["ES", "FR", "DE"], "route": ["ES", "FR", "DE"] },
+    { "name": "detours left out", "start": "PT", "end": "PL", "guesses": ["ES", "IT", "FR", "CH", "DE"], "route": ["ES", "FR", "DE"] },
+    { "name": "the player's longer route", "start": "PT", "end": "PL", "guesses": ["ES", "FR", "CH", "AT", "CZ"], "route": ["ES", "FR", "CH", "AT", "CZ"] },
+    { "name": "two as short, the earliest by ISO code from the start", "start": "FR", "end": "HU", "guesses": ["CH", "IT", "AT"], "route": ["CH", "AT"] },
+    { "name": "not there yet", "start": "PT", "end": "PL", "guesses": ["DE"], "route": null }
+  ],
+  "resultLines": [
+    { "name": "perfect", "outcome": { "score": 0, "solved": true }, "hints": 0, "line": { "kind": "perfect" } },
+    { "name": "perfect, played on another device", "outcome": { "score": 0, "solved": true }, "hints": null, "line": { "kind": "perfect" } },
+    { "name": "no extra guesses, but hints", "outcome": { "score": 1, "solved": true }, "hints": 2, "line": { "kind": "extra", "extraGuesses": 0, "hints": 2 } },
+    { "name": "no extra guesses, hints unknown", "outcome": { "score": 1, "solved": true }, "hints": null, "line": { "kind": "extra", "extraGuesses": 0, "hints": null } },
+    { "name": "extra guesses, no hints", "outcome": { "score": 3, "solved": true }, "hints": 0, "line": { "kind": "extra", "extraGuesses": 2, "hints": null } },
+    { "name": "extra guesses and a hint", "outcome": { "score": 2, "solved": true }, "hints": 1, "line": { "kind": "extra", "extraGuesses": 1, "hints": 1 } },
+    { "name": "extra guesses, hints unknown", "outcome": { "score": 4, "solved": true }, "hints": null, "line": { "kind": "extra", "extraGuesses": 3, "hints": null } },
+    { "name": "out of guesses", "outcome": { "score": 6, "solved": false }, "hints": 2, "line": { "kind": "outOfGuesses" } }
+  ],
   "initials": [
     { "name": "France", "initials": "F" },
     { "name": "Democratic Republic of the Congo", "initials": "DRC" },

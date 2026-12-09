@@ -20,7 +20,8 @@ final class DailyStringsTests: XCTestCase {
     private struct ShortestRoute: Decodable {
         let prompt, placeholder, perfect, over, startOrEnd: String
         let nextCountry, allOutlines, initials: String
-        let hintsUsed: HotOrCold.Plural
+        let resultPerfect, noExtraGuesses, someHintsUsed, extraGuessesAndHints: String
+        let hintsUsed, extraGuesses: HotOrCold.Plural
     }
 
     private struct Trivia: Decodable {
@@ -52,6 +53,15 @@ final class DailyStringsTests: XCTestCase {
         XCTAssertEqual(Strings.initials, route.initials)
         XCTAssertEqual(Strings.hintsUsed(1), fill(route.hintsUsed.one, ["n": 1]))
         XCTAssertEqual(Strings.hintsUsed(3), fill(route.hintsUsed.other, ["n": 3]))
+        XCTAssertEqual(Strings.resultPerfect, route.resultPerfect)
+        XCTAssertEqual(Strings.extraGuesses(1), fill(route.extraGuesses.one, ["n": 1]))
+        XCTAssertEqual(Strings.extraGuesses(4), fill(route.extraGuesses.other, ["n": 4]))
+        XCTAssertEqual(Strings.noExtraGuesses("2 hints used"), fill(route.noExtraGuesses, ["hints": "2 hints used"]))
+        XCTAssertEqual(Strings.someHintsUsed, route.someHintsUsed)
+        XCTAssertEqual(
+            Strings.extraGuessesAndHints("1 extra guess", "1 hint used"),
+            fill(route.extraGuessesAndHints, ["guesses": "1 extra guess", "hints": "1 hint used"])
+        )
     }
 
     func testTriviaStringsMatchTheSharedFixture() throws {

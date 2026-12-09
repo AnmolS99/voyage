@@ -272,6 +272,14 @@
         <item quantity="one">%d hint used</item>
         <item quantity="other">%d hints used</item>
     </plurals>
+    <string name="daily_shortest_route_result_perfect">Perfect! No extra guesses or hints used</string>
+    <plurals name="daily_shortest_route_extra_guesses">
+        <item quantity="one">%d extra guess</item>
+        <item quantity="other">%d extra guesses</item>
+    </plurals>
+    <string name="daily_shortest_route_no_extra_guesses">No extra guesses, but %1$s</string>
+    <string name="daily_shortest_route_some_hints_used">hints used</string>
+    <string name="daily_shortest_route_extra_guesses_and_hints">%1$s and %2$s</string>
     <string name="daily_hot_or_cold_prompt">Find today\'s country</string>
     <string name="daily_hot_or_cold_start">Tap a country, then tap it again to guess.</string>
     <string name="daily_hot_or_cold_give_up">Give up</string>

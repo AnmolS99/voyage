@@ -4,6 +4,8 @@ import UIKit
 /// Shortest Route on the daily hub.
 struct ShortestRouteDailyGame: PlayableDailyGame {
     let game = DailyGame.shortestRoute
+    let showsName = false
+    let answerIsLong = true
 
     private var graph: CountryGraph { CountryDataCache.shared.countryGraph }
 
@@ -21,18 +23,19 @@ struct ShortestRouteDailyGame: PlayableDailyGame {
         return ShortestRouteGame.shareSummary(for: outcome, puzzle: route, guesses: progress.guesses, hintsUsed: progress.hintsUsed, graph: graph)
     }
 
-    /// A shortest route, start to end: "Portugal → Spain → France → Germany → Poland".
-    func answer(in puzzle: DailyPuzzle) -> String? {
+    /// The player's route, start to end: "Portugal → Spain → France → Germany → Poland".
+    /// Without one, a shortest route through the most of their guesses.
+    func answer(in puzzle: DailyPuzzle, progress: DailyGamesStore.Progress) -> String? {
         guard let route = ShortestRouteGame.Puzzle(puzzle) else { return nil }
-        let game = ShortestRouteGame(puzzle: route, graph: graph)
-        return ([route.start] + game.route + [route.end])
+        let game = ShortestRouteGame(puzzle: route, guesses: progress.guesses, graph: graph)
+        return ([route.start] + (game.foundRoute ?? game.route) + [route.end])
             .map { CountryDataCache.shared.countryWithIsoCode($0)?.name ?? $0 }
             .joined(separator: " → ")
     }
 
-    func detail(for progress: DailyGamesStore.Progress) -> String? {
-        let hints = ShortestRouteGame.hintCount(progress.hintsUsed)
-        return hints == 0 ? nil : DailyStrings.ShortestRoute.hintsUsed(hints)
+    func resultLine(for outcome: DailyOutcome, progress: DailyGamesStore.Progress) -> String {
+        let hints = progress.guesses.isEmpty ? nil : ShortestRouteGame.hintCount(progress.hintsUsed)
+        return DailyStrings.ShortestRoute.resultLine(ShortestRouteGame.resultLine(for: outcome, hints: hints))
     }
 
     func playView(puzzle: DailyPuzzle, session: DailyGameSession, globe: GlobeState) -> AnyView {

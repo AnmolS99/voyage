@@ -45,52 +45,47 @@ struct DailyResultView: View {
     private var header: some View {
         VStack(spacing: 10) {
             DailyGameBadge(game: session.id)
-            if let headline = session.game.headline(in: session.puzzle) {
-                Text(headline)
-                    .font(.voyageDisplay(19))
-                    .foregroundStyle(AppColors.textSecondary(isDarkMode: isDarkMode))
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            } else {
-                Text(DailyStrings.name(of: session.id))
-                    .font(.voyageDisplay(28))
-                    .foregroundStyle(AppColors.textPrimary(isDarkMode: isDarkMode))
-            }
+            title
             if let outcome = session.outcome {
-                let score = session.game.scoreText(for: outcome)
-                let answer = session.game.answer(in: session.puzzle)
-                if session.game.leadsWithAnswer, let answer {
+                if let answer = session.game.answer(in: session.puzzle, progress: session.progress) {
                     VStack(spacing: 2) {
                         Text(answer)
-                            .font(.voyageDisplay(34))
+                            .font(.voyageDisplay(session.game.answerIsLong ? 24 : 34))
                             .foregroundStyle(AppColors.textPrimary(isDarkMode: isDarkMode))
                             .multilineTextAlignment(.center)
                         readMore
                     }
-                    .padding(.top, 18)
-                    HStack(spacing: 6) {
-                        Text(score)
-                            .foregroundStyle(AppColors.buttonColor)
-                        if let detail = session.game.detail(for: session.progress) {
-                            Text("·\u{00A0}\(detail)")
-                                .foregroundStyle(AppColors.textSecondary(isDarkMode: isDarkMode))
-                        }
-                    }
-                    .font(.voyageText(17, weight: .semibold))
-                } else {
-                    Text(score)
-                        .font(.voyageText(22, weight: .bold))
-                        .foregroundStyle(AppColors.buttonColor)
-                    detail
-                    if let answer {
-                        Text(answer)
-                            .font(.voyageDisplay(24))
-                            .foregroundStyle(AppColors.textPrimary(isDarkMode: isDarkMode))
-                            .multilineTextAlignment(.center)
-                    }
-                    readMore
+                    .padding(.top, hasTitle ? 18 : 6)
                 }
+                HStack(spacing: 6) {
+                    Text(session.game.resultLine(for: outcome, progress: session.progress))
+                        .foregroundStyle(AppColors.buttonColor)
+                    if let detail = session.game.detail(for: session.progress) {
+                        Text("·\u{00A0}\(detail)")
+                            .foregroundStyle(AppColors.textSecondary(isDarkMode: isDarkMode))
+                    }
+                }
+                .font(.voyageText(17, weight: .semibold))
+                .multilineTextAlignment(.center)
             }
+        }
+    }
+
+    private var headline: String? { session.game.headline(in: session.puzzle) }
+    private var hasTitle: Bool { headline != nil || session.game.showsName }
+
+    @ViewBuilder
+    private var title: some View {
+        if let headline {
+            Text(headline)
+                .font(.voyageDisplay(19))
+                .foregroundStyle(AppColors.textSecondary(isDarkMode: isDarkMode))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        } else if session.game.showsName {
+            Text(DailyStrings.name(of: session.id))
+                .font(.voyageDisplay(28))
+                .foregroundStyle(AppColors.textPrimary(isDarkMode: isDarkMode))
         }
     }
 
@@ -103,15 +98,6 @@ struct DailyResultView: View {
                     .underline()
                     .foregroundStyle(AppColors.textSecondary(isDarkMode: isDarkMode))
             }
-        }
-    }
-
-    @ViewBuilder
-    private var detail: some View {
-        if let detail = session.game.detail(for: session.progress) {
-            Text(detail)
-                .font(.voyageText(15))
-                .foregroundStyle(AppColors.textSecondary(isDarkMode: isDarkMode))
         }
     }
 }

@@ -15,6 +15,14 @@ final class ShortestRouteGameTests: XCTestCase {
         struct Detour: Decodable { let name, start, end, guess: String; let detour: Int }
         struct Route: Decodable { let name, start, end: String; let found, route: [String]; let next: String? }
         struct Initials: Decodable { let name, initials: String }
+        struct FoundRoute: Decodable { let name, start, end: String; let guesses: [String]; let route: [String]? }
+        struct ResultLine: Decodable {
+            struct Line: Decodable { let kind: String; let extraGuesses: Int?; let hints: Int? }
+            let name: String
+            let outcome: DailyOutcome
+            let hints: Int?
+            let line: Line
+        }
         struct Share: Decodable {
             let name: String
             let puzzle: Puzzle
@@ -34,6 +42,8 @@ final class ShortestRouteGameTests: XCTestCase {
         let spareGuesses: Int
         let detours: [Detour]
         let routes: [Route]
+        let foundRoutes: [FoundRoute]
+        let resultLines: [ResultLine]
         let initials: [Initials]
         let share: [Share]
         let cases: [Case]
@@ -67,6 +77,23 @@ final class ShortestRouteGameTests: XCTestCase {
             let game = game(vector.start, vector.end, guesses: vector.found)
             XCTAssertEqual(game.route, vector.route, vector.name)
             XCTAssertEqual(game.nextCountry, vector.next, vector.name)
+        }
+    }
+
+    func testFoundRoutes() {
+        for vector in Self.fixture.foundRoutes {
+            XCTAssertEqual(game(vector.start, vector.end, guesses: vector.guesses).foundRoute, vector.route, vector.name)
+        }
+    }
+
+    func testResultLines() {
+        for vector in Self.fixture.resultLines {
+            let expected: ShortestRouteGame.ResultLine = switch vector.line.kind {
+            case "perfect": .perfect
+            case "outOfGuesses": .outOfGuesses
+            default: .extra(guesses: vector.line.extraGuesses ?? -1, hints: vector.line.hints)
+            }
+            XCTAssertEqual(ShortestRouteGame.resultLine(for: vector.outcome, hints: vector.hints), expected, vector.name)
         }
     }
 

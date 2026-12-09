@@ -89,14 +89,12 @@ object TriviaDailyGame : PlayableDailyGame {
     }
 
     /** "France 🇫🇷", or for a capital "La Paz, Bolivia 🇧🇴". */
-    override fun answer(puzzle: DailyPuzzle): String? {
+    override fun answer(puzzle: DailyPuzzle, progress: DailyGamesStore.Progress): String? {
         val trivia = TriviaGame.Puzzle.of(puzzle) ?: return null
         val country = CountryDataCache.shared.countryWithIsoCode(trivia.country)?.name ?: return null
         val flag = FlagEmoji.of(trivia.country)
         return if (trivia.answerType == AnswerType.Capital) "${trivia.answer}, $country $flag" else "$country $flag"
     }
-
-    override val leadsWithAnswer = true
 
     override fun headline(puzzle: DailyPuzzle): String? = TriviaGame.Puzzle.of(puzzle)?.question
 

@@ -62,7 +62,6 @@ import com.anmol.voyage.daily.DailyHub
 import com.anmol.voyage.daily.DailyOutcome
 import com.anmol.voyage.daily.DailyStats
 import com.anmol.voyage.daily.DailyWorldStats
-import com.anmol.voyage.ui.theme.LocalVoyageFonts
 import com.anmol.voyage.ui.theme.VoyagePalette
 import com.anmol.voyage.ui.theme.readableWidth
 import com.anmol.voyage.ui.theme.rememberReduceMotion
@@ -125,46 +124,37 @@ private fun DailyResultScreen(session: DailyGameSession, outcome: DailyOutcome, 
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                     )
-                } else {
+                } else if (session.game.showsName) {
                     Text(stringResource(session.id.nameRes), style = MaterialTheme.typography.headlineMedium)
                 }
-                val score = session.game.scoreText(outcome)
-                val detail = session.game.detail(session.progress)
-                val answer = session.game.answer(session.puzzle)
-                if (session.game.leadsWithAnswer && answer != null) {
+                val hasTitle = headline != null || session.game.showsName
+                session.game.answer(session.puzzle, session.progress)?.let { answer ->
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(2.dp),
-                        modifier = Modifier.padding(top = 18.dp),
+                        modifier = Modifier.padding(top = if (hasTitle) 18.dp else 6.dp),
                     ) {
                         Text(
                             text = answer,
                             style = MaterialTheme.typography.displaySmall,
-                            fontSize = 34.sp,
+                            fontSize = if (session.game.answerIsLong) 24.sp else 34.sp,
                             fontWeight = FontWeight.SemiBold,
                             textAlign = TextAlign.Center,
                         )
                         ReadMore(session.game.readMore(session.puzzle))
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        val style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
-                        Text(text = score, style = style, color = VoyagePalette.buttonColor)
-                        detail?.let {
-                            Text(text = "·\u00A0$it", style = style, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                } else {
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    val style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
                     Text(
-                        text = score,
-                        style = MaterialTheme.typography.headlineSmall.copy(fontFamily = LocalVoyageFonts.current.text),
-                        fontWeight = FontWeight.Bold,
+                        text = session.game.resultLine(outcome, session.progress),
+                        style = style,
                         color = VoyagePalette.buttonColor,
+                        textAlign = TextAlign.Center,
                     )
-                    detail?.let { ResultDetail(it) }
-                    answer?.let {
-                        Text(text = it, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+                    session.game.detail(session.progress)?.let {
+                        Text(text = "·\u00A0$it", style = style, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    ReadMore(session.game.readMore(session.puzzle))
                 }
             }
             when (val stats = session.stats) {
@@ -186,11 +176,6 @@ private fun DailyResultScreen(session: DailyGameSession, outcome: DailyOutcome, 
             }
         }
     }
-}
-
-@Composable
-private fun ResultDetail(text: String) {
-    Text(text = text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable

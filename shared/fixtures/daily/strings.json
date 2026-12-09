@@ -42,6 +42,11 @@
     "nextCountry": "Next country",
     "allOutlines": "All borders",
     "initials": "Initials",
+    "resultPerfect": "Perfect! No extra guesses or hints used",
+    "extraGuesses": { "one": "{n} extra guess", "other": "{n} extra guesses" },
+    "noExtraGuesses": "No extra guesses, but {hints}",
+    "someHintsUsed": "hints used",
+    "extraGuessesAndHints": "{guesses} and {hints}",
     "hintsUsed": { "one": "{n} hint used", "other": "{n} hints used" }
   },
   "hotOrCold": {

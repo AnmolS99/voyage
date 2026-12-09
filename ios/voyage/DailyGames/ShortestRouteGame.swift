@@ -161,6 +161,36 @@ struct ShortestRouteGame {
         return Array(bestFrom(puzzle.start).path.dropLast())
     }
 
+    /// The countries in between on the shortest chain of neighbours the guesses
+    /// make from start to end, start's side first; a tie takes the earliest country
+    /// by ISO code. Nil until the guesses connect them.
+    var foundRoute: [String]? {
+        let allowed = Set(guesses).union([puzzle.start, puzzle.end])
+        var distance = [puzzle.end: 0]
+        var frontier = [puzzle.end]
+        while !frontier.isEmpty {
+            var next: [String] = []
+            for code in frontier {
+                for neighbor in graph.neighbors(of: code) where allowed.contains(neighbor) && distance[neighbor] == nil {
+                    distance[neighbor] = distance[code]! + 1
+                    next.append(neighbor)
+                }
+            }
+            frontier = next
+        }
+        guard var steps = distance[puzzle.start] else { return nil }
+        var code = puzzle.start
+        var path: [String] = []
+        while steps > 1 {
+            steps -= 1
+            let step = steps
+            guard let closer = graph.neighbors(of: code).filter({ distance[$0] == step }).min() else { return nil }
+            code = closer
+            path.append(code)
+        }
+        return path
+    }
+
     /// What the next-country hint shows: the route's first country not guessed yet.
     var nextCountry: String? {
         route.first { !guesses.contains($0) }
@@ -202,6 +232,21 @@ struct ShortestRouteGame {
     }
 
     static func extraGuesses(score: Int) -> Int { score - 1 }
+
+    /// The result screen's line under the route.
+    enum ResultLine: Equatable {
+        case perfect
+        case outOfGuesses
+        /// `hints` is nil when none were used, or this device doesn't know.
+        case extra(guesses: Int, hints: Int?)
+    }
+
+    /// `hints` is how many were used, nil when the game was played on another device.
+    static func resultLine(for outcome: DailyOutcome, hints: Int?) -> ResultLine {
+        guard outcome.solved else { return .outOfGuesses }
+        guard outcome.score != perfect else { return .perfect }
+        return .extra(guesses: extraGuesses(score: outcome.score), hints: hints.flatMap { $0 > 0 ? $0 : nil })
+    }
 
     static func scoreText(for outcome: DailyOutcome) -> String {
         guard outcome.solved else { return DailyStrings.outOfGuesses }

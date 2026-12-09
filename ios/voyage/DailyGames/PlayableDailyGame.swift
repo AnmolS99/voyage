@@ -12,14 +12,18 @@ protocol PlayableDailyGame {
     /// day's moves on this device, none when the game was played on another one.
     func shareSummary(for outcome: DailyOutcome, puzzle: DailyPuzzle, progress: DailyGamesStore.Progress) -> String
     /// The day's answer for the result screen, once the game is over: "Peru 🇵🇪".
-    func answer(in puzzle: DailyPuzzle) -> String?
+    /// `progress` holds the day's moves on this device, none when played on another.
+    func answer(in puzzle: DailyPuzzle, progress: DailyGamesStore.Progress) -> String?
     /// What the result screen shows under the badge in place of the game's name,
     /// such as Trivia's question.
     func headline(in puzzle: DailyPuzzle) -> String?
-    /// Whether the result screen leads with the answer, large, and the score under
-    /// it, rather than the score and then the answer.
-    var leadsWithAnswer: Bool { get }
-    /// A line under the score on the result screen, such as the hints used.
+    /// Whether the result screen names the game under its badge when it has no headline.
+    var showsName: Bool { get }
+    /// Whether the answer is long, such as a route, and set smaller.
+    var answerIsLong: Bool { get }
+    /// The result screen's line under the answer: by default `scoreText`.
+    func resultLine(for outcome: DailyOutcome, progress: DailyGamesStore.Progress) -> String
+    /// A muted note beside the result line, such as the hint used.
     func detail(for progress: DailyGamesStore.Progress) -> String?
     /// A page about the answer, linked from the result screen.
     func readMore(in puzzle: DailyPuzzle) -> URL?
@@ -33,7 +37,9 @@ protocol PlayableDailyGame {
 
 extension PlayableDailyGame {
     func headline(in puzzle: DailyPuzzle) -> String? { nil }
-    var leadsWithAnswer: Bool { false }
+    var showsName: Bool { true }
+    var answerIsLong: Bool { false }
+    func resultLine(for outcome: DailyOutcome, progress: DailyGamesStore.Progress) -> String { scoreText(for: outcome) }
     func detail(for progress: DailyGamesStore.Progress) -> String? { nil }
     func readMore(in puzzle: DailyPuzzle) -> URL? { nil }
     func bucketLabels(floors: [Int]) -> [String] { DailyStats.bucketLabels(floors: floors) }
