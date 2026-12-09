@@ -4,7 +4,6 @@ import UIKit
 /// Shortest Route on the daily hub.
 struct ShortestRouteDailyGame: PlayableDailyGame {
     let game = DailyGame.shortestRoute
-    let showsName = false
     let answerIsLong = true
 
     private var graph: CountryGraph { CountryDataCache.shared.countryGraph }

@@ -45,6 +45,9 @@ struct DailyResultView: View {
     private var header: some View {
         VStack(spacing: 10) {
             DailyGameBadge(game: session.id)
+                .accessibilityElement()
+                .accessibilityLabel(DailyStrings.name(of: session.id))
+                .accessibilityAddTraits(.isHeader)
             title
             if let outcome = session.outcome {
                 if let answer = session.game.answer(in: session.puzzle, progress: session.progress) {
@@ -72,7 +75,7 @@ struct DailyResultView: View {
     }
 
     private var headline: String? { session.game.headline(in: session.puzzle) }
-    private var hasTitle: Bool { headline != nil || session.game.showsName }
+    private var hasTitle: Bool { headline != nil }
 
     @ViewBuilder
     private var title: some View {
@@ -82,10 +85,6 @@ struct DailyResultView: View {
                 .foregroundStyle(AppColors.textSecondary(isDarkMode: isDarkMode))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-        } else if session.game.showsName {
-            Text(DailyStrings.name(of: session.id))
-                .font(.voyageDisplay(28))
-                .foregroundStyle(AppColors.textPrimary(isDarkMode: isDarkMode))
         }
     }
 

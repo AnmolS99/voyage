@@ -89,7 +89,6 @@ import kotlinx.coroutines.launch
 /** Shortest Route on the daily hub — iOS's `ShortestRouteDailyGame`. */
 object ShortestRouteDailyGame : PlayableDailyGame {
     override val game = DailyGame.ShortestRoute
-    override val showsName = false
     override val answerIsLong = true
 
     private val graph get() = CountryDataCache.shared.countryGraph

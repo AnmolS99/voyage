@@ -14,11 +14,8 @@ protocol PlayableDailyGame {
     /// The day's answer for the result screen, once the game is over: "Peru 🇵🇪".
     /// `progress` holds the day's moves on this device, none when played on another.
     func answer(in puzzle: DailyPuzzle, progress: DailyGamesStore.Progress) -> String?
-    /// What the result screen shows under the badge in place of the game's name,
-    /// such as Trivia's question.
+    /// What the result screen shows under the badge, such as Trivia's question.
     func headline(in puzzle: DailyPuzzle) -> String?
-    /// Whether the result screen names the game under its badge when it has no headline.
-    var showsName: Bool { get }
     /// Whether the answer is long, such as a route, and set smaller.
     var answerIsLong: Bool { get }
     /// The result screen's line under the answer: by default `scoreText`.
@@ -37,7 +34,6 @@ protocol PlayableDailyGame {
 
 extension PlayableDailyGame {
     func headline(in puzzle: DailyPuzzle) -> String? { nil }
-    var showsName: Bool { true }
     var answerIsLong: Bool { false }
     func resultLine(for outcome: DailyOutcome, progress: DailyGamesStore.Progress) -> String { scoreText(for: outcome) }
     func detail(for progress: DailyGamesStore.Progress) -> String? { nil }

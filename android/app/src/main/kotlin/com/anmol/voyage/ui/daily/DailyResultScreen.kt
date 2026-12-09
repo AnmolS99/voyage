@@ -50,6 +50,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -113,7 +115,14 @@ private fun DailyResultScreen(session: DailyGameSession, outcome: DailyOutcome, 
                 }
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                DailyGameBadge(session.id)
+                val name = stringResource(session.id.nameRes)
+                DailyGameBadge(
+                    session.id,
+                    Modifier.semantics {
+                        contentDescription = name
+                        heading()
+                    },
+                )
                 val headline = session.game.headline(session.puzzle)
                 if (headline != null) {
                     Text(
@@ -124,10 +133,8 @@ private fun DailyResultScreen(session: DailyGameSession, outcome: DailyOutcome, 
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                     )
-                } else if (session.game.showsName) {
-                    Text(stringResource(session.id.nameRes), style = MaterialTheme.typography.headlineMedium)
                 }
-                val hasTitle = headline != null || session.game.showsName
+                val hasTitle = headline != null
                 session.game.answer(session.puzzle, session.progress)?.let { answer ->
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,

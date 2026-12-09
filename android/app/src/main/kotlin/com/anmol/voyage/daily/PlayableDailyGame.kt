@@ -34,14 +34,8 @@ interface PlayableDailyGame {
      */
     fun answer(puzzle: DailyPuzzle, progress: DailyGamesStore.Progress): String?
 
-    /**
-     * What the result screen shows under the badge in place of the game's name,
-     * such as Trivia's question.
-     */
+    /** What the result screen shows under the badge, such as Trivia's question. */
     fun headline(puzzle: DailyPuzzle): String? = null
-
-    /** Whether the result screen names the game under its badge when it has no headline. */
-    val showsName: Boolean get() = true
 
     /** Whether the answer is long, such as a route, and set smaller. */
     val answerIsLong: Boolean get() = false
