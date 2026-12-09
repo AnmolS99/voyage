@@ -33,19 +33,17 @@ object DailyStats {
     } + FAILURE_LABEL
 
     /**
-     * Where this result ranks today, as "the top N%": the players who did better,
-     * plus the player, over everyone who played. Ties count in the player's favour,
-     * and it rounds up, so the best of 1,000 is in the top 1%, never 0%. Null for a
-     * failure or when nobody else has played. The histogram may already count the
-     * player, so one of their bucket's entries is taken to be them.
+     * The share of today's other players this result beat outright, as a percent.
+     * Ties aren't beaten, and it rounds down, so 100% means everyone else did worse.
+     * Null for a failure or when nobody else has played. The histogram may already
+     * count the player, so one of their bucket's entries is taken to be them.
      */
-    fun topPercent(histogram: List<Int>, bucket: Int): Int? {
+    fun betterThan(histogram: List<Int>, bucket: Int): Int? {
         if (bucket !in histogram.indices || bucket >= histogram.size - 1) return null
         val others = histogram.sum() - minOf(histogram[bucket], 1)
         if (others <= 0) return null
-        val everyone = others + 1
-        val ahead = histogram.take(bucket).sum() + 1
-        return (ahead * 100 + everyone - 1) / everyone
+        val worse = histogram.drop(bucket + 1).sum()
+        return worse * 100 / others
     }
 
     /**

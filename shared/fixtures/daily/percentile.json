@@ -13,19 +13,20 @@
     { "floors": [1, 2, 3, 5, 8, 13], "labels": ["1", "2", "3–4", "5–7", "8–12", "13+", "✗"] },
     { "floors": [1, 2, 3, 4, 5], "labels": ["1", "2", "3", "4", "5+", "✗"] }
   ],
-  "topPercent": [
-    { "name": "best bucket", "histogram": [10, 20, 30, 40], "bucket": 0, "topPercent": 1 },
-    { "name": "middle bucket", "histogram": [10, 20, 30, 40], "bucket": 1, "topPercent": 11 },
-    { "name": "worst solved bucket", "histogram": [10, 20, 30, 40], "bucket": 2, "topPercent": 31 },
-    { "name": "failed", "histogram": [10, 20, 30, 40], "bucket": 3, "topPercent": null },
-    { "name": "the only player", "histogram": [1, 0, 0, 0], "bucket": 0, "topPercent": null },
-    { "name": "nobody yet", "histogram": [0, 0, 0], "bucket": 0, "topPercent": null },
-    { "name": "not counted yet", "histogram": [0, 5, 5], "bucket": 0, "topPercent": 10 },
-    { "name": "everyone tied, ties count in the player's favour", "histogram": [5, 0, 0], "bucket": 0, "topPercent": 20 },
-    { "name": "one other, worse", "histogram": [1, 1, 0], "bucket": 0, "topPercent": 50 },
-    { "name": "one other, better", "histogram": [1, 1, 0], "bucket": 1, "topPercent": 100 },
-    { "name": "second of four", "histogram": [1, 1, 0, 1, 1, 0, 0], "bucket": 1, "topPercent": 50 },
-    { "name": "rounds up", "histogram": [1, 1, 1], "bucket": 0, "topPercent": 34 }
+  "betterThan": [
+    { "name": "best bucket", "histogram": [10, 20, 30, 40], "bucket": 0, "betterThan": 90 },
+    { "name": "middle bucket", "histogram": [10, 20, 30, 40], "bucket": 1, "betterThan": 70 },
+    { "name": "worst solved bucket", "histogram": [10, 20, 30, 40], "bucket": 2, "betterThan": 40 },
+    { "name": "failed", "histogram": [10, 20, 30, 40], "bucket": 3, "betterThan": null },
+    { "name": "the only player", "histogram": [1, 0, 0, 0], "bucket": 0, "betterThan": null },
+    { "name": "nobody yet", "histogram": [0, 0, 0], "bucket": 0, "betterThan": null },
+    { "name": "not counted yet", "histogram": [0, 5, 5], "bucket": 0, "betterThan": 100 },
+    { "name": "everyone tied, ties are not beaten", "histogram": [5, 0, 0], "bucket": 0, "betterThan": 0 },
+    { "name": "tied for best with some worse", "histogram": [3, 0, 0, 1, 0, 1], "bucket": 0, "betterThan": 50 },
+    { "name": "one other, worse", "histogram": [1, 1, 0], "bucket": 0, "betterThan": 100 },
+    { "name": "one other, better", "histogram": [1, 1, 0], "bucket": 1, "betterThan": 0 },
+    { "name": "second of four", "histogram": [1, 1, 0, 1, 1, 0, 0], "bucket": 1, "betterThan": 66 },
+    { "name": "rounds down, so 100% means everyone else", "histogram": [2, 999], "bucket": 0, "betterThan": 99 }
   ],
   "solveRate": [
     { "players": 0, "solved": 0, "percent": null },

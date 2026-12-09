@@ -31,18 +31,16 @@ enum DailyStats {
         } + [failureLabel]
     }
 
-    /// Where this result ranks today, as "the top N%": the players who did better,
-    /// plus the player, over everyone who played. Ties count in the player's favour,
-    /// and it rounds up, so the best of 1,000 is in the top 1%, never 0%. Nil for a
-    /// failure or when nobody else has played. The histogram may already count the
-    /// player, so one of their bucket's entries is taken to be them.
-    static func topPercent(histogram: [Int], bucket: Int) -> Int? {
+    /// The share of today's other players this result beat outright, as a percent.
+    /// Ties aren't beaten, and it rounds down, so 100% means everyone else did worse.
+    /// Nil for a failure or when nobody else has played. The histogram may already
+    /// count the player, so one of their bucket's entries is taken to be them.
+    static func betterThan(histogram: [Int], bucket: Int) -> Int? {
         guard histogram.indices.contains(bucket), bucket < histogram.count - 1 else { return nil }
         let others = histogram.reduce(0, +) - min(histogram[bucket], 1)
         guard others > 0 else { return nil }
-        let everyone = others + 1
-        let ahead = histogram[..<bucket].reduce(0, +) + 1
-        return (ahead * 100 + everyone - 1) / everyone
+        let worse = histogram[(bucket + 1)...].reduce(0, +)
+        return worse * 100 / others
     }
 
     /// How the result screen's histogram comes in, pinned by `histogramMotion` in

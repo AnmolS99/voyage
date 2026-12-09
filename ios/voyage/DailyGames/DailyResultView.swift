@@ -113,8 +113,8 @@ private struct WorldStatsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             histogram
-            if let percent = DailyStats.topPercent(histogram: stats.histogram, bucket: bucket) {
-                Text(DailyStrings.topPercent(percent))
+            if let percent = DailyStats.betterThan(histogram: stats.histogram, bucket: bucket) {
+                Text(DailyStrings.betterThan(percent))
                     .font(.voyageText(15, weight: .medium))
                     .foregroundStyle(AppColors.textPrimary(isDarkMode: isDarkMode))
             }

@@ -256,8 +256,8 @@ private fun WorldStats(stats: DailyWorldStats, outcome: DailyOutcome, labels: Li
                     }
                 }
             }
-            DailyStats.topPercent(stats.histogram, bucket)?.let {
-                Text(stringResource(R.string.daily_top_percent, it), style = MaterialTheme.typography.titleMedium)
+            DailyStats.betterThan(stats.histogram, bucket)?.let {
+                Text(stringResource(R.string.daily_better_than, it), style = MaterialTheme.typography.titleMedium)
             }
             DailyStats.solveRate(stats.players, stats.solved)?.let {
                 Text(

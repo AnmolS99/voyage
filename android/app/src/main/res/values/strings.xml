@@ -246,7 +246,7 @@
     </plurals>
     <string name="daily_locked">Set up an account to play the daily games.</string>
     <string name="daily_toast">Today\'s puzzles are ready</string>
-    <string name="daily_top_percent">You\'re in the top %1$d%% of players today.</string>
+    <string name="daily_better_than">You did better than %1$d%% of players today.</string>
     <string name="daily_players">🌍 %1$s played · %2$d%% solved</string>
     <string name="daily_share">Share</string>
     <string name="daily_read_more">Read more</string>

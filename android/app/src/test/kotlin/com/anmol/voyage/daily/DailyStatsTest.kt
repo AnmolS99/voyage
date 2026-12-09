@@ -15,7 +15,7 @@ class DailyStatsTest {
     private data class Labels(val floors: List<Int>, val labels: List<String>)
 
     @Serializable
-    private data class TopPercent(val name: String, val histogram: List<Int>, val bucket: Int, val topPercent: Int?)
+    private data class BetterThan(val name: String, val histogram: List<Int>, val bucket: Int, val betterThan: Int?)
 
     @Serializable
     private data class Delay(val bars: Int, val millis: Int)
@@ -30,7 +30,7 @@ class DailyStatsTest {
     private data class Fixture(
         val buckets: List<Bucket>,
         val labels: List<Labels>,
-        val topPercent: List<TopPercent>,
+        val betterThan: List<BetterThan>,
         val solveRate: List<SolveRate>,
         val histogramMotion: Motion,
     )
@@ -49,8 +49,8 @@ class DailyStatsTest {
     }
 
     @Test
-    fun `top percents`() = fixture.topPercent.forEach {
-        assertEquals(it.name, it.topPercent, DailyStats.topPercent(it.histogram, it.bucket))
+    fun `better than`() = fixture.betterThan.forEach {
+        assertEquals(it.name, it.betterThan, DailyStats.betterThan(it.histogram, it.bucket))
     }
 
     @Test

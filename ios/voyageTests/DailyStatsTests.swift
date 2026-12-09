@@ -6,7 +6,7 @@ final class DailyStatsTests: XCTestCase {
     private struct Fixture: Decodable {
         struct Bucket: Decodable { let floors: [Int], score: Int, solved: Bool, bucket: Int }
         struct Labels: Decodable { let floors: [Int], labels: [String] }
-        struct TopPercent: Decodable { let name: String, histogram: [Int], bucket: Int, topPercent: Int? }
+        struct BetterThan: Decodable { let name: String, histogram: [Int], bucket: Int, betterThan: Int? }
         struct SolveRate: Decodable { let players: Int, solved: Int, percent: Int? }
         let buckets: [Bucket]
         let labels: [Labels]
@@ -15,7 +15,7 @@ final class DailyStatsTests: XCTestCase {
             let growMillis, staggerMillis, highlightMillis: Int
             let highlightDelay: [Delay]
         }
-        let topPercent: [TopPercent]
+        let betterThan: [BetterThan]
         let solveRate: [SolveRate]
         let histogramMotion: Motion
     }
@@ -38,9 +38,9 @@ final class DailyStatsTests: XCTestCase {
         }
     }
 
-    func testTopPercents() throws {
-        for vector in try fixture().topPercent {
-            XCTAssertEqual(DailyStats.topPercent(histogram: vector.histogram, bucket: vector.bucket), vector.topPercent, vector.name)
+    func testBetterThan() throws {
+        for vector in try fixture().betterThan {
+            XCTAssertEqual(DailyStats.betterThan(histogram: vector.histogram, bucket: vector.bucket), vector.betterThan, vector.name)
         }
     }
 
