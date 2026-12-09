@@ -310,6 +310,16 @@ object VoyagePalette {
 
     // endregion
 
+    // region Daily
+
+    /** A daily game's card on the hub: outline, status and icon (`DailyCardMark`). */
+    fun dailySolved(isDark: Boolean): Color = if (isDark) buttonVisited else challengeCorrect
+
+    val dailyFailed = challengeWrong
+    val dailyInProgress = buttonColor
+
+    // endregion
+
     // region Dark-mode helpers (mirror the iOS helper functions)
 
     fun textPrimary(isDark: Boolean): Color = if (isDark) Color.White else textPrimaryLight

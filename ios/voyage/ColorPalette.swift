@@ -285,6 +285,16 @@ enum AppColors {
         isDarkMode ? nameRejectedDark : nameRejectedLight
     }
 
+    // MARK: - Daily
+
+    /// A daily game's card on the hub: outline, status and icon (`DailyCardMark`).
+    static func dailySolved(isDarkMode: Bool) -> Color {
+        isDarkMode ? buttonVisited : challengeCorrect
+    }
+
+    static let dailyFailed = challengeWrong
+    static let dailyInProgress = buttonColor
+
     // MARK: - Helper Functions
 
 

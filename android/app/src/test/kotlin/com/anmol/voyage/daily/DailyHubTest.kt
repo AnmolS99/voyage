@@ -94,6 +94,20 @@ class DailyHubTest {
     }
 
     @Test
+    fun `the hub lists Trivia first`() {
+        assertEquals(listOf(DailyGame.Trivia, DailyGame.ShortestRoute, DailyGame.HotOrCold), DailyGame.entries)
+    }
+
+    @Test
+    fun `card marks`() {
+        assertEquals(DailyCardMark.Unmarked, DailyCardState.Unavailable.mark)
+        assertEquals(DailyCardMark.Unmarked, DailyCardState.NotStarted.mark)
+        assertEquals(DailyCardMark.InProgress, DailyCardState.InProgress.mark)
+        assertEquals(DailyCardMark.Solved, DailyCardState.Done(DailyOutcome(3, true)).mark)
+        assertEquals(DailyCardMark.Failed, DailyCardState.Done(DailyOutcome(8, false)).mark)
+    }
+
+    @Test
     fun `a game without today's puzzle is unavailable`() = test {
         publish(listOf(DailyGame.Trivia))
         val hub = hub(this)

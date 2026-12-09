@@ -19,7 +19,7 @@
   "notStarted": "Play today's puzzle",
   "inProgress": "In progress",
   "unavailable": "No puzzle today",
-  "streak": "Streak {current} · Best {best}",
+  "streak": { "one": "🔥 {n} day", "other": "🔥 {n} days" },
   "locked": "Set up an account to play the daily games.",
   "toast": "Today's puzzles are ready",
   "percentile": "You did better than {percent}% of players today.",

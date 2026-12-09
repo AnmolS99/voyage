@@ -4,14 +4,17 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 
-/** The server's `daily_game` values (docs/DAILY_GAMES.md) — iOS's `DailyGame`. */
+/**
+ * The server's `daily_game` values (docs/DAILY_GAMES.md) — iOS's `DailyGame` — in
+ * the order the Daily tab lists them.
+ */
 @Serializable
 enum class DailyGame {
-    @SerialName("shortest_route")
-    ShortestRoute,
-
     @SerialName("trivia")
     Trivia,
+
+    @SerialName("shortest_route")
+    ShortestRoute,
 
     @SerialName("hot_or_cold")
     HotOrCold,

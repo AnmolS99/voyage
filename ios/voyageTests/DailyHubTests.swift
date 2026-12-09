@@ -76,6 +76,18 @@ final class DailyHubTests: XCTestCase {
         XCTAssertEqual(hub.cardState(of: .hotOrCold), .notStarted)
     }
 
+    func testTheHubListsTriviaFirst() {
+        XCTAssertEqual(DailyGame.allCases, [.trivia, .shortestRoute, .hotOrCold])
+    }
+
+    func testCardMarks() {
+        XCTAssertEqual(DailyCardState.unavailable.mark, .unmarked)
+        XCTAssertEqual(DailyCardState.notStarted.mark, .unmarked)
+        XCTAssertEqual(DailyCardState.inProgress.mark, .inProgress)
+        XCTAssertEqual(DailyCardState.done(DailyOutcome(score: 3, solved: true)).mark, .solved)
+        XCTAssertEqual(DailyCardState.done(DailyOutcome(score: 8, solved: false)).mark, .failed)
+    }
+
     func testAGameWithoutTodaysPuzzleIsUnavailable() async {
         publishPuzzles([.trivia])
         let hub = makeHub()

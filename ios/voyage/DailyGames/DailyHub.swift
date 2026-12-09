@@ -8,6 +8,21 @@ enum DailyCardState: Equatable {
     case notStarted
     case inProgress
     case done(DailyOutcome)
+
+    /// How the card is marked: its outline, status color and trailing icon.
+    var mark: DailyCardMark {
+        switch self {
+        case .unavailable, .notStarted: .unmarked
+        case .inProgress: .inProgress
+        case .done(let outcome): outcome.solved ? .solved : .failed
+        }
+    }
+}
+
+/// A card's mark on the hub: started games in terracotta, solved in green,
+/// failed in red, the rest unmarked.
+enum DailyCardMark: Equatable {
+    case unmarked, inProgress, solved, failed
 }
 
 /// The Daily tab: today's three games, their streaks, and the game being played.
