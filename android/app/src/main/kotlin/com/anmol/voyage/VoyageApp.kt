@@ -127,15 +127,24 @@ fun VoyageApp(state: VoyageState, modifier: Modifier = Modifier) {
     val showsNavigation = session == null && dailySession == null
     // Collected so the badge follows the account, which isn't Compose state.
     val hasAccount by OnlineServices.instance.account.hasAccount.collectAsState()
-    val dailyBadge = hasAccount && daily.isLive && daily.hasUnplayedGame
+    val dailyBadge = hasAccount && daily.isLive && daily.showsBadge
+    val onDaily = currentTab == VoyageDestination.Daily
+    // Being on the tab when the day turns over counts as opening it.
+    LaunchedEffect(onDaily, daily.today) {
+        if (onDaily) daily.markVisited()
+    }
     var showsDailyToast by remember { mutableStateOf(false) }
     LaunchedEffect(dailyBadge) {
         // Once a day, and only once today's puzzles are really here.
-        if (!dailyBadge || currentTab == VoyageDestination.Daily || !daily.store.claimToast(daily.today)) return@LaunchedEffect
-        delay(500)
-        showsDailyToast = true
-        delay(4_000)
-        showsDailyToast = false
+        if (!dailyBadge || onDaily || !daily.store.claimToast(daily.today)) return@LaunchedEffect
+        try {
+            delay(500)
+            showsDailyToast = true
+            delay(4_000)
+        } finally {
+            // Also when opening the tab clears the badge mid-toast.
+            showsDailyToast = false
+        }
     }
 
     AchievementUnlockCelebration(state)
@@ -228,7 +237,7 @@ private fun DailyToast(onClick: () -> Unit) {
     }
 }
 
-/** A destination's icon, with the Daily tab's badge while one of today's games is unplayed. */
+/** A destination's icon, with the Daily tab's badge until it is opened on a day with a game left to play. */
 @Composable
 private fun DestinationIcon(destination: VoyageDestination, dailyBadge: Boolean) {
     BadgedBox(badge = { if (destination == VoyageDestination.Daily && dailyBadge) Badge { Text("!") } }) {

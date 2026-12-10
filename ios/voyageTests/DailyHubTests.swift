@@ -111,6 +111,23 @@ final class DailyHubTests: XCTestCase {
         XCTAssertFalse(hub.hasUnplayedGame)
     }
 
+    func testOpeningTheTabClearsTheBadgeUntilTheNextDay() async throws {
+        try await account.create(displayName: "Anna")
+        publishPuzzles()
+        let hub = makeHub()
+        await hub.refresh()
+        XCTAssertTrue(hub.showsBadge)
+
+        hub.markVisited()
+        XCTAssertFalse(hub.showsBadge, "games are left, but the tab was opened")
+        XCTAssertEqual(DailyGamesStore(defaults: defaults, cloud: nil).visitedDay, today, "remembered across launches")
+
+        now = now.addingTimeInterval(24 * 60 * 60)
+        publishPuzzles()
+        await hub.tick()
+        XCTAssertTrue(hub.showsBadge, "new puzzles badge again")
+    }
+
     func testIsLockedWithoutAnAccount() async throws {
         publishPuzzles()
         let hub = makeHub()

@@ -63,11 +63,16 @@ class DailyHub(
 
     val isLocked: Boolean get() = !account.hasAccount.value
 
-    /** Today's puzzles are here and there's still one to play: the tab's badge. */
+    /** Today's puzzles are here and there's still one to play. */
     val hasUnplayedGame: Boolean
         get() = !isLocked && DailyGame.entries.any {
             cardState(it).let { state -> state == DailyCardState.NotStarted || state == DailyCardState.InProgress }
         }
+
+    /** The tab's badge: a game left to play, until the tab is opened that day. */
+    val showsBadge: Boolean get() = hasUnplayedGame && store.visitedDay != today
+
+    fun markVisited() = store.markVisited(today)
 
     fun cardState(game: DailyGame): DailyCardState {
         if (game !in puzzles || game !in games) return DailyCardState.Unavailable

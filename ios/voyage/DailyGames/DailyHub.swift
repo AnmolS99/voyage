@@ -68,9 +68,18 @@ final class DailyHub {
 
     var isLocked: Bool { !account.hasAccount }
 
-    /// Today's puzzles are here and there's still one to play: the tab's badge.
+    /// Today's puzzles are here and there's still one to play.
     var hasUnplayedGame: Bool {
         !isLocked && DailyGame.allCases.contains { [.notStarted, .inProgress].contains(cardState(of: $0)) }
+    }
+
+    /// The tab's badge: a game left to play, until the tab is opened that day.
+    var showsBadge: Bool {
+        hasUnplayedGame && store.visitedDay != today
+    }
+
+    func markVisited() {
+        store.markVisited(today)
     }
 
     func cardState(of game: DailyGame) -> DailyCardState {

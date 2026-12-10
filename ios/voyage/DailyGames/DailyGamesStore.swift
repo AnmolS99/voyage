@@ -23,11 +23,14 @@ final class DailyGamesStore {
     /// Set once today's puzzles have come from the new daily: the cutover from the
     /// old one, which never goes back.
     private(set) var isLive = false
+    /// The last day the Daily tab was opened, which clears that day's badge.
+    private(set) var visitedDay: String?
 
     private static let resultsKey = "dailyGameResults"
     private static let progressKey = "dailyGameProgress"
     private static let liveKey = "dailyGamesLive"
     private static let toastDayKey = "dailyToastDay"
+    private static let visitedDayKey = "dailyVisitedDay"
     private static let hasSyncedKey = "hasSyncedDailyGameResults"
 
     private let defaults: UserDefaults
@@ -37,6 +40,7 @@ final class DailyGamesStore {
         self.defaults = defaults
         self.cloud = cloud
         isLive = defaults.bool(forKey: Self.liveKey)
+        visitedDay = defaults.string(forKey: Self.visitedDayKey)
         progress = defaults.data(forKey: Self.progressKey)
             .flatMap { try? JSONDecoder().decode([DailyGame: Progress].self, from: $0) } ?? [:]
         loadResults()
@@ -106,6 +110,12 @@ final class DailyGamesStore {
         guard defaults.string(forKey: Self.toastDayKey) != today else { return false }
         defaults.set(today, forKey: Self.toastDayKey)
         return true
+    }
+
+    func markVisited(_ today: String) {
+        guard visitedDay != today else { return }
+        visitedDay = today
+        defaults.set(today, forKey: Self.visitedDayKey)
     }
 
     /// Forgets every result and game in progress, as when the online data is deleted.

@@ -133,6 +133,24 @@ class DailyHubTest {
     }
 
     @Test
+    fun `opening the tab clears the badge until the next day`() = test {
+        account.create("Anna")
+        publish()
+        val hub = hub(this)
+        hub.refresh()
+        assertTrue(hub.showsBadge)
+
+        hub.markVisited()
+        assertFalse("games are left, but the tab was opened", hub.showsBadge)
+        assertEquals("remembered across launches", today, DailyGamesStore(File(directory, "daily_games.json")).visitedDay)
+
+        clock.now += Duration.ofDays(1)
+        publish()
+        hub.tick()
+        assertTrue("new puzzles badge again", hub.showsBadge)
+    }
+
+    @Test
     fun `is locked without an account`() = test {
         publish()
         val hub = hub(this)
