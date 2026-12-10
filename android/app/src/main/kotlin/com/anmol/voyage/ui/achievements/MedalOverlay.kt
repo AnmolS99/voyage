@@ -69,6 +69,7 @@ import com.anmol.voyage.data.Achievement
 import com.anmol.voyage.data.MedalTier
 import com.anmol.voyage.ui.challenges.Confetti
 import com.anmol.voyage.ui.theme.VoyagePalette
+import com.anmol.voyage.ui.theme.rememberReduceMotion
 import java.util.function.Consumer
 
 /**
@@ -392,7 +393,8 @@ private fun Window.blurBehind(radiusPx: Int) {
  */
 @Composable
 private fun SpinningMedal(medal: String, tier: MedalTier?, size: Dp, shineAtOnce: Boolean) {
-    val spin = remember { MedalSpin() }
+    val reduceMotion = rememberReduceMotion()
+    val spin = remember(reduceMotion) { MedalSpin(idles = !reduceMotion) }
 
     LaunchedEffect(spin) {
         var previousFrame = 0L

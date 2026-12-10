@@ -359,7 +359,7 @@ struct NameFlagGameView: View {
                 .transition(.move(edge: .trailing).combined(with: .opacity))
             }
         }
-        .animation(.bouncy(duration: 0.4), value: isSearchFocused)
+        .animation(.snappy(duration: 0.25), value: isSearchFocused)
     }
 
     private func feedbackBanner(_ feedback: Feedback) -> some View {

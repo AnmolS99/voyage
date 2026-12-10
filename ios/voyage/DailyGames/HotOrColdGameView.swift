@@ -178,7 +178,7 @@ struct HotOrColdGameView: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
         }
-        .transition(.move(edge: .bottom).combined(with: .opacity))
+        .riseFromBottomTransition()
     }
 
     /// The closest guesses and the newest (`HotOrColdGame.listed`), and Give up:
@@ -205,7 +205,7 @@ struct HotOrColdGameView: View {
                             .frame(maxWidth: .infinity)
                             .padding(.top, 2)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                 }
             }
         }

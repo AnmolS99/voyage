@@ -45,7 +45,7 @@ struct AchievementsView: View {
                                         onMedalFrameChange: { medalSourceFrames[achievement.id] = $0 }
                                     )
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.pressable)
                             }
                         }
                         .padding(.horizontal, 20)

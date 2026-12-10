@@ -112,7 +112,7 @@ struct ShortestRouteGameView: View {
                     // Hidden while typing, to give the globe back the room.
                     if !isSearchFocused {
                         hintRow
-                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                            .riseFromBottomTransition()
                     }
                     ChallengeSearchField(
                         searchText: $searchText,
@@ -354,7 +354,7 @@ struct ShortestRouteGameView: View {
             }
             .opacity(used ? 0.5 : 1)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
         .disabled(used)
     }
 }

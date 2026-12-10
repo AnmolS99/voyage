@@ -261,7 +261,7 @@ private struct CountryFilterBar: View {
             .contentShape(Capsule())
             .animation(.snappy(duration: 0.2), value: count)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
         .accessibilityLabel(count.map { "\(title), \($0)" } ?? title)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
@@ -341,21 +341,21 @@ struct CountryRow: View {
                     }
                     .font(.system(size: 20))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressable)
 
                 Button(action: toggleWishlist) {
                     Image(systemName: isWishlist ? "heart.fill" : "heart")
                         .font(.system(size: 20))
                         .foregroundColor(isWishlist ? AppColors.wishlist : AppColors.buttonColor)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressable)
 
                 Button { showingExplore = true } label: {
                     Image(systemName: "binoculars.fill")
                         .font(.system(size: 20))
                         .foregroundColor(AppColors.buttonColor)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressable)
             }
         }
         .contentShape(Rectangle())
@@ -366,7 +366,7 @@ struct CountryRow: View {
     }
 
     private func toggleVisited() {
-        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
             if isVisited {
                 globeState.removeVisit(country.name)
             } else {
@@ -376,7 +376,7 @@ struct CountryRow: View {
     }
 
     private func toggleWishlist() {
-        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
             if isWishlist {
                 globeState.removeFromWishlist(country.name)
             } else {

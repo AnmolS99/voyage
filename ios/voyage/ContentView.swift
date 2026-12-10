@@ -105,7 +105,7 @@ struct ContentView: View {
                 }
                 // Clears Home's countries dock above the tab bar
                 .padding(.bottom, 136)
-                .transition(.move(edge: .bottom).combined(with: .opacity))
+                .riseFromBottomTransition()
             }
         }
         .onAppear {
@@ -139,7 +139,7 @@ struct ContentView: View {
             showDailyToast = true
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
-            withAnimation(.easeIn(duration: 0.3)) {
+            withAnimation(.easeOut(duration: 0.2)) {
                 showDailyToast = false
             }
         }

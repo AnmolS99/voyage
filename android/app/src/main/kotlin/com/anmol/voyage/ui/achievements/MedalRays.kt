@@ -7,13 +7,17 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.rotate
+import com.anmol.voyage.ui.theme.rememberReduceMotion
 
 /**
  * Beams of light fanning out from behind an earned medal in its own color,
@@ -23,13 +27,7 @@ import androidx.compose.ui.graphics.drawscope.rotate
  */
 @Composable
 internal fun MedalRays(color: Color, modifier: Modifier = Modifier) {
-    val turn = rememberInfiniteTransition(label = "medal-rays")
-    val degrees by turn.animateFloat(
-        initialValue = 0f,
-        targetValue = FULL_TURN,
-        animationSpec = infiniteRepeatable(tween(RAY_TURN_MILLIS, easing = LinearEasing)),
-        label = "medal-rays-angle",
-    )
+    val degrees by if (rememberReduceMotion()) remember { mutableFloatStateOf(0f) } else rememberRayTurn()
 
     Canvas(modifier = modifier) {
         val radius = size.minDimension / 2f
@@ -70,6 +68,16 @@ internal fun MedalRays(color: Color, modifier: Modifier = Modifier) {
         }
     }
 }
+
+/** The beams' slow turn; they stand still when animations are off. */
+@Composable
+private fun rememberRayTurn(): State<Float> =
+    rememberInfiniteTransition(label = "medal-rays").animateFloat(
+        initialValue = 0f,
+        targetValue = FULL_TURN,
+        animationSpec = infiniteRepeatable(tween(RAY_TURN_MILLIS, easing = LinearEasing)),
+        label = "medal-rays-angle",
+    )
 
 /** How much larger than the coin the beams reach. iOS's `MedalRays.scale`. */
 internal const val RAYS_SCALE = 1.8f

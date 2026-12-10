@@ -142,7 +142,7 @@ struct CountriesDock: View {
                     .padding(.horizontal, -6)
                     .padding(.vertical, -14)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.pressable)
 
             DockProgressBar(
                 fraction: Double(visitedCount) / Double(total),
@@ -237,13 +237,13 @@ struct CountriesDock: View {
         if reduceMotion {
             return .asymmetric(
                 insertion: .opacity.animation(.easeOut(duration: 0.15).delay(fadeOut)),
-                removal: .opacity.animation(.easeIn(duration: fadeOut))
+                removal: .opacity.animation(.easeOut(duration: fadeOut))
             )
         }
         return .asymmetric(
             insertion: .opacity.combined(with: .offset(y: -4))
                 .animation(.easeOut(duration: 0.2).delay(fadeOut)),
-            removal: .opacity.animation(.easeIn(duration: fadeOut))
+            removal: .opacity.animation(.easeOut(duration: fadeOut))
         )
     }
 
@@ -397,7 +397,7 @@ private struct CardActionButton: View {
             )
             .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
     }
 }
 

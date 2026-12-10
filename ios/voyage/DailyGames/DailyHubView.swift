@@ -99,7 +99,7 @@ struct DailyHubView: View {
                             isDarkMode: isDarkMode
                         )
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                     .disabled(hub.isLocked || state == .unavailable)
                     .opacity(hub.isLocked ? 0.5 : 1)
                 }

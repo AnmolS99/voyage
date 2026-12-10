@@ -231,7 +231,7 @@ struct ClickCountryGameView: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
         }
-        .transition(.move(edge: .bottom).combined(with: .opacity))
+        .riseFromBottomTransition()
     }
 
     private func feedbackBanner(_ feedback: Feedback) -> some View {

@@ -300,7 +300,7 @@ struct JourneyPlaceButton: View {
             .clipShape(Capsule())
             .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
         .accessibilityLabel("About this place")
         .accessibilityValue(place)
     }
@@ -309,7 +309,8 @@ struct JourneyPlaceButton: View {
 /// A line of text that, when too long for the room it has, scrolls to its end
 /// and back again, pausing at each, so all of it can be read — "The Bahrain
 /// World Trade Center and Financial Harbour, Manama" in the Journey place pill.
-/// Android `BackAndForthText`, same pace and pauses.
+/// Android `BackAndForthText`, same pace and pauses. Under Reduce Motion it
+/// stays still and truncates.
 struct BackAndForthText: View {
     let text: String
 
@@ -321,15 +322,16 @@ struct BackAndForthText: View {
     @State private var fullWidth: CGFloat = 0
     @State private var visibleWidth: CGFloat = 0
     @State private var offset: CGFloat = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private var overflow: CGFloat { max(0, (fullWidth - visibleWidth).rounded()) }
+    private var overflow: CGFloat { reduceMotion ? 0 : max(0, (fullWidth - visibleWidth).rounded()) }
 
     var body: some View {
-        // The truncating copy only sizes the window; the full-length copy is
-        // what shows through it.
+        // The truncating copy sizes the window, and is what shows under Reduce
+        // Motion; otherwise the full-length copy shows through it.
         Text(text)
             .lineLimit(1)
-            .hidden()
+            .opacity(reduceMotion ? 1 : 0)
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { visibleWidth = $0 }
             .overlay(alignment: .leading) {
                 Text(text)
@@ -337,6 +339,7 @@ struct BackAndForthText: View {
                     .fixedSize()
                     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { fullWidth = $0 }
                     .offset(x: offset)
+                    .opacity(reduceMotion ? 0 : 1)
             }
             .clipped()
             .task(id: overflow) {
@@ -422,7 +425,7 @@ struct ChecklistSection: View {
                         .padding(.vertical, 12)
                         .padding(.horizontal, 16)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
 
                     if index < items.count - 1 {
                         Divider()

@@ -47,6 +47,7 @@ enum AccountStrings {
 /// A name field that asks the server about the name shortly after typing stops.
 /// `isAcceptable` is true only once the server has said the current text is fine.
 struct DisplayNameField: View {
+    private static let verdictTransition = AnyTransition.scale(scale: 0.6).combined(with: .opacity)
     @Environment(UserAccount.self) private var account
     @Binding var name: String
     @Binding var isAcceptable: Bool
@@ -67,11 +68,11 @@ struct DisplayNameField: View {
                 if isAcceptable {
                     Image(systemName: "checkmark.circle.fill")
                         .foregroundStyle(AppColors.nameAccepted(isDarkMode: isDarkMode))
-                        .transition(.scale.combined(with: .opacity))
+                        .transition(Self.verdictTransition)
                 } else if problem != nil {
                     Image(systemName: "xmark.circle.fill")
                         .foregroundStyle(AppColors.nameRejected(isDarkMode: isDarkMode))
-                        .transition(.scale.combined(with: .opacity))
+                        .transition(Self.verdictTransition)
                 }
             }
             .padding(.horizontal, 14)

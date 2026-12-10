@@ -17,15 +17,18 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.platform.LocalDensity
 import com.anmol.voyage.ui.theme.VoyagePalette
+import com.anmol.voyage.ui.theme.rememberReduceMotion
 import kotlin.random.Random
 
 /**
  * A burst of confetti from the bottom edge — a port of iOS `ConfettiView`: the
  * same hundred particles, launch speeds, gravity and fade, in dp where iOS works
- * in points. It draws only and takes no touches.
+ * in points. It draws only and takes no touches, and is left out when
+ * animations are off.
  */
 @Composable
 internal fun Confetti(modifier: Modifier = Modifier) {
+    if (rememberReduceMotion()) return
     val particles = remember { List(PARTICLE_COUNT) { ConfettiParticle.random() } }
     var elapsed by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) {

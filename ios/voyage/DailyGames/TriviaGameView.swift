@@ -256,7 +256,7 @@ struct TriviaGameView: View {
                 .padding(.vertical, 10)
                 .background(Capsule().strokeBorder(open ? AppColors.buttonColor : AppColors.track(isDarkMode: isDarkMode), lineWidth: 1.5))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.pressable)
             .disabled(!open)
         }
     }

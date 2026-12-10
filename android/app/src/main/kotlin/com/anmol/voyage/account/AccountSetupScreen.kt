@@ -81,6 +81,10 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+/** The name check's tick and cross grow in from part size, never from nothing — iOS `DisplayNameField`. */
+private val VERDICT_ENTER = scaleIn(initialScale = 0.6f) + fadeIn()
+private val VERDICT_EXIT = scaleOut(targetScale = 0.6f) + fadeOut()
+
 private val SENT = listOf(
     R.string.account_sent_1 to Icons.Rounded.Person,
     R.string.account_sent_2 to Icons.Rounded.EmojiEvents,
@@ -160,10 +164,10 @@ fun DisplayNameField(
         singleLine = true,
         leadingIcon = { Icon(Icons.Rounded.Person, contentDescription = null, tint = VoyagePalette.buttonColor) },
         trailingIcon = {
-            AnimatedVisibility(visible = accepted, enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut()) {
+            AnimatedVisibility(visible = accepted, enter = VERDICT_ENTER, exit = VERDICT_EXIT) {
                 Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = acceptedColor)
             }
-            AnimatedVisibility(visible = problem != null, enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut()) {
+            AnimatedVisibility(visible = problem != null, enter = VERDICT_ENTER, exit = VERDICT_EXIT) {
                 Icon(Icons.Rounded.Cancel, contentDescription = null, tint = rejectedColor)
             }
         },

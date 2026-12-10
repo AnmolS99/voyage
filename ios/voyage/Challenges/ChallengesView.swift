@@ -31,7 +31,7 @@ struct ChallengesView: View {
                                     isDarkMode: globeState.isDarkMode
                                 )
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.pressable)
                         }
                     }
                     .padding(.horizontal, 20)
@@ -188,7 +188,7 @@ struct RegionSelectView: View {
                             isDarkMode: globeState.isDarkMode
                         )
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                 }
             }
             .padding(20)
