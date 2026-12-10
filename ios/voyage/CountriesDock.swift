@@ -270,7 +270,7 @@ struct CountriesDock: View {
         } label: {
             Image(systemName: "xmark")
                 .font(.system(size: 12, weight: .bold))
-                .foregroundStyle(.red)
+                .foregroundStyle(.secondary)
                 .frame(width: 30, height: 30)
                 .background(Circle().fill(Self.subtleFill))
         }
