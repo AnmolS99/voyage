@@ -9,7 +9,9 @@ description: >-
   exports the Figma frames and runs fastlane deliver/supply in CI. Use whenever
   the user asks to upload, publish, push or update store screenshots, the store
   listing, release notes, "What's New", promotional text or App Store/Play
-  metadata — even if they don't name the workflow. Never submits for review.
+  metadata — even if they don't name the workflow. Never submits the App Store
+  version for review; Play changes go to review on their own while managed
+  publishing is off.
   To make the screenshots themselves, use store-screenshots first.
 ---
 
@@ -20,11 +22,17 @@ Uploads one **version's** listing to both stores, from CI. The store keys
 GitHub secrets, so nothing is uploaded from this machine — the same rule as
 `testflight-build` and `play-internal-build`.
 
-The upload stops short of review: App Store Connect keeps the version in
-*Prepare for Submission*, and Play holds the edit in *Publishing overview*
-(`changes_not_sent_for_review`). The user submits. Never pass
-`submit_for_review` or send Play changes for review, even if asked mid-run;
-tell the user where to press it.
+App Store Connect keeps the version in *Prepare for Submission*: the user
+submits it. Never pass `submit_for_review`, even if asked mid-run; tell the
+user where to press it.
+
+**Play sends the changes for review itself.** Managed publishing is off in this
+app's Play Console, so Play refuses to hold an edit back: the lane asks
+(`changes_not_sent_for_review`), Play says no, and fastlane retries without it
+(`rescue_changes_not_sent_for_review`, on by default). The screenshots then go
+straight to Google's review and replace the live ones once approved. Say so
+before dispatching. If the user turns managed publishing on (Play Console →
+*Publishing overview*), the edit waits there instead and they send it.
 
 ## What goes where
 
@@ -42,8 +50,10 @@ Only those files exist on purpose: deliver and supply send only what is
 present, so the App Store name and subtitle and the Play listing text stay as
 they are in the consoles. Don't add those files unless the user asks to manage
 that text here too. The description and keywords change rarely: draft them
-only when the user asks, or when a release changes what the app is about. One locale per store: en-GB on the App Store (its primary
-language), en-US on Play.
+only when the user asks, or when a release changes what the app is about. The App Store gets one locale, en-GB (its primary
+language). Play's files live under en-US, and the workflow copies them to
+en-GB: Play's default language is en-GB, which every device not set to US
+English sees, so both locales must get the same screenshots and notes.
 
 `scripts/export_store_screenshots.py` maps frames named `<set id>/NN-<scene>`
 (as `store-screenshots`' `figma/build_set.js` names them) to fastlane's folders,
@@ -128,8 +138,8 @@ with `git ls-remote --heads origin <branch>`, not the local tracking ref.
 - **Play:** What's New attaches to the newest release on the chosen track
   (default `internal`). If this version's build isn't on Play yet, offer
   `play-internal-build` first, or the notes land on the previous release.
-  Play listing screenshots are app-wide, not per release: once the user sends
-  the changes for review and Google approves them, they replace the live ones.
+  Play listing screenshots are app-wide, not per release: once Google approves
+  them, they replace the live ones (see above on review).
 - **App Store:** the version is created in App Store Connect if absent; it
   doesn't need a build yet. If a version is already *Waiting for Review* or
   later, deliver can't edit it: tell the user.
@@ -160,7 +170,9 @@ watch it (`gh run watch <id>`) if the user asks.
   `creative-ios` artifact (`gh run download <id> -n creative-ios`) and add the
   header and search image in App Store Connect's *Asset Library*, then submit
   them there. iPhone Duo screenshots aren't made yet (see `store-screenshots`).
-- **Play Console:** *Publishing overview* → *Send changes for review*.
+- **Play Console:** nothing while managed publishing is off: *Publishing
+  overview* shows the changes under review. With it on, press *Send changes
+  for review* there.
 
 ## If something goes wrong
 
@@ -180,8 +192,9 @@ Read the failure with `gh run view <id> --log-failed`.
   6.9"/13" sizes; the Gemfiles are unpinned, so a rerun picks up the latest.
 - **"No release on the … track":** nothing uploaded to that track yet; run
   `play-internal-build` or choose another track.
-- **Play "changes cannot be sent for review automatically":** expected with
-  managed publishing; fastlane retries as the error suggests.
+- **Play "changes are sent for review automatically" (or the reverse):**
+  Play's answer to `changes_not_sent_for_review` depending on managed
+  publishing; fastlane retries without it, so it is not a failure.
 
 To preview the export locally (needs Pillow and a token in the environment,
 not in chat): `python3 scripts/export_store_screenshots.py <version>`; the PNGs

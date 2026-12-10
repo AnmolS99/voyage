@@ -33,7 +33,7 @@ platform :android do
   end
 
   desc "Upload the Play listing: screenshots, and What's New on the track's newest release"
-  desc "Run by store-listing.yml; changes wait in Publishing overview until sent for review"
+  desc "Run by store-listing.yml; with managed publishing off, Play sends the changes for review itself"
   lane :listing do |options|
     track = options.fetch(:track, "internal")
     # Release notes belong to a release, so they go on the newest one on the
