@@ -4,8 +4,8 @@ description: >-
   Upload a voyage version's store listing to App Store Connect and Google Play:
   screenshots the store-screenshots skill laid out in Figma (this version's, an
   earlier version's, or none, keeping what the stores have), plus What's New
-  (release notes) and the App Store promotional text, drafted from the commits
-  since the last version. Dispatches the repo's store-listing.yml workflow, which
+  (release notes), the App Store promotional text and the App Store description,
+  drafted or reviewed from the commits since the last version. Dispatches the repo's store-listing.yml workflow, which
   exports the Figma frames and runs fastlane deliver/supply in CI. Use whenever
   the user asks to upload, publish, push or update store screenshots, the store
   listing, release notes, "What's New", promotional text or App Store/Play
@@ -49,8 +49,7 @@ before dispatching. If the user turns managed publishing on (Play Console →
 Only those files exist on purpose: deliver and supply send only what is
 present, so the App Store name and subtitle and the Play listing text stay as
 they are in the consoles. Don't add those files unless the user asks to manage
-that text here too. The description and keywords change rarely: draft them
-only when the user asks, or when a release changes what the app is about. The App Store gets one locale, en-GB (its primary
+that text here too. Keywords change rarely: draft them only when the user asks. The App Store gets one locale, en-GB (its primary
 language). Play's files live under en-US, and the workflow copies them to
 en-GB: Play's default language is en-GB, which every device not set to US
 English sees, so both locales must get the same screenshots and notes.
@@ -117,8 +116,16 @@ list of what users will notice. Leave out internals (refactors, CI, tests, perf
 numbers). Promotional text is one or two sentences about the release's best
 thing; it can change any time without review, so it needn't list fixes.
 
-Check lengths (`wc -m`) against the limits above, then **show the user all
-three texts and wait for their edits or a yes** before going on.
+**Review the description every release.** It describes the whole app, so each
+release's features belong in it, and anything the release removed or replaced
+comes out. Keep its shape: a line of intro, short headed groups of bullets
+(`•`), and the closing line. Use `git log -1 -- ios/fastlane/metadata/en-GB/description.txt`
+to see when it last changed and read the features since then, not only this
+release's. If the release changes nothing the description covers, say so.
+
+Check lengths (`wc -m`) against the limits above, then **show the user every
+text (What's New for each store, promotional text, and the description or its
+diff) and wait for their edits or a yes** before going on.
 
 ### 4. Commit and push the text
 
