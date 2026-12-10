@@ -3,8 +3,15 @@ import SwiftUI
 struct ConfettiView: View {
     private let particles: [ConfettiParticle] = (0..<100).map { _ in ConfettiParticle() }
     @State private var startTime = Date()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        if !reduceMotion {
+            burst
+        }
+    }
+
+    private var burst: some View {
         TimelineView(.animation) { context in
             let elapsed = context.date.timeIntervalSince(startTime)
             Canvas { ctx, size in

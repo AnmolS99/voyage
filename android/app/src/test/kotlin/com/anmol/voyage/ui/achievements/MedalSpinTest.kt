@@ -32,6 +32,25 @@ class MedalSpinTest {
     }
 
     @Test
+    fun `with animations off an untouched coin stays still`() {
+        val spin = MedalSpin(idles = false)
+
+        repeat(168) { spin.advance(frame) }
+
+        assertEquals(0f, spin.degrees, 0f)
+    }
+
+    @Test
+    fun `with animations off a drag still turns the coin`() {
+        val spin = MedalSpin(idles = false)
+        spin.startDrag()
+
+        spin.dragBy(100f)
+
+        assertEquals(Math.toDegrees(0.8).toFloat(), spin.degrees, 1e-3f)
+    }
+
+    @Test
     fun `a drag turns the coin at iOS's pan speed`() {
         val spin = MedalSpin()
         spin.startDrag()

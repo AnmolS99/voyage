@@ -754,7 +754,7 @@ private val NAME_SIZE = 18.sp
 private fun capitalsAt(name: Placeable, nameY: Int): Map<AlignmentLine, Int> =
     mapOf(DisplayCapitalsCentre to nameY + name[DisplayCapitalsCentre])
 
-/** The card's ✕: a subtle circle with a red glyph. */
+/** The card's ✕: a subtle circle with a muted glyph, the capital's color. */
 @Composable
 private fun CloseButton(onClick: () -> Unit) {
     val label = stringResource(R.string.dock_close)
@@ -770,7 +770,7 @@ private fun CloseButton(onClick: () -> Unit) {
         Icon(
             imageVector = Icons.Rounded.Close,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.error,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(17.dp),
         )
     }

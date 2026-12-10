@@ -212,7 +212,7 @@ struct SweepFeedbackBanner: View {
         .accessibilityAddTraits(.isButton)
         .accessibilityHint("Dismisses this message")
         .accessibilityAction(named: "Dismiss", onDismiss)
-        .transition(.move(edge: .bottom).combined(with: .opacity))
+        .riseFromBottomTransition()
     }
 }
 

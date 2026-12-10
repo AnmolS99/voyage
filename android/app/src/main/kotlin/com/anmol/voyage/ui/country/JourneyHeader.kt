@@ -3,14 +3,14 @@ package com.anmol.voyage.ui.country
 import android.content.res.AssetManager
 import android.graphics.BitmapFactory
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.fadeIn
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.Image
@@ -69,6 +69,7 @@ import com.anmol.voyage.ui.theme.DisplayCapitalsCentre
 import com.anmol.voyage.ui.theme.LocalVoyageFonts
 import com.anmol.voyage.ui.theme.VoyagePalette
 import com.anmol.voyage.ui.theme.displayCapitalsCentre
+import com.anmol.voyage.ui.theme.rememberReduceMotion
 import java.io.IOException
 import java.io.InputStream
 import kotlin.math.floor
@@ -336,10 +337,21 @@ private fun JourneyPlaceButton(place: String, modifier: Modifier = Modifier) {
  * The place's name on one line. A name too long for the pill — "The Bahrain
  * World Trade Center and Financial Harbour, Manama" — scrolls to its end and
  * back again, pausing at each, so all of it can be read — iOS
- * `BackAndForthText`, same pace and pauses.
+ * `BackAndForthText`, same pace and pauses. With animations off it stays still
+ * and ends in an ellipsis.
  */
 @Composable
 private fun BackAndForthText(text: String, modifier: Modifier = Modifier) {
+    val style = TextStyle(
+        fontFamily = LocalVoyageFonts.current.text,
+        fontWeight = FontWeight.Medium,
+        fontSize = 12.sp,
+        color = VoyagePalette.journeyChipContent,
+    )
+    if (rememberReduceMotion()) {
+        Text(text = text, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = modifier)
+        return
+    }
     var overflow by remember { mutableIntStateOf(0) }
     val offset = remember { Animatable(0f) }
     val density = LocalDensity.current.density
@@ -359,10 +371,7 @@ private fun BackAndForthText(text: String, modifier: Modifier = Modifier) {
     }
     Text(
         text = text,
-        fontFamily = LocalVoyageFonts.current.text,
-        fontWeight = FontWeight.Medium,
-        fontSize = 12.sp,
-        color = VoyagePalette.journeyChipContent,
+        style = style,
         maxLines = 1,
         softWrap = false,
         modifier = modifier

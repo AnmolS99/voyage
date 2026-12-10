@@ -15,10 +15,13 @@ import com.anmol.voyage.globe.GlobeInertia
  * slow idle turn. Only the axis differs — the coin spins about Y alone, which is
  * why this holds one angle rather than a camera.
  *
+ * With animations off ([idles] false) the untouched coin stays put; a drag and
+ * its coast still turn it.
+ *
  * Like the globe's, the angle is advanced once per rendered frame by whichever
  * of the three is in charge, so no two of them can be writing it at once.
  */
-internal class MedalSpin {
+internal class MedalSpin(private val idles: Boolean = true) {
 
     /** Rotation about the Y axis, in degrees, wrapped to one turn. */
     var degrees by mutableFloatStateOf(0f)
@@ -59,7 +62,7 @@ internal class MedalSpin {
             velocity = GlobeInertia.decayed(velocity, dt)
         } else {
             velocity = 0f
-            degrees = wrap(degrees + IDLE_DEGREES_PER_SECOND * dt)
+            if (idles) degrees = wrap(degrees + IDLE_DEGREES_PER_SECOND * dt)
         }
     }
 

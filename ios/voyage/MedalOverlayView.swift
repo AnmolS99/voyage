@@ -29,6 +29,10 @@ struct MedalOverlayView: View {
     /// Global frame of the expanded coin's slot, measured from the placeholder.
     @State private var targetFrame: CGRect = .zero
 
+    /// With no small medal to grow out of, the coin springs up in place from
+    /// Android's `ENTRY_SCALE`, never from nothing.
+    private var springUpScale: CGFloat { sourceFrame == nil && !isExpanded ? 0.7 : 1 }
+
     var body: some View {
         GeometryReader { geo in
             let overlayOrigin = geo.frame(in: .global).origin
@@ -58,7 +62,7 @@ struct MedalOverlayView: View {
                             x: medalFrame.midX - overlayOrigin.x,
                             y: medalFrame.midY - overlayOrigin.y
                         )
-                        .scaleEffect(sourceFrame == nil && !isExpanded ? 0.01 : 1)
+                        .scaleEffect(springUpScale)
                         .opacity(shining ? 1 : 0)
                         .animation(.easeInOut(duration: 0.35), value: isSettled)
                         .allowsHitTesting(false)
@@ -102,9 +106,7 @@ struct MedalOverlayView: View {
                         x: medalFrame.midX - overlayOrigin.x,
                         y: medalFrame.midY - overlayOrigin.y
                     )
-                    // Springing up in place, when there is no small medal to
-                    // grow out of.
-                    .scaleEffect(sourceFrame == nil && !isExpanded ? 0.01 : 1)
+                    .scaleEffect(springUpScale)
 
                 if celebrating && isExpanded {
                     ConfettiView()
@@ -233,7 +235,7 @@ struct MedalCardView: View {
                 medal: achievement.medal,
                 tier: achievement.tier
             )
-            withAnimation(.easeIn(duration: 0.2)) {
+            withAnimation(.easeOut(duration: 0.2)) {
                 renderedSnapshot = image
             }
         }
@@ -294,6 +296,7 @@ struct MedalSceneView: UIViewRepresentable {
     /// synchronized with the overlay's collapse so it lands matching the
     /// static small medal exactly.
     var isSettling: Bool = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
@@ -304,6 +307,7 @@ struct MedalSceneView: UIViewRepresentable {
         sceneView.scene = Self.buildScene(medal: achievement.medal, tier: achievement.tier)
         context.coordinator.tier = achievement.tier
         context.coordinator.isSettling = isSettling
+        context.coordinator.reduceMotion = reduceMotion
 
         context.coordinator.spinNode = sceneView.scene?.rootNode.childNode(withName: "spin", recursively: true)
         let pan = UIPanGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.handlePan(_:)))
@@ -346,6 +350,8 @@ struct MedalSceneView: UIViewRepresentable {
         var spinNode: SCNNode?
         var tier: MedalTier?
         var isSettling = false
+        /// Under Reduce Motion the coin turns only when dragged.
+        var reduceMotion = false
 
         private let inertia = GlobeInertia()
         private var displayLink: CADisplayLink?
@@ -354,6 +360,7 @@ struct MedalSceneView: UIViewRepresentable {
         private static let rotationSpeed: Float = 0.008
 
         func startAutoSpin() {
+            guard !reduceMotion else { return }
             let spin = SCNAction.repeatForever(SCNAction.rotateBy(x: 0, y: CGFloat.pi * 2, z: 0, duration: 14))
             spinNode?.runAction(spin, forKey: Self.autoSpinKey)
         }
@@ -782,6 +789,7 @@ enum MedalArtwork {
 /// fading the same way and turning at the same pace.
 struct MedalRays: View {
     let color: Color
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// How much larger than the coin the beams reach.
     static let scale: CGFloat = 1.8
@@ -791,7 +799,7 @@ struct MedalRays: View {
     private static let turnDuration: Double = 40
 
     var body: some View {
-        TimelineView(.animation) { timeline in
+        TimelineView(.animation(paused: reduceMotion)) { timeline in
             let seconds = timeline.date.timeIntervalSinceReferenceDate
             let turn = (seconds / Self.turnDuration).truncatingRemainder(dividingBy: 1) * 360
 

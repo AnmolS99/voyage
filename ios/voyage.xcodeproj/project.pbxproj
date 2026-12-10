@@ -20,6 +20,7 @@
 		E81234560153 /* EarthTexture.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550153 /* EarthTexture.swift */; };
 		E81234560154 /* EarthTextureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550154 /* EarthTextureTests.swift */; };
 		E81234560162 /* CountryStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550162 /* CountryStyle.swift */; };
+		E81234560268 /* Motion.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550268 /* Motion.swift */; };
 		E81234560163 /* CountryStyleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550163 /* CountryStyleTests.swift */; };
 		E81234560200 /* CountryListFilterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550200 /* CountryListFilterTests.swift */; };
 		E81234560210 /* CountryGraph.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550210 /* CountryGraph.swift */; };
@@ -172,6 +173,7 @@
 		E81234550153 /* EarthTexture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarthTexture.swift; sourceTree = "<group>"; };
 		E81234550154 /* EarthTextureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarthTextureTests.swift; sourceTree = "<group>"; };
 		E81234550162 /* CountryStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountryStyle.swift; sourceTree = "<group>"; };
+		E81234550268 /* Motion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Motion.swift; sourceTree = "<group>"; };
 		E81234550163 /* CountryStyleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountryStyleTests.swift; sourceTree = "<group>"; };
 		E81234550200 /* CountryListFilterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountryListFilterTests.swift; sourceTree = "<group>"; };
 		E81234550210 /* CountryGraph.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountryGraph.swift; sourceTree = "<group>"; };
@@ -372,6 +374,7 @@
 				E812345500F7 /* TerrainRelief.swift */,
 				E81234550153 /* EarthTexture.swift */,
 				E81234550162 /* CountryStyle.swift */,
+				E81234550268 /* Motion.swift */,
 				E81234550210 /* CountryGraph.swift */,
 				E81234550022 /* ContinentData.swift */,
 				E81234520005 /* DailyChallenge */,
@@ -717,6 +720,7 @@
 				E812345600F7 /* TerrainRelief.swift in Sources */,
 				E81234560153 /* EarthTexture.swift in Sources */,
 				E81234560162 /* CountryStyle.swift in Sources */,
+				E81234560268 /* Motion.swift in Sources */,
 				E81234560210 /* CountryGraph.swift in Sources */,
 				E81234560022 /* ContinentData.swift in Sources */,
 				E81234560026 /* TipJarManager.swift in Sources */,
