@@ -2,7 +2,7 @@
 name: store-screenshots
 description: >-
   Make a new set of App Store and Google Play screenshots for voyage in the
-  team's Figma file, on a page named for the app version (confirming or bumping
+  team's Figma file, in a section named for the app version (confirming or bumping
   that version on both apps first): capture fresh app screens from the iOS simulator and the
   Android emulator with a seeded demo traveller, then lay them out in Figma
   following the Voyage design system (Newsreader/Schibsted Grotesk, warm and
@@ -16,16 +16,18 @@ description: >-
 # Store screenshots
 
 Screenshots belong to an app **version**. Every run starts by settling that
-version (step 0), then builds the sets on a Figma page titled with it, e.g. `1.12.0`.
-Nothing is exported or uploaded to a store here: the `store-listing` skill does
-that from the version's page. Other pages and sets are never touched unless the
-user asks.
+version (step 0), then builds the sets in a Figma Section titled with it, e.g.
+`1.12.0`, on the page `Store screenshots`. Nothing is exported or uploaded to a
+store here: the `store-listing` skill does that from the version's Section. Other
+versions' Sections and other pages are never touched unless the user asks.
 
 - **Figma file:** `https://www.figma.com/design/CphnOVwvLUEKxSDfplU37i/voyage`
   (fileKey `CphnOVwvLUEKxSDfplU37i`). `Page 1` holds the brand assets and the
-  original panorama set (frame `11`, node `334:9`); leave it alone. Page `1.12.0`
-  holds the first redesigned sets. Each version's sets go on their own page as Sections named
-  by set label (`App Store · iPhone 6.9"`, ...), stacked top to bottom.
+  original panorama set (frame `11`, node `334:9`); leave it alone. Page
+  `Store screenshots` holds every version (the file is on Figma's Starter plan,
+  3 pages at most, so never a page per version): one Section per version, side
+  by side, oldest left, each holding that version's set Sections named by set
+  label (`App Store · iPhone 6.9"`, ...), stacked top to bottom.
 - **Design system:** https://claude.ai/artifact/3jrQLK8zhLqB26NEFQUFYm. Read
   `project/README.md` and `project/tokens.json` with the Artifact tool's
   `read` action at the start of a run. If a token that `figma/build_set.js`
@@ -42,8 +44,8 @@ user asks.
 | `scenes.json` | The storyboard: each scene's copy (eyebrow, headline, subline), app theme, frame theme, what to capture, and which platforms have it; plus the **sets** (sizes, device, chrome; `pending` ones are skipped, `kind: creative` ones are the header and search images). Change copy here, not in Figma. |
 | `demo-state.json` | The demo traveller both apps are seeded with: visited countries, wishlist, ticked cities and sights, challenge stats, daily streak. |
 | `scripts/version.py` | `status`: both apps' versions and the user-facing commits since the iOS version was set. `set X.Y.Z`: writes iOS `MARKETING_VERSION` (app target only) and Android `versionName`. |
-| `scripts/store_shots.py` | `seed`, `statusbar` and `capture` for iOS (simctl) and Android (adb). |
-| `figma/build_set.js` | Builds one set in Figma: a Section, one frame per scene, an empty `screen:<scene>` slot in each frame for the capture. For a creative set, one frame with a `screen:<scene>` slot per entry in its `shots`. |
+| `scripts/store_shots.py` | `seed`, `statusbar` and `capture` for iOS (simctl) and Android (adb); `unsolve` makes today's daily puzzle playable again on an iOS sim. |
+| `figma/build_set.js` | Builds one set in Figma, inside the version's Section (made right of the newest one if missing): a Section, one frame per scene, an empty `screen:<scene>` slot in each frame for the capture. For a creative set, one frame with a `screen:<scene>` slot per entry in its `shots`. |
 
 ## Sets
 
@@ -63,13 +65,24 @@ Apple **requires** the 6.3″ set (iPhone with Dynamic Island, medium display)
 and doesn't scale it down from 6.9″, so never skip it for an App Store version.
 
 **App Store creative assets** (`ios-header` 3840×1646 at 21:9, `ios-search`
-3840×2560 at 3:2) aren't captures of their own: each is one frame with three
-iPhones holding the `shots` scenes' captures from its `from` set (6.9″), so
-build them after that set and reuse its PNGs. Only App Store Connect's Asset
+3840×2560 at 3:2) are each one frame with three iPhones holding the `shots`
+scenes' captures from its `from` set (6.9″), so build them after that set. A
+shot can reuse one of that set's PNGs or be a scene with `"platforms": []`, made
+only for the creatives: capture it on the same simulator as
+`<scratch>/store-shots/<from>/<scene>.png` (no number). Only App Store Connect's Asset
 Library takes them (no API, so no deliver), and Apple reviews them separately
 from a version: `store-listing` exports them for the user to upload by hand.
 Keep the focal point central (Apple's templates' safe area); the header has no
 copy, the search image states what the app does.
+
+- **`medal`:** turn on Reduce Motion first
+  (`xcrun simctl spawn <udid> defaults write com.apple.Accessibility ReduceMotionEnabled -bool true`,
+  then relaunch) so the medal rests face-on instead of spinning. Turn it off afterwards.
+- **`shortest-route`:** capture the `daily` scene first (the seed solves today's
+  Shortest Route), then `store_shots.py unsolve ios <udid> shortest_route` to make
+  today's puzzle playable again (it reboots the sim). The local server must have
+  no result for today either. Make one correct guess, hide the keyboard (Simulator
+  tool `set_keyboard hide`), and pick a frame without the blinking cursor.
 
 **iPhone Duo** (`ios-iphone-duo-outer` 1398×2034, `ios-iphone-duo-inner`
 2007×2853) is `pending`: it needs Xcode with the iOS 27.1 SDK and an iPhone Duo
@@ -82,8 +95,6 @@ an `asc` upload step to `store-listing.yml` before shipping them.
 
 Android sizes are exactly 9:16, which meets Play's phone limit (320–3840 px)
 and tablet limit (1080–7680 px). Make every set that isn't `pending` unless the user names fewer.
-Android has no Daily tab yet, so the `daily` scene is iOS-only. When it ships,
-add `"android"` to its `platforms`.
 
 ## Workflow
 
@@ -92,8 +103,8 @@ Keep captures in the session scratchpad: `<scratch>/store-shots/<set-id>/NN-<sce
 
 ### 0. Decide the version
 
-Run `python3 $S/scripts/version.py status` and list the Figma file's pages
-(read-only `use_figma`: `return figma.root.children.map(p => ({ id: p.id, name: p.name }))`).
+Run `python3 $S/scripts/version.py status` and list the versions on the Figma
+page (read-only `use_figma`: `const p = figma.root.children.find(p => p.name === 'Store screenshots'); await p.loadAsync(); return p.children.map(n => n.name)`).
 
 **Use the current iOS version without asking** only when all three hold:
 
@@ -102,7 +113,7 @@ Run `python3 $S/scripts/version.py status` and list the Figma file's pages
   User-facing means features and fixes: anything but `chore`, `docs`, `test`,
   `style`, `refactor`, `ci` and `build`, including squash-merged PR titles with no type.
   Freshness is about how much shipped since the bump, not how many days have passed.
-- No Figma page is titled with it yet. Existing screenshots for that version
+- No Figma Section is titled with it yet. Existing screenshots for that version
   mean it was never bumped since the last run.
 - `platforms_agree` is true: Android's `versionName` matches.
 
@@ -123,8 +134,8 @@ Show the user the diff (`git diff --stat`) and leave it uncommitted. Offer to co
 branch, as past bumps were. Never commit or push without a yes. Build the apps
 **after** the bump, so the version is in the captured builds.
 
-If the chosen version already has a page with sets, ask whether to replace them
-(delete that page's Sections first) or add below them.
+If the chosen version already has a Section with sets, ask whether to replace them
+(delete the set Sections inside it first) or add below them.
 
 ### 1. Prepare devices, build and install
 
@@ -151,17 +162,30 @@ If the chosen version already has a page with sets, ask whether to replace them
   `avdmanager create avd -n voyage_shots_phone -k "<package>" -d pixel_9`,
   `-n voyage_shots_tablet7 ... -d "Nexus 7 2013"`, `-n voyage_shots_tablet10 ... -d pixel_tablet`.
   Start one with `emulator -avd <name> -no-snapshot-save &`. Tablets capture in
-  **portrait**: `settings put system accelerometer_rotation 0`, then
-  `settings put system user_rotation 0` on the Nexus 7 but `1` on the Pixel
-  Tablet, whose natural orientation is landscape. Check the capture is taller than wide.
+  **portrait**: `adb shell wm user-rotation lock 0` on the Nexus 7 but `1` on the
+  Pixel Tablet, whose natural orientation is landscape (`settings put system
+  user_rotation` alone doesn't stick). Check the capture is taller than wide.
 - Tell the user before downloading a new system image (it is large).
+- **Daily needs an account and today's puzzles**, so build both apps against the
+  local Supabase stack (`supabase status --workdir shared -o env` gives `API_URL`
+  and `PUBLISHABLE_KEY`; `supabase migration up --local --workdir shared` first
+  if today's `daily_puzzles` rows are missing). Never production.
+  iOS: pass them on the command line, `xcodebuild ... SUPABASE_URL="$API_URL"
+  SUPABASE_PUBLISHABLE_KEY="$PUBLISHABLE_KEY" build`. Android: write them to
+  `android/secrets.properties` and add a throwaway `app/src/debug/AndroidManifest.xml`
+  with `<application android:usesCleartextTraffic="true" />` (the local stack
+  is plain http); after each emulator boots, `adb reverse tcp:54321 tcp:54321`.
+  Restore `secrets.properties` and delete the debug manifest when done.
+  On each device, open Daily after seeding and set up an account with a
+  different display name per device (names are unique).
 
 ### 2. Capture each scene, per set
 
 **iOS:** after erasing and installing, seed **once**, before the first launch:
 `store_shots.py seed ios <udid> --theme <first scene's theme>`. Then switch theme
-in the app with Home's sun/moon button (top right) when a scene needs it. After
-the first launch, re-seeding won't change the theme (see step 1).
+in the app under Settings → Theme when a scene needs it: capture every dark
+scene first, then every light one. After the first launch, re-seeding won't
+change the theme (see step 1).
 **Android:** seed before each scene whose `theme` differs (it restarts the app).
 
 For each scene of that platform:
@@ -190,8 +214,9 @@ python3 $S/scripts/store_shots.py capture ios <udid> <scratch>/store-shots/<set>
   is on screen, use `store_shots.py capture` to a probe file and read that.
 - **Read every capture** before using it. Reject frames with a spinner, a
   half-finished animation, a keyboard, a system alert, or the wrong theme.
-- The `daily` scene needs network: the calendar fetches dates from Supabase.
-  The seeded streak counts back from today.
+- The `daily` scene needs the local account and puzzles (step 1). The seed
+  writes each game's streak and today's results, counted back from today, and
+  marks the hub already opened (no badge, no toast).
 
 ### 3. Build the set in Figma
 
@@ -199,7 +224,7 @@ Prepend a CONFIG to the contents of `figma/build_set.js` and run it with `use_fi
 
 ```js
 const CONFIG = {
-  version: "1.12.0",                               // the page title: found, or created
+  version: "1.12.0",                               // its Section on Store screenshots: found, or created
   set: { id, label, width, height, chrome },       // from scenes.json "sets"
   scenes: [{ id, eyebrow, headline, subline, frame }, ...], // this platform's scenes, in order
   shotAspect: <capture height / capture width>,    // e.g. 2868/1320
@@ -213,20 +238,25 @@ pass the whole set entry from `scenes.json` as `set`, `scenes: []`, and the
 
 1. `upload_assets` with `count` = number of scenes, `nodeIds` = `screenIds`,
    `scaleMode: "FILL"` and `currentPageId` = `pageId`.
-2. POST each PNG to its URL:
+2. POST each PNG to its URL, one at a time with a second between them:
    `curl -sS -X POST -H 'Content-Type: image/png' --data-binary @<png> '<url>'`.
+   Fast back-to-back posts can get a 409 and leave another capture in that slot:
+   ask `upload_assets` for new URLs for just those slots and post them again.
+   Run the loop under `bash` (zsh doesn't split a word list in `for f in $LIST`).
 3. Check the whole section with one `get_screenshot` (maxDimension ~2400) and
    look at it: text clipped, a slot left empty, a capture in the wrong slot.
    Fix only what's wrong (targeted `use_figma`) and look once more.
 
-Run sets one after another: each new Section is placed under the last one.
+Run sets one after another: each new set Section goes under the last one in
+the version's Section. To build them all in one call, wrap everything after the
+font loading in `async function build(CONFIG)` and call it per set.
 
 ### 4. Report
 
-Give the user the version and a Figma link to its page and to each new Section
+Give the user the version and a Figma link to its version Section and to each new set Section
 (`https://www.figma.com/design/CphnOVwvLUEKxSDfplU37i/voyage?node-id=<id with - for :>`).
 Say whether the version bump is still uncommitted, list anything skipped (for
-example, Daily without network), and say no PNGs were exported.
+example, Daily without the local stack), and say no PNGs were exported.
 
 ## Design rules the builder encodes
 

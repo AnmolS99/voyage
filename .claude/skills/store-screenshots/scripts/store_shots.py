@@ -8,6 +8,7 @@ the same traveller. Usage (from anywhere):
   store_shots.py seed android <serial> [--theme ...] [--style ...]
   store_shots.py statusbar ios|android <device>
   store_shots.py capture ios|android <device> <out.png>
+  store_shots.py unsolve ios <sim-udid> <game>     # e.g. shortest_route: today's puzzle playable again
 
 Seeding force-stops the app and REPLACES its saved state; relaunch it afterwards.
 """
@@ -15,6 +16,7 @@ import argparse
 import datetime as dt
 import json
 import plistlib
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -51,19 +53,18 @@ def load_demo():
     return demo
 
 
-def daily_results(spec):
-    """iOS ChallengeStore results for the last `days` days, keyed yyyy-MM-dd."""
+def daily_games(spec):
+    """Both apps' daily results, keyed `game|yyyy-MM-dd`: each game's streak of
+    solved days, ending today when the game has a `today` outcome, else yesterday."""
     today = dt.date.today()
-    failed = set(spec.get("failedDaysAgo", []))
     results = {}
-    for ago in range(1, spec["days"] + 1):
-        day = (today - dt.timedelta(days=ago)).isoformat()
-        solved = ago not in failed
-        attempts = 2 if solved else 5
-        results[day] = {
-            "date": day, "attempts": attempts, "solved": solved, "completed": True,
-            "completedOnChallengeDay": True, "guesses": ["?"] * attempts,
-        }
+    for game, g in spec.items():
+        if game.startswith("_"):
+            continue
+        last = 0 if "today" in g else 1
+        for ago in range(last, last + g["streak"]):
+            day = (today - dt.timedelta(days=ago)).isoformat()
+            results[f"{game}|{day}"] = g["today"] if ago == 0 else {"score": 1, "solved": True}
     return results
 
 
@@ -80,7 +81,12 @@ def seed_ios(udid, theme, style):
         "globeStyle": style, "mapStyle": style, "themeMode": theme,
         # Codable blobs, stored as Data exactly as the app writes them.
         "challengeGameStats": json.dumps(stats).encode(),
-        "dailyChallengeResults": json.dumps(daily_results(demo["dailyChallenges"])).encode(),
+    }
+    # Today's hub as already opened: live, no "puzzles are ready" toast, no tab badge.
+    today = dt.date.today().isoformat()
+    prefs |= {
+        "dailyGameResults": daily_games(demo["dailyGames"]), "dailyGamesLive": True,
+        "dailyToastDay": today, "dailyVisitedDay": today,
     }
     subprocess.run(["xcrun", "simctl", "terminate", udid, BUNDLE_ID], capture_output=True)
     with tempfile.NamedTemporaryFile(suffix=".plist", delete=False) as f:
@@ -113,7 +119,47 @@ def seed_android(serial, theme, style):
     adb(serial, "shell", "run-as", BUNDLE_ID, "sh", "-c",
         "'mkdir -p files/datastore && cat > files/datastore/voyage_state.json'",
         input=json.dumps(doc).encode())
+    today = dt.date.today().isoformat()
+    daily = {"results": daily_games(demo["dailyGames"]), "isLive": True,
+             "toastDay": today, "visitedDay": today}
+    adb(serial, "shell", "run-as", BUNDLE_ID, "sh", "-c", "'cat > files/daily_games.json'",
+        input=json.dumps(daily).encode())
     print(f"Seeded Android {serial}: {len(doc['visitedCountries'])} visited, theme={theme}")
+
+
+def unsolve_ios(udid, game):
+    """Forget today's result for one daily game, so the seeded hub can be
+    captured first and the game itself after.
+
+    The result lives in the app's preferences and in its iCloud key-value copy,
+    which wins on launch, so both lose it. The copy is in a system database the
+    simulator holds open: edit it shut down. Rewrite only the value column,
+    because the table's triggers need Core Data functions sqlite3 lacks."""
+    key = f"{game}|{dt.date.today().isoformat()}"
+    subprocess.run(["xcrun", "simctl", "terminate", udid, BUNDLE_ID], capture_output=True)
+    container = run("xcrun", "simctl", "get_app_container", udid, BUNDLE_ID, "data",
+                    capture_output=True, text=True).stdout.strip()
+    domain = f"{container}/Library/Preferences/{BUNDLE_ID}"
+    prefs = plistlib.loads(run("xcrun", "simctl", "spawn", udid, "defaults", "export", domain, "-",
+                               capture_output=True).stdout)
+    prefs.get("dailyGameResults", {}).pop(key, None)
+    with tempfile.NamedTemporaryFile(suffix=".plist", delete=False) as f:
+        plistlib.dump(prefs, f)
+    run("xcrun", "simctl", "spawn", udid, "defaults", "import", domain, f.name)
+
+    run("xcrun", "simctl", "shutdown", udid)
+    data = Path.home() / f"Library/Developer/CoreSimulator/Devices/{udid}/data/Containers/Data/InternalDaemon"
+    for db in data.glob("*/com.apple.kvs/com.apple.KeyValueService-Production.sqlite"):
+        with sqlite3.connect(db) as con:
+            row = con.execute("select ZPLISTDATAVALUE from ZSYDMANAGEDKEYVALUE where ZKEY = 'dailyGameResults'").fetchone()
+            if row:
+                results = plistlib.loads(row[0])
+                results.pop(key, None)
+                con.execute("update ZSYDMANAGEDKEYVALUE set ZPLISTDATAVALUE = ? where ZKEY = 'dailyGameResults'",
+                            (plistlib.dumps(results, fmt=plistlib.FMT_BINARY),))
+    run("xcrun", "simctl", "boot", udid)
+    run("xcrun", "simctl", "bootstatus", udid, "-b", capture_output=True)
+    print(f"Forgot {key} on {udid}; the sim rebooted: run statusbar again, then launch")
 
 
 def statusbar(platform, device):
@@ -161,11 +207,17 @@ def main():
     c.add_argument("platform", choices=["ios", "android"])
     c.add_argument("device")
     c.add_argument("out")
+    u = sub.add_parser("unsolve")
+    u.add_argument("platform", choices=["ios"])
+    u.add_argument("device")
+    u.add_argument("game", choices=["shortest_route", "trivia", "hot_or_cold"])
     a = p.parse_args()
     if a.cmd == "seed":
         (seed_ios if a.platform == "ios" else seed_android)(a.device, a.theme, a.style)
     elif a.cmd == "statusbar":
         statusbar(a.platform, a.device)
+    elif a.cmd == "unsolve":
+        unsolve_ios(a.device, a.game)
     else:
         capture(a.platform, a.device, a.out)
 

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Export one Figma page's store screenshots into fastlane's folders.
+"""Export one version's store screenshots from Figma into fastlane's folders.
 
   FIGMA_TOKEN=... python3 scripts/export_store_screenshots.py 1.12.0 [--platform ios|android|all]
 
-The store-screenshots skill builds each version's sets on a Figma page titled
-with the version, one frame per scene named `<set id>/NN-<scene>`. This finds
-those frames on any version's page (a release can reuse an earlier version's
-screenshots), renders them at 1x through Figma's REST API (so each PNG is the
+The store-screenshots skill builds each version's sets on the Figma page
+"Store screenshots", inside a Section titled with the version, one frame per
+scene named `<set id>/NN-<scene>`. This finds those frames under any version's
+Section (a release can reuse an earlier version's screenshots), renders them at 1x through Figma's REST API (so each PNG is the
 set's exact store size), flattens them (App Store Connect rejects alpha) and
 writes them where deliver and supply read them:
 
@@ -37,6 +37,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 SCENES = ROOT / ".claude/skills/store-screenshots/scenes.json"
 FILE_KEY = "CphnOVwvLUEKxSDfplU37i"
+PAGE = "Store screenshots"
 IOS_DIR = ROOT / "ios/fastlane/screenshots/en-GB"
 # App Store creative assets: deliver can't upload them (only App Store
 # Connect's Asset Library can), so they get a folder deliver doesn't read.
@@ -82,9 +83,9 @@ def figma(path, **params):
             time.sleep(wait)
 
 
-def frames_on(page):
-    """Every FRAME under the page (inside its Sections), by name."""
-    found, stack = {}, list(page.get("children", []))
+def frames_in(node):
+    """Every FRAME under the node (inside its Sections), by name."""
+    found, stack = {}, list(node.get("children", []))
     while stack:
         node = stack.pop()
         if node["type"] == "FRAME":
@@ -109,7 +110,7 @@ def save(png_bytes, dest, size):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("version", help="the Figma page title: the version whose screenshots to use, e.g. 1.12.0")
+    ap.add_argument("version", help="the version whose screenshots to use (its Section's title), e.g. 1.12.0")
     ap.add_argument("--platform", choices=["ios", "android", "all"], default="all")
     args = ap.parse_args()
     if not os.environ.get("FIGMA_TOKEN"):
@@ -121,12 +122,16 @@ def main():
         print(f"{s['id']}: skipped, {s['pending']}")
     sets = [s for s in sets if not s.get("pending")]
 
-    pages = figma(f"files/{FILE_KEY}", depth=1)["document"]["children"]
-    page_id = next((p["id"] for p in pages if p["name"] == args.version), None)
-    if not page_id:
-        sys.exit(f"No Figma page titled {args.version}: run the store-screenshots skill first")
-    page = figma(f"files/{FILE_KEY}/nodes", ids=page_id, depth=3)["nodes"][page_id]["document"]
-    frames = frames_on(page)
+    pages = figma(f"files/{FILE_KEY}", depth=2)["document"]["children"]
+    page = next((p for p in pages if p["name"] == PAGE), None)
+    if not page:
+        sys.exit(f"No Figma page titled {PAGE}")
+    version_id = next((n["id"] for n in page.get("children", [])
+                       if n["type"] == "SECTION" and n["name"] == args.version), None)
+    if not version_id:
+        sys.exit(f"No {args.version} Section on {PAGE}: run the store-screenshots skill first")
+    section = figma(f"files/{FILE_KEY}/nodes", ids=version_id, depth=2)["nodes"][version_id]["document"]
+    frames = frames_in(section)
 
     for d in {OUT[s["id"]] for s in sets}:
         shutil.rmtree(d, ignore_errors=True)
@@ -137,11 +142,11 @@ def main():
         prefix = f"{s['id']}/"
         mine = sorted((name, f) for name, f in frames.items() if name.startswith(prefix))
         if not mine and s.get("kind") == "creative":
-            # Optional, and uploaded by hand: an older page may predate them.
-            print(f"{s['id']}: skipped, page {args.version} has none")
+            # Optional, and uploaded by hand: an older version may predate them.
+            print(f"{s['id']}: skipped, {args.version} has none")
             continue
         if not mine:
-            sys.exit(f"Page {args.version} has no frames for {s['id']}")
+            sys.exit(f"{args.version} has no frames for {s['id']}")
         if s.get("kind") != "creative" and len(mine) > MAX_PER_SET[s["platform"]]:
             sys.exit(f"{s['id']}: {len(mine)} frames, the store takes {MAX_PER_SET[s['platform']]}")
         wanted += [(s, name, f) for name, f in mine]
