@@ -89,6 +89,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -449,7 +450,8 @@ private fun GuessEntry(session: ChallengeSession, onRestart: () -> Unit, modifie
 /**
  * A guess field over [index]'s suggestions, which open upward above it, with
  * [trailing] at its side. With [autofocus] it takes the keyboard at once; it
- * gives it back once [finished], so a result is not hidden behind it.
+ * gives it back once [finished], so a result is not hidden behind it. The
+ * suggestions scroll past [suggestionsMaxHeight].
  */
 @Composable
 internal fun GuessField(
@@ -459,6 +461,7 @@ internal fun GuessField(
     placeholder: String = stringResource(R.string.challenge_guess_placeholder),
     autofocus: Boolean = true,
     finished: Boolean = false,
+    suggestionsMaxHeight: Dp = SUGGESTIONS_MAX_HEIGHT,
     trailing: @Composable () -> Unit = {},
 ) {
     var query by rememberSaveable { mutableStateOf("") }
@@ -486,14 +489,14 @@ internal fun GuessField(
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (matches.isNotEmpty()) {
             // Weighted, so it is measured after the field and gets only the room
-            // left over — capped at iOS's 200 points when there is more.
+            // left over — capped at [suggestionsMaxHeight] when there is more.
             Card(
                 modifier = Modifier.weight(1f, fill = false),
                 shape = RoundedCornerShape(20.dp),
                 colors = voyageCardColors(),
                 elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
             ) {
-                LazyColumn(modifier = Modifier.heightIn(max = SUGGESTIONS_MAX_HEIGHT)) {
+                LazyColumn(modifier = Modifier.heightIn(max = suggestionsMaxHeight)) {
                     itemsIndexed(matches, key = { _, match -> match.item }) { position, match ->
                         Column(
                             modifier = Modifier
@@ -730,4 +733,5 @@ private const val CLOCK_TICK_MILLIS = 500L
 private val LANDSCAPE_PROMPT_INSET = 176.dp
 
 private const val MAX_SUGGESTIONS = 5
+/** iOS's `ChallengeSuggestionList.defaultMaxHeight`. */
 private val SUGGESTIONS_MAX_HEIGHT = 200.dp

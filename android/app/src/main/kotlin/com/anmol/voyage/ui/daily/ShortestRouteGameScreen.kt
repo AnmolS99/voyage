@@ -1,6 +1,7 @@
 package com.anmol.voyage.ui.daily
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -8,9 +9,11 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -19,6 +22,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -53,6 +57,8 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -266,9 +272,18 @@ private class ShortestRoutePlay(
 }
 
 /**
+ * The suggestion list's cap, lower than other games' so the keyboard, list and
+ * top bar leave some globe in view — iOS `ShortestRouteGameView.suggestionsMaxHeight`.
+ */
+private val SUGGESTIONS_MAX_HEIGHT = 140.dp
+
+/**
  * Get from the start to the end on Home's globe by naming the countries in
  * between — iOS's `ShortestRouteGameView`. Only the controls are drawn here.
+ * While the keyboard is up the hints step aside, and a tap off the controls
+ * puts the keyboard away.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ShortestRouteGameScreen(puzzle: ShortestRouteGame.Puzzle, session: DailyGameSession) {
     val scope = rememberCoroutineScope()
@@ -290,91 +305,104 @@ private fun ShortestRouteGameScreen(puzzle: ShortestRouteGame.Puzzle, session: D
         }
     }
     val game = play.game
+    val typing = WindowInsets.isImeVisible
+    val focusManager = LocalFocusManager.current
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .windowInsetsPadding(WindowInsets.safeDrawing)
-            .imePadding()
-            .padding(horizontal = 20.dp, vertical = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+    Box(modifier = Modifier.fillMaxSize()) {
+        // Under the controls, so only taps that miss them land here.
+        if (typing) {
+            Box(modifier = Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { focusManager.clearFocus() } })
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .imePadding()
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            FilledTonalIconButton(onClick = session::close) {
-                Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.daily_done))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                FilledTonalIconButton(onClick = session::close) {
+                    Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.daily_done))
+                }
+                HudPill(modifier = Modifier.weight(1f)) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(
+                            stringResource(R.string.daily_shortest_route_prompt, play.name(game.puzzle.start), play.name(game.puzzle.end)),
+                            style = MaterialTheme.typography.titleMedium.copy(fontFamily = LocalVoyageFonts.current.display),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            pluralStringResource(R.plurals.daily_guesses_left, game.guessesLeft, game.guessesLeft),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = VoyagePalette.buttonColor,
+                        )
+                    }
+                }
             }
-            HudPill(modifier = Modifier.weight(1f)) {
-                Column(
-                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
+
+            if (game.hasUsed(Hint.Initials)) {
+                HudPill {
                     Text(
-                        stringResource(R.string.daily_shortest_route_prompt, play.name(game.puzzle.start), play.name(game.puzzle.end)),
-                        style = MaterialTheme.typography.titleMedium.copy(fontFamily = LocalVoyageFonts.current.display),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        pluralStringResource(R.plurals.daily_guesses_left, game.guessesLeft, game.guessesLeft),
-                        style = MaterialTheme.typography.labelLarge,
+                        game.route.joinToString(" · ") { ShortestRouteGame.initials(play.name(it)) },
+                        style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
-                        color = VoyagePalette.buttonColor,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                     )
                 }
             }
-        }
 
-        if (game.hasUsed(Hint.Initials)) {
-            HudPill {
-                Text(
-                    game.route.joinToString(" · ") { ShortestRouteGame.initials(play.name(it)) },
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            Spacer(modifier = Modifier.weight(1f))
+
+            AnimatedContent(
+                targetState = play.banner,
+                transitionSpec = {
+                    (slideInVertically { it / 2 } + fadeIn()) togetherWith (slideOutVertically { it / 2 } + fadeOut())
+                },
+                label = "shortestRouteBanner",
+            ) { shown ->
+                when (shown) {
+                    is ShortestRoutePlay.Banner.Refused ->
+                        FeedbackBanner(refusal(shown), VoyagePalette.challengeWrong) { play.banner = null }
+                    is ShortestRoutePlay.Banner.Ended -> FeedbackBanner(
+                        ShortestRouteDailyGame.scoreText(shown.outcome),
+                        if (shown.outcome.solved) VoyagePalette.route[0] else VoyagePalette.challengeWrong,
+                    ) { play.banner = null }
+                    null -> Unit
+                }
+            }
+
+            if (game.guesses.isNotEmpty()) GuessStrip(play)
+
+            if (game.outcome == null) {
+                // Hidden while typing, to give the globe back the room.
+                AnimatedVisibility(visible = !typing) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        HintButton(play, Hint.NextCountry, Icons.Rounded.GpsFixed, R.string.daily_shortest_route_next_country)
+                        HintButton(play, Hint.AllOutlines, Icons.Rounded.Map, R.string.daily_shortest_route_all_outlines)
+                        HintButton(play, Hint.Initials, Icons.Rounded.TextFields, R.string.daily_shortest_route_initials)
+                    }
+                }
+                GuessField(
+                    index = play.suggestions,
+                    onSubmit = play::submit,
+                    placeholder = stringResource(R.string.daily_shortest_route_placeholder),
+                    autofocus = false,
+                    finished = game.outcome != null,
+                    suggestionsMaxHeight = SUGGESTIONS_MAX_HEIGHT,
                 )
             }
-        }
-
-        Spacer(modifier = Modifier.weight(1f))
-
-        AnimatedContent(
-            targetState = play.banner,
-            transitionSpec = {
-                (slideInVertically { it / 2 } + fadeIn()) togetherWith (slideOutVertically { it / 2 } + fadeOut())
-            },
-            label = "shortestRouteBanner",
-        ) { shown ->
-            when (shown) {
-                is ShortestRoutePlay.Banner.Refused ->
-                    FeedbackBanner(refusal(shown), VoyagePalette.challengeWrong) { play.banner = null }
-                is ShortestRoutePlay.Banner.Ended -> FeedbackBanner(
-                    ShortestRouteDailyGame.scoreText(shown.outcome),
-                    if (shown.outcome.solved) VoyagePalette.route[0] else VoyagePalette.challengeWrong,
-                ) { play.banner = null }
-                null -> Unit
-            }
-        }
-
-        if (game.guesses.isNotEmpty()) GuessStrip(play)
-
-        if (game.outcome == null) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                HintButton(play, Hint.NextCountry, Icons.Rounded.GpsFixed, R.string.daily_shortest_route_next_country)
-                HintButton(play, Hint.AllOutlines, Icons.Rounded.Map, R.string.daily_shortest_route_all_outlines)
-                HintButton(play, Hint.Initials, Icons.Rounded.TextFields, R.string.daily_shortest_route_initials)
-            }
-            GuessField(
-                index = play.suggestions,
-                onSubmit = play::submit,
-                placeholder = stringResource(R.string.daily_shortest_route_placeholder),
-                autofocus = false,
-                finished = game.outcome != null,
-            )
         }
     }
 }

@@ -55,6 +55,7 @@ struct ShortestRouteGameView: View {
     @State private var searchText = ""
     @State private var banner: Banner?
     @State private var hasFramed = false
+    @State private var isSearchFocused = false
     @Environment(\.dismiss) private var dismiss
 
     private let isDarkMode: Bool
@@ -63,6 +64,10 @@ struct ShortestRouteGameView: View {
 
     /// How long the finished route stays on the globe before the result.
     private static let revealSeconds = 2.2
+    /// The suggestion list's cap, lower than other games' so the keyboard,
+    /// list and top bar leave some globe in view. Android
+    /// `SUGGESTIONS_MAX_HEIGHT` in `ShortestRouteGameScreen`.
+    private static let suggestionsMaxHeight: CGFloat = 140
 
     private struct Banner: Equatable {
         let text: String
@@ -104,14 +109,24 @@ struct ShortestRouteGameView: View {
                     guessStrip
                 }
                 if game.outcome == nil {
-                    hintRow
+                    // Hidden while typing, to give the globe back the room.
+                    if !isSearchFocused {
+                        hintRow
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                    }
                     ChallengeSearchField(
                         searchText: $searchText,
                         suggestions: suggestions,
                         guessedItems: Set(game.guesses.map(name(of:))),
                         isDarkMode: isDarkMode,
                         usesGlass: true,
+                        onFocusChange: { focused in
+                            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                                isSearchFocused = focused
+                            }
+                        },
                         placeholder: DailyStrings.ShortestRoute.placeholder,
+                        suggestionsMaxHeight: Self.suggestionsMaxHeight,
                         onSubmit: { text in
                             submit(text)
                             searchText = ""

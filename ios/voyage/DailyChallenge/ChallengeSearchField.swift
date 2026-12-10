@@ -21,7 +21,7 @@ extension CountrySearchIndex where Item == String {
 }
 
 /// Floating suggestion dropdown: hugs its rows (up to 5 shown), capped at
-/// 200pt where it scrolls. Used by `ChallengeSearchField` and floated above
+/// `maxHeight` (200pt by default) where it scrolls. Used by `ChallengeSearchField` and floated above
 /// the native search field in Name the Capital.
 struct ChallengeSuggestionList: View {
     /// Filtered matches; the list shows the first five.
@@ -30,13 +30,15 @@ struct ChallengeSuggestionList: View {
     let isDarkMode: Bool
     /// Liquid glass styling (iOS 26) for in-game HUDs.
     var usesGlass: Bool = false
+    /// Where the list stops growing and scrolls.
+    var maxHeight: CGFloat = ChallengeSuggestionList.defaultMaxHeight
     let onSelect: (String) -> Void
 
     /// Measured height of the rows, so the dropdown hugs them (a ScrollView
     /// would otherwise greedily fill the whole height cap).
     @State private var measuredHeight: CGFloat = 0
 
-    private static let maxHeight: CGFloat = 200
+    static let defaultMaxHeight: CGFloat = 200
 
     private var shown: [SearchMatch<String>] { Array(suggestions.prefix(5)) }
 
@@ -105,7 +107,7 @@ struct ChallengeSuggestionList: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .frame(height: min(measuredHeight, Self.maxHeight))
+        .frame(height: min(measuredHeight, maxHeight))
     }
 }
 
@@ -217,6 +219,8 @@ struct ChallengeSearchField: View {
     /// user can start typing immediately (used by the daily challenge).
     var autofocus: Bool = false
     var placeholder = "Type your guess..."
+    /// Where the suggestion list stops growing and scrolls.
+    var suggestionsMaxHeight: CGFloat = ChallengeSuggestionList.defaultMaxHeight
     let onSubmit: (String) -> Void
 
     @State private var showSuggestions = false
@@ -238,6 +242,7 @@ struct ChallengeSearchField: View {
                     guessedItems: guessedItems,
                     isDarkMode: isDarkMode,
                     usesGlass: usesGlass,
+                    maxHeight: suggestionsMaxHeight,
                     onSelect: { suggestion in
                         searchText = suggestion
                         showSuggestions = false
