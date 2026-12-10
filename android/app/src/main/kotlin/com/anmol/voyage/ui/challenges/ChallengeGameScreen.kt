@@ -569,6 +569,8 @@ internal fun HudPill(modifier: Modifier = Modifier, content: @Composable () -> U
         modifier = modifier,
         shape = CircleShape,
         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
+        // Translucent, so contentColorFor can't match it: name the text color.
+        contentColor = MaterialTheme.colorScheme.onSurface,
         shadowElevation = 2.dp,
         content = content,
     )

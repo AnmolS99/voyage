@@ -396,6 +396,8 @@ private fun GuessStrip(play: ShortestRoutePlay) {
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
+        // Translucent, so contentColorFor can't match it: name the text color.
+        contentColor = MaterialTheme.colorScheme.onSurface,
         shadowElevation = 2.dp,
     ) {
         LazyRow(
