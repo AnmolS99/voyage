@@ -1,14 +1,10 @@
-Every country now has its own painting: open a country and its card shows hand-painted art of the place, by day and by night.
+Daily games are here: three new geography puzzles every day, each with its own streak.
 
-- Daylight theme: the app turns light at sunrise and dark at sunset
-- A dark app icon, chosen automatically or in Settings
-- Filter the country list to show only places you've visited or want to visit
-- Zoom the map with one finger: tap, then press and drag
-- Tap Home again to turn the globe back to where it started
-- Ticking off a city or sight now marks its country visited
-- Challenge answers stay up longer, and a tap or swipe dismisses them
-- Press Enter to take the top suggestion when naming countries and capitals
-- Countries with more than one capital now accept them all
-- Top cities refreshed to favour the places travellers actually go
-- Removing countries or resetting now syncs across your devices
-- A smoother map, and less memory used after launch
+- Shortest Route: name the countries that link two others, border to border
+- Trivia: a new question each day, solved in as few guesses as you can
+- Hot or Cold: find the mystery country on the globe, warmer or colder with every guess
+- After you play, see how your result stacks up against everyone's
+- A badge on the Daily tab when new puzzles are ready
+- Daily games use an online account that only takes a name you choose
+- Rate voyage from Settings
+- Smoother animations throughout
