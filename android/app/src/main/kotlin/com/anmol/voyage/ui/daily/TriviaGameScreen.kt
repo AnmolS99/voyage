@@ -42,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -62,6 +63,7 @@ import com.anmol.voyage.data.CountryDataCache
 import com.anmol.voyage.data.CountrySearchIndex
 import com.anmol.voyage.data.FlagEmoji
 import com.anmol.voyage.ui.challenges.GuessField
+import com.anmol.voyage.ui.challenges.dismissKeyboardOnTap
 import com.anmol.voyage.ui.theme.LocalVoyageFonts
 import com.anmol.voyage.ui.theme.VoyagePalette
 import com.anmol.voyage.ui.theme.readableWidth
@@ -222,6 +224,8 @@ private fun TriviaGameScreen(puzzle: TriviaGame.Puzzle, session: DailyGameSessio
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
+                    // The question area, not the field and its suggestions.
+                    .dismissKeyboardOnTap(LocalFocusManager.current)
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 20.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,

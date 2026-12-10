@@ -9,7 +9,6 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -57,7 +56,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
@@ -86,6 +84,7 @@ import com.anmol.voyage.ui.challenges.ChallengeWorldScene
 import com.anmol.voyage.ui.challenges.FeedbackBanner
 import com.anmol.voyage.ui.challenges.GuessField
 import com.anmol.voyage.ui.challenges.HudPill
+import com.anmol.voyage.ui.challenges.dismissKeyboardOnTap
 import com.anmol.voyage.ui.theme.LocalVoyageFonts
 import com.anmol.voyage.ui.theme.VoyagePalette
 import kotlinx.coroutines.CoroutineScope
@@ -306,13 +305,11 @@ private fun ShortestRouteGameScreen(puzzle: ShortestRouteGame.Puzzle, session: D
     }
     val game = play.game
     val typing = WindowInsets.isImeVisible
-    val focusManager = LocalFocusManager.current
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // Under the controls, so only taps that miss them land here.
-        if (typing) {
-            Box(modifier = Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { focusManager.clearFocus() } })
-        }
+        // Under the controls, so only taps that miss them land here. The globe
+        // is not a child, so it takes a layer of its own, there only while typing.
+        if (typing) Box(modifier = Modifier.fillMaxSize().dismissKeyboardOnTap(LocalFocusManager.current))
 
         Column(
             modifier = Modifier
