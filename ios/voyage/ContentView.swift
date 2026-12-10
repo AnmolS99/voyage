@@ -12,10 +12,10 @@ struct ContentView: View {
 
     private static let badgeDateKey = "dailyBadgeNextDate"
 
-    /// The new daily badges the tab while one of today's games is unplayed; the old
-    /// one until the tab was visited that day.
+    /// Both dailies badge the tab until it is opened that day; the new one only
+    /// while one of today's games is unplayed.
     private var dailyBadge: Bool {
-        daily.isLive ? daily.hasUnplayedGame : showDailyBadge
+        daily.isLive ? daily.showsBadge : showDailyBadge
     }
 
     /// The tab selection, seeing re-selections too: tapping the tab you are
@@ -115,10 +115,14 @@ struct ContentView: View {
             showDailyBadge = shouldShow
             if shouldShow { flashDailyToast() }
         }
-        .onChange(of: daily.hasUnplayedGame, initial: true) { _, unplayed in
+        .onChange(of: daily.showsBadge, initial: true) { _, badged in
             // Once a day, and only once today's puzzles are really here.
-            guard daily.isLive, unplayed, selectedTab != 1, daily.store.claimToast(for: daily.today) else { return }
+            guard daily.isLive, badged, selectedTab != 1, daily.store.claimToast(for: daily.today) else { return }
             flashDailyToast()
+        }
+        // Being on the tab when the day turns over counts as opening it.
+        .onChange(of: selectedTab == 1 ? daily.today : nil, initial: true) { _, day in
+            if day != nil { daily.markVisited() }
         }
         .onChange(of: selectedTab) {
             if selectedTab == 1 {

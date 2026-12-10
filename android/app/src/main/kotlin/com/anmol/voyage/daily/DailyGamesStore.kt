@@ -32,6 +32,7 @@ class DailyGamesStore(private val file: File) {
         val progress: Map<DailyGame, Progress> = emptyMap(),
         val isLive: Boolean = false,
         val toastDay: String? = null,
+        val visitedDay: String? = null,
     )
 
     private var saved by mutableStateOf(
@@ -43,6 +44,9 @@ class DailyGamesStore(private val file: File) {
 
     /** Set once today's puzzles have come from the new daily: the cutover, which never goes back. */
     val isLive: Boolean get() = saved.isLive
+
+    /** The last day the Daily tab was opened, which clears that day's badge. */
+    val visitedDay: String? get() = saved.visitedDay
 
     fun outcome(game: DailyGame, day: String): DailyOutcome? = saved.results[key(game, day)]
 
@@ -80,6 +84,8 @@ class DailyGamesStore(private val file: File) {
         update { it.copy(toastDay = today) }
         return true
     }
+
+    fun markVisited(today: String) = update { it.copy(visitedDay = today) }
 
     /** Forgets every result and game in progress, as when the online data is deleted. */
     fun clear() = update { it.copy(results = emptyMap(), progress = emptyMap()) }
