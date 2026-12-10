@@ -235,11 +235,10 @@
       "bestTime": 95.0
     }
   },
-  "dailyChallenges": {
-    "_comment": "iOS only (Android has no Daily tab yet). Results are written for the past `days` days, counted back from the day you seed, so the calendar shows a live streak. `failedDaysAgo` lists days (1 = yesterday) that show a red X instead of a tick.",
-    "days": 12,
-    "failedDaysAgo": [
-      9
-    ]
+  "dailyGames": {
+    "_comment": "The Daily hub's three games, keyed by the server's game id. `streak` solved days end today when `today` is set (that game shows solved), else yesterday (it shows still to play). `today` is the outcome as both apps store it: Shortest Route scores 0 for Perfect, Trivia and Hot or Cold count guesses.",
+    "shortest_route": { "streak": 12, "today": { "score": 0, "solved": true } },
+    "trivia": { "streak": 8, "today": { "score": 2, "solved": true } },
+    "hot_or_cold": { "streak": 5 }
   }
 }

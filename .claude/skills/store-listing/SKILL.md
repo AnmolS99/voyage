@@ -35,8 +35,8 @@ tell the user where to press it.
 | iOS description | `ios/fastlane/metadata/en-GB/description.txt` | *Description* (max 4000 chars) |
 | iOS keywords | `ios/fastlane/metadata/en-GB/keywords.txt` | *Keywords* (max 100 chars, comma-separated, no spaces; words in the name or subtitle are wasted) |
 | Play What's New | `android/fastlane/metadata/android/en-US/changelogs/default.txt` | Release notes of the newest release on the chosen track (max 500 chars) |
-| Screenshots | A Figma page titled with a version (this one or an earlier one); exported in CI, gitignored locally | iPhone 6.9" and 6.3", iPad 13", Play phone, 7" and 10" tablet |
-| Product page header, search results image | Same page (`ios-header`, `ios-search`); exported in CI to the `creative-ios` artifact | Asset Library — **uploaded by hand**: no API takes them, and Apple reviews them apart from the version |
+| Screenshots | The Figma Section titled with a version (this one or an earlier one) on the page `Store screenshots`; exported in CI, gitignored locally | iPhone 6.9" and 6.3", iPad 13", Play phone, 7" and 10" tablet |
+| Product page header, search results image | Same Section (`ios-header`, `ios-search`); exported in CI to the `creative-ios` artifact | Asset Library — **uploaded by hand**: no API takes them, and Apple reviews them apart from the version |
 
 Only those files exist on purpose: deliver and supply send only what is
 present, so the App Store name and subtitle and the Play listing text stay as
@@ -62,16 +62,17 @@ names another; if the two apps disagree, ask which.
 
 ### 2. Choose the screenshots
 
-Not every release gets new screenshots. List the Figma file's pages (read-only
-`use_figma`: `return figma.root.children.map(p => p.name)` on fileKey
-`CphnOVwvLUEKxSDfplU37i`); the ones titled like a version (`1.12.0`) hold
-screenshot sets. Then **always ask** with AskUserQuestion which to use:
+Not every release gets new screenshots. List the versions on the Figma page
+`Store screenshots` (read-only `use_figma` on fileKey `CphnOVwvLUEKxSDfplU37i`:
+`const p = figma.root.children.find(p => p.name === 'Store screenshots'); await p.loadAsync(); return p.children.map(n => n.name)`);
+each Section titled like a version (`1.12.0`) holds that version's screenshot
+sets. Then **always ask** with AskUserQuestion which to use:
 
-- **This version's** (`<version>`): offer only if that page exists; recommend
+- **This version's** (`<version>`): offer only if its Section exists; recommend
   it when it does.
-- **An earlier version's**: one option per version page, newest first (at most
+- **An earlier version's**: one option per version Section, newest first (at most
   two, plus "Other" for the rest); recommend the newest when this version has
-  no page. Dispatch with `screenshots_from=<that version>`.
+  none. Dispatch with `screenshots_from=<that version>`.
 - **Keep what's in the stores**: no screenshot upload (`screenshots=false`).
   A new App Store version starts with the previous version's screenshots,
   which App Store Connect copies over, and Play's listing screenshots aren't
@@ -79,10 +80,10 @@ screenshot sets. Then **always ask** with AskUserQuestion which to use:
 - If the user wants new ones that don't exist yet, stop here and run
   `store-screenshots` first.
 
-Reusing an earlier page re-uploads those frames as they are now in Figma, so
+Reusing an earlier version's screenshots re-uploads those frames as they are now in Figma, so
 it also undoes any screenshot changes made by hand in the consoles since. The
-page must have every set for the stores being uploaded (`scenes.json`
-`sets`); if an older page lacks one (say, the iPad set), say so and offer
+version must have every set for the stores being uploaded (`scenes.json`
+`sets`); if an older one lacks a set (say, the iPad set), say so and offer
 uploading only the other store, keeping the stores' screenshots, or making the
 missing set with `store-screenshots`.
 
@@ -141,7 +142,7 @@ with the user — this changes the live consoles — then:
 ```bash
 gh workflow run store-listing.yml --ref <branch> \
   -f version=<version> -f platforms=both -f play_track=internal \
-  -f screenshots=true -f screenshots_from=<page version, or omit for this version>
+  -f screenshots=true -f screenshots_from=<screenshots' version, or omit for this version>
 # keeping the stores' screenshots instead: -f screenshots=false
 sleep 4
 gh run list --workflow=store-listing.yml --branch <branch> --limit 1 --json databaseId,url,status
@@ -155,7 +156,7 @@ watch it (`gh run watch <id>`) if the user asks.
 
 - **App Store Connect:** open the version, pick the build, check the
   screenshots, then *Add for Review*.
-- **Creative assets** (when the page has them): download the run's
+- **Creative assets** (when the version has them): download the run's
   `creative-ios` artifact (`gh run download <id> -n creative-ios`) and add the
   header and search image in App Store Connect's *Asset Library*, then submit
   them there. iPhone Duo screenshots aren't made yet (see `store-screenshots`).
@@ -165,14 +166,14 @@ watch it (`gh run watch <id>`) if the user asks.
 
 Read the failure with `gh run view <id> --log-failed`.
 
-- **"No Figma page titled …" / "has no frames for …":** the page or a set is
-  missing (common on an older page reused via `screenshots_from`) or a frame
+- **"No … Section on Store screenshots" / "has no frames for …":** the version or a set is
+  missing (common on an older version reused via `screenshots_from`) or a frame
   was renamed; rerun `store-screenshots` for that set, don't
   rename frames by hand without keeping the `<set id>/NN-<scene>` pattern.
 - **"Figma rendered (w, h)":** a frame was resized in Figma; fix it there.
 - **Figma 403:** the token expired or lacks `file_content:read`.
 - **"Figma rate limit … retry after Ns":** the plan's render budget is spent
-  (it can lock out for days). If an earlier run exported the same page, rerun
+  (it can lock out for days). If an earlier run exported the same version, rerun
   with `-f screenshots_run=<that run's ID>` to reuse its screenshots and skip
   Figma; otherwise wait it out.
 - **deliver can't find a screen size:** a fastlane release too old for the

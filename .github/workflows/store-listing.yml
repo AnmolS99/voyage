@@ -1,8 +1,8 @@
 name: Store Listing Upload
 
-# Uploads a version's store listing: the screenshots on the Figma page titled
-# with the version, or with an earlier version's when `screenshots_from` names
-# one (pages made by the store-screenshots skill), plus What's New and
+# Uploads a version's store listing: the screenshots in the version's Section
+# on the Figma page "Store screenshots", or an earlier version's when
+# `screenshots_from` names one (made by the store-screenshots skill), plus What's New and
 # promotional text from ios/fastlane/metadata and android/fastlane/metadata.
 # `screenshots_run` reuses an earlier run's export instead, for when Figma's
 # render rate limit is spent (it can lock out for days).
@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "App version, and the title of its Figma page (e.g. 1.12.0)"
+        description: "App version, and the title of its Figma Section (e.g. 1.12.0)"
         required: true
         type: string
       platforms:
@@ -25,7 +25,7 @@ on:
         type: boolean
         default: true
       screenshots_from:
-        description: "Figma page (version) to take the screenshots from; empty = this version"
+        description: "Version whose Figma screenshots to use; empty = this version"
         type: string
         default: ""
       screenshots_run:

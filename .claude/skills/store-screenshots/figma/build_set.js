@@ -2,7 +2,7 @@
 // scene, each with its eyebrow, headline, subline and an empty "screen" slot
 // that upload_assets fills with the captured app screen afterwards.
 //
-// Run through use_figma with CONFIG prepended (see SKILL.md, step 4):
+// Run through use_figma with CONFIG prepended (see SKILL.md, step 3):
 //   const CONFIG = { version, set, scenes, shotAspect };
 // It is self-contained Plugin API code: top-level await, returns node IDs.
 
@@ -38,18 +38,39 @@ const W = set.width, H = set.height;
 const isTablet = set.chrome !== 'iphone' && W / H > 0.6;
 const GAP = Math.round(W * 0.08);
 
-// Each version gets its own page, titled with the version number; sets stack
-// down it in the order they are built.
-let page = figma.root.children.find((p) => p.name === version);
-if (!page) { page = figma.createPage(); page.name = version; }
+// Every version shares one page (the Starter plan allows 3 pages): each gets a
+// Section titled with the version, a column right of the newest one, and its
+// sets stack down that column in the order they are built.
+const PAGE = 'Store screenshots', PAD = 400, COLUMN_GAP = 2000;
+const page = figma.root.children.find((p) => p.name === PAGE);
+if (!page) throw new Error(`No "${PAGE}" page`);
 await figma.setCurrentPageAsync(page);
-const kids = page.children;
-const originX = kids.length ? Math.min(...kids.map((n) => n.x)) : 0;
-const originY = kids.length ? Math.max(...kids.map((n) => n.y + n.height)) + 400 : 0;
+let column = page.children.find((n) => n.type === 'SECTION' && n.name === version);
+if (!column) {
+  const others = [...page.children];
+  column = figma.createSection();
+  column.name = version;
+  page.appendChild(column);
+  column.x = others.length ? Math.max(...others.map((n) => n.x + n.width)) + COLUMN_GAP : 0;
+  column.y = 0;
+}
+const kids = [...column.children];
+const originX = PAD;
+const originY = kids.length ? Math.max(...kids.map((n) => n.y + n.height)) + 400 : PAD;
 
 const section = figma.createSection();
 section.name = set.label;
-page.appendChild(section);
+column.appendChild(section);
+
+function placeSection(w, h) {
+  section.resizeWithoutConstraints(w, h);
+  section.x = originX; section.y = originY;
+  const sets = column.children;
+  column.resizeWithoutConstraints(
+    Math.max(...sets.map((n) => n.x + n.width)) + PAD,
+    Math.max(...sets.map((n) => n.y + n.height)) + PAD,
+  );
+}
 
 function text(chars, font, size, color, { lineHeight, tracking = 0, width }) {
   const t = figma.createText();
@@ -178,9 +199,8 @@ if (set.kind === 'creative') {
     const s = slots[i];
     return addScreen(f, 'iphone', s.x, s.y - IPHONE_BEZEL.y * s.w * shotAspect, s.w, s.w * shotAspect, sceneId, set.frame).id;
   });
-  section.resizeWithoutConstraints(W, H);
-  section.x = originX; section.y = originY;
-  return { pageId: page.id, sectionId: section.id, frameIds: [f.id], screenIds: ids, sceneIds: set.shots };
+  placeSection(W, H);
+  return { pageId: page.id, versionId: column.id, sectionId: section.id, frameIds: [f.id], screenIds: ids, sceneIds: set.shots };
 }
 
 const frames = [], screens = [];
@@ -221,6 +241,5 @@ const sx = (W - sw) / 2, sy = top + (set.chrome === 'iphone' ? -IPHONE_BEZEL.y *
 
 frames.forEach((f, i) => screens.push(addScreen(f, set.chrome, sx, sy, sw, sh, scenes[i].id, scenes[i].frame).id));
 
-section.resizeWithoutConstraints(scenes.length * (W + GAP) - GAP, H);
-section.x = originX; section.y = originY;
-return { pageId: page.id, sectionId: section.id, frameIds: frames.map((f) => f.id), screenIds: screens, sceneIds: scenes.map((s) => s.id) };
+placeSection(scenes.length * (W + GAP) - GAP, H);
+return { pageId: page.id, versionId: column.id, sectionId: section.id, frameIds: frames.map((f) => f.id), screenIds: screens, sceneIds: scenes.map((s) => s.id) };

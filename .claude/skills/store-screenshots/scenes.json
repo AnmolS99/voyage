@@ -1,5 +1,5 @@
 {
-  "_comment": "The storyboard for every store screenshot set. Copy follows the Voyage design system's voice: a well-travelled friend, short and warm, Title-free sentence case, exclamation marks only for achievements. Change copy HERE, then rerun the skill: every platform and size reads it. `platforms` limits a scene to the apps that have that screen. `theme` is the app's theme for that capture (seeded on Android, switched with Home's sun/moon button on iOS); `frame` is the screenshot frame's own theme.",
+  "_comment": "The storyboard for every store screenshot set. Copy follows the Voyage design system's voice: a well-travelled friend, short and warm, Title-free sentence case, exclamation marks only for achievements. Change copy HERE, then rerun the skill: every platform and size reads it. `platforms` limits a scene to the apps that have that screen; an empty list means the scene is captured only for the creative sets' `shots` and has no frame of its own. `theme` is the app's theme for that capture (seeded on Android, switched in Settings on iOS); `frame` is the screenshot frame's own theme. Scenes alternate dark and light, starting dark.",
   "scenes": [
     {
       "id": "globe",
@@ -22,14 +22,14 @@
       "capture": "Home tab, select France (search or tap it), then open its card fully so Top Cities and Top Attractions show; Paris, Lyon, Nice and three sights are ticked by the demo state."
     },
     {
-      "id": "map",
+      "id": "countries",
       "platforms": ["ios", "android"],
-      "eyebrow": "Map view",
-      "headline": "See how far you've come",
-      "subline": "Flip to the map and see your travels laid flat.",
-      "theme": "light",
-      "frame": "light",
-      "capture": "Home tab in map mode (the globe/map toggle), nothing selected, zoomed fully out (in portrait the map fills the height, so Europe and Africa show) with the progress dock reading 34."
+      "eyebrow": "Country list",
+      "headline": "Been there, and next on the list",
+      "subline": "Filter by visited or wishlist, or search any country.",
+      "theme": "dark",
+      "frame": "dark",
+      "capture": "Home tab, open the country list from the countries dock and pick the Visited filter: the demo traveller's visited countries, alphabetical, each marked. Nothing typed in search, no keyboard."
     },
     {
       "id": "achievements",
@@ -42,24 +42,42 @@
       "capture": "Achievements tab, scrolled to the top: Continental Drifter at 7/7 shows the gold medal (the demo traveller has been to Antarctica), beside silver and bronze ones. If it is not gold, the seed is stale."
     },
     {
+      "id": "daily",
+      "platforms": ["ios", "android"],
+      "eyebrow": "Daily games",
+      "headline": "Three new puzzles every day",
+      "subline": "Shortest Route, Trivia and Hot or Cold. Keep each streak going.",
+      "theme": "dark",
+      "frame": "dark",
+      "capture": "Daily tab: the hub with today's three game cards and their streaks from the seed (Shortest Route and Trivia solved today, Hot or Cold still to play). Needs an account and today's puzzles: run against local Supabase (see SKILL.md)."
+    },
+    {
       "id": "challenges",
       "platforms": ["ios", "android"],
       "eyebrow": "Challenges",
       "headline": "Put your geography to the test",
       "subline": "Find countries, name capitals and spot flags, region by region.",
-      "theme": "dark",
-      "frame": "dark",
+      "theme": "light",
+      "frame": "light",
       "capture": "Challenges tab, then Click the Country: the region list, every region but Oceania showing a seeded best (Europe and North America at 100%, outlined green). A live game reads worse and differs every run."
     },
     {
-      "id": "daily",
-      "platforms": ["ios"],
-      "eyebrow": "Daily challenge",
-      "headline": "A new puzzle every day",
-      "subline": "Guess the country, capital or flag and keep your streak going.",
+      "id": "norway",
+      "platforms": [],
       "theme": "dark",
-      "frame": "dark",
-      "capture": "Daily tab, current month, showing the demo streak of ticks. Needs network: the calendar fetches available dates from Supabase."
+      "capture": "Home tab, Norway selected: search it in the country list (from the countries dock) and tap it, then pinch out once so the globe's curve shows above the Arctic, with Norway's outline and its Norway · Oslo card in view."
+    },
+    {
+      "id": "shortest-route",
+      "platforms": [],
+      "theme": "dark",
+      "capture": "Daily tab, today's Shortest Route in progress: one correct guess made (green on the globe), start and end countries marked, keyboard hidden, no cursor in the guess field (it blinks: take a few frames). Today's result must be cleared first if the seed solved it (see SKILL.md)."
+    },
+    {
+      "id": "medal",
+      "platforms": [],
+      "theme": "light",
+      "capture": "Achievements tab, tap Continental Drifter's gold medal: the full-screen medal facing the camera. Turn on Reduce Motion first so it rests face-on instead of spinning (see SKILL.md)."
     }
   ],
   "_sets_comment": "One entry per store canvas. `pending` sets can't be made yet (the reason says why): the skill and the export skip them. `kind: creative` sets are App Store creative assets — one frame built from other sets' captures (`shots`: scene ids, `from`: the set whose captures to reuse), uploaded by hand in App Store Connect's Asset Library, never by deliver.",
@@ -68,8 +86,8 @@
     { "id": "ios-iphone-6.3", "platform": "ios", "label": "App Store · iPhone 6.3\"", "width": 1206, "height": 2622, "device": "Voyage Shots iPhone 6.3", "chrome": "iphone" },
     { "id": "ios-iphone-duo-outer", "platform": "ios", "label": "App Store · iPhone Duo outer", "width": 1398, "height": 2034, "device": "Voyage Shots iPhone Duo", "chrome": "iphone", "pending": "needs Xcode with the iOS 27.1 SDK and an iPhone Duo simulator, and an upload deliver can't do yet (APP_IPHONE_DUO via the asc CLI)" },
     { "id": "ios-iphone-duo-inner", "platform": "ios", "label": "App Store · iPhone Duo inner", "width": 2007, "height": 2853, "device": "Voyage Shots iPhone Duo", "chrome": "ipad", "pending": "needs Xcode with the iOS 27.1 SDK and an iPhone Duo simulator, and an upload deliver can't do yet (APP_IPHONE_DUO via the asc CLI)" },
-    { "id": "ios-header", "platform": "ios", "kind": "creative", "label": "App Store · Product page header", "width": 3840, "height": 1646, "from": "ios-iphone-6.9", "shots": ["map", "globe", "achievements"], "frame": "dark" },
-    { "id": "ios-search", "platform": "ios", "kind": "creative", "label": "App Store · Search results", "width": 3840, "height": 2560, "from": "ios-iphone-6.9", "shots": ["country", "globe", "challenges"], "frame": "dark", "eyebrow": "Voyage", "headline": "Every country you've been to, on one globe" },
+    { "id": "ios-header", "platform": "ios", "kind": "creative", "label": "App Store · Product page header", "width": 3840, "height": 1646, "from": "ios-iphone-6.9", "shots": ["shortest-route", "norway", "medal"], "frame": "dark" },
+    { "id": "ios-search", "platform": "ios", "kind": "creative", "label": "App Store · Search results", "width": 3840, "height": 2560, "from": "ios-iphone-6.9", "shots": ["country", "globe", "daily"], "frame": "dark", "eyebrow": "Voyage", "headline": "Track your journey" },
     { "id": "ios-ipad-13", "platform": "ios", "label": "App Store · iPad 13\"", "width": 2064, "height": 2752, "device": "Voyage Shots iPad", "chrome": "ipad" },
     { "id": "android-phone", "platform": "android", "label": "Google Play · Phone", "width": 1080, "height": 1920, "device": "voyage_shots_phone", "chrome": "android" },
     { "id": "android-tablet-7", "platform": "android", "label": "Google Play · 7\" tablet", "width": 1440, "height": 2560, "device": "voyage_shots_tablet7", "chrome": "android" },
