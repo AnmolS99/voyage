@@ -1,5 +1,5 @@
 {
-  "_about": "Shortest Route rules, read by the iOS and Android tests (ShortestRouteGameTests on both) and, for cases with `server`, turned into pgTAP by scripts/generate_daily_puzzles.py. Everything about routes comes from borderCrossings (shared/data/border_crossings.json), never a route search: x is on a shortest route from start to end exactly when crossings(start, x) + crossings(x, end) == crossings(start, end), start and end included. A guess's detour is how many more countries the shortest route through it needs: crossings(start, guess) + crossings(guess, end) - crossings(start, end), capped at 3 (also 3 when there is no route through it). It picks the guess's colour and share mark: 0 on a shortest route, then 1, 2, and 3 or more extra. The budget is the payload's `shortest` plus `spareGuesses`. `route` is the shortest route through the most found countries (ties: the earliest country first, by ISO code, from the start); the next-country hint shows its first country not found yet, or none. A country's initials are the first letters of the words in its name (split on spaces and hyphens) that start with a capital. In `cases`, `guesses` are the countries entered, in order; `app` is what the game kept (`accepted`) and its outcome, or null while it is still being played; `hints_used` has a bit per hint (1 next country, 2 all borders, 4 initials), used before the guesses (the app may take one only before the game ends). The score is 0 for a Perfect, the shortest route with no hints, and otherwise the guesses beyond the shortest route plus one, so hints matter only to a Perfect: the shortest route with a hint scores 1, shown as +0, and a score s > 0 shows as +(s - 1).",
+  "_about": "Shortest Route rules, read by the iOS and Android tests (ShortestRouteGameTests on both) and, for cases with `server`, turned into pgTAP by scripts/generate_daily_puzzles.py. Everything about routes comes from borderCrossings (shared/data/border_crossings.json), never a route search: x is on a shortest route from start to end exactly when crossings(start, x) + crossings(x, end) == crossings(start, end), start and end included. A guess's detour is how many more countries the shortest route through it needs: crossings(start, guess) + crossings(guess, end) - crossings(start, end), capped at 3 (also 3 when there is no route through it). It picks the guess's colour and share mark: 0 on a shortest route, then 1, 2, and 3 or more extra. The budget is the payload's `shortest` plus `spareGuesses`. `route` is the shortest route through the most found countries (ties: the earliest country first, by ISO code, from the start); the next-country hint shows its first country not found yet, or none. A country's initials are the first letters of the words in its name (split on spaces and hyphens) that start with a capital. In `cases`, `guesses` are the countries entered, in order; `app` is what the game kept (`accepted`) and its outcome, or null while it is still being played; `hints_used` has a bit per hint (1 next country, 2 all borders, 4 initials), used before the guesses (the app may take one only before the game ends), and 8 when the player revealed the answer after the last guess, which ends the game unsolved, even before a guess. The score is 0 for a Perfect, the shortest route with no hints, and otherwise the guesses beyond the shortest route plus one, so hints matter only to a Perfect: the shortest route with a hint scores 1, shown as +0, and a score s > 0 shows as +(s - 1).",
   "spareGuesses": 5,
   "detours": [
     { "name": "on the only shortest route", "start": "PT", "end": "PL", "guess": "ES", "detour": 0 },
@@ -38,7 +38,9 @@
     { "name": "extra guesses, no hints", "outcome": { "score": 3, "solved": true }, "hints": 0, "line": { "kind": "extra", "extraGuesses": 2, "hints": null } },
     { "name": "extra guesses and a hint", "outcome": { "score": 2, "solved": true }, "hints": 1, "line": { "kind": "extra", "extraGuesses": 1, "hints": 1 } },
     { "name": "extra guesses, hints unknown", "outcome": { "score": 4, "solved": true }, "hints": null, "line": { "kind": "extra", "extraGuesses": 3, "hints": null } },
-    { "name": "out of guesses", "outcome": { "score": 6, "solved": false }, "hints": 2, "line": { "kind": "outOfGuesses" } }
+    { "name": "out of guesses", "outcome": { "score": 6, "solved": false }, "hints": 2, "line": { "kind": "outOfGuesses" } },
+    { "name": "gave up", "outcome": { "score": 1, "solved": false }, "hints": 0, "line": { "kind": "gaveUp" } },
+    { "name": "gave up with a guess left", "outcome": { "score": 5, "solved": false }, "hints": 2, "line": { "kind": "gaveUp" } }
   ],
   "initials": [
     { "name": "France", "initials": "F" },
@@ -51,7 +53,9 @@
     { "name": "a perfect route", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": ["ES", "FR", "DE"], "hints_used": 0, "outcome": { "score": 0, "solved": true }, "summary": "Perfect\n🟩🟩🟩" },
     { "name": "the shortest route with a hint is +0, not Perfect", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": ["ES", "FR", "DE"], "hints_used": 4, "outcome": { "score": 1, "solved": true }, "summary": "+0\n🟩🟩🟩 💡" },
     { "name": "detours and hints", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": ["ES", "IT", "FR", "DZ", "DE"], "hints_used": 5, "outcome": { "score": 3, "solved": true }, "summary": "+2\n🟩🟧🟩🟥🟩 💡💡" },
-    { "name": "out of guesses", "puzzle": { "start": "IE", "end": "BE", "shortest": 2 }, "guesses": ["LU", "IT", "EG", "AU", "PT", "MA", "DZ"], "hints_used": 0, "outcome": { "score": 6, "solved": false }, "summary": "Out of guesses\n🟨🟧🟥🟥🟥🟥🟥" }
+    { "name": "out of guesses", "puzzle": { "start": "IE", "end": "BE", "shortest": 2 }, "guesses": ["LU", "IT", "EG", "AU", "PT", "MA", "DZ"], "hints_used": 0, "outcome": { "score": 6, "solved": false }, "summary": "Out of guesses\n🟨🟧🟥🟥🟥🟥🟥" },
+    { "name": "gave up after a hint: the reveal is no hint", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": ["ES", "IT"], "hints_used": 9, "outcome": { "score": 1, "solved": false }, "summary": "Gave up\n🟩🟧 💡" },
+    { "name": "gave up before a guess", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": [], "hints_used": 8, "outcome": { "score": 1, "solved": false }, "summary": "Gave up" }
   ],
   "cases": [
     { "name": "a perfect route", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": ["ES", "FR", "DE"],
@@ -78,12 +82,24 @@
       "app": { "accepted": ["ES", "FR", "IT", "AT", "CH", "BE", "NL", "LU"], "outcome": { "score": 6, "solved": false } }, "server": { "error": "More guesses than the budget" } },
     { "name": "a hint turns Perfect into +0", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": ["ES", "FR", "DE"], "hints_used": 7,
       "app": { "accepted": ["ES", "FR", "DE"], "outcome": { "score": 1, "solved": true } }, "server": { "score": 1, "solved": true } },
-    { "name": "an unknown hint", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": ["ES", "FR", "DE"], "hints_used": 8,
+    { "name": "an unknown hint", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": ["ES", "FR", "DE"], "hints_used": 16,
       "server": { "error": "Unknown hints" } },
+    { "name": "the answer revealed", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": ["ES"], "hints_used": 8,
+      "app": { "accepted": ["ES"], "outcome": { "score": 1, "solved": false } }, "server": { "score": 1, "solved": false } },
+    { "name": "the answer revealed after detours and a hint", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": ["ES", "IT", "MA", "CH"], "hints_used": 9,
+      "app": { "accepted": ["ES", "IT", "MA", "CH"], "outcome": { "score": 2, "solved": false } }, "server": { "score": 2, "solved": false } },
+    { "name": "the answer revealed after the route is finished", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": ["ES", "FR", "DE"], "hints_used": 8,
+      "server": { "error": "Only an unfinished game can reveal the answer" } },
+    { "name": "the answer revealed after the budget", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": ["ES", "FR", "IT", "AT", "CH", "BE", "NL", "LU"], "hints_used": 8,
+      "server": { "error": "Only an unfinished game can reveal the answer" } },
     { "name": "no guesses", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": [],
       "server": { "error": "A result needs a guess" } },
+    { "name": "the answer revealed before a guess", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": [], "hints_used": 8,
+      "app": { "accepted": [], "outcome": { "score": 1, "solved": false } }, "server": { "score": 1, "solved": false } },
     { "name": "an older graph finished early", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": ["ES", "FR"], "graph_version": "000000000000",
       "server": { "score": 0, "solved": true } },
+    { "name": "an older graph with the answer revealed", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": ["ES", "FR"], "hints_used": 8, "graph_version": "000000000000",
+      "server": { "score": 1, "solved": false } },
     { "name": "an older graph out of guesses", "puzzle": { "start": "PT", "end": "PL", "shortest": 3 }, "guesses": ["ES", "FR", "IT", "AT", "CH", "BE", "NL", "LU"], "graph_version": "000000000000",
       "server": { "score": 6, "solved": false } }
   ]

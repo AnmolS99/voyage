@@ -12,6 +12,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.BeforeClass
@@ -118,6 +119,7 @@ class ShortestRouteGameTest {
             val expected = when (it.line.kind) {
                 "perfect" -> ResultLine.Perfect
                 "outOfGuesses" -> ResultLine.OutOfGuesses
+                "gaveUp" -> ResultLine.GaveUp
                 else -> ResultLine.Extra(it.line.extraGuesses ?: -1, it.line.hints)
             }
             assertEquals(it.name, expected, ShortestRouteGame.resultLine(it.outcome, it.hints))
@@ -138,6 +140,10 @@ class ShortestRouteGameTest {
                 assertTrue(case.name, game.use(it))
             }
             case.guesses.forEach(game::guess)
+            if (case.hintsUsed and ShortestRouteGame.REVEALED_ANSWER_BIT != 0) {
+                assertNotNull(case.name, game.giveUp())
+                assertEquals(case.name, case.hintsUsed, game.hintsUsed)
+            }
             assertEquals(case.name, expected.accepted, game.guesses)
             assertEquals(case.name, expected.outcome, game.outcome)
         }
@@ -147,6 +153,7 @@ class ShortestRouteGameTest {
     fun `share summaries`() {
         fixture.share.forEach {
             val score = when {
+                ShortestRouteGame.gaveUp(it.outcome) -> "Gave up"
                 !it.outcome.solved -> "Out of guesses"
                 it.outcome.score == ShortestRouteGame.PERFECT -> "Perfect"
                 else -> "+${ShortestRouteGame.extraGuesses(it.outcome.score)}"
@@ -187,6 +194,18 @@ class ShortestRouteGameTest {
         resumed.guess("CH")
         assertEquals("CH", resumed.revealed)
         assertNull(resumed.hinted)
+    }
+
+    @Test
+    fun `gives up only while it is played`() {
+        val game = game("PT", "PL")
+        assertEquals(false, game.giveUp()?.solved)
+        assertNull(game.giveUp())
+        assertEquals(ShortestRouteGame.Entry.Rejected(ShortestRouteGame.Rejection.GameOver), game.guess("FR"))
+
+        val solved = game("PT", "PL", listOf("ES", "FR", "DE"))
+        assertNull(solved.giveUp())
+        assertEquals(0, solved.hintsUsed)
     }
 
     @Test

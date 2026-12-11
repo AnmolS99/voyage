@@ -67,7 +67,11 @@ final class TriviaGameTests: XCTestCase {
             guard let moves = vector.moves, let expected = vector.app else { continue }
             var game = TriviaGame(puzzle: try puzzle(vector.puzzle))
             for move in moves {
-                if move == "hint" { _ = game.useHint() } else { _ = game.guess(move) }
+                switch move {
+                case "hint": _ = game.useHint()
+                case "reveal": _ = game.giveUp()
+                default: _ = game.guess(move)
+                }
             }
             XCTAssertEqual(game.guesses, expected.guesses, vector.name)
             XCTAssertEqual(game.hintsUsed, expected.hintsUsed, vector.name)
@@ -77,7 +81,7 @@ final class TriviaGameTests: XCTestCase {
 
     func testResumesWhereItWasLeft() throws {
         for vector in Self.fixture.cases {
-            guard let expected = vector.app else { continue }
+            guard let expected = vector.app, expected.outcome.map(TriviaGame.gaveUp) != true else { continue }
             let game = TriviaGame(puzzle: try puzzle(vector.puzzle), guesses: expected.guesses, hintsUsed: expected.hintsUsed)
             XCTAssertEqual(game.guesses, expected.guesses, vector.name)
             XCTAssertEqual(game.hintsUsed, expected.hintsUsed, vector.name)

@@ -66,9 +66,11 @@ class HotOrColdGame(
         return if (outcome == null) Tap.Guessed(guess) else Tap.Solved(guess)
     }
 
-    /** Ends the game unsolved. Null before the first guess: there's nothing to give up. */
+    val canGiveUp: Boolean get() = outcome == null
+
+    /** Ends the game unsolved. */
     fun giveUp(): DailyOutcome? {
-        if (outcome != null || guesses.isEmpty()) return null
+        if (!canGiveUp) return null
         pendingGuess = null
         return DailyOutcome(guesses.size, solved = false).also { outcome = it }
     }

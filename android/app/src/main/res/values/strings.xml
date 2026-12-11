@@ -253,6 +253,15 @@
     <string name="daily_already_guessed">You\'ve already guessed %1$s</string>
     <string name="daily_unknown_country">No country called %1$s</string>
     <string name="daily_it_was">It was %1$s</string>
+    <string name="daily_reveal_answer">Reveal answer</string>
+    <string name="daily_reveal_title">Reveal the answer?</string>
+    <string name="daily_reveal_message">This ends the game, and it counts as not solved.</string>
+    <string name="daily_keep_playing">Keep playing</string>
+    <string name="daily_gave_up">Gave up</string>
+    <plurals name="daily_gave_up_after">
+        <item quantity="one">Gave up after %d guess</item>
+        <item quantity="other">Gave up after %d guesses</item>
+    </plurals>
     <plurals name="daily_guesses_left">
         <item quantity="one">%d guess left</item>
         <item quantity="other">%d guesses left</item>
@@ -279,19 +288,11 @@
     <string name="daily_shortest_route_extra_guesses_and_hints">%1$s and %2$s</string>
     <string name="daily_hot_or_cold_prompt">Find today\'s country</string>
     <string name="daily_hot_or_cold_start">Tap a country, then tap it again to guess.</string>
-    <string name="daily_hot_or_cold_give_up">Give up</string>
-    <string name="daily_hot_or_cold_give_up_title">Give up on today\'s country?</string>
-    <string name="daily_hot_or_cold_give_up_message">It counts as not solved, and you\'ll see the answer.</string>
-    <string name="daily_hot_or_cold_keep_playing">Keep playing</string>
     <string name="daily_hot_or_cold_km">%1$s km</string>
     <string name="daily_hot_or_cold_neighbour">Neighbour</string>
     <plurals name="daily_hot_or_cold_found">
         <item quantity="one">Found it in %d guess</item>
         <item quantity="other">Found it in %d guesses</item>
-    </plurals>
-    <plurals name="daily_hot_or_cold_gave_up">
-        <item quantity="one">Gave up after %d guess</item>
-        <item quantity="other">Gave up after %d guesses</item>
     </plurals>
     <string name="daily_trivia_country_placeholder">Name a country</string>
     <string name="daily_trivia_capital_placeholder">Name a capital</string>

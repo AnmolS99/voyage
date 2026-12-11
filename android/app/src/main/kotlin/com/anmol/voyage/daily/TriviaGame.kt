@@ -95,12 +95,23 @@ class TriviaGame(
         return true
     }
 
+    val canGiveUp: Boolean get() = outcome == null
+
+    /** Ends the game unsolved. */
+    fun giveUp(): DailyOutcome? {
+        if (!canGiveUp) return null
+        return DailyOutcome(guesses.size, solved = false).also { outcome = it }
+    }
+
     companion object {
         const val MAX_GUESSES = 5
         const val HINT_AFTER_WRONG_GUESSES = 2
         const val RIGHT_MARK = "🟩"
         const val WRONG_MARK = "🟥"
         const val HINT_MARK = "💡"
+
+        /** Whether an unsolved game ended with guesses left. */
+        fun gaveUp(outcome: DailyOutcome): Boolean = !outcome.solved && outcome.score < MAX_GUESSES
 
         /** [score], then a mark per guess, and a bulb when the hint was used. */
         fun shareSummary(score: String, answer: String, guesses: List<String>, hintsUsed: Int): String {

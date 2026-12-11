@@ -81,6 +81,8 @@ Both apps have the same pieces, with the same names (`ios/voyage/DailyGames/`,
   midnight, so a finished game can still be shared) and the cutover. On iOS results sync through iCloud (`GlobeState.resolveSynced`); on
   both, the player's `daily_results` are merged in once a launch, so a new device
   has its streaks. Deleting the online data clears it.
+- **Reveal answer** ends any of the games unsolved, after a confirmation, at
+  any time, even before the first guess. The result reads "Gave up".
 - **Streaks** are per game and count only days the puzzle was solved, so a
   failed puzzle ends the streak (`shared/fixtures/daily/streaks.json`).
 - **The result screen** shows the player's result and the day's answer, then, with an account and a
@@ -94,8 +96,7 @@ Both apps have the same pieces, with the same names (`ios/voyage/DailyGames/`,
 Find the day's country by tapping countries on the globe: tap to mark, tap
 again to guess. Each guess is filled by its heat, from its border distance to
 the answer (`border_distances.json`): neighbours (0 km), then under 500, 1000,
-2000, 4000 and 8000 km, then the rest. The score is the number of guesses;
-Give up, once there is a guess, ends it unsolved. Any country can be the
+2000, 4000 and 8000 km, then the rest. The score is the number of guesses. Any country can be the
 answer, microstate dots included, except Antarctica. The server only counts
 guesses. Rules, heat steps and the share line are pinned by
 `shared/fixtures/daily/hot_or_cold.json`.
@@ -118,11 +119,13 @@ and 3 or more extra (or no route through it). The globe shows only the start, th
 
 Three hints, each usable once: the next country on
 that route (kept in `Progress.revealed`, so a resumed game shows the same one),
-every border, and the initials of the route's countries. `hints_used` is a bitmask (1, 2, 4).
+every border, and the initials of the route's countries. `hints_used` is a bitmask (1, 2, 4),
+plus 8 when the answer was revealed, which isn't a hint but tells the server the
+game ended unsolved before its budget.
 
 The server rebuilds the route from `country_neighbors`. A client with an older
-`graph_version` is scored leniently: a game that ended before the budget counts
-as solved. Rules, routes, colours and the share line are pinned by
+`graph_version` is scored leniently: a game that ended before the budget, without
+the answer revealed, counts as solved. Rules, routes, colours and the share line are pinned by
 `shared/fixtures/daily/shortest_route.json`.
 
 ## Trivia

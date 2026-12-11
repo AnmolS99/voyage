@@ -99,6 +99,7 @@ object ShortestRouteDailyGame : PlayableDailyGame {
 
     @Composable
     override fun scoreText(outcome: DailyOutcome): String = when {
+        ShortestRouteGame.gaveUp(outcome) -> stringResource(R.string.daily_gave_up)
         !outcome.solved -> stringResource(R.string.daily_out_of_guesses)
         outcome.score == ShortestRouteGame.PERFECT -> stringResource(R.string.daily_shortest_route_perfect)
         else -> stringResource(R.string.daily_shortest_route_over, ShortestRouteGame.extraGuesses(outcome.score))
@@ -134,6 +135,7 @@ object ShortestRouteDailyGame : PlayableDailyGame {
         return when (val line = ShortestRouteGame.resultLine(outcome, hints)) {
             ResultLine.Perfect -> stringResource(R.string.daily_shortest_route_result_perfect)
             ResultLine.OutOfGuesses -> stringResource(R.string.daily_out_of_guesses)
+            ResultLine.GaveUp -> stringResource(R.string.daily_gave_up)
             is ResultLine.Extra -> {
                 val hintsUsed = line.hints?.let { pluralStringResource(R.plurals.daily_shortest_route_hints_used, it, it) }
                 val extraGuesses = pluralStringResource(R.plurals.daily_shortest_route_extra_guesses, line.guesses, line.guesses)
@@ -217,11 +219,11 @@ private class ShortestRoutePlay(
         save()
     }
 
-    fun frameStartAndEnd() {
-        val start = cache.hitTester.focus(name(game.puzzle.start)) ?: return
-        val end = cache.hitTester.focus(name(game.puzzle.end)) ?: return
-        scene.frame(CountryFocus.enclosing(start, end))
+    fun giveUp() {
+        game.giveUp()?.let(::end)
     }
+
+    fun frameStartAndEnd() = frame(listOf(game.puzzle.start, game.puzzle.end))
 
     /** Records a game that ended while the screen went away mid-reveal. */
     fun finishNow() {
@@ -230,12 +232,15 @@ private class ShortestRoutePlay(
 
     private fun save() = session.save(game.guesses, game.hintsUsed, game.revealed)
 
-    /** Shows how it went, and on a miss a shortest route, then hands over to the result. */
+    /** Shows how it went, and on a miss a shortest route, framed, then hands over to the result. */
     private fun end(outcome: DailyOutcome) {
-        if (!outcome.solved) scene.outlinedCountries = scene.outlinedCountries?.plus(game.route.map(::name))
+        if (!outcome.solved) {
+            paint()
+            frame(listOf(game.puzzle.start) + game.route + game.puzzle.end)
+        }
         banner = Banner.Ended(outcome)
         scope.launch {
-            delay(REVEAL_MILLIS)
+            delay(if (outcome.solved) REVEAL_MILLIS else MISS_REVEAL_MILLIS)
             finish(outcome)
         }
     }
@@ -244,18 +249,27 @@ private class ShortestRoutePlay(
         session.finish(game.guesses, game.hintsUsed, game.revealed, cache.countryGraph.version, outcome)
 
     /**
-     * Fills the ends and the guesses, and outlines only them unless the
-     * all-borders hint is on. The hint's country, until it is guessed, is
-     * selected in the ends' colour, so its border stands out either way.
+     * Fills the ends and the guesses, and after a miss the rest of a shortest
+     * route as if guessed, and outlines only them unless the all-borders hint
+     * is on. The hint's country, until it is guessed, is selected in the ends'
+     * colour, so its border stands out either way.
      */
     private fun paint() {
         val hinted = game.hinted
+        val missed = if (game.outcome?.solved == false) game.route else emptyList()
         val colors = mapOf(game.puzzle.start to VoyagePalette.routeEnds, game.puzzle.end to VoyagePalette.routeEnds) +
+            missed.associateWith { VoyagePalette.route[0] } +
             game.guesses.associateWith { VoyagePalette.route[game.detour(it)] } +
             listOfNotNull(hinted).associateWith { VoyagePalette.routeEnds }
         colors.forEach { (code, color) -> scene.highlight(name(code), color) }
         if (hinted != null) scene.select(name(hinted)) else scene.deselect()
         scene.outlinedCountries = if (game.hasUsed(Hint.AllOutlines)) null else colors.keys.map(::name).toSet()
+    }
+
+    /** Fits the camera to all of [codes]. */
+    private fun frame(codes: List<String>) {
+        val foci = codes.mapNotNull { cache.hitTester.focus(name(it)) }
+        if (foci.isNotEmpty()) scene.frame(foci.reduce { all, next -> CountryFocus.enclosing(all, next) })
     }
 
     /** Follows the guesses at the current zoom. */
@@ -264,8 +278,13 @@ private class ShortestRoutePlay(
     }
 
     private companion object {
-        /** How long the finished route stays on the globe before the result — iOS `revealSeconds`. */
+        /**
+         * How long the finished route stays on the globe before the result. A
+         * miss holds longer, for the camera to frame the route it shows — iOS
+         * `revealSeconds` and `missRevealSeconds`.
+         */
         const val REVEAL_MILLIS = 2_200L
+        const val MISS_REVEAL_MILLIS = 3_500L
     }
 }
 
@@ -377,7 +396,7 @@ private fun ShortestRouteGameScreen(puzzle: ShortestRouteGame.Puzzle, session: D
                 }
             }
 
-            if (game.guesses.isNotEmpty()) GuessStrip(play)
+            if (game.guesses.isNotEmpty() || (game.canGiveUp && !typing)) GuessCard(play, typing)
 
             if (game.outcome == null) {
                 // Hidden while typing, to give the globe back the room.
@@ -408,12 +427,9 @@ private fun refusal(banner: ShortestRoutePlay.Banner.Refused): String = when (ba
     Rejection.Unknown, Rejection.GameOver -> stringResource(R.string.daily_unknown_country, banner.country)
 }
 
-/** Every guess so far, oldest first, scrolled to the newest. */
+/** The guesses, and Reveal answer, which like the hints hides while [typing]. */
 @Composable
-private fun GuessStrip(play: ShortestRoutePlay) {
-    val guesses = play.game.guesses
-    val listState = rememberLazyListState()
-    LaunchedEffect(guesses.size) { listState.animateScrollToItem(guesses.lastIndex) }
+private fun GuessCard(play: ShortestRoutePlay, typing: Boolean) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
@@ -422,28 +438,43 @@ private fun GuessStrip(play: ShortestRoutePlay) {
         contentColor = MaterialTheme.colorScheme.onSurface,
         shadowElevation = 2.dp,
     ) {
-        LazyRow(
-            state = listState,
-            contentPadding = PaddingValues(6.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            items(guesses, key = { it }) { code ->
-                Row(
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(10.dp)
-                            .background(VoyagePalette.route[play.game.detour(code)], CircleShape),
-                    )
-                    Text(
-                        play.name(code),
-                        style = MaterialTheme.typography.bodyLarge.copy(fontFamily = LocalVoyageFonts.current.display),
-                        maxLines = 1,
-                    )
-                }
+        Column {
+            if (play.game.guesses.isNotEmpty()) GuessStrip(play)
+            AnimatedVisibility(visible = play.game.canGiveUp && !typing) {
+                RevealAnswerButton(onReveal = play::giveUp)
+            }
+        }
+    }
+}
+
+/** Every guess so far, oldest first, scrolled to the newest. */
+@Composable
+private fun GuessStrip(play: ShortestRoutePlay) {
+    val guesses = play.game.guesses
+    val listState = rememberLazyListState()
+    LaunchedEffect(guesses.size) { listState.animateScrollToItem(guesses.lastIndex) }
+    LazyRow(
+        modifier = Modifier.fillMaxWidth(),
+        state = listState,
+        contentPadding = PaddingValues(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        items(guesses, key = { it }) { code ->
+            Row(
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(10.dp)
+                        .background(VoyagePalette.route[play.game.detour(code)], CircleShape),
+                )
+                Text(
+                    play.name(code),
+                    style = MaterialTheme.typography.bodyLarge.copy(fontFamily = LocalVoyageFonts.current.display),
+                    maxLines = 1,
+                )
             }
         }
     }

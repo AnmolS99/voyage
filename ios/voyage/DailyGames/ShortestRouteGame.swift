@@ -54,6 +54,8 @@ struct ShortestRouteGame {
     static let maxDetour = 3
     static let shareMarks = ["🟩", "🟨", "🟧", "🟥"]
     static let hintMark = "💡"
+    /// The bit of `hintsUsed` that tells the server the player gave up.
+    static let revealedAnswerBit = 8
     /// The shortest route with no hints. With a hint the same game scores 1, "+0".
     static let perfect = 0
 
@@ -113,6 +115,16 @@ struct ShortestRouteGame {
         }
         hintsUsed |= hint.rawValue
         return true
+    }
+
+    var canGiveUp: Bool { outcome == nil }
+
+    /// Ends the game unsolved.
+    mutating func giveUp() -> DailyOutcome? {
+        guard canGiveUp else { return nil }
+        hintsUsed |= Self.revealedAnswerBit
+        outcome = DailyOutcome(score: Self.score(extraGuesses: max(guesses.count - puzzle.shortest, 0), hintsUsed: hintsUsed), solved: false)
+        return outcome
     }
 
     // MARK: - Routes
@@ -233,23 +245,29 @@ struct ShortestRouteGame {
 
     static func extraGuesses(score: Int) -> Int { score - 1 }
 
+    /// Whether an unsolved game ended with guesses left.
+    static func gaveUp(_ outcome: DailyOutcome) -> Bool {
+        !outcome.solved && extraGuesses(score: outcome.score) < spareGuesses
+    }
+
     /// The result screen's line under the route.
     enum ResultLine: Equatable {
         case perfect
         case outOfGuesses
+        case gaveUp
         /// `hints` is nil when none were used, or this device doesn't know.
         case extra(guesses: Int, hints: Int?)
     }
 
     /// `hints` is how many were used, nil when the game was played on another device.
     static func resultLine(for outcome: DailyOutcome, hints: Int?) -> ResultLine {
-        guard outcome.solved else { return .outOfGuesses }
+        guard outcome.solved else { return gaveUp(outcome) ? .gaveUp : .outOfGuesses }
         guard outcome.score != perfect else { return .perfect }
         return .extra(guesses: extraGuesses(score: outcome.score), hints: hints.flatMap { $0 > 0 ? $0 : nil })
     }
 
     static func scoreText(for outcome: DailyOutcome) -> String {
-        guard outcome.solved else { return DailyStrings.outOfGuesses }
+        guard outcome.solved else { return gaveUp(outcome) ? DailyStrings.gaveUp : DailyStrings.outOfGuesses }
         return outcome.score == perfect ? DailyStrings.ShortestRoute.perfect : DailyStrings.ShortestRoute.over(extraGuesses(score: outcome.score))
     }
 

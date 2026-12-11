@@ -8,7 +8,7 @@ select is(public.score_daily('hot_or_cold', '{"answer": "PE"}', '["FR", "BR", "B
 select is(public.score_daily('hot_or_cold', '{"answer": "PE"}', '["FR", "BR", "CL"]', 0, null), row(3, false)::public.daily_score, 'gave up after three guesses');
 select is(public.score_daily('hot_or_cold', '{"answer": "PE"}', '["ZZ", "PE"]', 0, null), row(2, true)::public.daily_score, 'an unknown code is a wrong guess');
 select throws_ok('select public.score_daily(''hot_or_cold'', ''{"answer": "PE"}'', ''["PE", "BR"]'', 0, null)', '22023', 'No guess may follow the answer', 'a guess after the answer');
-select throws_ok('select public.score_daily(''hot_or_cold'', ''{"answer": "PE"}'', ''[]'', 0, null)', '22023', 'A result needs a guess', 'no guesses');
+select is(public.score_daily('hot_or_cold', '{"answer": "PE"}', '[]', 0, null), row(0, false)::public.daily_score, 'gave up before a guess');
 select throws_ok('select public.score_daily(''hot_or_cold'', ''{"answer": "PE"}'', ''["PE"]'', 1, null)', '22023', 'Hot or Cold has no hints', 'hints');
 select throws_ok('select public.score_daily(''hot_or_cold'', ''{"answer": "PE"}'', ''["FR", "FR", "PE"]'', 0, null)', '22023', 'Guesses must not repeat', 'a repeated guess');
 

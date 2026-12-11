@@ -72,9 +72,11 @@ struct HotOrColdGame {
         return outcome == nil ? .guessed(guess) : .solved(guess)
     }
 
-    /// Ends the game unsolved. Nil before the first guess: there's nothing to give up.
+    var canGiveUp: Bool { outcome == nil }
+
+    /// Ends the game unsolved.
     mutating func giveUp() -> DailyOutcome? {
-        guard outcome == nil, !guesses.isEmpty else { return nil }
+        guard canGiveUp else { return nil }
         pendingGuess = nil
         outcome = DailyOutcome(score: guesses.count, solved: false)
         return outcome
@@ -91,7 +93,7 @@ struct HotOrColdGame {
     }
 
     static func scoreText(for outcome: DailyOutcome) -> String {
-        outcome.solved ? DailyStrings.HotOrCold.found(outcome.score) : DailyStrings.HotOrCold.gaveUp(outcome.score)
+        outcome.solved ? DailyStrings.HotOrCold.found(outcome.score) : DailyStrings.gaveUpAfter(outcome.score)
     }
 
     /// The score, then a mark per guess by its heat: how the search went, not where it ended.

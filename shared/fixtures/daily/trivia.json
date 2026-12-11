@@ -1,5 +1,5 @@
 {
-  "_about": "Trivia rules, read by the iOS and Android tests (TriviaGameTests on both) and, for cases with `server`, turned into pgTAP by scripts/generate_daily_puzzles.py. A country question is answered with an ISO code; a capital question with one capital's name exactly as in world.geojson, so another capital of the same country is a wrong guess. Up to `maxGuesses` guesses; a repeated guess is refused without costing one. The hint is opt-in: it can be used once, after `hintAfterWrongGuesses` wrong guesses, while the game is on, and doesn't change the score. The score is the number of guesses; a game that isn't solved uses every guess. In `cases`, `moves` are played in order: \"hint\" asks for the hint, anything else is a guess. `app` is what the game holds after them: its guesses, hints used (0 or 1) and outcome, or null while it is still being played. `guesses` and `hints_used` are what the server gets. In `share`, a mark per guess: `right` for the answer, `wrong` for the rest, then the hint mark after a space when the hint was used.",
+  "_about": "Trivia rules, read by the iOS and Android tests (TriviaGameTests on both) and, for cases with `server`, turned into pgTAP by scripts/generate_daily_puzzles.py. A country question is answered with an ISO code; a capital question with one capital's name exactly as in world.geojson, so another capital of the same country is a wrong guess. Up to `maxGuesses` guesses; a repeated guess is refused without costing one. The hint is opt-in: it can be used once, after `hintAfterWrongGuesses` wrong guesses, while the game is on, and doesn't change the score. The score is the number of guesses; a game that isn't solved ends after every guess, or once the player reveals the answer, even before a guess. In `cases`, `moves` are played in order: \"hint\" asks for the hint, \"reveal\" for the answer, anything else is a guess. `app` is what the game holds after them: its guesses, hints used (0 or 1) and outcome, or null while it is still being played. `guesses` and `hints_used` are what the server gets. In `share`, a mark per guess: `right` for the answer, `wrong` for the rest, then the hint mark after a space when the hint was used.",
   "maxGuesses": 5,
   "hintAfterWrongGuesses": 2,
   "shareMarks": { "right": "🟩", "wrong": "🟥", "hint": "💡" },
@@ -27,6 +27,22 @@
       "hints_used": 0,
       "solved": false,
       "summary": "Out of guesses\n🟥🟥🟥🟥🟥"
+    },
+    {
+      "name": "gave up with the hint",
+      "answer": "FR",
+      "guesses": ["RU", "US"],
+      "hints_used": 1,
+      "solved": false,
+      "summary": "Gave up after 2 guesses\n🟥🟥 💡"
+    },
+    {
+      "name": "gave up before a guess",
+      "answer": "FR",
+      "guesses": [],
+      "hints_used": 0,
+      "solved": false,
+      "summary": "Gave up"
     }
   ],
   "cases": [
@@ -154,16 +170,26 @@
       "server": { "error": "No guess may follow the answer" }
     },
     {
-      "name": "an unsolved game ends early",
+      "name": "the answer revealed",
       "puzzle": { "answer": "FR", "answer_type": "country", "hint": "Its overseas territories span every ocean.", "question": "Which country has the most time zones?", "source": "https://en.wikipedia.org/wiki/Time_in_France" },
+      "moves": ["RU", "US", "reveal", "FR"],
       "guesses": ["RU", "US"],
-      "server": { "error": "An unsolved game uses every guess" }
+      "app": { "guesses": ["RU", "US"], "hints_used": 0, "outcome": { "score": 2, "solved": false } },
+      "server": { "score": 2, "solved": false }
     },
     {
-      "name": "no guesses",
+      "name": "the answer revealed before a guess",
       "puzzle": { "answer": "FR", "answer_type": "country", "hint": "Its overseas territories span every ocean.", "question": "Which country has the most time zones?", "source": "https://en.wikipedia.org/wiki/Time_in_France" },
+      "moves": ["reveal", "RU"],
       "guesses": [],
-      "server": { "error": "A result needs a guess" }
+      "app": { "guesses": [], "hints_used": 0, "outcome": { "score": 0, "solved": false } },
+      "server": { "score": 0, "solved": false }
+    },
+    {
+      "name": "nothing to reveal after the game",
+      "puzzle": { "answer": "FR", "answer_type": "country", "hint": "Its overseas territories span every ocean.", "question": "Which country has the most time zones?", "source": "https://en.wikipedia.org/wiki/Time_in_France" },
+      "moves": ["RU", "FR", "reveal"],
+      "app": { "guesses": ["RU", "FR"], "hints_used": 0, "outcome": { "score": 2, "solved": true } }
     },
     {
       "name": "a repeated guess is refused",

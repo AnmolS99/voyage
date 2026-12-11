@@ -94,6 +94,9 @@ struct TriviaGameView: View {
                                 .transition(.opacity)
                         }
                         hint
+                        if game.canGiveUp {
+                            RevealAnswerButton(isDarkMode: isDarkMode, onReveal: reveal)
+                        }
                         if !game.guesses.isEmpty {
                             guessList
                         }
@@ -161,8 +164,17 @@ struct TriviaGameView: View {
         let game = game
         Task {
             try? await Task.sleep(for: .seconds(Self.endSeconds))
-            session.finish(guesses: game.guesses, hintsUsed: game.hintsUsed, outcome: outcome)
+            finish(game, outcome)
         }
+    }
+
+    /// Straight to the result, which shows the answer.
+    private func reveal() {
+        if let outcome = game.giveUp() { finish(game, outcome) }
+    }
+
+    private func finish(_ game: TriviaGame, _ outcome: DailyOutcome) {
+        session.finish(guesses: game.guesses, hintsUsed: game.hintsUsed, outcome: outcome)
     }
 
     /// Refused without costing a guess.
