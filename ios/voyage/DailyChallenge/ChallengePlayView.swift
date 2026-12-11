@@ -44,12 +44,7 @@ struct ChallengePlayView: View {
             .overlay { if showConfetti { ConfettiView() } }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button { dismiss() } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .foregroundColor(AppColors.textMuted(isDarkMode: isDarkMode))
-                    }
-                }
+                CloseToolbarItem(isDarkMode: isDarkMode) { dismiss() }
             }
         }
         .task {

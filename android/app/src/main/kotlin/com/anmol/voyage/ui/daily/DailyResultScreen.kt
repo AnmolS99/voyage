@@ -35,7 +35,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -64,6 +63,7 @@ import com.anmol.voyage.daily.DailyHub
 import com.anmol.voyage.daily.DailyOutcome
 import com.anmol.voyage.daily.DailyStats
 import com.anmol.voyage.daily.DailyWorldStats
+import com.anmol.voyage.ui.ScreenCloseButton
 import com.anmol.voyage.ui.theme.VoyagePalette
 import com.anmol.voyage.ui.theme.readableWidth
 import com.anmol.voyage.ui.theme.rememberReduceMotion
@@ -80,7 +80,7 @@ fun DailyGameScreen(hub: DailyHub, session: DailyGameSession) {
     if (outcome == null) {
         session.game.Play(session.puzzle, session)
     } else {
-        DailyResultScreen(session, outcome, onDone = hub::close)
+        DailyResultScreen(session, outcome, onClose = hub::close)
     }
 }
 
@@ -90,7 +90,7 @@ fun DailyGameScreen(hub: DailyHub, session: DailyGameSession) {
  * spoiler-free share.
  */
 @Composable
-private fun DailyResultScreen(session: DailyGameSession, outcome: DailyOutcome, onDone: () -> Unit) {
+private fun DailyResultScreen(session: DailyGameSession, outcome: DailyOutcome, onClose: () -> Unit) {
     val context = LocalContext.current
     val shareText = stringResource(
         R.string.daily_share_text,
@@ -99,87 +99,84 @@ private fun DailyResultScreen(session: DailyGameSession, outcome: DailyOutcome, 
         session.game.shareSummary(outcome, session.puzzle, session.progress),
     )
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .safeDrawingPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(24.dp)
-                .readableWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(24.dp),
-        ) {
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-                TextButton(onClick = onDone) {
-                    Text(stringResource(R.string.daily_done), fontWeight = FontWeight.SemiBold, color = VoyagePalette.buttonColor)
-                }
-            }
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                val name = stringResource(session.id.nameRes)
-                DailyGameBadge(
-                    session.id,
-                    Modifier.semantics {
-                        contentDescription = name
-                        heading()
-                    },
-                )
-                val headline = session.game.headline(session.puzzle)
-                if (headline != null) {
-                    Text(
-                        text = headline,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontSize = 19.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
+        Column(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
+            ScreenCloseButton(onClick = onClose, modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(24.dp)
+                    .readableWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(24.dp),
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    val name = stringResource(session.id.nameRes)
+                    DailyGameBadge(
+                        session.id,
+                        Modifier.semantics {
+                            contentDescription = name
+                            heading()
+                        },
                     )
-                }
-                val hasTitle = headline != null
-                session.game.answer(session.puzzle, session.progress)?.let { answer ->
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
-                        modifier = Modifier.padding(top = if (hasTitle) 18.dp else 6.dp),
-                    ) {
+                    val headline = session.game.headline(session.puzzle)
+                    if (headline != null) {
                         Text(
-                            text = answer,
-                            style = MaterialTheme.typography.displaySmall,
-                            fontSize = if (session.game.answerIsLong) 24.sp else 34.sp,
-                            fontWeight = FontWeight.SemiBold,
+                            text = headline,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontSize = 19.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
                         )
-                        ReadMore(session.game.readMore(session.puzzle))
+                    }
+                    val hasTitle = headline != null
+                    session.game.answer(session.puzzle, session.progress)?.let { answer ->
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                            modifier = Modifier.padding(top = if (hasTitle) 18.dp else 6.dp),
+                        ) {
+                            Text(
+                                text = answer,
+                                style = MaterialTheme.typography.displaySmall,
+                                fontSize = if (session.game.answerIsLong) 24.sp else 34.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                textAlign = TextAlign.Center,
+                            )
+                            ReadMore(session.game.readMore(session.puzzle))
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        val style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
+                        Text(
+                            text = session.game.resultLine(outcome, session.progress),
+                            style = style,
+                            color = VoyagePalette.buttonColor,
+                            textAlign = TextAlign.Center,
+                        )
+                        session.game.detail(session.progress)?.let {
+                            Text(text = "·\u00A0$it", style = style, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    val style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
-                    Text(
-                        text = session.game.resultLine(outcome, session.progress),
-                        style = style,
-                        color = VoyagePalette.buttonColor,
-                        textAlign = TextAlign.Center,
-                    )
-                    session.game.detail(session.progress)?.let {
-                        Text(text = "·\u00A0$it", style = style, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+                when (val stats = session.stats) {
+                    is DailyGameSession.StatsState.Loaded -> WorldStats(stats.stats, outcome, session.game.bucketLabels(stats.stats.bucketFloors))
+                    DailyGameSession.StatsState.Loading -> CircularProgressIndicator(color = VoyagePalette.buttonColor)
+                    DailyGameSession.StatsState.Unavailable -> Unit
                 }
-            }
-            when (val stats = session.stats) {
-                is DailyGameSession.StatsState.Loaded -> WorldStats(stats.stats, outcome, session.game.bucketLabels(stats.stats.bucketFloors))
-                DailyGameSession.StatsState.Loading -> CircularProgressIndicator(color = VoyagePalette.buttonColor)
-                DailyGameSession.StatsState.Unavailable -> Unit
-            }
-            Button(
-                onClick = {
-                    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, shareText)
-                    context.startActivity(Intent.createChooser(send, null))
-                },
-                shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = VoyagePalette.buttonColor, contentColor = Color.White),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text(stringResource(R.string.daily_share), modifier = Modifier.padding(start = 8.dp, top = 6.dp, bottom = 6.dp))
+                Button(
+                    onClick = {
+                        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, shareText)
+                        context.startActivity(Intent.createChooser(send, null))
+                    },
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = VoyagePalette.buttonColor, contentColor = Color.White),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Text(stringResource(R.string.daily_share), modifier = Modifier.padding(start = 8.dp, top = 6.dp, bottom = 6.dp))
+                }
             }
         }
     }

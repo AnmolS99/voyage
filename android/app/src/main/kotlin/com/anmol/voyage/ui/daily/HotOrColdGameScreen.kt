@@ -22,8 +22,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -57,6 +55,7 @@ import com.anmol.voyage.daily.HotOrColdGame
 import com.anmol.voyage.daily.PlayableDailyGame
 import com.anmol.voyage.data.CountryDataCache
 import com.anmol.voyage.data.FlagEmoji
+import com.anmol.voyage.ui.ScreenCloseButton
 import com.anmol.voyage.ui.challenges.ChallengeWorldScene
 import com.anmol.voyage.ui.challenges.ConfirmDialog
 import com.anmol.voyage.ui.challenges.ConfirmHintPill
@@ -212,9 +211,7 @@ private fun HotOrColdGameScreen(puzzle: DailyPuzzle, session: DailyGameSession) 
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            FilledTonalIconButton(onClick = session::close) {
-                Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.daily_done))
-            }
+            ScreenCloseButton(onClick = session::close)
             Spacer(modifier = Modifier.weight(1f))
             HudPill {
                 Row(

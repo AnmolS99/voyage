@@ -24,7 +24,7 @@
     <string name="dock_wish">Wish</string>
     <string name="dock_wished">Wished</string>
     <string name="dock_explore">Explore</string>
-    <string name="dock_close">Close</string>
+    <string name="close">Close</string>
     <plurals name="home_visited_count">
         <item quantity="one">%1$d country visited</item>
         <item quantity="other">%1$d countries visited</item>
@@ -48,7 +48,6 @@
     <!-- Country search -->
     <string name="search_countries">Search countries</string>
     <string name="search_clear_query">Clear search</string>
-    <string name="search_close">Close</string>
     <string name="search_also_known_as">Also known as %1$s</string>
     <string name="search_formerly">Formerly %1$s</string>
     <string name="search_includes">Includes %1$s</string>
@@ -88,7 +87,6 @@
     <string name="achievement_hide_details">Hide details</string>
     <string name="achievement_show_medal">Show the %1$s medal</string>
     <string name="medal_drag_to_spin">Drag to spin</string>
-    <string name="medal_close">Close</string>
     <string name="achievement_unlocked_title_bronze">Bronze medal unlocked!</string>
     <string name="achievement_unlocked_title_silver">Silver medal unlocked!</string>
     <string name="achievement_unlocked_title_gold">Gold medal unlocked!</string>
@@ -250,7 +248,6 @@
     <string name="daily_players">🌍 %1$s played · %2$d%% solved</string>
     <string name="daily_share">Share</string>
     <string name="daily_read_more">Read more</string>
-    <string name="daily_done">Done</string>
     <string name="daily_share_text">%1$s · %2$s\n%3$s\nvoyage</string>
     <string name="daily_out_of_guesses">Out of guesses</string>
     <string name="daily_already_guessed">You\'ve already guessed %1$s</string>

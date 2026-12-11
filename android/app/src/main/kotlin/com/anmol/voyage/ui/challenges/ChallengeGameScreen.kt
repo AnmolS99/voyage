@@ -101,6 +101,7 @@ import com.anmol.voyage.challenges.NameCapitalGame
 import com.anmol.voyage.challenges.RegionSweepGame
 import com.anmol.voyage.challenges.SweepGuessOutcome
 import com.anmol.voyage.challenges.formatGameTime
+import com.anmol.voyage.ui.ScreenCloseButton
 import com.anmol.voyage.ui.country.matchedAliasLabel
 import com.anmol.voyage.ui.theme.LocalVoyageFonts
 import com.anmol.voyage.ui.theme.VoyagePalette
@@ -258,9 +259,7 @@ private fun SweepTopBar(game: RegionSweepGame, onQuit: () -> Unit) {
         stringResource(R.string.challenge_correct_count, game.correctCount)
 
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        FilledTonalIconButton(onClick = onQuit) {
-            Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.challenge_quit))
-        }
+        ScreenCloseButton(onClick = onQuit, contentDescription = stringResource(R.string.challenge_quit))
         Spacer(modifier = Modifier.weight(1f))
         HudPill(modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = description }) {
             Row(

@@ -10,7 +10,6 @@ enum DailyStrings {
     static let locked = "Set up an account to play the daily games."
     static let toast = "Today's puzzles are ready"
     static let share = "Share"
-    static let done = "Done"
     static let readMore = "Read more"
     static let outOfGuesses = "Out of guesses"
 

@@ -757,7 +757,7 @@ private fun capitalsAt(name: Placeable, nameY: Int): Map<AlignmentLine, Int> =
 /** The card's ✕: a subtle circle with a muted glyph, the capital's color. */
 @Composable
 private fun CloseButton(onClick: () -> Unit) {
-    val label = stringResource(R.string.dock_close)
+    val label = stringResource(R.string.close)
     Box(
         modifier = Modifier
             .size(30.dp)

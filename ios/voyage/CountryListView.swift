@@ -91,9 +91,7 @@ struct CountryListView: View {
             .navigationTitle("Countries")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { dismiss() }
-                }
+                CloseToolbarItem(isDarkMode: globeState.isDarkMode, placement: .topBarTrailing) { dismiss() }
             }
             .sensoryFeedback(.selection, trigger: filter)
         }

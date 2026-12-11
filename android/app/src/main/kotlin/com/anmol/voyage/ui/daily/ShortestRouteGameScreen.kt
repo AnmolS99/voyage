@@ -33,11 +33,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.GpsFixed
 import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material.icons.rounded.TextFields
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -80,6 +78,7 @@ import com.anmol.voyage.daily.ShortestRouteGame.Rejection
 import com.anmol.voyage.data.CountryDataCache
 import com.anmol.voyage.data.CountryFocus
 import com.anmol.voyage.data.CountrySearchIndex
+import com.anmol.voyage.ui.ScreenCloseButton
 import com.anmol.voyage.ui.challenges.ChallengeWorldScene
 import com.anmol.voyage.ui.challenges.FeedbackBanner
 import com.anmol.voyage.ui.challenges.GuessField
@@ -325,9 +324,7 @@ private fun ShortestRouteGameScreen(puzzle: ShortestRouteGame.Puzzle, session: D
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                FilledTonalIconButton(onClick = session::close) {
-                    Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.daily_done))
-                }
+                ScreenCloseButton(onClick = session::close)
                 HudPill(modifier = Modifier.weight(1f)) {
                     Column(
                         modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp),

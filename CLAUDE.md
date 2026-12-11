@@ -75,6 +75,9 @@ ranking, theme/Daylight rules, the country dock and list filters, and the
 Journey header layout. When you change one side, find the port on the other
 (usually the same type name) and its test.
 
+- Pages close with the shared round ✕ (`CloseToolbarItem`, `ScreenCloseButton`),
+  never a "Done" button: top left on full-screen pages, top right on iOS sheets.
+  Android bottom sheets close by their handle and back.
 - Colors live only in `ios/voyage/ColorPalette.swift` and
   `android/.../ui/theme/ColorPalette.kt`. Never hardcode them elsewhere.
 - Fonts: Newsreader for titles, country names and prompts. Schibsted Grotesk
