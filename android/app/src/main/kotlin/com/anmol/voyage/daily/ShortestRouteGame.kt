@@ -99,6 +99,15 @@ class ShortestRouteGame(
         return true
     }
 
+    val canGiveUp: Boolean get() = outcome == null
+
+    /** Ends the game unsolved. */
+    fun giveUp(): DailyOutcome? {
+        if (!canGiveUp) return null
+        hintsUsed = hintsUsed or REVEALED_ANSWER_BIT
+        return DailyOutcome(score(maxOf(guesses.size - puzzle.shortest, 0), hintsUsed), solved = false).also { outcome = it }
+    }
+
     /** Whether [code] is on some shortest route from start to end (both ends included). */
     fun isOnRoute(code: String): Boolean = extraCountries(code) == 0
 
@@ -202,6 +211,9 @@ class ShortestRouteGame(
         val SHARE_MARKS = listOf("🟩", "🟨", "🟧", "🟥")
         const val HINT_MARK = "💡"
 
+        /** The bit of [hintsUsed] that tells the server the player gave up. */
+        const val REVEALED_ANSWER_BIT = 8
+
         /** The shortest route with no hints. With a hint the same game scores 1, "+0". */
         const val PERFECT = 0
 
@@ -211,8 +223,12 @@ class ShortestRouteGame(
 
         fun extraGuesses(score: Int): Int = score - 1
 
+        /** Whether an unsolved game ended with guesses left. */
+        fun gaveUp(outcome: DailyOutcome): Boolean = !outcome.solved && extraGuesses(outcome.score) < SPARE_GUESSES
+
         /** [hints] is how many were used, null when the game was played on another device. */
         fun resultLine(outcome: DailyOutcome, hints: Int?): ResultLine = when {
+            gaveUp(outcome) -> ResultLine.GaveUp
             !outcome.solved -> ResultLine.OutOfGuesses
             outcome.score == PERFECT -> ResultLine.Perfect
             else -> ResultLine.Extra(extraGuesses(outcome.score), hints?.takeIf { it > 0 })
@@ -239,6 +255,7 @@ class ShortestRouteGame(
 sealed interface ResultLine {
     data object Perfect : ResultLine
     data object OutOfGuesses : ResultLine
+    data object GaveUp : ResultLine
 
     /** [hints] is null when none were used, or this device doesn't know. */
     data class Extra(val guesses: Int, val hints: Int?) : ResultLine

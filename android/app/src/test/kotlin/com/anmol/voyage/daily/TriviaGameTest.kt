@@ -73,7 +73,13 @@ class TriviaGameTest {
             val moves = case.moves ?: return@forEach
             val expected = case.app ?: return@forEach
             val game = TriviaGame(puzzle(case.puzzle))
-            moves.forEach { if (it == "hint") game.useHint() else game.guess(it) }
+            moves.forEach {
+                when (it) {
+                    "hint" -> game.useHint()
+                    "reveal" -> game.giveUp()
+                    else -> game.guess(it)
+                }
+            }
             assertEquals(case.name, expected.guesses, game.guesses)
             assertEquals(case.name, expected.hintsUsed, game.hintsUsed)
             assertEquals(case.name, expected.outcome, game.outcome)
@@ -84,6 +90,7 @@ class TriviaGameTest {
     fun `resumes where it was left`() {
         fixture.cases.forEach { case ->
             val expected = case.app ?: return@forEach
+            if (expected.outcome?.let(TriviaGame::gaveUp) == true) return@forEach
             val game = TriviaGame(puzzle(case.puzzle), expected.guesses, expected.hintsUsed)
             assertEquals(case.name, expected.guesses, game.guesses)
             assertEquals(case.name, expected.hintsUsed, game.hintsUsed)
@@ -107,6 +114,7 @@ class TriviaGameTest {
     fun `share summaries`() {
         fixture.share.forEach {
             val score = it.summary.lines().first()
+            assertEquals(it.name, score.startsWith("Gave up"), TriviaGame.gaveUp(DailyOutcome(it.guesses.size, it.solved)))
             assertEquals(it.name, it.summary, TriviaGame.shareSummary(score, it.answer, it.guesses, it.hintsUsed))
         }
     }

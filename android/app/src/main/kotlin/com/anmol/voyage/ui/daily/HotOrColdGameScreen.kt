@@ -26,7 +26,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -57,7 +56,6 @@ import com.anmol.voyage.data.CountryDataCache
 import com.anmol.voyage.data.FlagEmoji
 import com.anmol.voyage.ui.ScreenCloseButton
 import com.anmol.voyage.ui.challenges.ChallengeWorldScene
-import com.anmol.voyage.ui.challenges.ConfirmDialog
 import com.anmol.voyage.ui.challenges.ConfirmHintPill
 import com.anmol.voyage.ui.challenges.FeedbackBanner
 import com.anmol.voyage.ui.challenges.HudPill
@@ -73,11 +71,12 @@ object HotOrColdDailyGame : PlayableDailyGame {
     override val game = DailyGame.HotOrCold
 
     @Composable
-    override fun scoreText(outcome: DailyOutcome): String = pluralStringResource(
-        if (outcome.solved) R.plurals.daily_hot_or_cold_found else R.plurals.daily_hot_or_cold_gave_up,
-        outcome.score,
-        outcome.score,
-    )
+    override fun scoreText(outcome: DailyOutcome): String =
+        if (outcome.solved) {
+            pluralStringResource(R.plurals.daily_hot_or_cold_found, outcome.score, outcome.score)
+        } else {
+            gaveUpText(outcome.score)
+        }
 
     @Composable
     override fun shareSummary(outcome: DailyOutcome, puzzle: DailyPuzzle, progress: DailyGamesStore.Progress): String {
@@ -199,7 +198,6 @@ private fun HotOrColdGameScreen(puzzle: DailyPuzzle, session: DailyGameSession) 
             session.scene = null
         }
     }
-    var confirmingGiveUp by remember { mutableStateOf(false) }
     val game = play.game
 
     Column(
@@ -256,32 +254,18 @@ private fun HotOrColdGameScreen(puzzle: DailyPuzzle, session: DailyGameSession) 
             }
         }
 
-        GuessCard(play, onGiveUp = { confirmingGiveUp = true })
-    }
-
-    if (confirmingGiveUp) {
-        ConfirmDialog(
-            title = R.string.daily_hot_or_cold_give_up_title,
-            message = R.string.daily_hot_or_cold_give_up_message,
-            confirm = R.string.daily_hot_or_cold_give_up,
-            onConfirm = {
-                confirmingGiveUp = false
-                play.giveUp()
-            },
-            onDismiss = { confirmingGiveUp = false },
-            dismiss = R.string.daily_hot_or_cold_keep_playing,
-        )
+        GuessCard(play)
     }
 }
 
 private data object ConfirmHint
 
 /**
- * The closest guesses and the newest ([HotOrColdGame.listed]), and Give up: only
- * as tall as what it shows, so the globe keeps the screen.
+ * The closest guesses and the newest ([HotOrColdGame.listed]), and Reveal answer:
+ * only as tall as what it shows, so the globe keeps the screen.
  */
 @Composable
-private fun GuessCard(play: HotOrColdPlay, onGiveUp: () -> Unit) {
+private fun GuessCard(play: HotOrColdPlay) {
     val game = play.game
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -300,17 +284,13 @@ private fun GuessCard(play: HotOrColdPlay, onGiveUp: () -> Unit) {
                     modifier = Modifier.fillMaxWidth(),
                     textAlign = TextAlign.Center,
                 )
-                return@Column
-            }
-            val newest = game.guesses.last().code
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                game.listed.forEach { GuessRow(play, it, isNewest = it.code == newest) }
-            }
-            if (game.outcome == null) {
-                TextButton(onClick = onGiveUp, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.daily_hot_or_cold_give_up), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else {
+                val newest = game.guesses.last().code
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    game.listed.forEach { GuessRow(play, it, isNewest = it.code == newest) }
                 }
             }
+            if (game.canGiveUp) RevealAnswerButton(onReveal = play::giveUp)
         }
     }
 }

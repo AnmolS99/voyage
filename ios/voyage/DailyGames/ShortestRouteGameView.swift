@@ -54,7 +54,7 @@ struct ShortestRouteGameView: View {
     @State private var gameGlobe: GlobeState
     @State private var searchText = ""
     @State private var banner: Banner?
-    @State private var hasFramed = false
+    @State private var aspect: CGFloat?
     @State private var isSearchFocused = false
     @Environment(\.dismiss) private var dismiss
 
@@ -62,8 +62,11 @@ struct ShortestRouteGameView: View {
     private let cache = CountryDataCache.shared
     private let suggestions = CountrySearchIndex<String>.countryNames()
 
-    /// How long the finished route stays on the globe before the result.
+    /// How long the finished route stays on the globe before the result. A
+    /// miss holds longer, for the camera to frame the route it shows. Android
+    /// `REVEAL_MILLIS` and `MISS_REVEAL_MILLIS`.
     private static let revealSeconds = 2.2
+    private static let missRevealSeconds = 3.5
     /// The suggestion list's cap, lower than other games' so the keyboard,
     /// list and top bar leave some globe in view. Android
     /// `SUGGESTIONS_MAX_HEIGHT` in `ShortestRouteGameScreen`.
@@ -105,8 +108,8 @@ struct ShortestRouteGameView: View {
                         self.banner = nil
                     }
                 }
-                if !game.guesses.isEmpty {
-                    guessStrip
+                if showsGuessCard {
+                    guessCard
                 }
                 if game.outcome == nil {
                     // Hidden while typing, to give the globe back the room.
@@ -140,9 +143,9 @@ struct ShortestRouteGameView: View {
             .animation(.spring(response: 0.3, dampingFraction: 0.8), value: banner)
         }
         .onGeometryChange(for: CGSize.self, of: \.size) { size in
-            guard !hasFramed, size.width > 0, size.height > 0 else { return }
-            hasFramed = true
-            frameStartAndEnd(aspect: size.width / size.height)
+            guard aspect == nil, size.width > 0, size.height > 0 else { return }
+            aspect = size.width / size.height
+            frame([game.puzzle.start, game.puzzle.end])
         }
         .onAppear(perform: paintGlobe)
         .preferredColorScheme(isDarkMode ? .dark : .light)
@@ -192,17 +195,18 @@ struct ShortestRouteGameView: View {
         session.save(guesses: game.guesses, hintsUsed: game.hintsUsed, revealed: game.revealed)
     }
 
-    /// Shows how it went, and on a miss a shortest route, then hands over to the result.
+    /// Shows how it went, and on a miss a shortest route, framed, then hands over to the result.
     private func end(_ outcome: DailyOutcome) {
         if outcome.solved {
             UINotificationFeedbackGenerator().notificationOccurred(.success)
         } else {
-            gameGlobe.outlinedCountries?.formUnion(game.route.map(name(of:)))
+            paintGlobe()
+            frame([game.puzzle.start] + game.route + [game.puzzle.end])
         }
         banner = Banner(text: ShortestRouteGame.scoreText(for: outcome), color: outcome.solved ? AppColors.route[0] : AppColors.challengeWrong)
         let game = game
         Task {
-            try? await Task.sleep(for: .seconds(Self.revealSeconds))
+            try? await Task.sleep(for: .seconds(outcome.solved ? Self.revealSeconds : Self.missRevealSeconds))
             session.finish(
                 guesses: game.guesses,
                 hintsUsed: game.hintsUsed,
@@ -221,12 +225,18 @@ struct ShortestRouteGameView: View {
 
     // MARK: - Globe
 
-    /// Fills the ends and the guesses, and outlines only them unless the
-    /// all-borders hint is on. The hint's country, until it is guessed, is
-    /// selected in the ends' colour, so its border stands out either way.
+    /// Fills the ends and the guesses, and after a miss the rest of a shortest
+    /// route as if guessed, and outlines only them unless the all-borders hint
+    /// is on. The hint's country, until it is guessed, is selected in the ends'
+    /// colour, so its border stands out either way.
     private func paintGlobe() {
         let puzzle = game.puzzle
         var colors = [name(of: puzzle.start): AppColors.routeEndsUI, name(of: puzzle.end): AppColors.routeEndsUI]
+        if game.outcome?.solved == false {
+            for code in game.route {
+                colors[name(of: code)] = AppColors.routeUI[0]
+            }
+        }
         for code in game.guesses {
             colors[name(of: code)] = AppColors.routeUI[game.detour(of: code)]
         }
@@ -240,12 +250,14 @@ struct ShortestRouteGameView: View {
         gameGlobe.outlinedCountries = game.hasUsed(.allOutlines) ? nil : Set(colors.keys)
     }
 
-    private func frameStartAndEnd(aspect: CGFloat) {
-        guard let start = CountryHitTester.shared.focus(of: name(of: game.puzzle.start)),
-              let end = CountryHitTester.shared.focus(of: name(of: game.puzzle.end)) else { return }
-        let both = CountryFocus.enclosing(start, end)
-        let distance = GlobeCamera.distanceToFit(radiusDegrees: both.radiusDegrees, latitude: both.lat, aspect: Double(aspect))
-        gameGlobe.flyTo(.init(lat: both.lat, lon: both.lon, distance: distance))
+    /// Fits the camera to all of `codes`.
+    private func frame(_ codes: [String]) {
+        guard let aspect else { return }
+        let foci = codes.compactMap { CountryHitTester.shared.focus(of: name(of: $0)) }
+        guard let first = foci.first else { return }
+        let all = foci.dropFirst().reduce(first, CountryFocus.enclosing)
+        let distance = GlobeCamera.distanceToFit(radiusDegrees: all.radiusDegrees, latitude: all.lat, aspect: Double(aspect))
+        gameGlobe.flyTo(.init(lat: all.lat, lon: all.lon, distance: distance))
     }
 
     /// Follows the guesses at the current zoom.
@@ -296,6 +308,26 @@ struct ShortestRouteGameView: View {
         .transition(.opacity)
     }
 
+    private var showsReveal: Bool { game.canGiveUp && !isSearchFocused }
+    private var showsGuessCard: Bool { !game.guesses.isEmpty || showsReveal }
+
+    /// The guesses, and Reveal answer, which like the hints hides while typing.
+    private var guessCard: some View {
+        VStack(spacing: 0) {
+            if !game.guesses.isEmpty {
+                guessStrip
+            }
+            if showsReveal {
+                RevealAnswerButton(isDarkMode: isDarkMode) {
+                    if let outcome = game.giveUp() { end(outcome) }
+                }
+                .padding(.vertical, game.guesses.isEmpty ? 4 : 0)
+                .padding(.bottom, 6)
+            }
+        }
+        .modifier(GlassCard(isDarkMode: isDarkMode))
+    }
+
     /// Every guess so far, oldest first, scrolled to the newest.
     private var guessStrip: some View {
         ScrollViewReader { proxy in
@@ -318,7 +350,6 @@ struct ShortestRouteGameView: View {
                 }
                 .padding(6)
             }
-            .modifier(GlassCard(isDarkMode: isDarkMode))
             .onAppear { proxy.scrollTo(game.guesses.last, anchor: .trailing) }
             .onChange(of: game.guesses) { _, guesses in
                 withAnimation { proxy.scrollTo(guesses.last, anchor: .trailing) }

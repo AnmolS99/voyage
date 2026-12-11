@@ -91,6 +91,7 @@ final class ShortestRouteGameTests: XCTestCase {
             let expected: ShortestRouteGame.ResultLine = switch vector.line.kind {
             case "perfect": .perfect
             case "outOfGuesses": .outOfGuesses
+            case "gaveUp": .gaveUp
             default: .extra(guesses: vector.line.extraGuesses ?? -1, hints: vector.line.hints)
             }
             XCTAssertEqual(ShortestRouteGame.resultLine(for: vector.outcome, hints: vector.hints), expected, vector.name)
@@ -111,6 +112,10 @@ final class ShortestRouteGameTests: XCTestCase {
                 XCTAssertTrue(game.use(hint), vector.name)
             }
             vector.guesses.forEach { _ = game.guess($0) }
+            if (vector.hints_used ?? 0) & ShortestRouteGame.revealedAnswerBit != 0 {
+                XCTAssertNotNil(game.giveUp(), vector.name)
+                XCTAssertEqual(game.hintsUsed, vector.hints_used, vector.name)
+            }
             XCTAssertEqual(game.guesses, expected.accepted, vector.name)
             XCTAssertEqual(game.outcome, expected.outcome, vector.name)
         }
@@ -155,6 +160,17 @@ final class ShortestRouteGameTests: XCTestCase {
         _ = resumed.guess("CH")
         XCTAssertEqual(resumed.revealed, "CH")
         XCTAssertNil(resumed.hinted)
+    }
+
+    func testGivesUpOnlyWhileItIsPlayed() {
+        var game = game("PT", "PL")
+        XCTAssertEqual(game.giveUp()?.solved, false)
+        XCTAssertNil(game.giveUp())
+        XCTAssertEqual(game.guess("FR"), .rejected(.gameOver))
+
+        var solved = self.game("PT", "PL", guesses: ["ES", "FR", "DE"])
+        XCTAssertNil(solved.giveUp())
+        XCTAssertEqual(solved.hintsUsed, 0)
     }
 
     func testPuzzleFromThePayload() {

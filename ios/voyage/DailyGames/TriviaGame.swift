@@ -94,8 +94,23 @@ struct TriviaGame {
         return true
     }
 
+    var canGiveUp: Bool { outcome == nil }
+
+    /// Ends the game unsolved.
+    mutating func giveUp() -> DailyOutcome? {
+        guard canGiveUp else { return nil }
+        outcome = DailyOutcome(score: guesses.count, solved: false)
+        return outcome
+    }
+
+    /// Whether an unsolved game ended with guesses left.
+    static func gaveUp(_ outcome: DailyOutcome) -> Bool {
+        !outcome.solved && outcome.score < maxGuesses
+    }
+
     static func scoreText(for outcome: DailyOutcome) -> String {
-        outcome.solved ? DailyStrings.Trivia.solved(outcome.score) : DailyStrings.outOfGuesses
+        guard outcome.solved else { return gaveUp(outcome) ? DailyStrings.gaveUpAfter(outcome.score) : DailyStrings.outOfGuesses }
+        return DailyStrings.Trivia.solved(outcome.score)
     }
 
     /// The score, then a mark per guess, and a bulb when the hint was used.

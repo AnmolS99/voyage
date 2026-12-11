@@ -68,6 +68,12 @@ class DailyStringsTest {
         assertEquals(fill(fixture.text("alreadyGuessed"), "country" to "Spain"), format("daily_already_guessed", "Spain"))
         assertEquals(fill(fixture.text("unknownCountry"), "name" to "Atlantis"), format("daily_unknown_country", "Atlantis"))
         assertEquals(fill(fixture.text("itWas"), "answer" to "Peru"), format("daily_it_was", "Peru"))
+        assertEquals(fixture.text("revealAnswer"), strings["daily_reveal_answer"])
+        assertEquals(fixture.text("revealTitle"), strings["daily_reveal_title"])
+        assertEquals(fixture.text("revealMessage"), strings["daily_reveal_message"])
+        assertEquals(fixture.text("keepPlaying"), strings["daily_keep_playing"])
+        assertEquals(fixture.text("gaveUp"), strings["daily_gave_up"])
+        assertPlural(fixture.getValue("gaveUpAfter").jsonObject, "daily_gave_up_after")
         assertPlural(fixture.getValue("guessesLeft").jsonObject, "daily_guesses_left")
         assertPlural(fixture.getValue("streak").jsonObject, "daily_streak")
         assertEquals(fill(fixture.text("betterThan"), "percent" to 12), format("daily_better_than", 12))
@@ -86,14 +92,9 @@ class DailyStringsTest {
         assertEquals(hotOrCold.text("prompt"), strings["daily_hot_or_cold_prompt"])
         assertEquals(hotOrCold.text("start"), strings["daily_hot_or_cold_start"])
         assertEquals(hotOrCold.text("confirm"), strings["challenge_tap_to_confirm"])
-        assertEquals(hotOrCold.text("giveUp"), strings["daily_hot_or_cold_give_up"])
-        assertEquals(hotOrCold.text("giveUpTitle"), strings["daily_hot_or_cold_give_up_title"])
-        assertEquals(hotOrCold.text("giveUpMessage"), strings["daily_hot_or_cold_give_up_message"])
-        assertEquals(hotOrCold.text("keepPlaying"), strings["daily_hot_or_cold_keep_playing"])
         assertEquals(hotOrCold.text("neighbour"), strings["daily_hot_or_cold_neighbour"])
         assertEquals(fill(hotOrCold.text("km"), "km" to "554"), format("daily_hot_or_cold_km", "554"))
         assertPlural(hotOrCold.getValue("found").jsonObject, "daily_hot_or_cold_found")
-        assertPlural(hotOrCold.getValue("gaveUp").jsonObject, "daily_hot_or_cold_gave_up")
     }
 
     @Test

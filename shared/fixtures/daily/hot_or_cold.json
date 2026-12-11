@@ -39,6 +39,7 @@
     { "name": "solved on the first guess", "answer": "PE", "guesses": ["PE"], "solved": true, "summary": "Found it in 1 guess\n✅" },
     { "name": "solved after a warm-up", "answer": "PE", "guesses": ["FR", "ES", "MX", "AR", "BR", "PE"], "solved": true, "summary": "Found it in 6 guesses\n⬜🟦🟩🟧🔥✅" },
     { "name": "gave up", "answer": "PE", "guesses": ["FR", "BR"], "solved": false, "summary": "Gave up after 2 guesses\n⬜🔥" },
+    { "name": "gave up before a guess", "answer": "PE", "guesses": [], "solved": false, "summary": "Gave up" },
     {
       "name": "a long game is cut at 20",
       "answer": "PE",
@@ -86,10 +87,10 @@
       "server": { "error": "No guess may follow the answer" }
     },
     {
-      "name": "no guesses",
+      "name": "gave up before a guess",
       "puzzle": { "answer": "PE" },
       "guesses": [],
-      "server": { "error": "A result needs a guess" }
+      "server": { "score": 0, "solved": false }
     },
     {
       "name": "hints",
@@ -123,11 +124,18 @@
       "app": { "guesses": ["PE"], "outcome": { "score": 1, "solved": true } }
     },
     {
-      "name": "giving up needs a guess",
+      "name": "giving up before a guess, with a country marked",
       "puzzle": { "answer": "PE" },
       "taps": ["FR"],
       "giveUp": true,
-      "app": { "guesses": [], "outcome": null }
+      "app": { "guesses": [], "outcome": { "score": 0, "solved": false } }
+    },
+    {
+      "name": "nothing to give up after the answer",
+      "puzzle": { "answer": "PE" },
+      "taps": ["PE", "PE"],
+      "giveUp": true,
+      "app": { "guesses": ["PE"], "outcome": { "score": 1, "solved": true } }
     }
   ]
 }

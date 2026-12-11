@@ -61,6 +61,21 @@ enum DailyStrings {
         "It was \(answer)"
     }
 
+    static let revealAnswer = "Reveal answer"
+    static let revealTitle = "Reveal the answer?"
+    static let revealMessage = "This ends the game, and it counts as not solved."
+    static let keepPlaying = "Keep playing"
+
+    static let gaveUp = "Gave up"
+
+    static func gaveUpAfter(_ guesses: Int) -> String {
+        switch guesses {
+        case 0: gaveUp
+        case 1: "Gave up after 1 guess"
+        default: "Gave up after \(guesses) guesses"
+        }
+    }
+
     enum ShortestRoute {
         static let placeholder = "Name a country on the way"
         static let perfect = "Perfect"
@@ -103,6 +118,7 @@ enum DailyStrings {
             switch line {
             case .perfect: resultPerfect
             case .outOfGuesses: DailyStrings.outOfGuesses
+            case .gaveUp: DailyStrings.gaveUp
             case .extra(0, let hints): noExtraGuesses(hints.map(hintsUsed) ?? someHintsUsed)
             case .extra(let guesses, nil): extraGuesses(guesses)
             case .extra(let guesses, let hints?): extraGuessesAndHints(extraGuesses(guesses), hintsUsed(hints))
@@ -114,10 +130,6 @@ enum DailyStrings {
         static let prompt = "Find today's country"
         static let start = "Tap a country, then tap it again to guess."
         static let confirm = "Tap again to confirm your guess"
-        static let giveUp = "Give up"
-        static let giveUpTitle = "Give up on today's country?"
-        static let giveUpMessage = "It counts as not solved, and you'll see the answer."
-        static let keepPlaying = "Keep playing"
         static let neighbour = "Neighbour"
 
         static func km(_ km: Int) -> String {
@@ -126,10 +138,6 @@ enum DailyStrings {
 
         static func found(_ guesses: Int) -> String {
             guesses == 1 ? "Found it in 1 guess" : "Found it in \(guesses) guesses"
-        }
-
-        static func gaveUp(_ guesses: Int) -> String {
-            guesses == 1 ? "Gave up after 1 guess" : "Gave up after \(guesses) guesses"
         }
     }
 

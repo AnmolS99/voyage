@@ -76,10 +76,10 @@ object TriviaDailyGame : PlayableDailyGame {
 
     @Composable
     override fun scoreText(outcome: DailyOutcome): String =
-        if (outcome.solved) {
-            pluralStringResource(R.plurals.daily_trivia_solved, outcome.score, outcome.score)
-        } else {
-            stringResource(R.string.daily_out_of_guesses)
+        when {
+            outcome.solved -> pluralStringResource(R.plurals.daily_trivia_solved, outcome.score, outcome.score)
+            TriviaGame.gaveUp(outcome) -> gaveUpText(outcome.score)
+            else -> stringResource(R.string.daily_out_of_guesses)
         }
 
     @Composable
@@ -157,6 +157,11 @@ private class TriviaPlay(
 
     fun useHint() {
         if (game.useHint()) save()
+    }
+
+    /** Straight to the result, which shows the answer. */
+    fun reveal() {
+        game.giveUp()?.let(::finish)
     }
 
     /** Records a game that ended while the screen went away before the result. */
@@ -240,6 +245,7 @@ private fun TriviaGameScreen(puzzle: TriviaGame.Puzzle, session: DailyGameSessio
                     )
                 }
                 Hint(play)
+                if (game.canGiveUp) RevealAnswerButton(onReveal = play::reveal)
                 game.guesses.forEach { GuessRow(play.label(it), right = it == game.puzzle.answer) }
             }
             if (game.outcome == null) {

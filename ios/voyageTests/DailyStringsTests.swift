@@ -10,7 +10,8 @@ final class DailyStringsTests: XCTestCase {
         let title, countdown, countdownMinutes, notStarted, inProgress, unavailable: String
         let locked, toast, betterThan, players, share, readMore, shareText: String
         let outOfGuesses, alreadyGuessed, unknownCountry, itWas: String
-        let guessesLeft, streak: HotOrCold.Plural
+        let revealAnswer, revealTitle, revealMessage, keepPlaying, gaveUp: String
+        let guessesLeft, streak, gaveUpAfter: HotOrCold.Plural
         let countdownVectors: [Countdown]
         let hotOrCold: HotOrCold
         let shortestRoute: ShortestRoute
@@ -31,8 +32,8 @@ final class DailyStringsTests: XCTestCase {
 
     private struct HotOrCold: Decodable {
         struct Plural: Decodable { let one, other: String }
-        let prompt, start, confirm, giveUp, giveUpTitle, giveUpMessage, keepPlaying, km, neighbour: String
-        let found, gaveUp: Plural
+        let prompt, start, confirm, km, neighbour: String
+        let found: Plural
     }
 
     private func fill(_ template: String, _ values: [String: Any]) -> String {
@@ -95,6 +96,14 @@ final class DailyStringsTests: XCTestCase {
         XCTAssertEqual(DailyStrings.alreadyGuessed("Spain"), fill(fixture.alreadyGuessed, ["country": "Spain"]))
         XCTAssertEqual(DailyStrings.unknownCountry("Atlantis"), fill(fixture.unknownCountry, ["name": "Atlantis"]))
         XCTAssertEqual(DailyStrings.itWas("Peru"), fill(fixture.itWas, ["answer": "Peru"]))
+        XCTAssertEqual(DailyStrings.revealAnswer, fixture.revealAnswer)
+        XCTAssertEqual(DailyStrings.revealTitle, fixture.revealTitle)
+        XCTAssertEqual(DailyStrings.revealMessage, fixture.revealMessage)
+        XCTAssertEqual(DailyStrings.keepPlaying, fixture.keepPlaying)
+        XCTAssertEqual(DailyStrings.gaveUp, fixture.gaveUp)
+        XCTAssertEqual(DailyStrings.gaveUpAfter(0), fixture.gaveUp)
+        XCTAssertEqual(DailyStrings.gaveUpAfter(1), fill(fixture.gaveUpAfter.one, ["n": 1]))
+        XCTAssertEqual(DailyStrings.gaveUpAfter(4), fill(fixture.gaveUpAfter.other, ["n": 4]))
         XCTAssertEqual(DailyStrings.guessesLeft(1), fill(fixture.guessesLeft.one, ["n": 1]))
         XCTAssertEqual(DailyStrings.guessesLeft(8), fill(fixture.guessesLeft.other, ["n": 8]))
         XCTAssertEqual(DailyStrings.streak(1), fill(fixture.streak.one, ["n": 1]))
@@ -116,15 +125,9 @@ final class DailyStringsTests: XCTestCase {
         XCTAssertEqual(Strings.prompt, hotOrCold.prompt)
         XCTAssertEqual(Strings.start, hotOrCold.start)
         XCTAssertEqual(Strings.confirm, hotOrCold.confirm)
-        XCTAssertEqual(Strings.giveUp, hotOrCold.giveUp)
-        XCTAssertEqual(Strings.giveUpTitle, hotOrCold.giveUpTitle)
-        XCTAssertEqual(Strings.giveUpMessage, hotOrCold.giveUpMessage)
-        XCTAssertEqual(Strings.keepPlaying, hotOrCold.keepPlaying)
         XCTAssertEqual(Strings.neighbour, hotOrCold.neighbour)
         XCTAssertEqual(Strings.km(554), fill(hotOrCold.km, ["km": 554]))
         XCTAssertEqual(Strings.found(1), fill(hotOrCold.found.one, ["n": 1]))
         XCTAssertEqual(Strings.found(4), fill(hotOrCold.found.other, ["n": 4]))
-        XCTAssertEqual(Strings.gaveUp(1), fill(hotOrCold.gaveUp.one, ["n": 1]))
-        XCTAssertEqual(Strings.gaveUp(4), fill(hotOrCold.gaveUp.other, ["n": 4]))
     }
 }

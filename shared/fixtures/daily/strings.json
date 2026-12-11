@@ -32,6 +32,12 @@
   "alreadyGuessed": "You've already guessed {country}",
   "unknownCountry": "No country called {name}",
   "itWas": "It was {answer}",
+  "revealAnswer": "Reveal answer",
+  "revealTitle": "Reveal the answer?",
+  "revealMessage": "This ends the game, and it counts as not solved.",
+  "keepPlaying": "Keep playing",
+  "gaveUp": "Gave up",
+  "gaveUpAfter": { "one": "Gave up after {n} guess", "other": "Gave up after {n} guesses" },
   "shortestRoute": {
     "prompt": "{start} to {end}",
     "placeholder": "Name a country on the way",
@@ -52,14 +58,9 @@
     "prompt": "Find today's country",
     "start": "Tap a country, then tap it again to guess.",
     "confirm": "Tap again to confirm your guess",
-    "giveUp": "Give up",
-    "giveUpTitle": "Give up on today's country?",
-    "giveUpMessage": "It counts as not solved, and you'll see the answer.",
-    "keepPlaying": "Keep playing",
     "km": "{km} km",
     "neighbour": "Neighbour",
-    "found": { "one": "Found it in {n} guess", "other": "Found it in {n} guesses" },
-    "gaveUp": { "one": "Gave up after {n} guess", "other": "Gave up after {n} guesses" }
+    "found": { "one": "Found it in {n} guess", "other": "Found it in {n} guesses" }
   },
   "trivia": {
     "countryPlaceholder": "Name a country",

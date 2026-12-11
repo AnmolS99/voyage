@@ -34,7 +34,6 @@ struct HotOrColdGameView: View {
     @State private var game: HotOrColdGame
     @State private var gameGlobe: GlobeState
     @State private var banner: String?
-    @State private var showGiveUp = false
     @Environment(\.dismiss) private var dismiss
 
     private let isDarkMode: Bool
@@ -85,14 +84,6 @@ struct HotOrColdGameView: View {
             for guess in game.guesses {
                 gameGlobe.setCountryHighlight(AppColors.heatUI[guess.step], for: name(of: guess.code))
             }
-        }
-        .confirmationDialog(DailyStrings.HotOrCold.giveUpTitle, isPresented: $showGiveUp, titleVisibility: .visible) {
-            Button(DailyStrings.HotOrCold.giveUp, role: .destructive) {
-                if let outcome = game.giveUp() { reveal(outcome) }
-            }
-            Button(DailyStrings.HotOrCold.keepPlaying, role: .cancel) {}
-        } message: {
-            Text(DailyStrings.HotOrCold.giveUpMessage)
         }
         .preferredColorScheme(isDarkMode ? .dark : .light)
     }
@@ -181,7 +172,7 @@ struct HotOrColdGameView: View {
         .riseFromBottomTransition()
     }
 
-    /// The closest guesses and the newest (`HotOrColdGame.listed`), and Give up:
+    /// The closest guesses and the newest (`HotOrColdGame.listed`), and Reveal answer:
     /// only as tall as what it shows, so the globe keeps the screen.
     private var guessCard: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -197,15 +188,11 @@ struct HotOrColdGameView: View {
                     }
                 }
 
-                if game.outcome == nil {
-                    Button { showGiveUp = true } label: {
-                        Text(DailyStrings.HotOrCold.giveUp)
-                            .font(.voyageText(14, weight: .semibold))
-                            .foregroundStyle(AppColors.textSecondary(isDarkMode: isDarkMode))
-                            .frame(maxWidth: .infinity)
-                            .padding(.top, 2)
-                    }
-                    .buttonStyle(.pressable)
+            }
+
+            if game.canGiveUp {
+                RevealAnswerButton(isDarkMode: isDarkMode) {
+                    if let outcome = game.giveUp() { reveal(outcome) }
                 }
             }
         }
@@ -232,6 +219,32 @@ struct HotOrColdGameView: View {
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
         .background(isNewest ? AppColors.buttonColor.opacity(0.12) : .clear, in: RoundedRectangle(cornerRadius: 10))
+    }
+}
+
+/// Ends a daily game unsolved, once the player confirms it. Android `RevealAnswerButton`.
+struct RevealAnswerButton: View {
+    let isDarkMode: Bool
+    let onReveal: () -> Void
+
+    @State private var isConfirming = false
+
+    var body: some View {
+        Button { isConfirming = true } label: {
+            Text(DailyStrings.revealAnswer)
+                .font(.voyageText(14, weight: .semibold))
+                .foregroundStyle(AppColors.textSecondary(isDarkMode: isDarkMode))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 6)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.pressable)
+        .confirmationDialog(DailyStrings.revealTitle, isPresented: $isConfirming, titleVisibility: .visible) {
+            Button(DailyStrings.revealAnswer, role: .destructive, action: onReveal)
+            Button(DailyStrings.keepPlaying, role: .cancel) {}
+        } message: {
+            Text(DailyStrings.revealMessage)
+        }
     }
 }
 
