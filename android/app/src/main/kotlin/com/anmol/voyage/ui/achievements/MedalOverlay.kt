@@ -124,7 +124,7 @@ fun MedalOverlay(
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
-                    onClickLabel = stringResource(R.string.medal_close),
+                    onClickLabel = stringResource(R.string.close),
                     onClick = onDismiss,
                 ),
             contentAlignment = Alignment.Center,
@@ -300,7 +300,7 @@ private fun MedalDetails(
         }
 
         TextButton(onClick = onDismiss, modifier = Modifier.padding(top = 8.dp)) {
-            Text(stringResource(if (celebrating) R.string.achievement_unlocked_done else R.string.medal_close))
+            Text(stringResource(if (celebrating) R.string.achievement_unlocked_done else R.string.close))
         }
     }
 }

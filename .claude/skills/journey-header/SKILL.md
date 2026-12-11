@@ -22,7 +22,7 @@ skill is the loop around it.
 
 **The hard rule: the top third of the image is open sky.** The flag and
 country name sit there, from the left edge to about three-quarters across, with
-the Done button top-right. No part of the scene — spire, minaret, peak, tree —
+the close button top-right. No part of the scene — spire, minaret, peak, tree —
 may cross it. Check every attempt against it before the user sees it. The moon
 is the exception: it's fine in the top third, so mention it but don't redo a
 night for it.

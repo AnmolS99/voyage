@@ -134,16 +134,14 @@ struct CountryExploreView: View {
                     .padding(.vertical, 16)
                 }
             }
-            // The art runs to the sheet's top edge, under the Done button.
+            // The art runs to the sheet's top edge, under the close button.
             .ignoresSafeArea(.container, edges: art == nil ? [] : .top)
             .toolbarBackground(art == nil ? .automatic : .hidden, for: .navigationBar)
             .hidingTopScrollEdgeEffect(art != nil)
             .background(AppColors.pageBackground(isDarkMode: globeState.isDarkMode))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { dismiss() }
-                }
+                CloseToolbarItem(isDarkMode: globeState.isDarkMode, placement: .topBarTrailing) { dismiss() }
             }
         }
         .preferredColorScheme(globeState.colorScheme)
@@ -211,7 +209,7 @@ struct JourneyHeader: View {
     let isDarkMode: Bool
 
     private static let titleLeading: CGFloat = 20
-    private static let titleTrailing: CGFloat = 96 // clear of the Done button
+    private static let titleTrailing: CGFloat = 72 // clear of the close button
     private static let flagGap: CGFloat = 12
 
     var body: some View {

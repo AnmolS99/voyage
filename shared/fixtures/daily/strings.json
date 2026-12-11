@@ -25,7 +25,6 @@
   "betterThan": "You did better than {percent}% of players today.",
   "players": "🌍 {players} played · {percent}% solved",
   "share": "Share",
-  "done": "Done",
   "readMore": "Read more",
   "shareText": "{game} · {day}\n{summary}\nvoyage",
   "guessesLeft": { "one": "{n} guess left", "other": "{n} guesses left" },

@@ -22,11 +22,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Cancel
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -62,6 +60,7 @@ import com.anmol.voyage.daily.TriviaGame.Entry
 import com.anmol.voyage.data.CountryDataCache
 import com.anmol.voyage.data.CountrySearchIndex
 import com.anmol.voyage.data.FlagEmoji
+import com.anmol.voyage.ui.ScreenCloseButton
 import com.anmol.voyage.ui.challenges.GuessField
 import com.anmol.voyage.ui.challenges.dismissKeyboardOnTap
 import com.anmol.voyage.ui.theme.LocalVoyageFonts
@@ -212,18 +211,13 @@ private fun TriviaGameScreen(puzzle: TriviaGame.Puzzle, session: DailyGameSessio
             modifier = Modifier
                 .fillMaxSize()
                 .safeDrawingPadding()
-                .imePadding()
-                .readableWidth(),
+                .imePadding(),
         ) {
-            Box(Modifier.fillMaxWidth().padding(horizontal = 8.dp), contentAlignment = Alignment.CenterEnd) {
-                IconButton(onClick = session::close) {
-                    Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.daily_done))
-                }
-            }
+            ScreenCloseButton(onClick = session::close, modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .fillMaxWidth()
+                    .readableWidth()
                     // The question area, not the field and its suggestions.
                     .dismissKeyboardOnTap(LocalFocusManager.current)
                     .verticalScroll(rememberScrollState())
@@ -252,7 +246,7 @@ private fun TriviaGameScreen(puzzle: TriviaGame.Puzzle, session: DailyGameSessio
                 GuessField(
                     index = play.suggestions,
                     onSubmit = play::submit,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
+                    modifier = Modifier.readableWidth().padding(horizontal = 20.dp, vertical = 12.dp),
                     placeholder = stringResource(
                         if (play.isCapital) R.string.daily_trivia_capital_placeholder else R.string.daily_trivia_country_placeholder,
                     ),

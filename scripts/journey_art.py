@@ -106,7 +106,7 @@ watermark, no frame, no people in close-up."""
 
 # Where the banner's overlays sit, said once and given to every prompt: the flag
 # and name run from the left edge to about 3/4 across (a long name like "United
-# Kingdom" reaches that far) and the sheet's Done button sits top-right. Every
+# Kingdom" reaches that far) and the sheet's close button sits top-right. Every
 # country so far had to be reframed or edited until its landmark, trees or moon
 # started about a third of the way down.
 SKY_BAND = """\

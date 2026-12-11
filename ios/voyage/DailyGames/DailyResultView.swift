@@ -6,7 +6,7 @@ struct DailyResultView: View {
     let session: DailyGameSession
     let shareText: String?
     let isDarkMode: Bool
-    let onDone: () -> Void
+    let onClose: () -> Void
 
     var body: some View {
         NavigationStack {
@@ -34,10 +34,7 @@ struct DailyResultView: View {
             }
             .background(AppColors.pageBackground(isDarkMode: isDarkMode))
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(DailyStrings.done, action: onDone)
-                        .font(.voyageText(17, weight: .semibold))
-                }
+                CloseToolbarItem(isDarkMode: isDarkMode, action: onClose)
             }
         }
     }
