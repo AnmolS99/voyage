@@ -7,7 +7,7 @@
 <p align="center">A free 3D globe for tracking the countries you've visited, on iPhone and Android.</p>
 
 <p align="center">
-  <a href="https://apple.co/4t7gZ4Y"><img src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg" alt="Download on the App Store" height="40"></a>&nbsp;&nbsp;<a href="https://play.google.com/store/apps/details?id=com.anmol.voyage"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" height="58"></a>
+  <a href="https://apple.co/4t7gZ4Y"><img src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg" alt="Download on the App Store" height="40" align="middle"></a>&nbsp;&nbsp;<a href="https://play.google.com/store/apps/details?id=com.anmol.voyage"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" height="58" align="middle"></a>
 </p>
 
 <p align="center">
