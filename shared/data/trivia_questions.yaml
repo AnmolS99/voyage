@@ -96,3 +96,74 @@
   answer: IE
   hint: The tomb is Newgrange, in the Boyne Valley.
   source: https://en.wikipedia.org/wiki/Newgrange
+
+- date: 2026-12-22
+  question: Which country builds a giant straw Christmas goat every year that has been burned down about 30 times since 1966?
+  answer_type: country
+  answer: SE
+  hint: It's called Gävlebocken.
+  source: https://en.wikipedia.org/wiki/G%C3%A4vle_goat
+
+- date: 2026-12-23
+  question: Which country has 13 Yule Lads who arrive one per night before Christmas, leaving a rotten potato in naughty children's shoes?
+  answer_type: country
+  answer: IS
+  hint: It's a North Atlantic island, and tonight's lad is Meat Hook, who steals the meat.
+  source: https://en.wikipedia.org/wiki/Yule_Lads
+
+- date: 2026-12-24
+  question: Which country made eating KFC a Christmas custom, thanks to an advertising campaign in the 1970s?
+  answer_type: country
+  answer: JP
+  hint: Christmas isn't a public holiday there, and stores take orders months ahead.
+  source: https://en.wikipedia.org/wiki/Christmas_in_Japan
+
+- date: 2026-12-25
+  question: The poinsettia is named after the US diplomat who sent it home in the 1820s from which country?
+  answer_type: country
+  answer: MX
+  hint: The Aztecs used the plant to make red dye.
+  source: https://en.wikipedia.org/wiki/Poinsettia
+
+- date: 2026-12-26
+  question: Which country hosts the Boxing Day Test, a cricket match that starts every 26 December at the same ground?
+  answer_type: country
+  answer: AU
+  hint: It's in the Southern Hemisphere, where Christmas falls in summer.
+  source: https://en.wikipedia.org/wiki/Boxing_Day_Test
+
+- date: 2026-12-27
+  question: Which country has the only national flag that isn't a rectangle?
+  answer_type: country
+  answer: NP
+  hint: It's a landlocked Himalayan country between 2 giants.
+  source: https://en.wikipedia.org/wiki/Flag_of_Nepal
+
+- date: 2026-12-28
+  question: Which country has more lakes than any other, somewhere between 880,000 and 2 million of them?
+  answer_type: country
+  answer: CA
+  hint: It shares the Great Lakes with its southern neighbour.
+  source: https://en.wikipedia.org/wiki/List_of_lakes_of_Canada
+
+- date: 2026-12-29
+  question: Which capital is the only one in the world that borders 2 other countries?
+  answer_type: capital
+  answer: Bratislava
+  country: SK
+  hint: It's on the Danube, about 60 km from Vienna.
+  source: https://en.wikipedia.org/wiki/Bratislava
+
+- date: 2026-12-30
+  question: Which country is home to the Komodo dragon, the largest lizard on Earth?
+  answer_type: country
+  answer: ID
+  hint: It's the world's largest archipelago country, with thousands of islands.
+  source: https://en.wikipedia.org/wiki/Komodo_dragon
+
+- date: 2026-12-31
+  question: Which country is the first to see each new year, since it moved the date line around its eastern islands?
+  answer_type: country
+  answer: KI
+  hint: It's a Pacific nation that straddles both the equator and the 180th meridian.
+  source: https://en.wikipedia.org/wiki/Line_Islands
