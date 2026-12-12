@@ -583,3 +583,222 @@
   answer: JO
   hint: It's in the Middle East, with a short coast on the Red Sea.
   source: https://en.wikipedia.org/wiki/Petra
+
+- date: 2027-03-01
+  question: Which country is home to Bran Castle, in Transylvania, marketed as the castle of Dracula?
+  answer_type: country
+  answer: RO
+  hint: It's in southeastern Europe, with a coast on the Black Sea.
+  source: https://en.wikipedia.org/wiki/Bran_Castle
+
+- date: 2027-03-02
+  question: Which is the only country crossed by both the Equator and the Tropic of Capricorn?
+  answer_type: country
+  answer: BR
+  hint: The Equator crosses the mouth of the Amazon there.
+  source: https://en.wikipedia.org/wiki/Geography_of_Brazil
+
+- date: 2027-03-03
+  question: Which country celebrates Girls' Day today by displaying dolls dressed as an ancient imperial court?
+  answer_type: country
+  answer: JP
+  hint: The festival is called Hinamatsuri.
+  source: https://en.wikipedia.org/wiki/Hinamatsuri
+
+- date: 2027-03-04
+  question: Which country won its first-ever Olympic medal in 2016, a gold in men's rugby sevens?
+  answer_type: country
+  answer: FJ
+  hint: It's a Melanesian island nation, north of New Zealand.
+  source: https://en.wikipedia.org/wiki/Fiji_national_rugby_sevens_team
+
+- date: 2027-03-05
+  question: Which was the first country to make Christianity its state religion, traditionally in the year 301?
+  answer_type: country
+  answer: AM
+  hint: It's a landlocked country in the Caucasus, with Mount Ararat on its skyline.
+  source: https://en.wikipedia.org/wiki/Religion_in_Armenia
+
+- date: 2027-03-06
+  question: Which country became the first colony in sub-Saharan Africa to win independence, on 6 March 1957?
+  answer_type: country
+  answer: GH
+  hint: It's on West Africa's Gulf of Guinea, and was once called the Gold Coast.
+  source: https://en.wikipedia.org/wiki/Ghana
+
+- date: 2027-03-07
+  question: Which country has the tallest building in the world, at 828 metres?
+  answer_type: country
+  answer: AE
+  hint: It's a federation of 7 emirates on the Persian Gulf.
+  source: https://en.wikipedia.org/wiki/Burj_Khalifa
+
+- date: 2027-03-08
+  question: On International Women's Day, which country ranks first in the World Economic Forum's 2026 Global Gender Gap Report?
+  answer_type: country
+  answer: IS
+  hint: It has led the ranking for years, and lies just south of the Arctic Circle.
+  source: https://en.wikipedia.org/wiki/Global_Gender_Gap_Report
+
+- date: 2027-03-09
+  question: Which capital is sinking by almost 50 cm a year, because it sits on the bed of a drained lake?
+  answer_type: capital
+  answer: Mexico City
+  country: MX
+  hint: The lake was Texcoco, where the Aztecs built Tenochtitlan.
+  source: https://en.wikipedia.org/wiki/Mexico_City
+
+- date: 2027-03-10
+  question: Which country is home to the Great Barrier Reef, the world's largest coral reef system?
+  answer_type: country
+  answer: AU
+  hint: The reef runs along the coast of its state of Queensland.
+  source: https://en.wikipedia.org/wiki/Great_Barrier_Reef
+
+- date: 2027-03-11
+  question: Which country has made wine for at least 8,000 years, fermenting it in clay jars buried in the ground?
+  answer_type: country
+  answer: GE
+  hint: It's in the Caucasus, on the Black Sea.
+  source: https://en.wikipedia.org/wiki/Georgian_wine
+
+- date: 2027-03-12
+  question: Which country's canal, opened in 1914, links the Caribbean Sea to the Pacific Ocean?
+  answer_type: country
+  answer: PA
+  hint: It's the narrow land bridge joining Central and South America.
+  source: https://en.wikipedia.org/wiki/Panama_Canal
+
+- date: 2027-03-13
+  question: Which country has the world's first ice hotel, rebuilt from snow and river ice every winter since 1990?
+  answer_type: country
+  answer: SE
+  hint: It's near Kiruna, in the far north of Scandinavia.
+  source: https://en.wikipedia.org/wiki/Icehotel_(Jukkasj%C3%A4rvi)
+
+- date: 2027-03-14
+  question: Which country is home to Nollywood, which in the 2000s made more films a year than Hollywood?
+  answer_type: country
+  answer: NG
+  hint: It's Africa's most populous country.
+  source: https://en.wikipedia.org/wiki/Cinema_of_Nigeria
+
+- date: 2027-03-15
+  question: Which country has the longest coastline in the world?
+  answer_type: country
+  answer: CA
+  hint: It borders 3 oceans, and is dotted with Arctic islands.
+  source: https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_length_of_coastline
+
+- date: 2027-03-16
+  question: Which country has a town, Tataouine, whose name George Lucas borrowed for Luke Skywalker's home planet?
+  answer_type: country
+  answer: TN
+  hint: Lucas shot the first Star Wars film in this North African country.
+  source: https://en.wikipedia.org/wiki/Tataouine
+
+- date: 2027-03-17
+  question: Which country's foremost patron saint is honoured today with parades worldwide, and a green river in Chicago?
+  answer_type: country
+  answer: IE
+  hint: Its national symbol is the shamrock.
+  source: https://en.wikipedia.org/wiki/Saint_Patrick%27s_Day
+
+- date: 2027-03-18
+  question: Which country is home to Lumbini, traditionally considered the birthplace of the Buddha?
+  answer_type: country
+  answer: NP
+  hint: It's a landlocked Himalayan country, and Lumbini lies in its southern lowlands.
+  source: https://en.wikipedia.org/wiki/Lumbini
+
+- date: 2027-03-19
+  question: Which country do wild coffee plants originally come from?
+  answer_type: country
+  answer: ET
+  hint: Legend says a goatherd noticed his goats grow lively after eating the berries.
+  source: https://en.wikipedia.org/wiki/History_of_coffee
+
+- date: 2027-03-20
+  question: Which is the only country that lies entirely above 1,000 metres?
+  answer_type: country
+  answer: LS
+  hint: It's a mountain kingdom completely surrounded by South Africa.
+  source: https://en.wikipedia.org/wiki/Lesotho
+
+- date: 2027-03-21
+  question: The white Lipizzaner horses of Vienna's Spanish Riding School are named after a village in which country?
+  answer_type: country
+  answer: SI
+  hint: It's a small country between the Alps and the Adriatic.
+  source: https://en.wikipedia.org/wiki/Lipizzan
+
+- date: 2027-03-22
+  question: Which is the most densely populated sovereign country in the world?
+  answer_type: country
+  answer: MC
+  hint: It's a tiny principality on the French Riviera, famous for its Grand Prix.
+  source: https://en.wikipedia.org/wiki/Monaco
+
+- date: 2027-03-23
+  question: Which is the only South American country with coasts on both the Pacific and the Caribbean?
+  answer_type: country
+  answer: CO
+  hint: It borders Panama, and it's famous for its coffee.
+  source: https://en.wikipedia.org/wiki/Colombia
+
+- date: 2027-03-24
+  question: Which country is made up of about 7,641 islands?
+  answer_type: country
+  answer: PH
+  hint: It's in Southeast Asia, and its 3 main island groups are Luzon, Visayas and Mindanao.
+  source: https://en.wikipedia.org/wiki/Philippines
+
+- date: 2027-03-25
+  question: Which country claims to be the oldest sovereign state still in existence, founded in 301?
+  answer_type: country
+  answer: SM
+  hint: It's a tiny republic on a mountain, entirely surrounded by Italy.
+  source: https://en.wikipedia.org/wiki/San_Marino
+
+- date: 2027-03-26
+  question: Which country has the world's largest salt flat, Salar de Uyuni?
+  answer_type: country
+  answer: BO
+  hint: It's landlocked, high in the Andes.
+  source: https://en.wikipedia.org/wiki/Salar_de_Uyuni
+
+- date: 2027-03-27
+  question: Which capital sits on the westernmost point of mainland Africa?
+  answer_type: capital
+  answer: Dakar
+  country: SN
+  hint: It gave its name to a famous desert rally.
+  source: https://en.wikipedia.org/wiki/Dakar
+
+- date: 2027-03-28
+  question: In which country is Easter the season for crime stories, printed even on milk cartons?
+  answer_type: country
+  answer: "NO"
+  hint: It's a long Nordic country, famous for its fjords.
+  source: https://no.wikipedia.org/wiki/P%C3%A5skekrim
+
+- date: 2027-03-29
+  question: In which country is Easter Monday called Śmigus-dyngus, when people drench each other with water?
+  answer_type: country
+  answer: PL
+  hint: It's in Central Europe, on the Baltic Sea.
+  source: https://en.wikipedia.org/wiki/%C5%9Amigus-dyngus
+
+- date: 2027-03-30
+  question: Which country is called the "Land of Fire", with a hillside gas fire that burns day and night?
+  answer_type: country
+  answer: AZ
+  hint: It's on the Caspian Sea, in the Caucasus.
+  source: https://en.wikipedia.org/wiki/Yanar_Dagh
+
+- date: 2027-03-31
+  question: Which country has more African bush elephants than any other, about 130,000?
+  answer_type: country
+  answer: BW
+  hint: It's landlocked in southern Africa, home to the Okavango Delta.
+  source: https://en.wikipedia.org/wiki/African_bush_elephant
