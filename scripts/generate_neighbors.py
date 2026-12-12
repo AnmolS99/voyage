@@ -56,7 +56,7 @@ Usage:  python3 scripts/generate_neighbors.py [--check]
 
 When the graph changes, the newest load migration is rewritten while it exists
 only on your branch, and a new timestamped one is written once it is on
-origin/master: master's migrations may already be deployed, and `supabase db
+origin/main: main's migrations may already be deployed, and `supabase db
 push` never re-runs one, so an edit there would never reach production.
 """
 

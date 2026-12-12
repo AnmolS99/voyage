@@ -44,11 +44,11 @@ it from Git.
    - Under **Advanced settings**: root directory `web`, and the build variable
      `NODE_VERSION` = `22`
 4. After the first deploy, under **Settings → Build**: set the production branch
-   to `master` and, optionally, the build watch paths to `web/*`, `PRIVACY.md`
+   to `main` and, optionally, the build watch paths to `web/*`, `PRIVACY.md`
    and `shared/data/*`, so app-only commits don't redeploy the site. Other
    branches get their own preview URLs.
 
-After that, every push to `master` redeploys the site. That includes edits to
+After that, every push to `main` redeploys the site. That includes edits to
 `PRIVACY.md`, so the policy shown in the stores always matches the repo.
 
 ## Privacy policy URL for the stores

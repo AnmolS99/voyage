@@ -49,9 +49,9 @@ python3 scripts/generate_neighbors.py   # ~1 min; --check is what CI runs
 ```
 
 A graph change rewrites the newest load migration while it is only on your
-branch, and writes a new one once that is on `origin/master` (fetch first), since
-master's migrations may be deployed and never re-run. CI fails any PR that edits
-a migration already on master.
+branch, and writes a new one once that is on `origin/main` (fetch first), since
+main's migrations may be deployed and never re-run. CI fails any PR that edits
+a migration already on main.
 
 Rules:
 

@@ -2,7 +2,7 @@
 
 A load migration replaces a whole table's rows, so the newest one with a given
 suffix is the table. While the newest exists only on this branch it is
-rewritten in place; once it is on origin/master it may be deployed, and
+rewritten in place; once it is on origin/main it may be deployed, and
 `supabase db push` never re-runs a migration, so a change goes in a new one.
 """
 
@@ -23,25 +23,25 @@ def newest_migration(suffix: str) -> Path | None:
 
 
 def on_master(path: Path) -> bool:
-    """Whether origin/master has this file, so it may be deployed and must not change.
+    """Whether origin/main has this file, so it may be deployed and must not change.
 
-    True when there is no origin/master to ask, so the caller errs towards a new
+    True when there is no origin/main to ask, so the caller errs towards a new
     migration.
     """
     def git(*args: str) -> bool:
         return subprocess.run(["git", *args], cwd=REPO_ROOT, capture_output=True).returncode == 0
 
-    if not git("rev-parse", "--verify", "--quiet", "origin/master"):
-        print("no origin/master to compare with, so writing a new migration", file=sys.stderr)
+    if not git("rev-parse", "--verify", "--quiet", "origin/main"):
+        print("no origin/main to compare with, so writing a new migration", file=sys.stderr)
         return True
-    return git("cat-file", "-e", f"origin/master:{path.relative_to(REPO_ROOT).as_posix()}")
+    return git("cat-file", "-e", f"origin/main:{path.relative_to(REPO_ROOT).as_posix()}")
 
 
 def migration_path(suffix: str, content: str, check: bool) -> Path:
     """The newest migration with this suffix, or a new one.
 
     The newest is kept when it already says this, or when it is not on
-    origin/master yet. --check never picks a new one, so a stale newest
+    origin/main yet. --check never picks a new one, so a stale newest
     migration fails it.
     """
     newest = newest_migration(suffix)

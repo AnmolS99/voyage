@@ -4,7 +4,7 @@
 Puzzles are rows of public.daily_puzzles, and they live only in the migrations
 this script writes (shared/supabase/migrations/*_add_daily_puzzles.sql). A run
 appends the days after each game's last puzzle, through --through, as one new
-migration. It never changes a puzzle: a migration on master may already be
+migration. It never changes a puzzle: a migration on main may already be
 deployed and played, CI refuses edits to it, and a second row for a day fails
 the deploy. The first day in daily_puzzles is the cutover from the old daily.
 

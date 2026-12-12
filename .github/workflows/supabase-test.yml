@@ -17,7 +17,7 @@ on:
       - 'scripts/daily_puzzles/**'
       - '.github/workflows/supabase-*.yml'
   push:
-    branches: [master]
+    branches: [main]
     paths:
       - 'shared/supabase/**'
       - 'shared/data/world.geojson'
@@ -45,7 +45,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # Any migration on master may already be deployed, and `supabase db push`
+      # Any migration on main may already be deployed, and `supabase db push`
       # never re-runs one, so an edit to it would silently never reach production.
       # Change the schema with a new migration instead.
       - name: Check no merged migration was edited
@@ -56,7 +56,7 @@ jobs:
           git fetch --quiet --depth=1 origin "$BASE"
           changed=$(git diff --name-only --diff-filter=MDR "$BASE" HEAD -- shared/supabase/migrations/)
           if [ -n "$changed" ]; then
-            echo "::error::These migrations are on master and must not change; write a new migration instead:"
+            echo "::error::These migrations are on main and must not change; write a new migration instead:"
             echo "$changed"
             exit 1
           fi
