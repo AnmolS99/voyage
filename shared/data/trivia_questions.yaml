@@ -167,3 +167,222 @@
   answer: KI
   hint: It's a Pacific nation that straddles both the equator and the 180th meridian.
   source: https://en.wikipedia.org/wiki/Line_Islands
+
+- date: 2027-01-01
+  question: Which country marks New Year's Day, also its independence day, with a pumpkin soup its colonial rulers once kept for themselves?
+  answer_type: country
+  answer: HT
+  hint: It shares the island of Hispaniola with its eastern neighbour.
+  source: https://en.wikipedia.org/wiki/Soup_joumou
+
+- date: 2027-01-02
+  question: Which country has the only Wonder of the Ancient World that is still largely intact?
+  answer_type: country
+  answer: EG
+  hint: The Wonder is the oldest of the 7, built as a tomb for a pharaoh.
+  source: https://en.wikipedia.org/wiki/Great_Pyramid_of_Giza
+
+- date: 2027-01-03
+  question: The name LEGO comes from a phrase meaning "play well" in which country's language?
+  answer_type: country
+  answer: DK
+  hint: The company is still based in the small town of Billund.
+  source: https://en.wikipedia.org/wiki/Lego
+
+- date: 2027-01-04
+  question: Which country was the first in the world where all women could vote in parliamentary elections, in 1893?
+  answer_type: country
+  answer: NZ
+  hint: It's in the South Pacific, and its 2 main islands are called North and South.
+  source: https://en.wikipedia.org/wiki/Women%27s_suffrage_in_New_Zealand
+
+- date: 2027-01-05
+  question: In which country does a broom-riding witch, La Befana, bring children sweets tonight, on the eve of 6 January?
+  answer_type: country
+  answer: IT
+  hint: Naughty children get "coal", which is really black rock candy.
+  source: https://en.wikipedia.org/wiki/Befana
+
+- date: 2027-01-06
+  question: Which country hosts the world's largest ice and snow festival, in a city that averages about −17°C in winter?
+  answer_type: country
+  answer: CN
+  hint: It's in East Asia, and the festival city lies near the Russian border.
+  source: https://en.wikipedia.org/wiki/Harbin_International_Ice_and_Snow_Sculpture_Festival
+
+- date: 2027-01-07
+  question: Which country is home to Machu Picchu, the Inca citadel built in the 1400s high in the Andes?
+  answer_type: country
+  answer: PE
+  hint: The citadel sits above the Sacred Valley, near the old Inca capital of Cusco.
+  source: https://en.wikipedia.org/wiki/Machu_Picchu
+
+- date: 2027-01-08
+  question: Which country is the only place in the world where lemurs are native?
+  answer_type: country
+  answer: MG
+  hint: It's a huge island off the southeast coast of Africa.
+  source: https://en.wikipedia.org/wiki/Lemur
+
+- date: 2027-01-09
+  question: Which country has motorways where most stretches have no legal speed limit, only an advised 130 km/h?
+  answer_type: country
+  answer: DE
+  hint: Its motorways are called the Autobahn.
+  source: https://en.wikipedia.org/wiki/Autobahn
+
+- date: 2027-01-10
+  question: Which country has banned the sale of chewing gum since 1992?
+  answer_type: country
+  answer: SG
+  hint: It's a city-state at the southern tip of the Malay Peninsula.
+  source: https://en.wikipedia.org/wiki/Chewing_gum_sales_ban_in_Singapore
+
+- date: 2027-01-11
+  question: Which country hosted and won the first FIFA World Cup, in 1930?
+  answer_type: country
+  answer: UY
+  hint: It beat its big neighbour across the River Plate 4–2 in the final.
+  source: https://en.wikipedia.org/wiki/1930_FIFA_World_Cup
+
+- date: 2027-01-12
+  question: Which is the smallest country in the world, by both area and population?
+  answer_type: country
+  answer: VA
+  hint: It's entirely surrounded by a single city.
+  source: https://en.wikipedia.org/wiki/Vatican_City
+
+- date: 2027-01-13
+  question: Which is the world's lowest-lying country, with an average ground level of about 1.5 metres?
+  answer_type: country
+  answer: MV
+  hint: It's a chain of atolls in the Indian Ocean, southwest of Sri Lanka.
+  source: https://en.wikipedia.org/wiki/Maldives
+
+- date: 2027-01-14
+  question: Which country has separate capitals for its government, its parliament and its highest courts?
+  answer_type: country
+  answer: ZA
+  hint: Its parliament sits in the shadow of Table Mountain.
+  source: https://en.wikipedia.org/wiki/South_Africa
+
+- date: 2027-01-15
+  question: Which country still has tens of thousands of 1950s American cars on its roads, kept running for decades?
+  answer_type: country
+  answer: CU
+  hint: It's the largest island in the Caribbean.
+  source: https://en.wikipedia.org/wiki/Yank_tank
+
+- date: 2027-01-16
+  question: Which capital's full ceremonial name, 168 letters long, is the world's longest place name?
+  answer_type: capital
+  answer: Bangkok
+  country: TH
+  hint: Locals call it Krung Thep, the City of Angels.
+  source: https://en.wikipedia.org/wiki/Bangkok
+
+- date: 2027-01-17
+  question: Which country produces about half of the world's cork?
+  answer_type: country
+  answer: PT
+  hint: It's on the Iberian Peninsula, and its neighbour is the second-biggest producer.
+  source: https://en.wikipedia.org/wiki/Cork_(material)
+
+- date: 2027-01-18
+  question: Which country does Easter Island, with its nearly 1,000 moai statues, belong to?
+  answer_type: country
+  answer: CL
+  hint: The island lies far out in the Pacific, off the coast of South America.
+  source: https://en.wikipedia.org/wiki/Easter_Island
+
+- date: 2027-01-19
+  question: Which country is home to what Guinness calls the oldest operating educational institution, founded as a mosque around 859?
+  answer_type: country
+  answer: MA
+  hint: It's in North Africa, in the city that gave its name to a red felt hat.
+  source: https://en.wikipedia.org/wiki/University_of_al-Qarawiyyin
+
+- date: 2027-01-20
+  question: Which is the largest landlocked country in the world, by land area?
+  answer_type: country
+  answer: KZ
+  hint: It's in Central Asia, bordering both Russia and China.
+  source: https://en.wikipedia.org/wiki/Kazakhstan
+
+- date: 2027-01-21
+  question: Which country gave the United States the Statue of Liberty, dedicated in 1886?
+  answer_type: country
+  answer: FR
+  hint: Its metal framework was built by the engineer behind a famous tower.
+  source: https://en.wikipedia.org/wiki/Statue_of_Liberty
+
+- date: 2027-01-22
+  question: Which tropical country's men's bobsleigh team debuted at the 1988 Winter Olympics and inspired a film?
+  answer_type: country
+  answer: JM
+  hint: The team came from a Caribbean island famous for its sprinters.
+  source: https://en.wikipedia.org/wiki/Jamaica_national_bobsleigh_team
+
+- date: 2027-01-23
+  question: Which country's largest city lies on 2 continents, but isn't its capital?
+  answer_type: country
+  answer: TR
+  hint: The city was once called Constantinople.
+  source: https://en.wikipedia.org/wiki/Istanbul
+
+- date: 2027-01-24
+  question: Which country grows more cocoa than any other, about 45% of the world's supply?
+  answer_type: country
+  answer: CI
+  hint: It's on West Africa's Gulf of Guinea coast, next to Ghana.
+  source: https://en.wikipedia.org/wiki/Cocoa_production_in_Ivory_Coast
+
+- date: 2027-01-25
+  question: Which country had a "tulip mania" in the 1630s, when contracts for single bulbs reached 10 times a craftsman's yearly pay?
+  answer_type: country
+  answer: NL
+  hint: It was during its Golden Age, when its ships traded around the world.
+  source: https://en.wikipedia.org/wiki/Tulip_mania
+
+- date: 2027-01-26
+  question: Which country's constitution, the longest written national constitution in the world, took effect on 26 January 1950?
+  answer_type: country
+  answer: IN
+  hint: It's in South Asia, and today is its Republic Day.
+  source: https://en.wikipedia.org/wiki/Constitution_of_India
+
+- date: 2027-01-27
+  question: Panama hats are traditionally made in which country?
+  answer_type: country
+  answer: EC
+  hint: It's named after the line that runs through it.
+  source: https://en.wikipedia.org/wiki/Panama_hat
+
+- date: 2027-01-28
+  question: Which capital's best-known statue is a tiny bronze boy peeing, who owns around 1,000 costumes?
+  answer_type: capital
+  answer: Brussels
+  country: BE
+  hint: The city is also home to the main institutions of the EU.
+  source: https://en.wikipedia.org/wiki/Manneken_Pis
+
+- date: 2027-01-29
+  question: Which is the most sparsely populated sovereign country in the world?
+  answer_type: country
+  answer: MN
+  hint: It's landlocked, and nomadic herders still make up much of its population.
+  source: https://en.wikipedia.org/wiki/Mongolia
+
+- date: 2027-01-30
+  question: Which country won the 2022 FIFA World Cup, beating France on penalties in the final?
+  answer_type: country
+  answer: AR
+  hint: It was its third title, after 1978 and 1986.
+  source: https://en.wikipedia.org/wiki/2022_FIFA_World_Cup
+
+- date: 2027-01-31
+  question: Which Central Asian country is one of only 2 in the world that are doubly landlocked?
+  answer_type: country
+  answer: UZ
+  hint: Its Silk Road cities include Samarkand and Bukhara.
+  source: https://en.wikipedia.org/wiki/Landlocked_country
