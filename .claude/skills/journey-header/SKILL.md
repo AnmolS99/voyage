@@ -32,7 +32,7 @@ night for it.
 - `GEMINI_API_KEY` must be set (paid tier; the free tier allows no images).
   If it's missing, the user may need `source ~/.zshenv`.
 - Work on the branch for the current batch of countries (for example
-  `feat/asian-journey-art`), never on `master`. If there is none yet, create
+  `feat/asian-journey-art`), never on `main`. If there is none yet, create
   one with a conventional name and open its PR after the first country (see
   [The PR](#the-pr)).
 - Never look for photos yourself: the user supplies them. They may say where a
