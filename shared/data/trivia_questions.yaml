@@ -386,3 +386,200 @@
   answer: UZ
   hint: Its Silk Road cities include Samarkand and Bukhara.
   source: https://en.wikipedia.org/wiki/Landlocked_country
+
+- date: 2027-02-01
+  question: Which country has 4 national languages, including Romansh, spoken by only about 0.5% of its people?
+  answer_type: country
+  answer: CH
+  hint: It's in the Alps, and it's famous for staying neutral.
+  source: https://en.wikipedia.org/wiki/Languages_of_Switzerland
+
+- date: 2027-02-02
+  question: In which country does a groundhog named Phil "forecast" the rest of winter every 2 February?
+  answer_type: country
+  answer: US
+  hint: The ceremony dates back to the 1880s, and a 1993 film made it famous.
+  source: https://en.wikipedia.org/wiki/Groundhog_Day
+
+- date: 2027-02-03
+  question: Which country was the only home of the dodo, last widely seen alive in 1662?
+  answer_type: country
+  answer: MU
+  hint: It's an island in the Indian Ocean, east of Madagascar.
+  source: https://en.wikipedia.org/wiki/Dodo
+
+- date: 2027-02-04
+  question: Which country elected the world's first female prime minister, in 1960?
+  answer_type: country
+  answer: LK
+  hint: It's an island in South Asia, famous for its tea.
+  source: https://en.wikipedia.org/wiki/Sirimavo_Bandaranaike
+
+- date: 2027-02-05
+  question: Which country did the Rubik's Cube come from, invented in 1974 by a professor of architecture?
+  answer_type: country
+  answer: HU
+  hint: It's in Central Europe, on the Danube.
+  source: https://en.wikipedia.org/wiki/Rubik%27s_Cube
+
+- date: 2027-02-06
+  question: Which country celebrates its new year, Tết, today, with peach blossoms in the north and kumquat trees in the home?
+  answer_type: country
+  answer: VN
+  hint: It's a long, S-shaped country in Southeast Asia.
+  source: https://en.wikipedia.org/wiki/T%E1%BA%BFt
+
+- date: 2027-02-07
+  question: Which country abolished its army in 1948 and has had none since?
+  answer_type: country
+  answer: CR
+  hint: It's in Central America, and famous for its rainforests and eco-tourism.
+  source: https://en.wikipedia.org/wiki/Costa_Rica
+
+- date: 2027-02-08
+  question: Which country developed the steelpan in the 1930s and later made it its national instrument?
+  answer_type: country
+  answer: TT
+  hint: It's 2 islands off Venezuela, and its Carnival is in full swing today.
+  source: https://en.wikipedia.org/wiki/Steelpan
+
+- date: 2027-02-09
+  question: Which country's town of Olney has held a pancake race on Shrove Tuesday since, so it's said, 1445?
+  answer_type: country
+  answer: GB
+  hint: Today is Pancake Day there, and runners must flip their pancakes as they go.
+  source: https://en.wikipedia.org/wiki/Pancake
+
+- date: 2027-02-10
+  question: Which Asian country's flag is one of only 4 national flags to show a building?
+  answer_type: country
+  answer: KH
+  hint: The building is the temple of Angkor Wat.
+  source: https://en.wikipedia.org/wiki/Flag_of_Cambodia
+
+- date: 2027-02-11
+  question: The necktie traces back to mercenaries from which country, who served in France in the 1600s?
+  answer_type: country
+  answer: HR
+  hint: The word "cravat" comes from what those soldiers were called.
+  source: https://en.wikipedia.org/wiki/Necktie
+
+- date: 2027-02-12
+  question: Which is the most linguistically diverse country in the world, with over 800 living languages?
+  answer_type: country
+  answer: PG
+  hint: It shares the island of New Guinea with Indonesia.
+  source: https://en.wikipedia.org/wiki/Languages_of_Papua_New_Guinea
+
+- date: 2027-02-13
+  question: Which country is home to the Sagrada Família, under construction since 1882 and now the world's tallest church?
+  answer_type: country
+  answer: ES
+  hint: It's on the Mediterranean, and the church's architect, Gaudí, is buried in its crypt.
+  source: https://en.wikipedia.org/wiki/Sagrada_Fam%C3%ADlia
+
+- date: 2027-02-14
+  question: Which country is named after a desert that may be the oldest in the world?
+  answer_type: country
+  answer: NA
+  hint: It's on Africa's southwest coast, north of South Africa.
+  source: https://en.wikipedia.org/wiki/Namib
+
+- date: 2027-02-15
+  question: Which country held the ancient Olympic Games, traditionally dated to 776 BC?
+  answer_type: country
+  answer: GR
+  hint: They were held at Olympia, in honour of Zeus.
+  source: https://en.wikipedia.org/wiki/Ancient_Olympic_Games
+
+- date: 2027-02-16
+  question: Which country has the world's tallest twin skyscrapers, the tallest buildings on Earth from 1998 to 2004?
+  answer_type: country
+  answer: MY
+  hint: It's in Southeast Asia, split between a peninsula and the island of Borneo.
+  source: https://en.wikipedia.org/wiki/Petronas_Towers
+
+- date: 2027-02-17
+  question: Which capital has the world's oldest zoo still in operation, opened in 1752 at a royal palace?
+  answer_type: capital
+  answer: Vienna
+  country: AT
+  hint: The palace, Schönbrunn, was the Habsburgs' summer home.
+  source: https://en.wikipedia.org/wiki/Sch%C3%B6nbrunn_Zoo
+
+- date: 2027-02-18
+  question: Which is the smallest country on mainland Africa, almost entirely surrounded by Senegal?
+  answer_type: country
+  answer: GM
+  hint: It follows a river of the same name, and today is its independence day.
+  source: https://en.wikipedia.org/wiki/The_Gambia
+
+- date: 2027-02-19
+  question: Which country is home to Angel Falls, the world's tallest uninterrupted waterfall?
+  answer_type: country
+  answer: VE
+  hint: It's on South America's Caribbean coast.
+  source: https://en.wikipedia.org/wiki/Angel_Falls
+
+- date: 2027-02-20
+  question: Which country drinks the most beer per person in the world?
+  answer_type: country
+  answer: CZ
+  hint: It's the home of pilsner, first brewed in the city of Plzeň.
+  source: https://en.wikipedia.org/wiki/Beer_in_the_Czech_Republic
+
+- date: 2027-02-21
+  question: Today is International Mother Language Day, which began as which country's initiative?
+  answer_type: country
+  answer: BD
+  hint: It honours a 1952 movement for the Bengali language.
+  source: https://en.wikipedia.org/wiki/International_Mother_Language_Day
+
+- date: 2027-02-22
+  question: Which country made all its buses, trams and trains free in 2020, the first to do so nationwide?
+  answer_type: country
+  answer: LU
+  hint: It's one of Europe's smallest countries, and its capital shares its name.
+  source: https://en.wikipedia.org/wiki/Transport_in_Luxembourg
+
+- date: 2027-02-23
+  question: Which is the only country in mainland South America with English as its official language?
+  answer_type: country
+  answer: GY
+  hint: Today is its Republic Day, celebrated with a carnival called Mashramani.
+  source: https://en.wikipedia.org/wiki/Guyana
+
+- date: 2027-02-24
+  question: Which country was the first to hold a parliamentary election with internet voting, in 2007?
+  answer_type: country
+  answer: EE
+  hint: It's on the Baltic Sea, and today is its independence day.
+  source: https://en.wikipedia.org/wiki/Electronic_voting_in_Estonia
+
+- date: 2027-02-25
+  question: Which country's currency has the highest value per unit in the world, worth more than US$3?
+  answer_type: country
+  answer: KW
+  hint: It's a small Gulf state, and today is its national day.
+  source: https://en.wikipedia.org/wiki/Kuwaiti_dinar
+
+- date: 2027-02-26
+  question: Which country is home to Kilimanjaro, Africa's highest mountain?
+  answer_type: country
+  answer: TZ
+  hint: It's in East Africa, and also home to the Serengeti.
+  source: https://en.wikipedia.org/wiki/Mount_Kilimanjaro
+
+- date: 2027-02-27
+  question: Which Caribbean country celebrates its independence today, declared in 1844 from its neighbour on the same island?
+  answer_type: country
+  answer: DO
+  hint: It takes up the eastern two-thirds of Hispaniola.
+  source: https://en.wikipedia.org/wiki/Dominican_War_of_Independence
+
+- date: 2027-02-28
+  question: Which country is home to Petra, the "Rose City" carved from sandstone cliffs?
+  answer_type: country
+  answer: JO
+  hint: It's in the Middle East, with a short coast on the Red Sea.
+  source: https://en.wikipedia.org/wiki/Petra
