@@ -1,9 +1,6 @@
-Daily games are here: three new geography puzzles every day.
+Share your daily result, and your friends can play the same puzzles.
 
-• Shortest Route: link two countries, border to border
-• Trivia: a new question each day
-• Hot or Cold: find the mystery country on the globe
-• See how you did against everyone
-• A streak for each game
-• Rate voyage from Settings
-• Smoother animations
+• Shared results now come with a link that opens the daily games, or helps friends get the app, whatever phone they have
+• Stuck? Reveal the answer in any daily game
+• Missed the Shortest Route? The globe now colours one in and moves to show all of it
+• Every page now closes the same way
