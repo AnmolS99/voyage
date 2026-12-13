@@ -1664,3 +1664,222 @@
   answer: GL
   hint: It's part of the Kingdom of Denmark, and ice covers about 80% of it.
   source: https://en.wikipedia.org/wiki/Greenland
+
+- date: 2027-08-01
+  question: Which country, celebrating its National Day today, has a square flag?
+  answer_type: country
+  answer: CH
+  hint: The flag is a white cross on red.
+  source: https://en.wikipedia.org/wiki/Flag_of_Switzerland
+
+- date: 2027-08-02
+  question: Which country is home to the "Land of Frankincense", a UNESCO site named after a fragrant tree resin?
+  answer_type: country
+  answer: OM
+  hint: It's on the Arabian Peninsula, between Yemen and the United Arab Emirates.
+  source: https://en.wikipedia.org/wiki/Land_of_Frankincense
+
+- date: 2027-08-03
+  question: Which country has a big freshwater lake where bull sharks swim in from the Caribbean?
+  answer_type: country
+  answer: NI
+  hint: It's the largest country in Central America.
+  source: https://en.wikipedia.org/wiki/Lake_Nicaragua
+
+- date: 2027-08-04
+  question: Which country hosts the Fringe, the world's largest performing arts festival, every August?
+  answer_type: country
+  answer: GB
+  hint: It's held in Edinburgh.
+  source: https://en.wikipedia.org/wiki/Edinburgh_Festival_Fringe
+
+- date: 2027-08-05
+  question: Which country's name means "land of the honest people"?
+  answer_type: country
+  answer: BF
+  hint: It was called Upper Volta until 1984, and celebrates its independence today.
+  source: https://en.wikipedia.org/wiki/Burkina_Faso
+
+- date: 2027-08-06
+  question: Which country was the reggae singer Bob Marley from?
+  answer_type: country
+  answer: JM
+  hint: It became independent from the UK on this day in 1962.
+  source: https://en.wikipedia.org/wiki/Bob_Marley
+
+- date: 2027-08-07
+  question: In which country do people dive off the Stari Most, a rebuilt Ottoman bridge about 24 metres high?
+  answer_type: country
+  answer: BA
+  hint: It's in the Balkans, between Croatia and Serbia, and its name joins 2 regions.
+  source: https://en.wikipedia.org/wiki/Stari_Most
+
+- date: 2027-08-08
+  question: In which country do more than 2,300 ancient temples and pagodas still stand on the plains of Bagan?
+  answer_type: country
+  answer: MM
+  hint: It's in Southeast Asia, between Bangladesh and Thailand.
+  source: https://en.wikipedia.org/wiki/Bagan
+
+- date: 2027-08-09
+  question: Which country grows about a third of the world's coffee, more than any other?
+  answer_type: country
+  answer: BR
+  hint: It has been the largest producer since the 1840s, and speaks Portuguese.
+  source: https://en.wikipedia.org/wiki/Coffee_production_in_Brazil
+
+- date: 2027-08-10
+  question: Which capital is the closest to the Equator?
+  answer_type: capital
+  answer: Quito
+  country: EC
+  hint: It's high in the Andes, and its old town was one of the first World Heritage Sites.
+  source: https://en.wikipedia.org/wiki/Quito
+
+- date: 2027-08-11
+  question: Which country has a public holiday called Mountain Day today, and a sacred volcano as its highest peak?
+  answer_type: country
+  answer: JP
+  hint: The volcano is Mount Fuji.
+  source: https://en.wikipedia.org/wiki/Mountain_Day
+
+- date: 2027-08-12
+  question: Which country is named after a lake, whose own name comes from a word that just means "lake"?
+  answer_type: country
+  answer: TD
+  hint: It's landlocked, between Niger and Sudan.
+  source: https://en.wikipedia.org/wiki/Chad
+
+- date: 2027-08-13
+  question: Which country has more camels than any other?
+  answer_type: country
+  answer: SO
+  hint: It's on the Horn of Africa, and has the longest coastline on the African mainland.
+  source: https://en.wikipedia.org/wiki/Somalia
+
+- date: 2027-08-14
+  question: Which country has a nutmeg on its flag?
+  answer_type: country
+  answer: GD
+  hint: It's known as the "Island of Spice", north of Trinidad.
+  source: https://en.wikipedia.org/wiki/Flag_of_Grenada
+
+- date: 2027-08-15
+  question: Which capital, named after an Italian-born explorer, looks across a river at another capital?
+  answer_type: capital
+  answer: Brazzaville
+  country: CG
+  hint: The other capital is Kinshasa, across the Congo River.
+  source: https://en.wikipedia.org/wiki/Brazzaville
+
+- date: 2027-08-16
+  question: In which country do jockeys race bareback around a medieval city square today, in the Palio?
+  answer_type: country
+  answer: IT
+  hint: The race is in Siena, in Tuscany.
+  source: https://en.wikipedia.org/wiki/Palio_di_Siena
+
+- date: 2027-08-17
+  question: In which country do people celebrate independence today by climbing greased poles to win prizes?
+  answer_type: country
+  answer: ID
+  hint: It's made up of more than 17,000 islands.
+  source: https://en.wikipedia.org/wiki/Greasy_pole
+
+- date: 2027-08-18
+  question: Which country has iron ore trains up to 3 km long, crossing the Sahara to the Atlantic?
+  answer_type: country
+  answer: MR
+  hint: It's in northwest Africa, between Western Sahara and Senegal.
+  source: https://en.wikipedia.org/wiki/Mauritania_Railway
+
+- date: 2027-08-19
+  question: In which country have people mined the blue stone lapis lazuli for more than 6,000 years?
+  answer_type: country
+  answer: AF
+  hint: It's landlocked, between Iran and Pakistan, and today is its independence day.
+  source: https://en.wikipedia.org/wiki/Lapis_lazuli
+
+- date: 2027-08-20
+  question: The word "coach" comes from Kocs, a village known for its horse-drawn carriages, in which country?
+  answer_type: country
+  answer: HU
+  hint: It's in Central Europe, and celebrates its national day today.
+  source: https://en.wikipedia.org/wiki/Coach_(carriage)
+
+- date: 2027-08-21
+  question: Which country did gummy bears come from?
+  answer_type: country
+  answer: DE
+  hint: The company that made them in 1922 is named after its founder and the city of Bonn.
+  source: https://en.wikipedia.org/wiki/Gummy_bear
+
+- date: 2027-08-22
+  question: Which country grows around 90% of the world's saffron?
+  answer_type: country
+  answer: IR
+  hint: It's south of the Caspian Sea, between Iraq and Afghanistan.
+  source: https://en.wikipedia.org/wiki/Saffron
+
+- date: 2027-08-23
+  question: Which country is more than 90% mountains, most of it over 3,000 metres above sea level?
+  answer_type: country
+  answer: TJ
+  hint: It's in Central Asia, and home to much of the Pamirs.
+  source: https://en.wikipedia.org/wiki/Tajikistan
+
+- date: 2027-08-24
+  question: Which is the largest country entirely in Europe?
+  answer_type: country
+  answer: UA
+  hint: It's on the Black Sea, and became independent on this day in 1991.
+  source: https://en.wikipedia.org/wiki/Ukraine
+
+- date: 2027-08-25
+  question: Which country has the world's longest national anthem by length of music, at 105 bars?
+  answer_type: country
+  answer: UY
+  hint: It's between Argentina and Brazil, and celebrates its independence today.
+  source: https://en.wikipedia.org/wiki/National_Anthem_of_Uruguay
+
+- date: 2027-08-26
+  question: Which country is home to Mount Olympus, where the gods of ancient myth were said to live?
+  answer_type: country
+  answer: GR
+  hint: It's also known for its thousands of islands and the Acropolis.
+  source: https://en.wikipedia.org/wiki/Mount_Olympus
+
+- date: 2027-08-27
+  question: Which country has Aconcagua, the highest mountain outside Asia?
+  answer_type: country
+  answer: AR
+  hint: It's in South America, in a country also famous for tango and steak.
+  source: https://en.wikipedia.org/wiki/Aconcagua
+
+- date: 2027-08-28
+  question: In which country did a 1919 eclipse expedition help prove Einstein right, from an island off West Africa?
+  answer_type: country
+  answer: ST
+  hint: It's a small island country in the Gulf of Guinea, off Gabon.
+  source: https://en.wikipedia.org/wiki/Eddington_experiment
+
+- date: 2027-08-29
+  question: Which country has more bicycles than people?
+  answer_type: country
+  answer: NL
+  hint: It's also known for windmills and canals.
+  source: https://en.wikipedia.org/wiki/Netherlands
+
+- date: 2027-08-30
+  question: In which country do thousands of women bring reeds to the royal village around now, for the Reed Dance?
+  answer_type: country
+  answer: SZ
+  hint: It's a landlocked kingdom in southern Africa that changed its name in 2018.
+  source: https://en.wikipedia.org/wiki/Umhlanga_(ceremony)
+
+- date: 2027-08-31
+  question: Which country did the limbo dance come from?
+  answer_type: country
+  answer: TT
+  hint: It's a Caribbean country of 2 main islands, and today is its independence day.
+  source: https://en.wikipedia.org/wiki/Limbo_(dance)
