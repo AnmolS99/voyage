@@ -1,0 +1,10 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["LP4YVQGGQL.com.anmol.voyage"],
+        "components": [{ "/": "/daily" }]
+      }
+    ]
+  }
+}

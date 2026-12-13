@@ -6,6 +6,9 @@ struct ContentView: View {
     @State private var selectedTab = 0
     @State private var showDailyBadge = false
     @State private var showDailyToast = false
+    @State private var countryList: CountryListFilter?
+    @State private var showingExplore = false
+    @State private var challenge: ChallengesView.ActiveGame?
     @Environment(\.colorScheme) private var colorScheme
 
     private let daily = OnlineServices.shared.daily
@@ -36,7 +39,7 @@ struct ContentView: View {
 
     var body: some View {
         TabView(selection: tabSelection) {
-            HomeView(globeState: globeState)
+            HomeView(globeState: globeState, countryList: $countryList, showingExplore: $showingExplore)
                 .tabItem {
                     Label("Home", systemImage: "globe")
                 }
@@ -49,7 +52,7 @@ struct ContentView: View {
                 .tag(1)
                 .badge(dailyBadge ? "!" : nil)
 
-            ChallengesView(globeState: globeState)
+            ChallengesView(globeState: globeState, activeGame: $challenge)
                 .tabItem {
                     Label("Challenges", systemImage: "gamecontroller.fill")
                 }
@@ -66,6 +69,9 @@ struct ContentView: View {
                     Label("Settings", systemImage: "gearshape.fill")
                 }
                 .tag(4)
+        }
+        .onOpenURL { url in
+            if DailyLink.opensDaily(url) { openDaily() }
         }
         .preferredColorScheme(globeState.colorScheme)
         .onChange(of: colorScheme, initial: true) { _, scheme in
@@ -132,6 +138,15 @@ struct ContentView: View {
                 UserDefaults.standard.set(tomorrow, forKey: Self.badgeDateKey)
             }
         }
+    }
+
+    /// Home's sheets would cover the tab, so they close. A challenge being played
+    /// is left alone.
+    private func openDaily() {
+        guard challenge == nil else { return }
+        countryList = nil
+        showingExplore = false
+        selectedTab = 1
     }
 
     private func flashDailyToast() {

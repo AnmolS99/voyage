@@ -110,7 +110,12 @@ import kotlinx.coroutines.delay
  * while hidden it has no handlers to answer them with.
  */
 @Composable
-fun VoyageApp(state: VoyageState, modifier: Modifier = Modifier) {
+fun VoyageApp(
+    state: VoyageState,
+    modifier: Modifier = Modifier,
+    dailyRequested: Boolean = false,
+    onDailyRequestHandled: () -> Unit = {},
+) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: VoyageDestination.start.route
@@ -168,6 +173,15 @@ fun VoyageApp(state: VoyageState, modifier: Modifier = Modifier) {
                 restoreState = true
             }
         }
+    }
+
+    // Waits for the first entry, as the NavHost has no graph to navigate before it.
+    val canNavigate = backStackEntry != null
+    LaunchedEffect(dailyRequested, canNavigate) {
+        if (!dailyRequested || !canNavigate) return@LaunchedEffect
+        // A challenge being played is left alone.
+        if (session == null && !onDaily) onSelectTab(VoyageDestination.Daily)
+        onDailyRequestHandled()
     }
 
     // Material's navigation for the window: a bottom bar on a phone held

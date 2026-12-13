@@ -4,9 +4,9 @@ import SwiftUI
 struct ChallengesView: View {
     let globeState: GlobeState
     @ObservedObject private var statsStore = ChallengeStatsStore.shared
-    @State private var activeGame: ActiveGame?
+    @Binding var activeGame: ActiveGame?
 
-    private struct ActiveGame: Identifiable {
+    struct ActiveGame: Identifiable {
         let mode: ChallengeGameMode
         let region: ChallengeRegion
         var id: String { "\(mode.rawValue)|\(region.rawValue)" }

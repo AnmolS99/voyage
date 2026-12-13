@@ -45,8 +45,8 @@ struct HomeView: View {
     let globeState: GlobeState
     /// The country list, open on this filter: All from the dock's +, Visited
     /// from its count.
-    @State private var countryList: CountryListFilter?
-    @State private var showingExplore = false
+    @Binding var countryList: CountryListFilter?
+    @Binding var showingExplore: Bool
 
     /// How long the crossfade between globe and map takes. Both renderers stay
     /// in the hierarchy so the switch starts at once; the one faded out stops
