@@ -167,3 +167,638 @@
   answer: KI
   hint: It's a Pacific nation that straddles both the equator and the 180th meridian.
   source: https://en.wikipedia.org/wiki/Line_Islands
+
+- date: 2027-01-01
+  question: Which country marks New Year's Day, also its independence day, with a pumpkin soup its colonial rulers once kept for themselves?
+  answer_type: country
+  answer: HT
+  hint: It shares the island of Hispaniola with its eastern neighbour.
+  source: https://en.wikipedia.org/wiki/Soup_joumou
+
+- date: 2027-01-02
+  question: Which country has the only Wonder of the Ancient World that is still largely intact?
+  answer_type: country
+  answer: EG
+  hint: The Wonder is the oldest of the 7, built as a tomb for a pharaoh.
+  source: https://en.wikipedia.org/wiki/Great_Pyramid_of_Giza
+
+- date: 2027-01-03
+  question: The name LEGO comes from a phrase meaning "play well" in which country's language?
+  answer_type: country
+  answer: DK
+  hint: The company is still based in the small town of Billund.
+  source: https://en.wikipedia.org/wiki/Lego
+
+- date: 2027-01-04
+  question: Which country was the first in the world where all women could vote in parliamentary elections, in 1893?
+  answer_type: country
+  answer: NZ
+  hint: It's in the South Pacific, and its 2 main islands are called North and South.
+  source: https://en.wikipedia.org/wiki/Women%27s_suffrage_in_New_Zealand
+
+- date: 2027-01-05
+  question: In which country does a broom-riding witch, La Befana, bring children sweets tonight, on the eve of 6 January?
+  answer_type: country
+  answer: IT
+  hint: Naughty children get "coal", which is really black rock candy.
+  source: https://en.wikipedia.org/wiki/Befana
+
+- date: 2027-01-06
+  question: Which country hosts the world's largest ice and snow festival, in a city that averages about −17°C in winter?
+  answer_type: country
+  answer: CN
+  hint: It's in East Asia, and the festival city lies near the Russian border.
+  source: https://en.wikipedia.org/wiki/Harbin_International_Ice_and_Snow_Sculpture_Festival
+
+- date: 2027-01-07
+  question: Which country is home to Machu Picchu, the Inca citadel built in the 1400s high in the Andes?
+  answer_type: country
+  answer: PE
+  hint: The citadel sits above the Sacred Valley, near the old Inca capital of Cusco.
+  source: https://en.wikipedia.org/wiki/Machu_Picchu
+
+- date: 2027-01-08
+  question: Which country is the only place in the world where lemurs are native?
+  answer_type: country
+  answer: MG
+  hint: It's a huge island off the southeast coast of Africa.
+  source: https://en.wikipedia.org/wiki/Lemur
+
+- date: 2027-01-09
+  question: Which country has motorways where most stretches have no legal speed limit, only an advised 130 km/h?
+  answer_type: country
+  answer: DE
+  hint: Its motorways are called the Autobahn.
+  source: https://en.wikipedia.org/wiki/Autobahn
+
+- date: 2027-01-10
+  question: Which country has banned the sale of chewing gum since 1992?
+  answer_type: country
+  answer: SG
+  hint: It's a city-state at the southern tip of the Malay Peninsula.
+  source: https://en.wikipedia.org/wiki/Chewing_gum_sales_ban_in_Singapore
+
+- date: 2027-01-11
+  question: Which country hosted and won the first FIFA World Cup, in 1930?
+  answer_type: country
+  answer: UY
+  hint: It beat its big neighbour across the River Plate 4–2 in the final.
+  source: https://en.wikipedia.org/wiki/1930_FIFA_World_Cup
+
+- date: 2027-01-12
+  question: Which is the smallest country in the world, by both area and population?
+  answer_type: country
+  answer: VA
+  hint: It's entirely surrounded by a single city.
+  source: https://en.wikipedia.org/wiki/Vatican_City
+
+- date: 2027-01-13
+  question: Which is the world's lowest-lying country, with an average ground level of about 1.5 metres?
+  answer_type: country
+  answer: MV
+  hint: It's a chain of atolls in the Indian Ocean, southwest of Sri Lanka.
+  source: https://en.wikipedia.org/wiki/Maldives
+
+- date: 2027-01-14
+  question: Which country has separate capitals for its government, its parliament and its highest courts?
+  answer_type: country
+  answer: ZA
+  hint: Its parliament sits in the shadow of Table Mountain.
+  source: https://en.wikipedia.org/wiki/South_Africa
+
+- date: 2027-01-15
+  question: Which country still has tens of thousands of 1950s American cars on its roads, kept running for decades?
+  answer_type: country
+  answer: CU
+  hint: It's the largest island in the Caribbean.
+  source: https://en.wikipedia.org/wiki/Yank_tank
+
+- date: 2027-01-16
+  question: Which capital's full ceremonial name, 168 letters long, is the world's longest place name?
+  answer_type: capital
+  answer: Bangkok
+  country: TH
+  hint: Locals call it Krung Thep, the City of Angels.
+  source: https://en.wikipedia.org/wiki/Bangkok
+
+- date: 2027-01-17
+  question: Which country produces about half of the world's cork?
+  answer_type: country
+  answer: PT
+  hint: It's on the Iberian Peninsula, and its neighbour is the second-biggest producer.
+  source: https://en.wikipedia.org/wiki/Cork_(material)
+
+- date: 2027-01-18
+  question: Which country does Easter Island, with its nearly 1,000 moai statues, belong to?
+  answer_type: country
+  answer: CL
+  hint: The island lies far out in the Pacific, off the coast of South America.
+  source: https://en.wikipedia.org/wiki/Easter_Island
+
+- date: 2027-01-19
+  question: Which country is home to what Guinness calls the oldest operating educational institution, founded as a mosque around 859?
+  answer_type: country
+  answer: MA
+  hint: It's in North Africa, in the city that gave its name to a red felt hat.
+  source: https://en.wikipedia.org/wiki/University_of_al-Qarawiyyin
+
+- date: 2027-01-20
+  question: Which is the largest landlocked country in the world, by land area?
+  answer_type: country
+  answer: KZ
+  hint: It's in Central Asia, bordering both Russia and China.
+  source: https://en.wikipedia.org/wiki/Kazakhstan
+
+- date: 2027-01-21
+  question: Which country gave the United States the Statue of Liberty, dedicated in 1886?
+  answer_type: country
+  answer: FR
+  hint: Its metal framework was built by the engineer behind a famous tower.
+  source: https://en.wikipedia.org/wiki/Statue_of_Liberty
+
+- date: 2027-01-22
+  question: Which tropical country's men's bobsleigh team debuted at the 1988 Winter Olympics and inspired a film?
+  answer_type: country
+  answer: JM
+  hint: The team came from a Caribbean island famous for its sprinters.
+  source: https://en.wikipedia.org/wiki/Jamaica_national_bobsleigh_team
+
+- date: 2027-01-23
+  question: Which country's largest city lies on 2 continents, but isn't its capital?
+  answer_type: country
+  answer: TR
+  hint: The city was once called Constantinople.
+  source: https://en.wikipedia.org/wiki/Istanbul
+
+- date: 2027-01-24
+  question: Which country grows more cocoa than any other, about 45% of the world's supply?
+  answer_type: country
+  answer: CI
+  hint: It's on West Africa's Gulf of Guinea coast, next to Ghana.
+  source: https://en.wikipedia.org/wiki/Cocoa_production_in_Ivory_Coast
+
+- date: 2027-01-25
+  question: Which country had a "tulip mania" in the 1630s, when contracts for single bulbs reached 10 times a craftsman's yearly pay?
+  answer_type: country
+  answer: NL
+  hint: It was during its Golden Age, when its ships traded around the world.
+  source: https://en.wikipedia.org/wiki/Tulip_mania
+
+- date: 2027-01-26
+  question: Which country's constitution, the longest written national constitution in the world, took effect on 26 January 1950?
+  answer_type: country
+  answer: IN
+  hint: It's in South Asia, and today is its Republic Day.
+  source: https://en.wikipedia.org/wiki/Constitution_of_India
+
+- date: 2027-01-27
+  question: Panama hats are traditionally made in which country?
+  answer_type: country
+  answer: EC
+  hint: It's named after the line that runs through it.
+  source: https://en.wikipedia.org/wiki/Panama_hat
+
+- date: 2027-01-28
+  question: Which capital's best-known statue is a tiny bronze boy peeing, who owns around 1,000 costumes?
+  answer_type: capital
+  answer: Brussels
+  country: BE
+  hint: The city is also home to the main institutions of the EU.
+  source: https://en.wikipedia.org/wiki/Manneken_Pis
+
+- date: 2027-01-29
+  question: Which is the most sparsely populated sovereign country in the world?
+  answer_type: country
+  answer: MN
+  hint: It's landlocked, and nomadic herders still make up much of its population.
+  source: https://en.wikipedia.org/wiki/Mongolia
+
+- date: 2027-01-30
+  question: Which country won the 2022 FIFA World Cup, beating France on penalties in the final?
+  answer_type: country
+  answer: AR
+  hint: It was its third title, after 1978 and 1986.
+  source: https://en.wikipedia.org/wiki/2022_FIFA_World_Cup
+
+- date: 2027-01-31
+  question: Which Central Asian country is one of only 2 in the world that are doubly landlocked?
+  answer_type: country
+  answer: UZ
+  hint: Its Silk Road cities include Samarkand and Bukhara.
+  source: https://en.wikipedia.org/wiki/Landlocked_country
+
+- date: 2027-02-01
+  question: Which country has 4 national languages, including Romansh, spoken by only about 0.5% of its people?
+  answer_type: country
+  answer: CH
+  hint: It's in the Alps, and it's famous for staying neutral.
+  source: https://en.wikipedia.org/wiki/Languages_of_Switzerland
+
+- date: 2027-02-02
+  question: In which country does a groundhog named Phil "forecast" the rest of winter every 2 February?
+  answer_type: country
+  answer: US
+  hint: The ceremony dates back to the 1880s, and a 1993 film made it famous.
+  source: https://en.wikipedia.org/wiki/Groundhog_Day
+
+- date: 2027-02-03
+  question: Which country was the only home of the dodo, last widely seen alive in 1662?
+  answer_type: country
+  answer: MU
+  hint: It's an island in the Indian Ocean, east of Madagascar.
+  source: https://en.wikipedia.org/wiki/Dodo
+
+- date: 2027-02-04
+  question: Which country elected the world's first female prime minister, in 1960?
+  answer_type: country
+  answer: LK
+  hint: It's an island in South Asia, famous for its tea.
+  source: https://en.wikipedia.org/wiki/Sirimavo_Bandaranaike
+
+- date: 2027-02-05
+  question: Which country did the Rubik's Cube come from, invented in 1974 by a professor of architecture?
+  answer_type: country
+  answer: HU
+  hint: It's in Central Europe, on the Danube.
+  source: https://en.wikipedia.org/wiki/Rubik%27s_Cube
+
+- date: 2027-02-06
+  question: Which country celebrates its new year, Tết, today, with peach blossoms in the north and kumquat trees in the home?
+  answer_type: country
+  answer: VN
+  hint: It's a long, S-shaped country in Southeast Asia.
+  source: https://en.wikipedia.org/wiki/T%E1%BA%BFt
+
+- date: 2027-02-07
+  question: Which country abolished its army in 1948 and has had none since?
+  answer_type: country
+  answer: CR
+  hint: It's in Central America, and famous for its rainforests and eco-tourism.
+  source: https://en.wikipedia.org/wiki/Costa_Rica
+
+- date: 2027-02-08
+  question: Which country developed the steelpan in the 1930s and later made it its national instrument?
+  answer_type: country
+  answer: TT
+  hint: It's 2 islands off Venezuela, and its Carnival is in full swing today.
+  source: https://en.wikipedia.org/wiki/Steelpan
+
+- date: 2027-02-09
+  question: Which country's town of Olney has held a pancake race on Shrove Tuesday since, so it's said, 1445?
+  answer_type: country
+  answer: GB
+  hint: Today is Pancake Day there, and runners must flip their pancakes as they go.
+  source: https://en.wikipedia.org/wiki/Pancake
+
+- date: 2027-02-10
+  question: Which Asian country's flag is one of only 4 national flags to show a building?
+  answer_type: country
+  answer: KH
+  hint: The building is the temple of Angkor Wat.
+  source: https://en.wikipedia.org/wiki/Flag_of_Cambodia
+
+- date: 2027-02-11
+  question: The necktie traces back to mercenaries from which country, who served in France in the 1600s?
+  answer_type: country
+  answer: HR
+  hint: The word "cravat" comes from what those soldiers were called.
+  source: https://en.wikipedia.org/wiki/Necktie
+
+- date: 2027-02-12
+  question: Which is the most linguistically diverse country in the world, with over 800 living languages?
+  answer_type: country
+  answer: PG
+  hint: It shares the island of New Guinea with Indonesia.
+  source: https://en.wikipedia.org/wiki/Languages_of_Papua_New_Guinea
+
+- date: 2027-02-13
+  question: Which country is home to the Sagrada Família, under construction since 1882 and now the world's tallest church?
+  answer_type: country
+  answer: ES
+  hint: It's on the Mediterranean, and the church's architect, Gaudí, is buried in its crypt.
+  source: https://en.wikipedia.org/wiki/Sagrada_Fam%C3%ADlia
+
+- date: 2027-02-14
+  question: Which country is named after a desert that may be the oldest in the world?
+  answer_type: country
+  answer: NA
+  hint: It's on Africa's southwest coast, north of South Africa.
+  source: https://en.wikipedia.org/wiki/Namib
+
+- date: 2027-02-15
+  question: Which country held the ancient Olympic Games, traditionally dated to 776 BC?
+  answer_type: country
+  answer: GR
+  hint: They were held at Olympia, in honour of Zeus.
+  source: https://en.wikipedia.org/wiki/Ancient_Olympic_Games
+
+- date: 2027-02-16
+  question: Which country has the world's tallest twin skyscrapers, the tallest buildings on Earth from 1998 to 2004?
+  answer_type: country
+  answer: MY
+  hint: It's in Southeast Asia, split between a peninsula and the island of Borneo.
+  source: https://en.wikipedia.org/wiki/Petronas_Towers
+
+- date: 2027-02-17
+  question: Which capital has the world's oldest zoo still in operation, opened in 1752 at a royal palace?
+  answer_type: capital
+  answer: Vienna
+  country: AT
+  hint: The palace, Schönbrunn, was the Habsburgs' summer home.
+  source: https://en.wikipedia.org/wiki/Sch%C3%B6nbrunn_Zoo
+
+- date: 2027-02-18
+  question: Which is the smallest country on mainland Africa, almost entirely surrounded by Senegal?
+  answer_type: country
+  answer: GM
+  hint: It follows a river of the same name, and today is its independence day.
+  source: https://en.wikipedia.org/wiki/The_Gambia
+
+- date: 2027-02-19
+  question: Which country is home to Angel Falls, the world's tallest uninterrupted waterfall?
+  answer_type: country
+  answer: VE
+  hint: It's on South America's Caribbean coast.
+  source: https://en.wikipedia.org/wiki/Angel_Falls
+
+- date: 2027-02-20
+  question: Which country drinks the most beer per person in the world?
+  answer_type: country
+  answer: CZ
+  hint: It's the home of pilsner, first brewed in the city of Plzeň.
+  source: https://en.wikipedia.org/wiki/Beer_in_the_Czech_Republic
+
+- date: 2027-02-21
+  question: Today is International Mother Language Day, which began as which country's initiative?
+  answer_type: country
+  answer: BD
+  hint: It honours a 1952 movement for the Bengali language.
+  source: https://en.wikipedia.org/wiki/International_Mother_Language_Day
+
+- date: 2027-02-22
+  question: Which country made all its buses, trams and trains free in 2020, the first to do so nationwide?
+  answer_type: country
+  answer: LU
+  hint: It's one of Europe's smallest countries, and its capital shares its name.
+  source: https://en.wikipedia.org/wiki/Transport_in_Luxembourg
+
+- date: 2027-02-23
+  question: Which is the only country in mainland South America with English as its official language?
+  answer_type: country
+  answer: GY
+  hint: Today is its Republic Day, celebrated with a carnival called Mashramani.
+  source: https://en.wikipedia.org/wiki/Guyana
+
+- date: 2027-02-24
+  question: Which country was the first to hold a parliamentary election with internet voting, in 2007?
+  answer_type: country
+  answer: EE
+  hint: It's on the Baltic Sea, and today is its independence day.
+  source: https://en.wikipedia.org/wiki/Electronic_voting_in_Estonia
+
+- date: 2027-02-25
+  question: Which country's currency has the highest value per unit in the world, worth more than US$3?
+  answer_type: country
+  answer: KW
+  hint: It's a small Gulf state, and today is its national day.
+  source: https://en.wikipedia.org/wiki/Kuwaiti_dinar
+
+- date: 2027-02-26
+  question: Which country is home to Kilimanjaro, Africa's highest mountain?
+  answer_type: country
+  answer: TZ
+  hint: It's in East Africa, and also home to the Serengeti.
+  source: https://en.wikipedia.org/wiki/Mount_Kilimanjaro
+
+- date: 2027-02-27
+  question: Which Caribbean country celebrates its independence today, declared in 1844 from its neighbour on the same island?
+  answer_type: country
+  answer: DO
+  hint: It takes up the eastern two-thirds of Hispaniola.
+  source: https://en.wikipedia.org/wiki/Dominican_War_of_Independence
+
+- date: 2027-02-28
+  question: Which country is home to Petra, the "Rose City" carved from sandstone cliffs?
+  answer_type: country
+  answer: JO
+  hint: It's in the Middle East, with a short coast on the Red Sea.
+  source: https://en.wikipedia.org/wiki/Petra
+
+- date: 2027-03-01
+  question: Which country is home to Bran Castle, in Transylvania, marketed as the castle of Dracula?
+  answer_type: country
+  answer: RO
+  hint: It's in southeastern Europe, with a coast on the Black Sea.
+  source: https://en.wikipedia.org/wiki/Bran_Castle
+
+- date: 2027-03-02
+  question: Which is the only country crossed by both the Equator and the Tropic of Capricorn?
+  answer_type: country
+  answer: BR
+  hint: The Equator crosses the mouth of the Amazon there.
+  source: https://en.wikipedia.org/wiki/Geography_of_Brazil
+
+- date: 2027-03-03
+  question: Which country celebrates Girls' Day today by displaying dolls dressed as an ancient imperial court?
+  answer_type: country
+  answer: JP
+  hint: The festival is called Hinamatsuri.
+  source: https://en.wikipedia.org/wiki/Hinamatsuri
+
+- date: 2027-03-04
+  question: Which country won its first-ever Olympic medal in 2016, a gold in men's rugby sevens?
+  answer_type: country
+  answer: FJ
+  hint: It's a Melanesian island nation, north of New Zealand.
+  source: https://en.wikipedia.org/wiki/Fiji_national_rugby_sevens_team
+
+- date: 2027-03-05
+  question: Which was the first country to make Christianity its state religion, traditionally in the year 301?
+  answer_type: country
+  answer: AM
+  hint: It's a landlocked country in the Caucasus, with Mount Ararat on its skyline.
+  source: https://en.wikipedia.org/wiki/Religion_in_Armenia
+
+- date: 2027-03-06
+  question: Which country became the first colony in sub-Saharan Africa to win independence, on 6 March 1957?
+  answer_type: country
+  answer: GH
+  hint: It's on West Africa's Gulf of Guinea, and was once called the Gold Coast.
+  source: https://en.wikipedia.org/wiki/Ghana
+
+- date: 2027-03-07
+  question: Which country has the tallest building in the world, at 828 metres?
+  answer_type: country
+  answer: AE
+  hint: It's a federation of 7 emirates on the Persian Gulf.
+  source: https://en.wikipedia.org/wiki/Burj_Khalifa
+
+- date: 2027-03-08
+  question: On International Women's Day, which country ranks first in the World Economic Forum's 2026 Global Gender Gap Report?
+  answer_type: country
+  answer: IS
+  hint: It has led the ranking for years, and lies just south of the Arctic Circle.
+  source: https://en.wikipedia.org/wiki/Global_Gender_Gap_Report
+
+- date: 2027-03-09
+  question: Which capital is sinking by almost 50 cm a year, because it sits on the bed of a drained lake?
+  answer_type: capital
+  answer: Mexico City
+  country: MX
+  hint: The lake was Texcoco, where the Aztecs built Tenochtitlan.
+  source: https://en.wikipedia.org/wiki/Mexico_City
+
+- date: 2027-03-10
+  question: Which country is home to the Great Barrier Reef, the world's largest coral reef system?
+  answer_type: country
+  answer: AU
+  hint: The reef runs along the coast of its state of Queensland.
+  source: https://en.wikipedia.org/wiki/Great_Barrier_Reef
+
+- date: 2027-03-11
+  question: Which country has made wine for at least 8,000 years, fermenting it in clay jars buried in the ground?
+  answer_type: country
+  answer: GE
+  hint: It's in the Caucasus, on the Black Sea.
+  source: https://en.wikipedia.org/wiki/Georgian_wine
+
+- date: 2027-03-12
+  question: Which country's canal, opened in 1914, links the Caribbean Sea to the Pacific Ocean?
+  answer_type: country
+  answer: PA
+  hint: It's the narrow land bridge joining Central and South America.
+  source: https://en.wikipedia.org/wiki/Panama_Canal
+
+- date: 2027-03-13
+  question: Which country has the world's first ice hotel, rebuilt from snow and river ice every winter since 1990?
+  answer_type: country
+  answer: SE
+  hint: It's near Kiruna, in the far north of Scandinavia.
+  source: https://en.wikipedia.org/wiki/Icehotel_(Jukkasj%C3%A4rvi)
+
+- date: 2027-03-14
+  question: Which country is home to Nollywood, which in the 2000s made more films a year than Hollywood?
+  answer_type: country
+  answer: NG
+  hint: It's Africa's most populous country.
+  source: https://en.wikipedia.org/wiki/Cinema_of_Nigeria
+
+- date: 2027-03-15
+  question: Which country has the longest coastline in the world?
+  answer_type: country
+  answer: CA
+  hint: It borders 3 oceans, and is dotted with Arctic islands.
+  source: https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_length_of_coastline
+
+- date: 2027-03-16
+  question: Which country has a town, Tataouine, whose name George Lucas borrowed for Luke Skywalker's home planet?
+  answer_type: country
+  answer: TN
+  hint: Lucas shot the first Star Wars film in this North African country.
+  source: https://en.wikipedia.org/wiki/Tataouine
+
+- date: 2027-03-17
+  question: Which country's foremost patron saint is honoured today with parades worldwide, and a green river in Chicago?
+  answer_type: country
+  answer: IE
+  hint: Its national symbol is the shamrock.
+  source: https://en.wikipedia.org/wiki/Saint_Patrick%27s_Day
+
+- date: 2027-03-18
+  question: Which country is home to Lumbini, traditionally considered the birthplace of the Buddha?
+  answer_type: country
+  answer: NP
+  hint: It's a landlocked Himalayan country, and Lumbini lies in its southern lowlands.
+  source: https://en.wikipedia.org/wiki/Lumbini
+
+- date: 2027-03-19
+  question: Which country do wild coffee plants originally come from?
+  answer_type: country
+  answer: ET
+  hint: Legend says a goatherd noticed his goats grow lively after eating the berries.
+  source: https://en.wikipedia.org/wiki/History_of_coffee
+
+- date: 2027-03-20
+  question: Which is the only country that lies entirely above 1,000 metres?
+  answer_type: country
+  answer: LS
+  hint: It's a mountain kingdom completely surrounded by South Africa.
+  source: https://en.wikipedia.org/wiki/Lesotho
+
+- date: 2027-03-21
+  question: The white Lipizzaner horses of Vienna's Spanish Riding School are named after a village in which country?
+  answer_type: country
+  answer: SI
+  hint: It's a small country between the Alps and the Adriatic.
+  source: https://en.wikipedia.org/wiki/Lipizzan
+
+- date: 2027-03-22
+  question: Which is the most densely populated sovereign country in the world?
+  answer_type: country
+  answer: MC
+  hint: It's a tiny principality on the French Riviera, famous for its Grand Prix.
+  source: https://en.wikipedia.org/wiki/Monaco
+
+- date: 2027-03-23
+  question: Which is the only South American country with coasts on both the Pacific and the Caribbean?
+  answer_type: country
+  answer: CO
+  hint: It borders Panama, and it's famous for its coffee.
+  source: https://en.wikipedia.org/wiki/Colombia
+
+- date: 2027-03-24
+  question: Which country is made up of about 7,641 islands?
+  answer_type: country
+  answer: PH
+  hint: It's in Southeast Asia, and its 3 main island groups are Luzon, Visayas and Mindanao.
+  source: https://en.wikipedia.org/wiki/Philippines
+
+- date: 2027-03-25
+  question: Which country claims to be the oldest sovereign state still in existence, founded in 301?
+  answer_type: country
+  answer: SM
+  hint: It's a tiny republic on a mountain, entirely surrounded by Italy.
+  source: https://en.wikipedia.org/wiki/San_Marino
+
+- date: 2027-03-26
+  question: Which country has the world's largest salt flat, Salar de Uyuni?
+  answer_type: country
+  answer: BO
+  hint: It's landlocked, high in the Andes.
+  source: https://en.wikipedia.org/wiki/Salar_de_Uyuni
+
+- date: 2027-03-27
+  question: Which capital sits on the westernmost point of mainland Africa?
+  answer_type: capital
+  answer: Dakar
+  country: SN
+  hint: It gave its name to a famous desert rally.
+  source: https://en.wikipedia.org/wiki/Dakar
+
+- date: 2027-03-28
+  question: In which country is Easter the season for crime stories, printed even on milk cartons?
+  answer_type: country
+  answer: "NO"
+  hint: It's a long Nordic country, famous for its fjords.
+  source: https://no.wikipedia.org/wiki/P%C3%A5skekrim
+
+- date: 2027-03-29
+  question: In which country is Easter Monday called Śmigus-dyngus, when people drench each other with water?
+  answer_type: country
+  answer: PL
+  hint: It's in Central Europe, on the Baltic Sea.
+  source: https://en.wikipedia.org/wiki/%C5%9Amigus-dyngus
+
+- date: 2027-03-30
+  question: Which country is called the "Land of Fire", with a hillside gas fire that burns day and night?
+  answer_type: country
+  answer: AZ
+  hint: It's on the Caspian Sea, in the Caucasus.
+  source: https://en.wikipedia.org/wiki/Yanar_Dagh
+
+- date: 2027-03-31
+  question: Which country has more African bush elephants than any other, about 130,000?
+  answer_type: country
+  answer: BW
+  hint: It's landlocked in southern Africa, home to the Okavango Delta.
+  source: https://en.wikipedia.org/wiki/African_bush_elephant
