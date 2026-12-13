@@ -26,9 +26,12 @@ already sent can't be changed, so `/daily` has to keep working.
 
 Where voyage is installed, the phone opens the app's Daily tab instead of asking
 the site. Each system checks that through a file in `src/static/.well-known/`:
-`apple-app-site-association` for iOS and `assetlinks.json` for Android, which
-holds the fingerprint of the key Google Play signs the app with. Both must be
-served as JSON, without a redirect.
+`apple-app-site-association` for iOS and `assetlinks.json` for Android. Both must
+be served as JSON, without a redirect.
+
+`assetlinks.json` lists both keys Google Play signs the app with: the first for
+Android 17 and later, the second for older versions. The upload key doesn't belong
+there.
 
 ## Run it locally
 
