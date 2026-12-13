@@ -1014,3 +1014,222 @@
   answer: DE
   hint: The Brocken is the highest peak of the Harz mountains.
   source: https://en.wikipedia.org/wiki/Walpurgis_Night
+
+- date: 2027-05-01
+  question: Which is the only country where giant pandas live in the wild?
+  answer_type: country
+  answer: CN
+  hint: They live in the mountain forests of Sichuan and its neighbouring provinces.
+  source: https://en.wikipedia.org/wiki/Giant_panda
+
+- date: 2027-05-02
+  question: Which country has a burning gas crater in its desert, nicknamed the "Door to Hell"?
+  answer_type: country
+  answer: TM
+  hint: It's in Central Asia, and the crater is in the Karakum Desert.
+  source: https://en.wikipedia.org/wiki/Darvaza_gas_crater
+
+- date: 2027-05-03
+  question: Which country is K-pop from?
+  answer_type: country
+  answer: KR
+  hint: BTS and Blackpink are both from there.
+  source: https://en.wikipedia.org/wiki/K-pop
+
+- date: 2027-05-04
+  question: Which country made 10 January a national Vodun Day, in 1993?
+  answer_type: country
+  answer: BJ
+  hint: It's a narrow West African country between Togo and Nigeria.
+  source: https://en.wikipedia.org/wiki/West_African_Vod%C3%BAn
+
+- date: 2027-05-05
+  question: Which country is home to the Taj Mahal, built by an emperor as a tomb for his wife?
+  answer_type: country
+  answer: IN
+  hint: It stands on the bank of the Yamuna river, in the city of Agra.
+  source: https://en.wikipedia.org/wiki/Taj_Mahal
+
+- date: 2027-05-06
+  question: Which country's name means "Black Mountain"?
+  answer_type: country
+  answer: ME
+  hint: It's a small Balkan country on the Adriatic, and its local name is Crna Gora.
+  source: https://en.wikipedia.org/wiki/Montenegro
+
+- date: 2027-05-07
+  question: Which country has Lake Assal, the lowest point on land in Africa?
+  answer_type: country
+  answer: DJ
+  hint: It's on the Horn of Africa, at the mouth of the Red Sea.
+  source: https://en.wikipedia.org/wiki/Lake_Assal_(Djibouti)
+
+- date: 2027-05-08
+  question: Which country has the Atacama, the driest non-polar desert in the world?
+  answer_type: country
+  answer: CL
+  hint: It's the long, thin country on South America's Pacific coast.
+  source: https://en.wikipedia.org/wiki/Atacama_Desert
+
+- date: 2027-05-09
+  question: On Europe Day, the EU marks a 1950 declaration by Robert Schuman, the foreign minister of which country?
+  answer_type: country
+  answer: FR
+  hint: Schuman was born in Luxembourg, but served the country next door.
+  source: https://en.wikipedia.org/wiki/Europe_Day
+
+- date: 2027-05-10
+  question: Which country is home to the Plain of Jars, thousands of ancient stone jars scattered across a plateau?
+  answer_type: country
+  answer: LA
+  hint: It's the only landlocked country in Southeast Asia.
+  source: https://en.wikipedia.org/wiki/Plain_of_Jars
+
+- date: 2027-05-11
+  question: The Dalmatian dog breed traces its origins to which country?
+  answer_type: country
+  answer: HR
+  hint: Its coastal region of Dalmatia gave the breed its name.
+  source: https://en.wikipedia.org/wiki/Dalmatian_dog
+
+- date: 2027-05-12
+  question: Which country shares its name with a lake that has more fish species than any other lake?
+  answer_type: country
+  answer: MW
+  hint: It's a landlocked country in southeast Africa, bordering Mozambique and Tanzania.
+  source: https://en.wikipedia.org/wiki/Lake_Malawi
+
+- date: 2027-05-13
+  question: Which country do the Galápagos Islands, which inspired Darwin's theory of evolution, belong to?
+  answer_type: country
+  answer: EC
+  hint: The islands lie about 900 km off its Pacific coast.
+  source: https://en.wikipedia.org/wiki/Gal%C3%A1pagos_Islands
+
+- date: 2027-05-14
+  question: Which country does halloumi, the cheese you can grill, originally come from?
+  answer_type: country
+  answer: CY
+  hint: It's an island in the eastern Mediterranean.
+  source: https://en.wikipedia.org/wiki/Halloumi
+
+- date: 2027-05-15
+  question: Which country is home to Baikonur, where Yuri Gagarin launched into space in 1961?
+  answer_type: country
+  answer: KZ
+  hint: It's the world's largest landlocked country, and it leases the site to Russia.
+  source: https://en.wikipedia.org/wiki/Baikonur_Cosmodrome
+
+- date: 2027-05-16
+  question: Which country has 12 official languages, including sign language since 2023?
+  answer_type: country
+  answer: ZA
+  hint: It's at the southern tip of Africa.
+  source: https://en.wikipedia.org/wiki/Languages_of_South_Africa
+
+- date: 2027-05-17
+  question: Which country is famous for the "fairy chimneys" of Cappadocia, often seen from hot-air balloons?
+  answer_type: country
+  answer: TR
+  hint: Cappadocia is in Central Anatolia.
+  source: https://en.wikipedia.org/wiki/Cappadocia
+
+- date: 2027-05-18
+  question: Which capital holds a tulip festival every May, rooted in a 1945 gift of bulbs from the Netherlands?
+  answer_type: capital
+  answer: Ottawa
+  country: CA
+  hint: The bulbs thanked the country for sheltering the future Dutch queen during WWII.
+  source: https://en.wikipedia.org/wiki/Canadian_Tulip_Festival
+
+- date: 2027-05-19
+  question: Which country has the only national flag that features a modern firearm?
+  answer_type: country
+  answer: MZ
+  hint: It's on Africa's southeast coast, across the channel from Madagascar.
+  source: https://en.wikipedia.org/wiki/Flag_of_Mozambique
+
+- date: 2027-05-20
+  question: Which country is home to Ha Long Bay, with thousands of limestone islands rising from the sea?
+  answer_type: country
+  answer: VN
+  hint: The bay is in the north, on the Gulf of Tonkin.
+  source: https://en.wikipedia.org/wiki/H%E1%BA%A1_Long_Bay
+
+- date: 2027-05-21
+  question: In which country is basketball so popular that it's nicknamed the "second religion"?
+  answer_type: country
+  answer: LT
+  hint: It's the southernmost of the 3 Baltic states.
+  source: https://en.wikipedia.org/wiki/Basketball_in_Lithuania
+
+- date: 2027-05-22
+  question: Which island country is named after a cape in Senegal, its name meaning "green cape"?
+  answer_type: country
+  answer: CV
+  hint: It's in the Atlantic, about 600 km off West Africa.
+  source: https://en.wikipedia.org/wiki/Cape_Verde
+
+- date: 2027-05-23
+  question: Which country is Usain Bolt, holder of the 100 m world record, from?
+  answer_type: country
+  answer: JM
+  hint: It's a Caribbean island, also famous for reggae.
+  source: https://en.wikipedia.org/wiki/Usain_Bolt
+
+- date: 2027-05-24
+  question: Which capital is a UNESCO World Heritage Site for its early modernist architecture?
+  answer_type: capital
+  answer: Asmara
+  country: ER
+  hint: It's in the Horn of Africa, and was nicknamed "Little Rome" in the 1930s.
+  source: https://en.wikipedia.org/wiki/Asmara
+
+- date: 2027-05-25
+  question: Which country's flag shows a "Sun of May", recalling its May Revolution of 25 May 1810?
+  answer_type: country
+  answer: AR
+  hint: It's in South America, and today is a national holiday there.
+  source: https://en.wikipedia.org/wiki/Flag_of_Argentina
+
+- date: 2027-05-26
+  question: Which island country is linked to Saudi Arabia by a 25 km causeway?
+  answer_type: country
+  answer: BH
+  hint: It's an archipelago in the Persian Gulf, east of Saudi Arabia.
+  source: https://en.wikipedia.org/wiki/King_Fahd_Causeway
+
+- date: 2027-05-27
+  question: In which country was the sport of wife-carrying born, in 1992?
+  answer_type: country
+  answer: FI
+  hint: It started in the small town of Sonkajärvi, in a Nordic country.
+  source: https://en.wikipedia.org/wiki/Wife-carrying
+
+- date: 2027-05-28
+  question: Which country's pizza Margherita is said to be named after a queen, with toppings in the colours of its flag?
+  answer_type: country
+  answer: IT
+  hint: The pizza comes from Naples.
+  source: https://en.wikipedia.org/wiki/Pizza_Margherita
+
+- date: 2027-05-29
+  question: Which country only introduced television in 1999, perhaps the last in the world to do so?
+  answer_type: country
+  answer: BT
+  hint: It's a Himalayan kingdom between India and China.
+  source: https://en.wikipedia.org/wiki/Television_in_Bhutan
+
+- date: 2027-05-30
+  question: Which country is home to Stonehenge, a stone circle begun around 3100 BC?
+  answer_type: country
+  answer: GB
+  hint: It stands on Salisbury Plain.
+  source: https://en.wikipedia.org/wiki/Stonehenge
+
+- date: 2027-05-31
+  question: Which country is home to Borobudur, the largest Buddhist temple in the world?
+  answer_type: country
+  answer: ID
+  hint: The temple is in Central Java.
+  source: https://en.wikipedia.org/wiki/Borobudur
