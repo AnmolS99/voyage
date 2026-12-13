@@ -68,7 +68,7 @@ Builds deploys it from Git.
    - Deploy command: `npx wrangler deploy`
    - Non-production branch deploy command: `npx wrangler versions upload`
    - Under **Advanced settings**: root directory `web`, and the build variable
-     `NODE_VERSION` = `22` (Astro needs 22.12 or later)
+     `NODE_VERSION` = `24` (Astro 7 needs Node 22.23.4 or later)
 4. After the first deploy, under **Settings → Build**: set the production branch
    to `main` and, optionally, the build watch paths to `web/*`, `PRIVACY.md`,
    `shared/data/*`, `shared/store/*` and `ios/voyage/Assets.xcassets/AppIcon.appiconset/*`, so app-only commits don't redeploy the site. Other
