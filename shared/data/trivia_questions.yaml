@@ -1445,3 +1445,653 @@
   answer: EG
   hint: It's in northeast Africa, and home to the pyramids of Giza.
   source: https://en.wikipedia.org/wiki/Suez_Canal
+
+- date: 2027-07-01
+  question: Which country is home to the Maasai Mara, where herds of wildebeest usually arrive around July?
+  answer_type: country
+  answer: KE
+  hint: The herds cross the Mara River from neighbouring Tanzania.
+  source: https://en.wikipedia.org/wiki/Maasai_Mara
+
+- date: 2027-07-02
+  question: Which country makes most of the world's hand-sewn footballs, in the city of Sialkot?
+  answer_type: country
+  answer: PK
+  hint: It's in South Asia, but its favourite sport is cricket.
+  source: https://en.wikipedia.org/wiki/Sialkot
+
+- date: 2027-07-03
+  question: Which country's national anthem has the same tune as the UK's "God Save the King"?
+  answer_type: country
+  answer: LI
+  hint: It's a tiny principality in the Alps.
+  source: https://en.wikipedia.org/wiki/Oben_am_jungen_Rhein
+
+- date: 2027-07-04
+  question: Which country bought Alaska in 1867, for $7.2 million?
+  answer_type: country
+  answer: US
+  hint: It celebrates its independence today.
+  source: https://en.wikipedia.org/wiki/Alaska_Purchase
+
+- date: 2027-07-05
+  question: Which country has the most lightning-dense place on Earth, over Lake Maracaibo?
+  answer_type: country
+  answer: VE
+  hint: It's on South America's Caribbean coast, and today is its independence day.
+  source: https://en.wikipedia.org/wiki/Catatumbo_lightning
+
+- date: 2027-07-06
+  question: Which country is the world's largest producer of ylang-ylang, a flower used in perfume?
+  answer_type: country
+  answer: KM
+  hint: It's an island country between Mozambique and Madagascar, independent since 6 July 1975.
+  source: https://en.wikipedia.org/wiki/Comoros
+
+- date: 2027-07-07
+  question: In which country do people run with bulls through the streets of Pamplona, starting today?
+  answer_type: country
+  answer: ES
+  hint: It's also known for flamenco and tapas.
+  source: https://en.wikipedia.org/wiki/Running_of_the_bulls
+
+- date: 2027-07-08
+  question: Which country has Jellyfish Lake, where millions of golden jellyfish swim across the lake every day?
+  answer_type: country
+  answer: PW
+  hint: It's a Pacific island country east of the Philippines.
+  source: https://en.wikipedia.org/wiki/Jellyfish_Lake
+
+- date: 2027-07-09
+  question: Which country became independent on 9 July 2011, making it the world's newest widely recognised country?
+  answer_type: country
+  answer: SS
+  hint: It's landlocked in East Africa, with the White Nile flowing through it.
+  source: https://en.wikipedia.org/wiki/South_Sudan
+
+- date: 2027-07-10
+  question: The word "vampire" came to English through French or German, from which country's language?
+  answer_type: country
+  answer: RS
+  hint: It's a landlocked Balkan country on the Danube, and not home to Dracula.
+  source: https://en.wikipedia.org/wiki/Vampire
+
+- date: 2027-07-11
+  question: Which country's Naadam festival, starting today, features wrestling, horse racing and archery?
+  answer_type: country
+  answer: MN
+  hint: Genghis Khan founded its empire.
+  source: https://en.wikipedia.org/wiki/Naadam
+
+- date: 2027-07-12
+  question: Which is the only country with land in all 4 hemispheres?
+  answer_type: country
+  answer: KI
+  hint: Its islands are spread across the central Pacific, and today is its independence day.
+  source: https://en.wikipedia.org/wiki/Geography_of_Kiribati
+
+- date: 2027-07-13
+  question: Which was the first country to make bitcoin legal tender, in 2021?
+  answer_type: country
+  answer: SV
+  hint: It's the smallest country in Central America.
+  source: https://en.wikipedia.org/wiki/Bitcoin_in_El_Salvador
+
+- date: 2027-07-14
+  question: Which country's national day, today, marks the storming of a fortress in 1789?
+  answer_type: country
+  answer: FR
+  hint: The fortress was the Bastille.
+  source: https://en.wikipedia.org/wiki/Bastille_Day
+
+- date: 2027-07-15
+  question: Cuneiform, the earliest known writing system, was first used in what is now which country?
+  answer_type: country
+  answer: IQ
+  hint: It lies between the Tigris and Euphrates rivers.
+  source: https://en.wikipedia.org/wiki/Cuneiform
+
+- date: 2027-07-16
+  question: In which country did scientists find a natural nuclear reactor, formed in the ground at Oklo?
+  answer_type: country
+  answer: GA
+  hint: It's on the Equator, on the Atlantic coast of Central Africa.
+  source: https://en.wikipedia.org/wiki/Natural_nuclear_fission_reactor
+
+- date: 2027-07-17
+  question: In which country was the world's oldest gold jewellery found, in ancient graves at Varna?
+  answer_type: country
+  answer: BG
+  hint: It's on the Black Sea, between Romania and Greece.
+  source: https://en.wikipedia.org/wiki/Varna_culture
+
+- date: 2027-07-18
+  question: Which country did the largest gem-quality rough diamond ever found come from, in 1905?
+  answer_type: country
+  answer: ZA
+  hint: It's one of only 2 countries that completely surround another country.
+  source: https://en.wikipedia.org/wiki/Cullinan_Diamond
+
+- date: 2027-07-19
+  question: Which country has a purple parrot on its flag?
+  answer_type: country
+  answer: DM
+  hint: It's a Caribbean island between Guadeloupe and Martinique.
+  source: https://en.wikipedia.org/wiki/Flag_of_Dominica
+
+- date: 2027-07-20
+  question: Which capital's name means "muddy confluence" in Malay?
+  answer_type: capital
+  answer: Kuala Lumpur
+  country: MY
+  hint: Its skyline is known for the Petronas Towers.
+  source: https://en.wikipedia.org/wiki/Kuala_Lumpur
+
+- date: 2027-07-21
+  question: Mother Teresa was born in a city that is now the capital of which country?
+  answer_type: country
+  answer: MK
+  hint: It's a landlocked Balkan country, and changed its name in 2019.
+  source: https://en.wikipedia.org/wiki/Mother_Teresa
+
+- date: 2027-07-22
+  question: Which country has giant stone discs, some over 3 metres wide, that were used as money?
+  answer_type: country
+  answer: FM
+  hint: The stones are on the Yap islands, in the western Pacific.
+  source: https://en.wikipedia.org/wiki/Rai_stones
+
+- date: 2027-07-23
+  question: Which country has a festival for its "rain of fish", when fish turn up on the ground after storms?
+  answer_type: country
+  answer: HN
+  hint: It's in Central America, between Guatemala and Nicaragua.
+  source: https://en.wikipedia.org/wiki/Lluvia_de_peces
+
+- date: 2027-07-24
+  question: Which country's name is thought to mean "houses of stone", after a ruined medieval city?
+  answer_type: country
+  answer: ZW
+  hint: It shares Victoria Falls with Zambia.
+  source: https://en.wikipedia.org/wiki/Great_Zimbabwe
+
+- date: 2027-07-25
+  question: Which country has a harp on its coat of arms?
+  answer_type: country
+  answer: IE
+  hint: The harp is also on its euro coins.
+  source: https://en.wikipedia.org/wiki/Coat_of_arms_of_Ireland
+
+- date: 2027-07-26
+  question: Which capital, besides Washington, D.C., is named after a US president?
+  answer_type: capital
+  answer: Monrovia
+  country: LR
+  hint: It's in West Africa, in a country that became independent on 26 July 1847.
+  source: https://en.wikipedia.org/wiki/Monrovia
+
+- date: 2027-07-27
+  question: Which country did Captain Cook's visit in 1773 make known as the "Friendly Islands"?
+  answer_type: country
+  answer: TO
+  hint: It's a kingdom in the South Pacific, south of Samoa.
+  source: https://en.wikipedia.org/wiki/Tonga
+
+- date: 2027-07-28
+  question: Which country did Paddington Bear come from?
+  answer_type: country
+  answer: PE
+  hint: It celebrates its independence today, and Machu Picchu is there.
+  source: https://en.wikipedia.org/wiki/Paddington_Bear
+
+- date: 2027-07-29
+  question: Today is International Tiger Day. Which country has the largest area of tiger habitat?
+  answer_type: country
+  answer: IN
+  hint: The tiger is its national animal, and the peacock its national bird.
+  source: https://en.wikipedia.org/wiki/Tiger
+
+- date: 2027-07-30
+  question: In which country do men dive from wooden towers with only vines tied to their ankles?
+  answer_type: country
+  answer: VU
+  hint: It's a Pacific island country west of Fiji, independent since 30 July 1980.
+  source: https://en.wikipedia.org/wiki/Land_diving
+
+- date: 2027-07-31
+  question: Which self-governing country is the world's largest island?
+  answer_type: country
+  answer: GL
+  hint: It's part of the Kingdom of Denmark, and ice covers about 80% of it.
+  source: https://en.wikipedia.org/wiki/Greenland
+
+- date: 2027-08-01
+  question: Which country, celebrating its National Day today, has a square flag?
+  answer_type: country
+  answer: CH
+  hint: The flag is a white cross on red.
+  source: https://en.wikipedia.org/wiki/Flag_of_Switzerland
+
+- date: 2027-08-02
+  question: Which country is home to the "Land of Frankincense", a UNESCO site named after a fragrant tree resin?
+  answer_type: country
+  answer: OM
+  hint: It's on the Arabian Peninsula, between Yemen and the United Arab Emirates.
+  source: https://en.wikipedia.org/wiki/Land_of_Frankincense
+
+- date: 2027-08-03
+  question: Which country has a big freshwater lake where bull sharks swim in from the Caribbean?
+  answer_type: country
+  answer: NI
+  hint: It's the largest country in Central America.
+  source: https://en.wikipedia.org/wiki/Lake_Nicaragua
+
+- date: 2027-08-04
+  question: Which country hosts the Fringe, the world's largest performing arts festival, every August?
+  answer_type: country
+  answer: GB
+  hint: It's held in Edinburgh.
+  source: https://en.wikipedia.org/wiki/Edinburgh_Festival_Fringe
+
+- date: 2027-08-05
+  question: Which country's name means "land of the honest people"?
+  answer_type: country
+  answer: BF
+  hint: It was called Upper Volta until 1984, and celebrates its independence today.
+  source: https://en.wikipedia.org/wiki/Burkina_Faso
+
+- date: 2027-08-06
+  question: Which country was the reggae singer Bob Marley from?
+  answer_type: country
+  answer: JM
+  hint: It became independent from the UK on this day in 1962.
+  source: https://en.wikipedia.org/wiki/Bob_Marley
+
+- date: 2027-08-07
+  question: In which country do people dive off the Stari Most, a rebuilt Ottoman bridge about 24 metres high?
+  answer_type: country
+  answer: BA
+  hint: It's in the Balkans, between Croatia and Serbia, and its name joins 2 regions.
+  source: https://en.wikipedia.org/wiki/Stari_Most
+
+- date: 2027-08-08
+  question: In which country do more than 2,300 ancient temples and pagodas still stand on the plains of Bagan?
+  answer_type: country
+  answer: MM
+  hint: It's in Southeast Asia, between Bangladesh and Thailand.
+  source: https://en.wikipedia.org/wiki/Bagan
+
+- date: 2027-08-09
+  question: Which country grows about a third of the world's coffee, more than any other?
+  answer_type: country
+  answer: BR
+  hint: It has been the largest producer since the 1840s, and speaks Portuguese.
+  source: https://en.wikipedia.org/wiki/Coffee_production_in_Brazil
+
+- date: 2027-08-10
+  question: Which capital is the closest to the Equator?
+  answer_type: capital
+  answer: Quito
+  country: EC
+  hint: It's high in the Andes, and its old town was one of the first World Heritage Sites.
+  source: https://en.wikipedia.org/wiki/Quito
+
+- date: 2027-08-11
+  question: Which country has a public holiday called Mountain Day today, and a sacred volcano as its highest peak?
+  answer_type: country
+  answer: JP
+  hint: The volcano is Mount Fuji.
+  source: https://en.wikipedia.org/wiki/Mountain_Day
+
+- date: 2027-08-12
+  question: Which country is named after a lake, whose own name comes from a word that just means "lake"?
+  answer_type: country
+  answer: TD
+  hint: It's landlocked, between Niger and Sudan.
+  source: https://en.wikipedia.org/wiki/Chad
+
+- date: 2027-08-13
+  question: Which country has more camels than any other?
+  answer_type: country
+  answer: SO
+  hint: It's on the Horn of Africa, and has the longest coastline on the African mainland.
+  source: https://en.wikipedia.org/wiki/Somalia
+
+- date: 2027-08-14
+  question: Which country has a nutmeg on its flag?
+  answer_type: country
+  answer: GD
+  hint: It's known as the "Island of Spice", north of Trinidad.
+  source: https://en.wikipedia.org/wiki/Flag_of_Grenada
+
+- date: 2027-08-15
+  question: Which capital, named after an Italian-born explorer, looks across a river at another capital?
+  answer_type: capital
+  answer: Brazzaville
+  country: CG
+  hint: The other capital is Kinshasa, across the Congo River.
+  source: https://en.wikipedia.org/wiki/Brazzaville
+
+- date: 2027-08-16
+  question: In which country do jockeys race bareback around a medieval city square today, in the Palio?
+  answer_type: country
+  answer: IT
+  hint: The race is in Siena, in Tuscany.
+  source: https://en.wikipedia.org/wiki/Palio_di_Siena
+
+- date: 2027-08-17
+  question: In which country do people celebrate independence today by climbing greased poles to win prizes?
+  answer_type: country
+  answer: ID
+  hint: It's made up of more than 17,000 islands.
+  source: https://en.wikipedia.org/wiki/Greasy_pole
+
+- date: 2027-08-18
+  question: Which country has iron ore trains up to 3 km long, crossing the Sahara to the Atlantic?
+  answer_type: country
+  answer: MR
+  hint: It's in northwest Africa, between Western Sahara and Senegal.
+  source: https://en.wikipedia.org/wiki/Mauritania_Railway
+
+- date: 2027-08-19
+  question: In which country have people mined the blue stone lapis lazuli for more than 6,000 years?
+  answer_type: country
+  answer: AF
+  hint: It's landlocked, between Iran and Pakistan, and today is its independence day.
+  source: https://en.wikipedia.org/wiki/Lapis_lazuli
+
+- date: 2027-08-20
+  question: The word "coach" comes from Kocs, a village known for its horse-drawn carriages, in which country?
+  answer_type: country
+  answer: HU
+  hint: It's in Central Europe, and celebrates its national day today.
+  source: https://en.wikipedia.org/wiki/Coach_(carriage)
+
+- date: 2027-08-21
+  question: Which country did gummy bears come from?
+  answer_type: country
+  answer: DE
+  hint: The company that made them in 1922 is named after its founder and the city of Bonn.
+  source: https://en.wikipedia.org/wiki/Gummy_bear
+
+- date: 2027-08-22
+  question: Which country grows around 90% of the world's saffron?
+  answer_type: country
+  answer: IR
+  hint: It's south of the Caspian Sea, between Iraq and Afghanistan.
+  source: https://en.wikipedia.org/wiki/Saffron
+
+- date: 2027-08-23
+  question: Which country is more than 90% mountains, most of it over 3,000 metres above sea level?
+  answer_type: country
+  answer: TJ
+  hint: It's in Central Asia, and home to much of the Pamirs.
+  source: https://en.wikipedia.org/wiki/Tajikistan
+
+- date: 2027-08-24
+  question: Which is the largest country entirely in Europe?
+  answer_type: country
+  answer: UA
+  hint: It's on the Black Sea, and became independent on this day in 1991.
+  source: https://en.wikipedia.org/wiki/Ukraine
+
+- date: 2027-08-25
+  question: Which country has the world's longest national anthem by length of music, at 105 bars?
+  answer_type: country
+  answer: UY
+  hint: It's between Argentina and Brazil, and celebrates its independence today.
+  source: https://en.wikipedia.org/wiki/National_Anthem_of_Uruguay
+
+- date: 2027-08-26
+  question: Which country is home to Mount Olympus, where the gods of ancient myth were said to live?
+  answer_type: country
+  answer: GR
+  hint: It's also known for its thousands of islands and the Acropolis.
+  source: https://en.wikipedia.org/wiki/Mount_Olympus
+
+- date: 2027-08-27
+  question: Which country has Aconcagua, the highest mountain outside Asia?
+  answer_type: country
+  answer: AR
+  hint: It's in South America, in a country also famous for tango and steak.
+  source: https://en.wikipedia.org/wiki/Aconcagua
+
+- date: 2027-08-28
+  question: In which country did a 1919 eclipse expedition help prove Einstein right, from an island off West Africa?
+  answer_type: country
+  answer: ST
+  hint: It's a small island country in the Gulf of Guinea, off Gabon.
+  source: https://en.wikipedia.org/wiki/Eddington_experiment
+
+- date: 2027-08-29
+  question: Which country has more bicycles than people?
+  answer_type: country
+  answer: NL
+  hint: It's also known for windmills and canals.
+  source: https://en.wikipedia.org/wiki/Netherlands
+
+- date: 2027-08-30
+  question: In which country do thousands of women bring reeds to the royal village around now, for the Reed Dance?
+  answer_type: country
+  answer: SZ
+  hint: It's a landlocked kingdom in southern Africa that changed its name in 2018.
+  source: https://en.wikipedia.org/wiki/Umhlanga_(ceremony)
+
+- date: 2027-08-31
+  question: Which country did the limbo dance come from?
+  answer_type: country
+  answer: TT
+  hint: It's a Caribbean country of 2 main islands, and today is its independence day.
+  source: https://en.wikipedia.org/wiki/Limbo_(dance)
+
+- date: 2027-09-01
+  question: Which country, besides Liechtenstein, is surrounded only by landlocked countries?
+  answer_type: country
+  answer: UZ
+  hint: It's on the old Silk Road in Central Asia, and today is its independence day.
+  source: https://en.wikipedia.org/wiki/Landlocked_country
+
+- date: 2027-09-02
+  question: Which country has Sơn Đoòng, the world's largest natural cave?
+  answer_type: country
+  answer: VN
+  hint: It's in Southeast Asia, near the border with Laos, and today is its national day.
+  source: https://en.wikipedia.org/wiki/Hang_S%C6%A1n_%C4%90o%C3%B2ng
+
+- date: 2027-09-03
+  question: Which country switched from driving on the left to driving on the right, on this day in 1967?
+  answer_type: country
+  answer: SE
+  hint: All its neighbours already drove on the right.
+  source: https://en.wikipedia.org/wiki/Dagen_H
+
+- date: 2027-09-04
+  question: Which is the largest country with only 1 time zone, even though it spans 5?
+  answer_type: country
+  answer: CN
+  hint: The whole country runs on the time in its capital, in the east.
+  source: https://en.wikipedia.org/wiki/Time_in_China
+
+- date: 2027-09-05
+  question: Which country is named after a biblical king, famous for his wealth?
+  answer_type: country
+  answer: SB
+  hint: It's a Pacific island country east of Papua New Guinea.
+  source: https://en.wikipedia.org/wiki/Solomon_Islands
+
+- date: 2027-09-06
+  question: Which is the only country where okapis, the giraffe's striped relatives, live in the wild?
+  answer_type: country
+  answer: CD
+  hint: They live in the rainforest in the northeast of Africa's second-largest country.
+  source: https://en.wikipedia.org/wiki/Okapi
+
+- date: 2027-09-07
+  question: Which country is home to the dragon blood tree, shaped like an umbrella and named after its red sap?
+  answer_type: country
+  answer: YE
+  hint: The trees grow on the island of Socotra, in the Arabian Sea.
+  source: https://en.wikipedia.org/wiki/Dracaena_cinnabari
+
+- date: 2027-09-08
+  question: Which country is known for argan oil, from trees that goats climb to eat the fruit?
+  answer_type: country
+  answer: MA
+  hint: It's in North Africa, with the Atlas Mountains running through it.
+  source: https://en.wikipedia.org/wiki/Argan_oil
+
+- date: 2027-09-09
+  question: Which is the only Spanish-speaking country in Africa?
+  answer_type: country
+  answer: GQ
+  hint: Its name refers to the line around the middle of the Earth.
+  source: https://en.wikipedia.org/wiki/Equatorial_Guinea
+
+- date: 2027-09-10
+  question: Which country was Abebe Bikila from, who won Olympic marathon gold barefoot on this day in 1960?
+  answer_type: country
+  answer: ET
+  hint: It's in the Horn of Africa, and has produced many great long-distance runners.
+  source: https://en.wikipedia.org/wiki/Abebe_Bikila
+
+- date: 2027-09-11
+  question: Which country was Adolphe Sax, the inventor of the saxophone, from?
+  answer_type: country
+  answer: BE
+  hint: It's also known for waffles, chocolate and comics.
+  source: https://en.wikipedia.org/wiki/Adolphe_Sax
+
+- date: 2027-09-12
+  question: Which capital was built as a compromise between 2 bigger rival cities?
+  answer_type: capital
+  answer: Canberra
+  country: AU
+  hint: The rivals were Sydney and Melbourne.
+  source: https://en.wikipedia.org/wiki/Canberra
+
+- date: 2027-09-13
+  question: Which country was "The Lord of the Rings" trilogy filmed in?
+  answer_type: country
+  answer: NZ
+  hint: You can visit the Hobbiton film set on a farm near Matamata.
+  source: https://en.wikipedia.org/wiki/The_Lord_of_the_Rings_(film_series)
+
+- date: 2027-09-14
+  question: In which country did sailors use charts made of sticks to find their way by the ocean's swells?
+  answer_type: country
+  answer: MH
+  hint: It's a Pacific country of coral atolls, including Bikini.
+  source: https://en.wikipedia.org/wiki/Marshall_Islands_stick_chart
+
+- date: 2027-09-15
+  question: Which country's currency is named after its national bird, the quetzal?
+  answer_type: country
+  answer: GT
+  hint: It's in Central America, and today is its independence day.
+  source: https://en.wikipedia.org/wiki/Guatemalan_quetzal
+
+- date: 2027-09-16
+  question: Which country has the world's largest pyramid by volume, bigger than the Great Pyramid of Giza?
+  answer_type: country
+  answer: MX
+  hint: It's at Cholula, with a church on top, and today is the country's independence day.
+  source: https://en.wikipedia.org/wiki/Great_Pyramid_of_Cholula
+
+- date: 2027-09-17
+  question: In which country do nomads gather around now for the Cure Salée, where men compete in make-up and dance?
+  answer_type: country
+  answer: NE
+  hint: It's in the Sahel, between Mali and Chad, and is named after a river.
+  source: https://en.wikipedia.org/wiki/Cure_Salee
+
+- date: 2027-09-18
+  question: Which country is more than 4,300 km long, but only about 175 km wide on average?
+  answer_type: country
+  answer: CL
+  hint: It's between the Andes and the Pacific, and celebrates its national holiday today.
+  source: https://en.wikipedia.org/wiki/Chile
+
+- date: 2027-09-19
+  question: Which is the smallest country in the Americas, by both area and population?
+  answer_type: country
+  answer: KN
+  hint: It's a Caribbean country of 2 islands, independent since 19 September 1983.
+  source: https://en.wikipedia.org/wiki/Saint_Kitts_and_Nevis
+
+- date: 2027-09-20
+  question: Which country did Marie Curie name the element polonium after?
+  answer_type: country
+  answer: PL
+  hint: It's where she was born, in Central Europe, with a coast on the Baltic Sea.
+  source: https://en.wikipedia.org/wiki/Polonium
+
+- date: 2027-09-21
+  question: Which is the smallest capital city in the European Union?
+  answer_type: capital
+  answer: Valletta
+  country: MT
+  hint: It's named after the knight who defended its island in a great siege.
+  source: https://en.wikipedia.org/wiki/Valletta
+
+- date: 2027-09-22
+  question: Which country is Timbuktu in?
+  answer_type: country
+  answer: ML
+  hint: It's in West Africa, and became independent on this day in 1960.
+  source: https://en.wikipedia.org/wiki/Timbuktu
+
+- date: 2027-09-23
+  question: Which country has the world's largest oasis, with more than 2.5 million palm trees?
+  answer_type: country
+  answer: SA
+  hint: It's on the Arabian Peninsula, and today is its national day.
+  source: https://en.wikipedia.org/wiki/Al-Ahsa_Oasis
+
+- date: 2027-09-24
+  question: In which country do hippos live in salt water, on the island of Orango?
+  answer_type: country
+  answer: GW
+  hint: It's a Portuguese-speaking country in West Africa, independent since 24 September 1973.
+  source: https://en.wikipedia.org/wiki/Orango
+
+- date: 2027-09-25
+  question: Which country has Göbekli Tepe, with stone pillars raised about 6,000 years before Stonehenge?
+  answer_type: country
+  answer: TR
+  hint: Its territory is split between Asia and Europe.
+  source: https://en.wikipedia.org/wiki/G%C3%B6bekli_Tepe
+
+- date: 2027-09-26
+  question: Which country has Lake Baikal, the deepest lake in the world?
+  answer_type: country
+  answer: RU
+  hint: The lake is in Siberia.
+  source: https://en.wikipedia.org/wiki/Lake_Baikal
+
+- date: 2027-09-27
+  question: In which country did a surfer ride the tallest wave on record, at 26.2 metres?
+  answer_type: country
+  answer: PT
+  hint: The waves are at Nazaré, on its Atlantic coast.
+  source: https://en.wikipedia.org/wiki/Nazar%C3%A9,_Portugal
+
+- date: 2027-09-28
+  question: Which is the only country where the giant sable antelope lives?
+  answer_type: country
+  answer: AO
+  hint: It's the second-largest Portuguese-speaking country, after Brazil.
+  source: https://en.wikipedia.org/wiki/Giant_sable_antelope
+
+- date: 2027-09-29
+  question: Which country made taekwondo its national martial art in 2018?
+  answer_type: country
+  answer: KR
+  hint: It's on a peninsula in East Asia, and its capital is on the Han River.
+  source: https://en.wikipedia.org/wiki/Taekwondo
+
+- date: 2027-09-30
+  question: In which country does a river end in the desert, forming the Okavango Delta instead of reaching the sea?
+  answer_type: country
+  answer: BW
+  hint: It's a landlocked country in southern Africa, and today is its independence day.
+  source: https://en.wikipedia.org/wiki/Okavango_Delta
