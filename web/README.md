@@ -14,13 +14,22 @@ straight from the repo and is never copied:
 
 `src/layout.html` wraps every page; `src/index.html` is the landing page's
 content; `src/static/` is copied as is (including Cloudflare's `_headers`).
-The store links are constants at the top of `build.mjs`.
+The site's address and the store links are constants in `src/links.js`.
+
+## The shared link: `/daily`
+
+The daily games' share text ends with a link to `/daily`, and whoever opens it can
+be on any device. `src/worker.js` runs for that path only: iPhones go to the App
+Store and Android phones to Google Play. Everything else, including the bots that
+fetch link previews for chats, gets the `/daily` page with both badges. Links
+already sent can't be changed, so `/daily` has to keep working.
 
 ## Run it locally
 
 ```bash
 cd web
 npm install
+npm test               # which device /daily sends where
 npm run dev            # serves http://localhost:4321 and rebuilds on every save (refresh to see it)
 ```
 
@@ -29,9 +38,9 @@ set `PRIVACY_MD=/path/to/file.md`.
 
 ## Deploy (one-time setup)
 
-The site is a Cloudflare Worker with static assets only: `wrangler.jsonc` serves
-`dist/` as built, with `dist/404.html` for unknown paths. Workers Builds deploys
-it from Git.
+The site is a Cloudflare Worker: `wrangler.jsonc` serves `dist/` as built, with
+`dist/404.html` for unknown paths, and runs `src/worker.js` for `/daily`. Workers
+Builds deploys it from Git.
 
 1. Cloudflare dashboard → **Workers & Pages** → **Create application** →
    **Import a repository** → pick `AnmolS99/voyage`.
@@ -62,8 +71,8 @@ Use `https://voyage.<account subdomain>.workers.dev/privacy` in both places:
 Changing the App Store's privacy policy URL may require a new version to be
 submitted. Play applies the change right away.
 
-## Custom domain later
+## Custom domain
 
-The Worker → **Settings → Domains & Routes** → add a custom domain. The
-`workers.dev` URL keeps working, but switch both stores to the new
-`https://<domain>/privacy` so the URL you give out is the one you own.
+The site's address is `https://myvoyage.app`, added under the Worker's
+**Settings → Domains & Routes**. The `workers.dev` URL keeps working, and the
+Android app and the store listings still link to its `/privacy`.

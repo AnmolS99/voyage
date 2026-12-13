@@ -26,7 +26,7 @@
   "players": "🌍 {players} played · {percent}% solved",
   "share": "Share",
   "readMore": "Read more",
-  "shareText": "{game} · {day}\n{summary}\nvoyage",
+  "shareText": "{game} · {day}\n{summary}\nhttps://myvoyage.app/daily",
   "guessesLeft": { "one": "{n} guess left", "other": "{n} guesses left" },
   "outOfGuesses": "Out of guesses",
   "alreadyGuessed": "You've already guessed {country}",

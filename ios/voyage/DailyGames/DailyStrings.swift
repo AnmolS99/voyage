@@ -10,6 +10,8 @@ enum DailyStrings {
     static let locked = "Set up an account to play the daily games."
     static let toast = "Today's puzzles are ready"
     static let share = "Share"
+    /// Opens the right store for whoever receives it (web/src/worker.js).
+    static let shareLink = "https://myvoyage.app/daily"
     static let readMore = "Read more"
     static let outOfGuesses = "Out of guesses"
 
@@ -42,7 +44,7 @@ enum DailyStrings {
     }
 
     static func shareText(game: DailyGame, day: String, summary: String) -> String {
-        "\(name(of: game)) · \(day)\n\(summary)\nvoyage"
+        "\(name(of: game)) · \(day)\n\(summary)\n\(shareLink)"
     }
 
     static func guessesLeft(_ count: Int) -> String {
