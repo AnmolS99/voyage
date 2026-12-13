@@ -1883,3 +1883,215 @@
   answer: TT
   hint: It's a Caribbean country of 2 main islands, and today is its independence day.
   source: https://en.wikipedia.org/wiki/Limbo_(dance)
+
+- date: 2027-09-01
+  question: Which country, besides Liechtenstein, is surrounded only by landlocked countries?
+  answer_type: country
+  answer: UZ
+  hint: It's on the old Silk Road in Central Asia, and today is its independence day.
+  source: https://en.wikipedia.org/wiki/Landlocked_country
+
+- date: 2027-09-02
+  question: Which country has Sơn Đoòng, the world's largest natural cave?
+  answer_type: country
+  answer: VN
+  hint: It's in Southeast Asia, near the border with Laos, and today is its national day.
+  source: https://en.wikipedia.org/wiki/Hang_S%C6%A1n_%C4%90o%C3%B2ng
+
+- date: 2027-09-03
+  question: Which country switched from driving on the left to driving on the right, on this day in 1967?
+  answer_type: country
+  answer: SE
+  hint: All its neighbours already drove on the right, including Norway and Finland.
+  source: https://en.wikipedia.org/wiki/Dagen_H
+
+- date: 2027-09-04
+  question: Which is the largest country with only 1 time zone, even though it spans 5?
+  answer_type: country
+  answer: CN
+  hint: The whole country runs on the time in its capital, in the east.
+  source: https://en.wikipedia.org/wiki/Time_in_China
+
+- date: 2027-09-05
+  question: Which country is named after a biblical king, famous for his wealth?
+  answer_type: country
+  answer: SB
+  hint: It's a Pacific island country east of Papua New Guinea.
+  source: https://en.wikipedia.org/wiki/Solomon_Islands
+
+- date: 2027-09-06
+  question: Which is the only country where okapis, the giraffe's striped relatives, live in the wild?
+  answer_type: country
+  answer: CD
+  hint: They live in the rainforest in the northeast of Africa's second-largest country.
+  source: https://en.wikipedia.org/wiki/Okapi
+
+- date: 2027-09-07
+  question: Which country is home to the dragon blood tree, shaped like an umbrella and named after its red sap?
+  answer_type: country
+  answer: YE
+  hint: The trees grow on the island of Socotra, in the Arabian Sea.
+  source: https://en.wikipedia.org/wiki/Dracaena_cinnabari
+
+- date: 2027-09-08
+  question: Which country is known for argan oil, from trees that goats climb to eat the fruit?
+  answer_type: country
+  answer: MA
+  hint: It's in North Africa, with the Atlas Mountains running through it.
+  source: https://en.wikipedia.org/wiki/Argan_oil
+
+- date: 2027-09-09
+  question: Which is the only Spanish-speaking country in Africa?
+  answer_type: country
+  answer: GQ
+  hint: Its name refers to the line around the middle of the Earth.
+  source: https://en.wikipedia.org/wiki/Equatorial_Guinea
+
+- date: 2027-09-10
+  question: Which country was Abebe Bikila from, who won Olympic marathon gold barefoot on this day in 1960?
+  answer_type: country
+  answer: ET
+  hint: It's in the Horn of Africa, and has produced many great long-distance runners.
+  source: https://en.wikipedia.org/wiki/Abebe_Bikila
+
+- date: 2027-09-11
+  question: Which country was Adolphe Sax, the inventor of the saxophone, from?
+  answer_type: country
+  answer: BE
+  hint: It's also known for waffles, chocolate and comics.
+  source: https://en.wikipedia.org/wiki/Adolphe_Sax
+
+- date: 2027-09-12
+  question: Which capital was built as a compromise between 2 bigger rival cities?
+  answer_type: capital
+  answer: Canberra
+  country: AU
+  hint: The rivals were Sydney and Melbourne.
+  source: https://en.wikipedia.org/wiki/Canberra
+
+- date: 2027-09-13
+  question: Which country was "The Lord of the Rings" trilogy filmed in?
+  answer_type: country
+  answer: NZ
+  hint: You can visit the Hobbiton film set on a farm near Matamata.
+  source: https://en.wikipedia.org/wiki/The_Lord_of_the_Rings_(film_series)
+
+- date: 2027-09-14
+  question: In which country did sailors use charts made of sticks to find their way by the ocean's swells?
+  answer_type: country
+  answer: MH
+  hint: It's a Pacific country of coral atolls, including Bikini.
+  source: https://en.wikipedia.org/wiki/Marshall_Islands_stick_chart
+
+- date: 2027-09-15
+  question: Which country's currency is named after its national bird, the quetzal?
+  answer_type: country
+  answer: GT
+  hint: It's in Central America, and today is its independence day.
+  source: https://en.wikipedia.org/wiki/Guatemalan_quetzal
+
+- date: 2027-09-16
+  question: Which country has the world's largest pyramid by volume, bigger than the Great Pyramid of Giza?
+  answer_type: country
+  answer: MX
+  hint: It's at Cholula, with a church on top, and today is the country's independence day.
+  source: https://en.wikipedia.org/wiki/Great_Pyramid_of_Cholula
+
+- date: 2027-09-17
+  question: In which country do nomads gather around now for the Cure Salée, where men compete in make-up and dance?
+  answer_type: country
+  answer: NE
+  hint: It's in the Sahel, between Mali and Chad, and is named after a river.
+  source: https://en.wikipedia.org/wiki/Cure_Salee
+
+- date: 2027-09-18
+  question: Which country is more than 4,300 km long, but only about 175 km wide on average?
+  answer_type: country
+  answer: CL
+  hint: It's between the Andes and the Pacific, and celebrates its national holiday today.
+  source: https://en.wikipedia.org/wiki/Chile
+
+- date: 2027-09-19
+  question: Which is the smallest country in the Americas, by both area and population?
+  answer_type: country
+  answer: KN
+  hint: It's a Caribbean country of 2 islands, independent since 19 September 1983.
+  source: https://en.wikipedia.org/wiki/Saint_Kitts_and_Nevis
+
+- date: 2027-09-20
+  question: Which country did Marie Curie name the element polonium after?
+  answer_type: country
+  answer: PL
+  hint: It's where she was born, in Central Europe, with a coast on the Baltic Sea.
+  source: https://en.wikipedia.org/wiki/Polonium
+
+- date: 2027-09-21
+  question: Which is the smallest capital city in the European Union?
+  answer_type: capital
+  answer: Valletta
+  country: MT
+  hint: It's named after the knight who defended its island in a great siege.
+  source: https://en.wikipedia.org/wiki/Valletta
+
+- date: 2027-09-22
+  question: Which country is Timbuktu in?
+  answer_type: country
+  answer: ML
+  hint: It's in West Africa, and became independent on this day in 1960.
+  source: https://en.wikipedia.org/wiki/Timbuktu
+
+- date: 2027-09-23
+  question: Which country has the world's largest oasis, with more than 2.5 million palm trees?
+  answer_type: country
+  answer: SA
+  hint: It's on the Arabian Peninsula, and today is its national day.
+  source: https://en.wikipedia.org/wiki/Al-Ahsa_Oasis
+
+- date: 2027-09-24
+  question: In which country do hippos live in salt water, on the island of Orango?
+  answer_type: country
+  answer: GW
+  hint: It's a Portuguese-speaking country in West Africa, independent since 24 September 1973.
+  source: https://en.wikipedia.org/wiki/Orango
+
+- date: 2027-09-25
+  question: Which country has Göbekli Tepe, with stone pillars raised about 6,000 years before Stonehenge?
+  answer_type: country
+  answer: TR
+  hint: Its territory is split between Asia and Europe.
+  source: https://en.wikipedia.org/wiki/G%C3%B6bekli_Tepe
+
+- date: 2027-09-26
+  question: Which country has Lake Baikal, the deepest lake in the world?
+  answer_type: country
+  answer: RU
+  hint: The lake is in Siberia.
+  source: https://en.wikipedia.org/wiki/Lake_Baikal
+
+- date: 2027-09-27
+  question: In which country did a surfer ride the tallest wave on record, at 26.2 metres?
+  answer_type: country
+  answer: PT
+  hint: The waves are at Nazaré, on its Atlantic coast.
+  source: https://en.wikipedia.org/wiki/Nazar%C3%A9,_Portugal
+
+- date: 2027-09-28
+  question: Which is the only country where the giant sable antelope lives?
+  answer_type: country
+  answer: AO
+  hint: It's the second-largest Portuguese-speaking country, after Brazil.
+  source: https://en.wikipedia.org/wiki/Giant_sable_antelope
+
+- date: 2027-09-29
+  question: Which country made taekwondo its national martial art in 2018?
+  answer_type: country
+  answer: KR
+  hint: It's on a peninsula in East Asia, and its capital is on the Han River.
+  source: https://en.wikipedia.org/wiki/Taekwondo
+
+- date: 2027-09-30
+  question: In which country does a river end in the desert, forming the Okavango Delta instead of reaching the sea?
+  answer_type: country
+  answer: BW
+  hint: It's a landlocked country in southern Africa, and today is its independence day.
+  source: https://en.wikipedia.org/wiki/Okavango_Delta
