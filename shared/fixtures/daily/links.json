@@ -1,0 +1,17 @@
+{
+  "opensDaily": [
+    "https://myvoyage.app/daily",
+    "https://MyVoyage.app/daily",
+    "https://myvoyage.app/daily?fbclid=abc123",
+    "https://myvoyage.app/daily#top"
+  ],
+  "ignored": [
+    "https://myvoyage.app/",
+    "https://myvoyage.app/privacy",
+    "https://myvoyage.app/daily/trivia",
+    "https://myvoyage.app/dailyish",
+    "http://myvoyage.app/daily",
+    "https://example.com/daily",
+    "https://myvoyage.app.example.com/daily"
+  ]
+}

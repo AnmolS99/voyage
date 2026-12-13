@@ -22,11 +22,26 @@
         android:theme="@style/Theme.Voyage"
         tools:targetApi="33">
 
+        <!-- Takes the link shared daily results end with (daily/DailyLink.kt) itself,
+             so it works with either launcher alias. singleTask because a link must
+             reach the screen already open: a second one would be a second Filament
+             engine. -->
         <activity
             android:name=".VoyageActivity"
-            android:exported="false"
+            android:exported="true"
+            android:launchMode="singleTask"
             android:theme="@style/Theme.Voyage.Starting"
-            android:windowSoftInputMode="adjustResize" />
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="myvoyage.app"
+                    android:path="/daily"
+                    android:scheme="https" />
+            </intent-filter>
+        </activity>
 
         <!-- The launcher entries: one per app icon, exactly one enabled at a
              time (ui/settings/AppIconSetting.kt). The light one keeps the

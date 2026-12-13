@@ -1,5 +1,6 @@
 package com.anmol.voyage
 
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -7,9 +8,13 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.ViewModelProvider
 import com.anmol.voyage.account.OnlineServices
+import com.anmol.voyage.daily.DailyLink
 import com.anmol.voyage.state.VoyageState
 import com.anmol.voyage.ui.settings.LauncherIcon
 import com.anmol.voyage.ui.theme.VoyageTheme
@@ -20,6 +25,9 @@ class VoyageActivity : ComponentActivity() {
     private val voyageState: VoyageState by lazy {
         ViewModelProvider(this, VoyageState.Factory).get(VoyageState::class.java)
     }
+
+    /** Set by the link shared results end with, until [VoyageApp] has answered it. */
+    private var dailyRequested by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Splash Screen API (backported to API 26 by core-splashscreen).
@@ -32,6 +40,8 @@ class VoyageActivity : ComponentActivity() {
         // Draw behind the system bars; every screen consumes insets itself.
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        // A recreated activity still holds the intent it has already answered.
+        if (savedInstanceState == null) handleLink(intent)
 
         setContent {
             val darkTheme = voyageState.themeMode.isDarkNow()
@@ -51,9 +61,22 @@ class VoyageActivity : ComponentActivity() {
             }
 
             VoyageTheme(darkTheme = darkTheme) {
-                VoyageApp(state = voyageState)
+                VoyageApp(
+                    state = voyageState,
+                    dailyRequested = dailyRequested,
+                    onDailyRequestHandled = { dailyRequested = false },
+                )
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleLink(intent)
+    }
+
+    private fun handleLink(intent: Intent) {
+        if (DailyLink.opensDaily(intent.dataString)) dailyRequested = true
     }
 
     override fun onStart() {

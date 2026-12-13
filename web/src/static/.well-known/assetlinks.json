@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.anmol.voyage",
+      "sha256_cert_fingerprints": [
+        "7C:49:D1:97:1A:A7:15:98:AD:3A:84:31:C2:14:23:B6:76:8F:24:EE:B8:B2:D8:9D:4C:A8:86:7C:B3:7D:86:2A"
+      ]
+    }
+  }
+]
