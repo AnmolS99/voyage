@@ -48,3 +48,7 @@ ios/Secrets.xcconfig
 journey-art/
 
 __pycache__/
+
+# Medal sculpts: large binaries; the rendered PNGs in shared/data/medals/src are the source
+*.blend
+*.blend1

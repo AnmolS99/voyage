@@ -133,5 +133,8 @@ with an `if`.
   microstates).
 - A country's extra capitals go in `otherCapitals`. The apps treat every
   capital alike, so adding one is a data-only change.
+- Medal art lives in `shared/data/medals/src`; never edit `maps/`. Rebuild
+  with `python3 scripts/generate_medals.py` (`--check` gates the app builds).
+  See the `medal-design` skill.
 - Journey art: `scripts/journey_art.py` (its docstring) and the `journey-header`
   skill. Change the look in its shared prompts, not per country.

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medal preview</title>
+<!-- Served by `python3 scripts/generate_medals.py --serve`; see docs/MEDALS.md.
+     Shows the built maps of shared/data/medals/maps as the apps will: a lit,
+     spinnable 3D coin and the flat card coins at 88 and 43 dp. Dropping an SVG
+     or tier PNGs previews them unsaved, built in the page with the same
+     constants as the script (it serves them at /api/state). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500&family=Schibsted+Grotesk:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#1a1a1f;--card:#333340;--ink:#fff;--soft:#b2b2bf;--accent:#d98c59;--on-accent:#33261a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Schibsted Grotesk',system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:24px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px}
+h1{grid-column:1/-1;margin:0;font:500 34px/1.1 'Newsreader',Georgia,serif}
+.stage{position:relative;height:620px;border-radius:24px;overflow:hidden;touch-action:pan-y;cursor:grab;
+  background:radial-gradient(60% 55% at 50% 46%,#3a3242 0%,#262430 55%,#1c1c24 100%)}
+.stage.drop{outline:3px dashed var(--accent);outline-offset:-10px}
+canvas.gl{position:absolute;inset:0;width:100%;height:100%}
+.msg{position:absolute;left:16px;right:16px;bottom:14px;text-align:center;color:var(--soft);font-size:13px;pointer-events:none}
+aside{display:flex;flex-direction:column;gap:14px}
+.panel{background:var(--card);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.panel h2{margin:0;font-size:13px;font-weight:600;color:var(--soft)}
+select,button{font:600 15px 'Schibsted Grotesk',system-ui,sans-serif;color:var(--ink);background:#262633;border:0;border-radius:12px;min-height:44px;padding:0 14px}
+select{width:100%}
+button{cursor:pointer}button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:flex;gap:4px}.seg button{flex:1}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+.brief{margin:0;color:var(--soft);font-size:13px;white-space:pre-line}
+.cards{display:grid;grid-template-columns:auto repeat(3,1fr);gap:8px 6px;align-items:center;justify-items:center}
+.cards span{font-size:12px;color:var(--soft)}
+.status{font-size:12px;color:var(--soft)}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.stage{height:480px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Medal preview</h1>
+  <div class="stage" id="stage">
+    <canvas class="gl" id="gl"></canvas>
+    <div class="msg" id="msg">Loading…</div>
+  </div>
+  <aside>
+    <div class="panel">
+      <h2>Medal</h2>
+      <select id="medal" aria-label="Medal"></select>
+      <p class="brief" id="brief"></p>
+    </div>
+    <div class="panel">
+      <h2>Tier</h2>
+      <div class="seg" id="tiers"></div>
+      <button type="button" id="flip">Flip to the back</button>
+    </div>
+    <div class="panel">
+      <h2>In the list (88 dp, 43 dp)</h2>
+      <div class="cards" id="cards"></div>
+    </div>
+    <div class="panel">
+      <h2>Try a file without saving it</h2>
+      <p class="brief">Drop an art.svg, or bronze.png, silver.png and gold.png, onto the coin.</p>
+      <div class="status" id="status"></div>
+    </div>
+  </aside>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const TIERS = ['bronze', 'silver', 'gold'];
+const $ = (id) => document.getElementById(id);
+const stage = $('stage'), msg = $('msg'), status = $('status');
+let K = null, palette = null, catalog = [], built = {};
+let medal = null, tier = 'gold', dropped = null;   // dropped: {tier: {normal, orm}} built in the page
+
+// ------------------------------------------------------------ 3D
+const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 50);
+camera.position.set(0, 0, 5.4);
+scene.environment = (() => {   // a dim warm studio with softboxes, for the metal to reflect
+  const room = new THREE.Scene();
+  const geo = new THREE.SphereGeometry(10, 32, 16), cols = [], pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) { const y = pos.getY(i) / 10; cols.push(0.2 + 0.14 * y, 0.16 + 0.1 * y, 0.15 + 0.07 * y); }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+  room.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+  for (const [w, h, x, y, z, k, c] of [[6, 4, -5, 5, 5, 4, 0xfff1dc], [2, 8, 7, 0, 2, 2.2, 0xffffff], [8, 2, 0, -6, 4, 1.2, 0xffb37a], [4, 4, 0, 3, -8, 1.5, 0xdfe6ff]]) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide }));
+    m.position.set(x, y, z); m.lookAt(0, 0, 0); room.add(m);
+  }
+  return new THREE.PMREMGenerator(renderer).fromScene(room, 0.03).texture;
+})();
+const key = new THREE.DirectionalLight(0xfff0d8, 1.3); key.position.set(-3, 4, 5); scene.add(key);
+const tilt = new THREE.Group(); tilt.rotation.x = -0.12; scene.add(tilt);
+const coin = new THREE.Group(); tilt.add(coin);
+const T = 0.109;   // iOS's coin: 0.12 thick across 2.2
+const front = new THREE.Mesh(new THREE.CircleGeometry(1, 160)); front.position.z = T / 2;
+const back = new THREE.Mesh(new THREE.CircleGeometry(1, 160)); back.position.z = -T / 2; back.rotation.y = Math.PI;
+const edgeMat = new THREE.MeshStandardMaterial({ metalness: 1, roughness: 0.3 });
+const side = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, T, 240, 1, true), edgeMat); side.rotation.x = Math.PI / 2;
+coin.add(front, back, side);
+
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h;
+  camera.position.z = w < h ? 5.4 * h / w * 0.82 : 5.4; camera.updateProjectionMatrix();
+}
+const ro = new ResizeObserver(resize); ro.observe(stage);
+
+let angle = 0, vel = 0, dragging = false, lastX = 0, lastT = 0, target = null;
+stage.addEventListener('pointerdown', (e) => { dragging = true; target = null; vel = 0; lastX = e.clientX; lastT = performance.now(); stage.setPointerCapture(e.pointerId); });
+stage.addEventListener('pointermove', (e) => { if (!dragging) return; const now = performance.now(), d = (e.clientX - lastX) * 0.012; angle += d; vel = d / Math.max(0.001, (now - lastT) / 1000); lastX = e.clientX; lastT = now; });
+const up = () => { if (dragging) { dragging = false; if (performance.now() - lastT > 80) vel = 0; } };
+stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+$('flip').addEventListener('click', (e) => {
+  target = Math.round(angle / Math.PI) * Math.PI + Math.PI; vel = 0;
+  e.currentTarget.textContent = Math.cos(target) > 0 ? 'Flip to the back' : 'Flip to the front';
+});
+let prev = performance.now();
+(function frame(now) {
+  const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+  if (target !== null) { angle += (target - angle) * (1 - Math.pow(0.002, dt)); if (Math.abs(target - angle) < 0.001) { angle = target; target = null; } }
+  else if (!dragging) { angle += vel * dt; vel *= Math.pow(0.05, dt); if (Math.abs(vel) < 0.001) vel = 0; }   // the globe's decay
+  coin.rotation.y = angle; renderer.render(scene, camera); requestAnimationFrame(frame);
+})(prev);
+
+// ------------------------------------------------------------ maps → materials
+const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+const albedo = (t) => { const c = hex(palette[t].center), e = hex(palette[t].edge); return c.map((v, i) => v * 0.65 + e[i] * 0.35); };
+const loadImage = (src) => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error(`could not load ${src}`)); im.src = src; });
+function canvasOf(src, w = K.size, h = w) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d', { willReadFrequently: true }); if (src) x.drawImage(src, 0, 0, w, h); return [c, x];
+}
+function tex(c, srgb) { const t = new THREE.CanvasTexture(c); t.anisotropy = renderer.capabilities.getMaxAnisotropy(); if (srgb) t.encoding = THREE.sRGBEncoding; return t; }
+let icon = null;
+// Colour: the palette metal darkened by the occlusion in ORM's red; on the back
+// the app icon whole in the inlay, on its own terracotta ground.
+function colourMap(orm, t, isBack) {
+  const [c, x] = canvasOf(orm), d = x.getImageData(0, 0, c.width, c.height), a = albedo(t);
+  for (let i = 0; i < d.data.length; i += 4) { const o = d.data[i] / 255; d.data[i] = a[0] * o * 255; d.data[i + 1] = a[1] * o * 255; d.data[i + 2] = a[2] * o * 255; }
+  x.putImageData(d, 0, 0);
+  if (isBack && icon) {
+    const s = c.width, disc = s / 2 * K.inlayRadius / K.coinRadius, side = disc * 2 * 0.95;
+    const [, ix] = canvasOf(icon, 4, 4), [r, g, b] = ix.getImageData(0, 0, 1, 1).data;
+    x.save(); x.beginPath(); x.arc(s / 2, s / 2, disc + 1, 0, Math.PI * 2); x.clip();
+    x.fillStyle = `rgb(${r},${g},${b})`; x.fillRect(0, 0, s, s); x.drawImage(icon, (s - side) / 2, (s - side) / 2, side, side); x.restore();
+  }
+  return tex(c, true);
+}
+function material(normalSrc, ormSrc, t, isBack) {
+  const orm = tex(canvasOf(ormSrc)[0], false);
+  return new THREE.MeshStandardMaterial({ map: colourMap(ormSrc, t, isBack), normalMap: tex(canvasOf(normalSrc)[0], false),
+    roughnessMap: orm, metalnessMap: orm, roughness: 1, metalness: 1, envMapIntensity: 1.15 });
+}
+const builtSrc = (id, t, kind) => `/maps/${id}/${t}_${kind}.${kind === 'normal' ? 'webp' : 'png'}?v=${built[id]}`;
+
+async function show() {
+  if (!medal) return;
+  try {
+    const f = dropped ? dropped[tier] : { normal: await loadImage(builtSrc(medal, tier, 'normal')), orm: await loadImage(builtSrc(medal, tier, 'orm')) };
+    const b = { normal: await loadImage(builtSrc('_back', tier, 'normal')), orm: await loadImage(builtSrc('_back', tier, 'orm')) };
+    front.material = material(f.normal, f.orm, tier, false);
+    back.material = material(b.normal, b.orm, tier, true);
+    edgeMat.color = new THREE.Color().setRGB(...albedo(tier)).convertSRGBToLinear();
+    edgeMat.normalMap = reeds;
+    msg.textContent = dropped ? 'Dropped file, not saved. Pick a medal to go back.' : 'Drag to spin';
+    await cards();
+  } catch (e) { msg.textContent = built[medal] ? e.message : `No maps for ${medal} yet. Add its sources to shared/data/medals/src/${medal}/.`; }
+}
+const reeds = (() => {   // 180 ridges round the edge
+  const W = 2048, H = 8, d = new ImageData(W, H);
+  for (let x = 0; x < W; x++) { const s = Math.sin(x / W * 180 * Math.PI * 2) * 0.7, z = Math.sqrt(1 - s * s);
+    for (let y = 0; y < H; y++) { const o = (y * W + x) * 4; d.data[o] = (s * .5 + .5) * 255; d.data[o + 1] = 128; d.data[o + 2] = (z * .5 + .5) * 255; d.data[o + 3] = 255; } }
+  const [c, x] = canvasOf(null, W, H); x.putImageData(d, 0, 0); return new THREE.CanvasTexture(c);
+})();
+
+// The flat card coin, as the apps draw it: the palette's centre-to-edge
+// gradient, with the shade map over it in hard light.
+async function cards() {
+  const box = $('cards'); box.replaceChildren();
+  const label = (t) => { const s = document.createElement('span'); s.textContent = t; box.append(s); };
+  for (const [size, name] of [[88, '88'], [43, '43']]) {
+    label(name);
+    for (const t of TIERS) {
+      const shade = dropped ? dropped[t].shade : await loadImage(builtSrc(medal, t, 'shade'));
+      const px = Math.round(size * devicePixelRatio), [c, x] = canvasOf(null, px);
+      c.style.width = c.style.height = size + 'px'; c.setAttribute('aria-label', `${t} at ${size} dp`); c.setAttribute('role', 'img');
+      x.beginPath(); x.arc(px / 2, px / 2, px / 2, 0, Math.PI * 2); x.clip();
+      const g = x.createRadialGradient(px / 2, px / 2, 0, px / 2, px / 2, px / 2);
+      g.addColorStop(0, palette[t].center); g.addColorStop(1, palette[t].edge);
+      x.fillStyle = g; x.fillRect(0, 0, px, px);
+      x.globalCompositeOperation = 'hard-light'; x.drawImage(shade, 0, 0, px, px);
+      box.append(c);
+    }
+  }
+}
+
+// ------------------------------------------------------------ building a dropped file in the page
+// The same steps as generate_medals.py, with its constants: keep them in step.
+const TIER_ID = /^(?:(.+?)(?:@|__))?(bronze|silver|gold)$/i;
+function svgForTier(text, t) {
+  const doc = new DOMParser().parseFromString(text, 'image/svg+xml'), limit = TIERS.indexOf(t);
+  const declared = (el) => { const m = TIER_ID.exec((el.getAttribute('id') || '').trim()); return m ? [m[1] || null, TIERS.indexOf(m[2].toLowerCase())] : [null, null]; };
+  const effective = (el) => { for (; el && el.nodeType === 1; el = el.parentNode) { const [, d] = declared(el); if (d !== null) return d; } return 0; };
+  const all = [...doc.documentElement.querySelectorAll('*')];
+  const drop = new Set(all.filter((el) => effective(el) > limit));
+  const fam = {};
+  for (const el of all) {
+    if (drop.has(el)) continue;
+    const [base, d] = declared(el), id = (el.getAttribute('id') || '').trim();
+    const k = base || (id && !TIER_ID.test(id) ? id : null);
+    if (k) (fam[k.toLowerCase()] ||= []).push([d === null ? effective(el) : d, el]);
+  }
+  for (const m of Object.values(fam)) if (m.length > 1) { const best = Math.max(...m.map(([d]) => d)); for (const [d, el] of m) if (d < best) drop.add(el); }
+  for (const el of drop) el.remove();
+  return new XMLSerializer().serializeToString(doc);
+}
+async function heightsOfSvg(text) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'image/svg+xml' }));
+  try { const im = await loadImage(url); return heightsOf(im, true); } finally { URL.revokeObjectURL(url); }
+}
+function heightsOf(img, svg) {
+  const n = K.size * (svg ? 2 : 1), [c, x] = canvasOf(img, n);
+  const d = x.getImageData(0, 0, n, n).data, h = new Float32Array(K.size ** 2), a = new Float32Array(K.size ** 2), s = n / K.size;
+  for (let y = 0; y < n; y++) for (let x2 = 0; x2 < n; x2++) {
+    const o = (y * n + x2) * 4, i = Math.floor(y / s) * K.size + Math.floor(x2 / s), w = 1 / (s * s);
+    h[i] += (d[o] + d[o + 1] + d[o + 2]) / 765 * w; a[i] += d[o + 3] / 255 * w;
+  }
+  return [h, a];   // grey is straight, not premultiplied, so it is the height wherever there is coverage
+}
+function compose([ah, aa], [fh, fa]) {
+  const N = K.size, out = new Float32Array(N * N), px = K.face / N;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const i = y * N + x, r = Math.hypot((x + 0.5) * px - K.face / 2, (y + 0.5) * px - K.face / 2);
+    const inside = Math.min(1, Math.max(0, (K.fieldRadius - r) / px + 0.5));
+    const field = K.fieldLevel * (1 - aa[i]) + ah[i] * aa[i], band = K.fieldLevel * (1 - fa[i]) + fh[i] * fa[i];
+    out[i] = field * inside + band * (1 - inside);
+  }
+  return out;
+}
+function boxBlur(src, r) {
+  const N = K.size, tmp = new Float32Array(src.length), out = new Float32Array(src.length), k = 2 * r + 1, cl = (v) => Math.min(N - 1, Math.max(0, v));
+  for (let y = 0; y < N; y++) { let s = 0; for (let x = -r; x <= r; x++) s += src[y * N + cl(x)];
+    for (let x = 0; x < N; x++) { tmp[y * N + x] = s / k; s += src[y * N + cl(x + r + 1)] - src[y * N + cl(x - r)]; } }
+  for (let x = 0; x < N; x++) { let s = 0; for (let y = -r; y <= r; y++) s += tmp[cl(y) * N + x];
+    for (let y = 0; y < N; y++) { out[y * N + x] = s / k; s += tmp[cl(y + r + 1) * N + x] - tmp[cl(y - r) * N + x]; } }
+  return out;
+}
+function mapsOf(h) {
+  const N = K.size, S = K.normalStrength, blur = boxBlur(h, 7), rough0 = new Float32Array(N * N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const i = y * N + x, r = Math.hypot((x + 0.5) * K.face / N - K.face / 2, (y + 0.5) * K.face / N - K.face / 2);
+    rough0[i] = Math.abs(h[i] - K.fieldLevel) > 0.035 && r < 181 ? K.roughRelief : K.roughField;
+  }
+  const rough = boxBlur(rough0, 1);
+  const [nc, nx] = canvasOf(null), [oc, ox] = canvasOf(null), [sc, sx] = canvasOf(null);
+  const nd = nx.createImageData(N, N), od = ox.createImageData(N, N), sd = sx.createImageData(N, N);
+  const [lx, ly, lz] = K.light, ll = Math.hypot(lx, ly, lz);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const i = y * N + x, o = i * 4, at = (xx, yy) => h[Math.min(N - 1, Math.max(0, yy)) * N + Math.min(N - 1, Math.max(0, xx))];
+    let a = -(at(x + 1, y) - at(x - 1, y)) * S, b = (at(x, y + 1) - at(x, y - 1)) * S, c = 1; const l = Math.hypot(a, b, c); a /= l; b /= l; c /= l;
+    nd.data.set([(a * .5 + .5) * 255, (b * .5 + .5) * 255, (c * .5 + .5) * 255, 255], o);
+    const r = Math.hypot((x + 0.5) * K.face / N - K.face / 2, (y + 0.5) * K.face / N - K.face / 2);
+    const occ = Math.min(1, Math.max(0.5, 1 + (h[i] - blur[i]) * 3.2));
+    od.data.set([occ * 255, rough[i] * 255, 255, 255], o);
+    const lit = (a * lx + b * ly + c * lz) / ll, sh = r < K.coinRadius ? 0.5 + (lit - lz / ll) * 1.4 + (occ - 1) * 0.6 : 0.5;
+    sd.data.set([sh * 255, sh * 255, sh * 255, 255], o);
+  }
+  nx.putImageData(nd, 0, 0); ox.putImageData(od, 0, 0); sx.putImageData(sd, 0, 0);
+  return { normal: nc, orm: oc, shade: sc };
+}
+async function buildDropped(files) {
+  const byName = Object.fromEntries([...files].map((f) => [f.name.toLowerCase(), f]));
+  const svg = [...files].find((f) => f.name.toLowerCase().endsWith('.svg'));
+  if (!svg && !TIERS.every((t) => byName[`${t}.png`])) throw new Error('Drop one .svg, or bronze.png, silver.png and gold.png together.');
+  status.textContent = 'Building…';
+  const frameText = await (await fetch('/src/_frame/frame.svg')).text(), text = svg ? await svg.text() : null, out = {};
+  for (const t of TIERS) {
+    const frame = await heightsOfSvg(svgForTier(frameText, t));
+    const art = svg ? await heightsOfSvg(svgForTier(text, t)) : heightsOf(await loadImage(URL.createObjectURL(byName[`${t}.png`])), false);
+    out[t] = mapsOf(compose(art, frame));
+  }
+  status.textContent = `Showing ${svg ? svg.name : 'dropped PNGs'} (unsaved).`;
+  return out;
+}
+stage.addEventListener('dragover', (e) => { e.preventDefault(); stage.classList.add('drop'); });
+stage.addEventListener('dragleave', () => stage.classList.remove('drop'));
+stage.addEventListener('drop', async (e) => {
+  e.preventDefault(); stage.classList.remove('drop');
+  try { dropped = await buildDropped(e.dataTransfer.files); await show(); } catch (err) { status.textContent = err.message; }
+});
+
+// ------------------------------------------------------------ controls and live reload
+for (const t of TIERS) {
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = t[0].toUpperCase() + t.slice(1); b.dataset.tier = t;
+  b.setAttribute('aria-pressed', String(t === tier));
+  b.addEventListener('click', () => { tier = t; for (const o of $('tiers').children) o.setAttribute('aria-pressed', String(o === b)); show(); });
+  $('tiers').append(b);
+}
+$('medal').addEventListener('change', (e) => { medal = e.target.value; dropped = null; status.textContent = ''; describe(); show(); });
+function describe() {
+  const m = catalog.find((x) => x.id === medal);
+  $('brief').textContent = m ? `${m.achievement} · ${m.animal} · ${m.status}\n\nBronze: ${m.brief.bronze}\nSilver: ${m.brief.silver}\nGold: ${m.brief.gold}` : '';
+}
+async function poll() {
+  try {
+    const s = await (await fetch('/api/state')).json();
+    const changed = medal && (s.built[medal] !== built[medal] || s.built._back !== built._back);
+    K = s.constants; palette = s.palette; catalog = s.medals; built = s.built;
+    if (!$('medal').options.length) {
+      for (const m of catalog) { const o = document.createElement('option'); o.value = m.id; o.textContent = `${m.achievement} (${m.status})`; $('medal').append(o); }
+      medal = (catalog.find((m) => built[m.id]) || catalog[0]).id; $('medal').value = medal;
+      icon = await loadImage('/icon.png').catch(() => null); describe(); await show();
+    } else if (changed && !dropped) { status.textContent = `Rebuilt ${new Date().toLocaleTimeString()}`; await show(); }
+  } catch (e) { msg.textContent = 'The preview server is not running: python3 scripts/generate_medals.py --serve'; }
+  setTimeout(poll, 1500);
+}
+if (!window.THREE) msg.textContent = 'Three.js could not load (it comes from cdnjs; are you online?)'; else poll();
+}
+</script>
+</body>
+</html>

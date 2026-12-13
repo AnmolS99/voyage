@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+<defs>
+  <!-- dome: rounds a shape's edges into the layer beneath -->
+  <filter id="dome" x="-10%" y="-10%" width="120%" height="120%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="4.5" result="b"/><feComposite in="b" in2="SourceAlpha" operator="in"/>
+  </filter>
+  <filter id="small" x="-20%" y="-20%" width="140%" height="140%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="1.2" result="b"/><feComposite in="b" in2="SourceAlpha" operator="in"/>
+  </filter>
+  <filter id="soften"><feGaussianBlur stdDeviation="0.8"/></filter>
+</defs>
+<!-- The back of every medal: a raised ring round a sunken disc (r 84) that the apps fill with the app icon. -->
+<g id="bronze">
+  <circle id="inlay-ring" cx="200" cy="200" r="92" fill="#969696" filter="url(#soften)"/>
+  <circle id="inlay" cx="200" cy="200" r="84" fill="#303030" filter="url(#soften)"/>
+</g>
+</svg>

@@ -25,6 +25,12 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: python3 scripts/generate_country_fixture.py --check
 
+      - name: Check the medal maps are current
+        # The apps ship shared/data/medals/maps; this fails if a medal's sources
+        # changed without rerunning scripts/generate_medals.py (docs/MEDALS.md).
+        working-directory: ${{ github.workspace }}
+        run: python3 scripts/generate_medals.py --check
+
       - name: Set up JDK 17
         uses: actions/setup-java@v5
         with:

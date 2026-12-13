@@ -1,0 +1,115 @@
+{
+  "medals": [
+    {
+      "id": "globetrotter",
+      "achievement": "Globetrotter",
+      "animal": "Sea turtle",
+      "status": "todo",
+      "brief": {
+        "bronze": "A sea turtle's head, three-quarter view, the front edge of its shell below.",
+        "silver": "Shell plates and scaled skin; a curling wave behind it.",
+        "gold": "An engraved globe of meridians and parallels behind the head."
+      }
+    },
+    {
+      "id": "capital-collector",
+      "achievement": "Capital Collector",
+      "animal": "Homing pigeon",
+      "status": "todo",
+      "brief": {
+        "bronze": "A homing pigeon's head in profile, the neck's sheen as fine ridges.",
+        "silver": "Feather rows on the neck; a domed roofline low in the field.",
+        "gold": "A skyline arc of capital landmarks along the bottom of the field."
+      }
+    },
+    {
+      "id": "wonders",
+      "achievement": "Wonders of the World",
+      "animal": "Camel",
+      "status": "todo",
+      "brief": {
+        "bronze": "A camel's head in profile, heavy-lidded, a tasselled halter.",
+        "silver": "The pyramids of Giza on the horizon behind it.",
+        "gold": "Eight small stars arcing over the scene, one for each wonder (the New 7 and Giza)."
+      }
+    },
+    {
+      "id": "continental-drifter",
+      "achievement": "Continental Drifter",
+      "animal": "Arctic tern",
+      "status": "todo",
+      "brief": {
+        "bronze": "An Arctic tern's head in profile, beak open, its black cap raised.",
+        "silver": "Feather texture; its migration as a dotted arc across the field.",
+        "gold": "Seven small raised islands around the edge of the field, one per continent."
+      }
+    },
+    {
+      "id": "africa",
+      "achievement": "Explorer of Africa",
+      "animal": "African elephant",
+      "status": "draft",
+      "brief": {
+        "bronze": "An elephant's head face-on, ears spread wide, tusks either side of the trunk.",
+        "silver": "Skin folds, ear rims and trunk rings; acacias on a low horizon.",
+        "gold": "A sunburst over the savanna, ear veins, birds."
+      },
+      "notes": "Current art is the placeholder from the style mockups."
+    },
+    {
+      "id": "asia",
+      "achievement": "Explorer of Asia",
+      "animal": "Tiger",
+      "status": "todo",
+      "brief": {
+        "bronze": "A tiger's head face-on.",
+        "silver": "Stripes cut into the fur; bamboo stems either side.",
+        "gold": "Terraced mountains and a rising sun behind it."
+      }
+    },
+    {
+      "id": "europe",
+      "achievement": "Explorer of Europe",
+      "animal": "Wolf",
+      "status": "todo",
+      "brief": {
+        "bronze": "A wolf's head in profile, muzzle raised.",
+        "silver": "Fur texture; a pine forest edge behind it.",
+        "gold": "A mountain range under a full moon."
+      }
+    },
+    {
+      "id": "north-america",
+      "achievement": "Explorer of North America",
+      "animal": "Bison",
+      "status": "todo",
+      "brief": {
+        "bronze": "A bison's head face-on, horns and shaggy brow.",
+        "silver": "Shaggy fur texture; prairie grass below.",
+        "gold": "Mesas and a wide sky behind it."
+      }
+    },
+    {
+      "id": "south-america",
+      "achievement": "Explorer of South America",
+      "animal": "Llama",
+      "status": "todo",
+      "brief": {
+        "bronze": "A llama's head three-quarter, ears up.",
+        "silver": "Wool texture; Andes peaks behind it.",
+        "gold": "A terraced mountainside and a condor overhead."
+      }
+    },
+    {
+      "id": "oceania",
+      "achievement": "Explorer of Oceania",
+      "animal": "Kangaroo",
+      "status": "todo",
+      "brief": {
+        "bronze": "A kangaroo's head three-quarter, tall ears.",
+        "silver": "Fur texture; a great rock on the horizon.",
+        "gold": "The Southern Cross in the sky above it."
+      }
+    }
+  ]
+}
