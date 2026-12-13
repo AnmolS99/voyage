@@ -2315,3 +2315,214 @@
   answer: IE
   hint: It's also where Halloween is thought to have begun, as the festival of Samhain.
   source: https://en.wikipedia.org/wiki/Bram_Stoker
+
+- date: 2027-11-01
+  question: Which country is said to have 365 beaches, one for every day of the year?
+  answer_type: country
+  answer: AG
+  hint: It's made up of 2 main islands in the Caribbean, and today is its independence day.
+  source: https://en.wikipedia.org/wiki/Antigua
+
+- date: 2027-11-02
+  question: Which country grows more vanilla than any other?
+  answer_type: country
+  answer: MG
+  hint: It's a large island country off the east coast of Africa.
+  source: https://en.wikipedia.org/wiki/Vanilla
+
+- date: 2027-11-03
+  question: Which Caribbean country has a lake that bubbles like a pot of boiling water?
+  answer_type: country
+  answer: DM
+  hint: It's nicknamed the "Nature Island", and today is its independence day.
+  source: https://en.wikipedia.org/wiki/Boiling_Lake
+
+- date: 2027-11-04
+  question: Which country moved a whole ancient temple complex in the 1960s, to save it from a new lake?
+  answer_type: country
+  answer: EG
+  hint: The temples, at Abu Simbel, were built for Ramesses II.
+  source: https://en.wikipedia.org/wiki/Abu_Simbel
+
+- date: 2027-11-05
+  question: In which country do people light bonfires tonight to celebrate a plot that failed in 1605?
+  answer_type: country
+  answer: GB
+  hint: The plotters wanted to blow up its parliament.
+  source: https://en.wikipedia.org/wiki/Guy_Fawkes_Night
+
+- date: 2027-11-06
+  question: Which country has more than 300 mysterious stone balls, carved by people long ago?
+  answer_type: country
+  answer: CR
+  hint: It's in Central America, between Nicaragua and Panama.
+  source: https://en.wikipedia.org/wiki/Stone_spheres_of_Costa_Rica
+
+- date: 2027-11-07
+  question: Which country's desert stood in for Mars in the film "The Martian"?
+  answer_type: country
+  answer: JO
+  hint: It's in the Middle East, and the desert valley is called Wadi Rum.
+  source: https://en.wikipedia.org/wiki/Wadi_Rum
+
+- date: 2027-11-08
+  question: Which country sets its clocks 5 hours and 45 minutes ahead of UTC?
+  answer_type: country
+  answer: NP
+  hint: It's a landlocked country in the Himalayas, 15 minutes ahead of India.
+  source: https://en.wikipedia.org/wiki/Nepal_Standard_Time
+
+- date: 2027-11-09
+  question: In which country does a river change direction twice a year, celebrated with boat races?
+  answer_type: country
+  answer: KH
+  hint: It's in Southeast Asia, and today is its independence day.
+  source: https://en.wikipedia.org/wiki/Bon_Om_Touk
+
+- date: 2027-11-10
+  question: Which country has more giant tortoises than people?
+  answer_type: country
+  answer: SC
+  hint: It's a group of islands in the Indian Ocean, and the smallest country in Africa.
+  source: https://en.wikipedia.org/wiki/Aldabra_giant_tortoise
+
+- date: 2027-11-11
+  question: Which country started Singles' Day, held on 11/11 because the date looks like 4 single people?
+  answer_type: country
+  answer: CN
+  hint: It's in Asia, and the day is now a huge online shopping event.
+  source: https://en.wikipedia.org/wiki/Singles%27_Day
+
+- date: 2027-11-12
+  question: Which country was the first to elect a parliament with more women than men, in 2008?
+  answer_type: country
+  answer: RW
+  hint: It's a small East African country, nicknamed the "land of a thousand hills".
+  source: https://en.wikipedia.org/wiki/2008_Rwandan_parliamentary_election
+
+- date: 2027-11-13
+  question: Which country does khachapuri come from, a cheese bread often shaped like a boat with an egg on top?
+  answer_type: country
+  answer: GE
+  hint: It's in the Caucasus, on the Black Sea.
+  source: https://en.wikipedia.org/wiki/Khachapuri
+
+- date: 2027-11-14
+  question: Which country has the world's oldest hotel, founded in the year 705?
+  answer_type: country
+  answer: JP
+  hint: It's an island country, and the hotel is a hot spring inn.
+  source: https://en.wikipedia.org/wiki/Nishiyama_Onsen_Keiunkan
+
+- date: 2027-11-15
+  question: Which country has an island so full of venomous snakes that the public can't visit?
+  answer_type: country
+  answer: BR
+  hint: It's in South America, and today marks the day it became a republic.
+  source: https://en.wikipedia.org/wiki/Ilha_da_Queimada_Grande
+
+- date: 2027-11-16
+  question: Which country is home to the bee hummingbird, the smallest bird in the world?
+  answer_type: country
+  answer: CU
+  hint: It's the largest island in the Caribbean.
+  source: https://en.wikipedia.org/wiki/Bee_hummingbird
+
+- date: 2027-11-17
+  question: Which capital has a Museum of Broken Relationships, full of objects left over from break-ups?
+  answer_type: capital
+  answer: Zagreb
+  country: HR
+  hint: Its country is also home to Dubrovnik.
+  source: https://en.wikipedia.org/wiki/Museum_of_Broken_Relationships
+
+- date: 2027-11-18
+  question: Which country has Europe's widest waterfall, only about 2 metres high?
+  answer_type: country
+  answer: LV
+  hint: It's in the Baltics, and today is its independence day.
+  source: https://en.wikipedia.org/wiki/Venta_Rapid
+
+- date: 2027-11-19
+  question: Which country bans its own citizens from gambling in its famous casino?
+  answer_type: country
+  answer: MC
+  hint: It's on the Mediterranean coast, and today is its national day.
+  source: https://en.wikipedia.org/wiki/Monte_Carlo_Casino
+
+- date: 2027-11-20
+  question: In which South American country do more than 90% of people speak the same Indigenous language?
+  answer_type: country
+  answer: PY
+  hint: It's landlocked, and the language is Guarani.
+  source: https://en.wikipedia.org/wiki/Paraguay
+
+- date: 2027-11-21
+  question: Which country does the story of Pinocchio come from?
+  answer_type: country
+  answer: IT
+  hint: The name of his maker, Geppetto, is short for Giuseppe.
+  source: https://en.wikipedia.org/wiki/The_Adventures_of_Pinocchio
+
+- date: 2027-11-22
+  question: Which country has Byblos, the ancient port that the word "Bible" comes from?
+  answer_type: country
+  answer: LB
+  hint: It's on the eastern Mediterranean, and today is its independence day.
+  source: https://en.wikipedia.org/wiki/Byblos
+
+- date: 2027-11-23
+  question: Andy Warhol's parents came from a village in what is now which country?
+  answer_type: country
+  answer: SK
+  hint: It's in Central Europe, and split from its western neighbour in 1993.
+  source: https://en.wikipedia.org/wiki/Andy_Warhol
+
+- date: 2027-11-24
+  question: In which country was "Lucy", a 3.2-million-year-old skeleton, found on this day in 1974?
+  answer_type: country
+  answer: ET
+  hint: It's in East Africa. She was named after a Beatles song.
+  source: https://en.wikipedia.org/wiki/Lucy_(Australopithecus)
+
+- date: 2027-11-25
+  question: Which is the only country in South America where Dutch is the official language?
+  answer_type: country
+  answer: SR
+  hint: It's on the north coast, and today is its independence day.
+  source: https://en.wikipedia.org/wiki/Suriname
+
+- date: 2027-11-26
+  question: Which country's name means "Lion Mountains"?
+  answer_type: country
+  answer: SL
+  hint: It's in West Africa, between Guinea and Liberia.
+  source: https://en.wikipedia.org/wiki/Sierra_Leone
+
+- date: 2027-11-27
+  question: Which country's name comes from the Latin word for silver?
+  answer_type: country
+  answer: AR
+  hint: It's in South America, and is known for the tango.
+  source: https://en.wikipedia.org/wiki/Argentina
+
+- date: 2027-11-28
+  question: Which country has more than 170,000 old concrete bunkers, some of them now cafés?
+  answer_type: country
+  answer: AL
+  hint: It's in the Balkans, and today is its independence day.
+  source: https://en.wikipedia.org/wiki/Bunkers_in_Albania
+
+- date: 2027-11-29
+  question: Which country has the world's longest fence, at more than 5,600 km?
+  answer_type: country
+  answer: AU
+  hint: It was built to keep dingoes away from sheep.
+  source: https://en.wikipedia.org/wiki/Dingo_Fence
+
+- date: 2027-11-30
+  question: In which country were old US military jeeps turned into colourful buses called jeepneys?
+  answer_type: country
+  answer: PH
+  hint: It's an island country in Southeast Asia.
+  source: https://en.wikipedia.org/wiki/Jeepney
