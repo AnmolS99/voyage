@@ -3,4 +3,4 @@ Share your daily result, and your friends can play the same puzzles.
 - Shared results now come with a link: it opens the daily games in voyage, or helps friends get the app, whatever phone they have
 - Stuck? Reveal the answer in any daily game, even before your first guess
 - Missed the Shortest Route? The globe now colours one in and moves to show all of it
-- Every page now closes with the same ✕
+- Every page now closes the same way
