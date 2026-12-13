@@ -484,7 +484,7 @@ nothing is uploaded unless they pass — then runs `fastlane internal`
 - uploads it to the **internal** track as a completed release — metadata,
   screenshots and changelogs are left as they are in Play Console.
 
-The bundle is also kept as the run's `voyage-release-aab` artifact. Assembling
+The bundle is also kept for 14 days as the run's `voyage-release-aab` artifact. Assembling
 runs the world-cache generator, so a GeoJSON the parser or triangulator cannot
 handle fails the workflow there too. Releases are built by CI only — never
 sign and upload locally, same rule as the iOS TestFlight workflow.
