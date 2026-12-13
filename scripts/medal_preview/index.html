@@ -6,9 +6,8 @@
 <title>Medal preview</title>
 <!-- Served by `python3 scripts/generate_medals.py --serve`; see docs/MEDALS.md.
      Shows the built maps of shared/data/medals/maps as the apps will: a lit,
-     spinnable 3D coin and the flat card coins at 88 and 43 dp. Dropping an SVG
-     or tier PNGs previews them unsaved, built in the page with the same
-     constants as the script (it serves them at /api/state). -->
+     spinnable 3D coin and the flat card coins at 88 and 43 dp, reloading
+     whenever the server rebuilds a medal. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500&family=Schibsted+Grotesk:wght@400;600&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#1a1a1f;--card:#333340;--ink:#fff;--soft:#b2b2bf;--accent:#d98c59;--on-accent:#33261a}
@@ -18,7 +17,7 @@ main{max-width:1180px;margin:0 auto;padding:24px 20px 40px;display:grid;grid-tem
 h1{grid-column:1/-1;margin:0;font:500 34px/1.1 'Newsreader',Georgia,serif}
 .stage{position:relative;height:620px;border-radius:24px;overflow:hidden;touch-action:pan-y;cursor:grab;
   background:radial-gradient(60% 55% at 50% 46%,#3a3242 0%,#262430 55%,#1c1c24 100%)}
-.stage.drop{outline:3px dashed var(--accent);outline-offset:-10px}
+.seg button:disabled{opacity:.35;cursor:default}
 canvas.gl{position:absolute;inset:0;width:100%;height:100%}
 .msg{position:absolute;left:16px;right:16px;bottom:14px;text-align:center;color:var(--soft);font-size:13px;pointer-events:none}
 aside{display:flex;flex-direction:column;gap:14px}
@@ -59,8 +58,9 @@ button{cursor:pointer}button:focus-visible,select:focus-visible{outline:2px soli
       <div class="cards" id="cards"></div>
     </div>
     <div class="panel">
-      <h2>Try a file without saving it</h2>
-      <p class="brief">Drop an art.svg, or bronze.png, silver.png and gold.png, onto the coin.</p>
+      <h2>Comparing candidates</h2>
+      <p class="brief">This shows the models in shared/data/medals/src. To compare models you haven't added, run
+generate_medals.py --try a.glb b.glb c.glb --tier gold --out sheet.png</p>
       <div class="status" id="status"></div>
     </div>
   </aside>
@@ -72,7 +72,7 @@ const TIERS = ['bronze', 'silver', 'gold'];
 const $ = (id) => document.getElementById(id);
 const stage = $('stage'), msg = $('msg'), status = $('status');
 let K = null, palette = null, catalog = [], built = {};
-let medal = null, tier = 'gold', dropped = null;   // dropped: {tier: {normal, orm}} built in the page
+let medal = null, tier = 'gold', tiers = {};   // tiers: the tiers each medal has models for
 
 // ------------------------------------------------------------ 3D
 const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, alpha: true });
@@ -132,7 +132,7 @@ let prev = performance.now();
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 const albedo = (t) => { const c = hex(palette[t].center), e = hex(palette[t].edge); return c.map((v, i) => v * 0.65 + e[i] * 0.35); };
 const loadImage = (src) => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error(`could not load ${src}`)); im.src = src; });
-function canvasOf(src, w = K.size, h = w) {
+function canvasOf(src, w = src ? src.width : 1024, h = w) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const x = c.getContext('2d', { willReadFrequently: true }); if (src) x.drawImage(src, 0, 0, w, h); return [c, x];
 }
@@ -162,15 +162,17 @@ const builtSrc = (id, t, kind) => `/maps/${id}/${t}_${kind}.${kind === 'normal' 
 async function show() {
   if (!medal) return;
   try {
-    const f = dropped ? dropped[tier] : { normal: await loadImage(builtSrc(medal, tier, 'normal')), orm: await loadImage(builtSrc(medal, tier, 'orm')) };
+    syncTiers();
+    if (!(tiers[medal] || []).includes(tier)) throw new Error(`No ${tier} model for ${medal} yet: add shared/data/medals/src/${medal}/${tier}.glb.`);
+    const f = { normal: await loadImage(builtSrc(medal, tier, 'normal')), orm: await loadImage(builtSrc(medal, tier, 'orm')) };
     const b = { normal: await loadImage(builtSrc('_back', tier, 'normal')), orm: await loadImage(builtSrc('_back', tier, 'orm')) };
     front.material = material(f.normal, f.orm, tier, false);
     back.material = material(b.normal, b.orm, tier, true);
     edgeMat.color = new THREE.Color().setRGB(...albedo(tier)).convertSRGBToLinear();
     edgeMat.normalMap = reeds;
-    msg.textContent = dropped ? 'Dropped file, not saved. Pick a medal to go back.' : 'Drag to spin';
+    msg.textContent = 'Drag to spin';
     await cards();
-  } catch (e) { msg.textContent = built[medal] ? e.message : `No maps for ${medal} yet. Add its sources to shared/data/medals/src/${medal}/.`; }
+  } catch (e) { msg.textContent = built[medal] ? e.message : `No models for ${medal} yet: add them to shared/data/medals/src/${medal}/.`; await cards(); }
 }
 const reeds = (() => {   // 180 ridges round the edge
   const W = 2048, H = 8, d = new ImageData(W, H);
@@ -187,7 +189,8 @@ async function cards() {
   for (const [size, name] of [[88, '88'], [43, '43']]) {
     label(name);
     for (const t of TIERS) {
-      const shade = dropped ? dropped[t].shade : await loadImage(builtSrc(medal, t, 'shade'));
+      if (!(tiers[medal] || []).includes(t)) { const s = document.createElement('span'); s.textContent = '–'; box.append(s); continue; }
+      const shade = await loadImage(builtSrc(medal, t, 'shade'));
       const px = Math.round(size * devicePixelRatio), [c, x] = canvasOf(null, px);
       c.style.width = c.style.height = size + 'px'; c.setAttribute('aria-label', `${t} at ${size} dp`); c.setAttribute('role', 'img');
       x.beginPath(); x.arc(px / 2, px / 2, px / 2, 0, Math.PI * 2); x.clip();
@@ -200,106 +203,6 @@ async function cards() {
   }
 }
 
-// ------------------------------------------------------------ building a dropped file in the page
-// The same steps as generate_medals.py, with its constants: keep them in step.
-const TIER_ID = /^(?:(.+?)(?:@|__))?(bronze|silver|gold)$/i;
-function svgForTier(text, t) {
-  const doc = new DOMParser().parseFromString(text, 'image/svg+xml'), limit = TIERS.indexOf(t);
-  const declared = (el) => { const m = TIER_ID.exec((el.getAttribute('id') || '').trim()); return m ? [m[1] || null, TIERS.indexOf(m[2].toLowerCase())] : [null, null]; };
-  const effective = (el) => { for (; el && el.nodeType === 1; el = el.parentNode) { const [, d] = declared(el); if (d !== null) return d; } return 0; };
-  const all = [...doc.documentElement.querySelectorAll('*')];
-  const drop = new Set(all.filter((el) => effective(el) > limit));
-  const fam = {};
-  for (const el of all) {
-    if (drop.has(el)) continue;
-    const [base, d] = declared(el), id = (el.getAttribute('id') || '').trim();
-    const k = base || (id && !TIER_ID.test(id) ? id : null);
-    if (k) (fam[k.toLowerCase()] ||= []).push([d === null ? effective(el) : d, el]);
-  }
-  for (const m of Object.values(fam)) if (m.length > 1) { const best = Math.max(...m.map(([d]) => d)); for (const [d, el] of m) if (d < best) drop.add(el); }
-  for (const el of drop) el.remove();
-  return new XMLSerializer().serializeToString(doc);
-}
-async function heightsOfSvg(text) {
-  const url = URL.createObjectURL(new Blob([text], { type: 'image/svg+xml' }));
-  try { const im = await loadImage(url); return heightsOf(im, true); } finally { URL.revokeObjectURL(url); }
-}
-function heightsOf(img, svg) {
-  const n = K.size * (svg ? 2 : 1), [c, x] = canvasOf(img, n);
-  const d = x.getImageData(0, 0, n, n).data, h = new Float32Array(K.size ** 2), a = new Float32Array(K.size ** 2), s = n / K.size;
-  for (let y = 0; y < n; y++) for (let x2 = 0; x2 < n; x2++) {
-    const o = (y * n + x2) * 4, i = Math.floor(y / s) * K.size + Math.floor(x2 / s), w = 1 / (s * s);
-    h[i] += (d[o] + d[o + 1] + d[o + 2]) / 765 * w; a[i] += d[o + 3] / 255 * w;
-  }
-  return [dequantize(h), a];   // grey is straight, not premultiplied, so it is the height wherever there is coverage
-}
-function dequantize(h) {   // generate_medals.py's dequantize: smooth 8-bit terraces, moving no pixel by half a level
-  let x = h;
-  for (let i = 0; i < 32; i++) { x = boxBlur(x, 2); for (let j = 0; j < x.length; j++) x[j] = Math.min(h[j] + 0.5 / 255, Math.max(h[j] - 0.5 / 255, x[j])); }
-  return x;
-}
-function compose([ah, aa], [fh, fa]) {
-  const N = K.size, out = new Float32Array(N * N), px = K.face / N;
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const i = y * N + x, r = Math.hypot((x + 0.5) * px - K.face / 2, (y + 0.5) * px - K.face / 2);
-    const inside = Math.min(1, Math.max(0, (K.fieldRadius - r) / px + 0.5));
-    const field = K.fieldLevel * (1 - aa[i]) + ah[i] * aa[i], band = K.fieldLevel * (1 - fa[i]) + fh[i] * fa[i];
-    out[i] = field * inside + band * (1 - inside);
-  }
-  return out;
-}
-function boxBlur(src, r) {
-  const N = K.size, tmp = new Float32Array(src.length), out = new Float32Array(src.length), k = 2 * r + 1, cl = (v) => Math.min(N - 1, Math.max(0, v));
-  for (let y = 0; y < N; y++) { let s = 0; for (let x = -r; x <= r; x++) s += src[y * N + cl(x)];
-    for (let x = 0; x < N; x++) { tmp[y * N + x] = s / k; s += src[y * N + cl(x + r + 1)] - src[y * N + cl(x - r)]; } }
-  for (let x = 0; x < N; x++) { let s = 0; for (let y = -r; y <= r; y++) s += tmp[cl(y) * N + x];
-    for (let y = 0; y < N; y++) { out[y * N + x] = s / k; s += tmp[cl(y + r + 1) * N + x] - tmp[cl(y - r) * N + x]; } }
-  return out;
-}
-function mapsOf(h) {
-  const N = K.size, S = K.normalStrength, blur = boxBlur(h, 7), rough0 = new Float32Array(N * N);
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const i = y * N + x, r = Math.hypot((x + 0.5) * K.face / N - K.face / 2, (y + 0.5) * K.face / N - K.face / 2);
-    rough0[i] = Math.abs(h[i] - K.fieldLevel) > 0.035 && r < 181 ? K.roughRelief : K.roughField;
-  }
-  const rough = boxBlur(rough0, 1);
-  const [nc, nx] = canvasOf(null), [oc, ox] = canvasOf(null), [sc, sx] = canvasOf(null);
-  const nd = nx.createImageData(N, N), od = ox.createImageData(N, N), sd = sx.createImageData(N, N);
-  const [lx, ly, lz] = K.light, ll = Math.hypot(lx, ly, lz);
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const i = y * N + x, o = i * 4, at = (xx, yy) => h[Math.min(N - 1, Math.max(0, yy)) * N + Math.min(N - 1, Math.max(0, xx))];
-    let a = -(at(x + 1, y) - at(x - 1, y)) * S, b = (at(x, y + 1) - at(x, y - 1)) * S, c = 1; const l = Math.hypot(a, b, c); a /= l; b /= l; c /= l;
-    nd.data.set([(a * .5 + .5) * 255, (b * .5 + .5) * 255, (c * .5 + .5) * 255, 255], o);
-    const r = Math.hypot((x + 0.5) * K.face / N - K.face / 2, (y + 0.5) * K.face / N - K.face / 2);
-    const occ = Math.min(1, Math.max(0.5, 1 + (h[i] - blur[i]) * 3.2));
-    od.data.set([occ * 255, rough[i] * 255, 255, 255], o);
-    const lit = (a * lx + b * ly + c * lz) / ll, sh = r < K.coinRadius ? 0.5 + (lit - lz / ll) * 1.4 + (occ - 1) * 0.6 : 0.5;
-    sd.data.set([sh * 255, sh * 255, sh * 255, 255], o);
-  }
-  nx.putImageData(nd, 0, 0); ox.putImageData(od, 0, 0); sx.putImageData(sd, 0, 0);
-  return { normal: nc, orm: oc, shade: sc };
-}
-async function buildDropped(files) {
-  const byName = Object.fromEntries([...files].map((f) => [f.name.toLowerCase(), f]));
-  const svg = [...files].find((f) => f.name.toLowerCase().endsWith('.svg'));
-  if (!svg && !TIERS.every((t) => byName[`${t}.png`])) throw new Error('Drop one .svg, or bronze.png, silver.png and gold.png together.');
-  status.textContent = 'Building…';
-  const frameText = await (await fetch('/src/_frame/frame.svg')).text(), text = svg ? await svg.text() : null, out = {};
-  for (const t of TIERS) {
-    const frame = await heightsOfSvg(svgForTier(frameText, t));
-    const art = svg ? await heightsOfSvg(svgForTier(text, t)) : heightsOf(await loadImage(URL.createObjectURL(byName[`${t}.png`])), false);
-    out[t] = mapsOf(compose(art, frame));
-  }
-  status.textContent = `Showing ${svg ? svg.name : 'dropped PNGs'} (unsaved).`;
-  return out;
-}
-stage.addEventListener('dragover', (e) => { e.preventDefault(); stage.classList.add('drop'); });
-stage.addEventListener('dragleave', () => stage.classList.remove('drop'));
-stage.addEventListener('drop', async (e) => {
-  e.preventDefault(); stage.classList.remove('drop');
-  try { dropped = await buildDropped(e.dataTransfer.files); await show(); } catch (err) { status.textContent = err.message; }
-});
-
 // ------------------------------------------------------------ controls and live reload
 for (const t of TIERS) {
   const b = document.createElement('button'); b.type = 'button'; b.textContent = t[0].toUpperCase() + t.slice(1); b.dataset.tier = t;
@@ -307,21 +210,28 @@ for (const t of TIERS) {
   b.addEventListener('click', () => { tier = t; for (const o of $('tiers').children) o.setAttribute('aria-pressed', String(o === b)); show(); });
   $('tiers').append(b);
 }
-$('medal').addEventListener('change', (e) => { medal = e.target.value; dropped = null; status.textContent = ''; describe(); show(); });
+$('medal').addEventListener('change', (e) => { medal = e.target.value; status.textContent = ''; describe(); show(); });
+function syncTiers() {   // disable the tiers without a model; stay on one that has one
+  const have = tiers[medal] || [];
+  if (have.length && !have.includes(tier)) tier = have[have.length - 1];
+  for (const b of $('tiers').children) { b.disabled = !have.includes(b.dataset.tier); b.setAttribute('aria-pressed', String(b.dataset.tier === tier)); }
+}
 function describe() {
   const m = catalog.find((x) => x.id === medal);
-  $('brief').textContent = m ? `${m.achievement} · ${m.animal} · ${m.status}\n\nBronze: ${m.brief.bronze}\nSilver: ${m.brief.silver}\nGold: ${m.brief.gold}` : '';
+  if (!m) { $('brief').textContent = ''; return; }
+  const line = (t) => `${t[0].toUpperCase() + t.slice(1)}: ${m.brief[t]}` + (m.prompts && m.prompts[t] ? `\n  Prompt: ${m.prompts[t]}` : '');
+  $('brief').textContent = `${m.achievement} · ${m.animal} · ${m.status}\n\n` + TIERS.map(line).join('\n');
 }
 async function poll() {
   try {
     const s = await (await fetch('/api/state')).json();
     const changed = medal && (s.built[medal] !== built[medal] || s.built._back !== built._back);
-    K = s.constants; palette = s.palette; catalog = s.medals; built = s.built;
+    K = s.constants; palette = s.palette; catalog = s.medals; built = s.built; tiers = s.tiers;
     if (!$('medal').options.length) {
       for (const m of catalog) { const o = document.createElement('option'); o.value = m.id; o.textContent = `${m.achievement} (${m.status})`; $('medal').append(o); }
       medal = (catalog.find((m) => built[m.id]) || catalog[0]).id; $('medal').value = medal;
       icon = await loadImage('/icon.png').catch(() => null); describe(); await show();
-    } else if (changed && !dropped) { status.textContent = `Rebuilt ${new Date().toLocaleTimeString()}`; await show(); }
+    } else if (changed) { status.textContent = `Rebuilt ${new Date().toLocaleTimeString()}`; await show(); }
   } catch (e) { msg.textContent = 'The preview server is not running: python3 scripts/generate_medals.py --serve'; }
   setTimeout(poll, 1500);
 }

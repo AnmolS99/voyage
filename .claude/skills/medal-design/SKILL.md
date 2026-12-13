@@ -1,156 +1,178 @@
 ---
 name: medal-design
 description: >-
-  Design, sculpt or change an achievement medal of the voyage app (the
-  bronze/silver/gold relief coins with an animal's head, one per achievement):
-  agree the brief with the user, make the height art in Blender
-  (scripts/medal_blender.py) or as an SVG, build the app maps with
-  scripts/generate_medals.py, review them in its --serve preview, then commit.
-  Use whenever the user wants to design, draw, sculpt, redo, tweak or add a
-  medal, medal art, a medal tier, the medal frame or back, or asks how medals
-  are made — even if they only name an achievement or an animal.
+  Make, redo or change an achievement medal of the voyage app (bronze, silver
+  and gold coins, one 3D model per tier): settle the brief with the user,
+  generate three AI candidates in Blender through Blender MCP (Hyper3D Rodin
+  or Hunyuan3D), compare them with generate_medals.py --try, let the user pick
+  and iterate, add the chosen .glb to shared/data/medals/src, build, review and
+  commit. Also for adding a .glb the user made or downloaded themselves. Use
+  whenever the user wants to design, generate, pick, redo, tweak or add a
+  medal or a medal tier, or asks how medals are made, even if they only name
+  an achievement or an animal.
 ---
 
 # Medal design
 
-Every achievement has one medal: an **animal's head in raised relief**, struck
-in bronze, then silver, then gold, each tier the one below plus more detail.
-`shared/data/medals/medals.json` lists the medals, each with its animal,
-status (`todo`, `draft`, `done`) and a brief per tier. `docs/MEDALS.md` is the
-spec: the coordinates, the height encoding, the tier naming, the outputs.
-Read it before drawing anything. This skill is the loop around it.
+A medal is **three 3D models per achievement**, `src/<id>/bronze.glb`,
+`silver.glb` and `gold.glb` in `shared/data/medals`. They show the same animal
+in the same pose, each tier richer. AI generates them, the user chooses, and
+the build does the rest:
+- it uses only the model's front;
+- it fits it onto the shared coin (rim, edge, back with the logo);
+- the metal comes from ColorPalette;
+- the model's paint becomes patina.
 
-The user may sculpt the medal themselves in Blender, or ask you to draw it as an SVG.
-Either way you own the plumbing (the setup, renders, builds and checks) and the
-review against the rules below.
+`docs/MEDALS.md` is the spec: the model rules, placement and fit settings, and
+the outputs. Read it first. `shared/data/medals/medals.json` is the catalog:
+status (`todo`, `draft`, `done`), a brief and a prompt per tier, and fit
+settings.
 
-## 1. Pick the medal
+The user curates and you do everything else. Show results as pictures and ask
+for choices one question at a time.
 
-Read `medals.json` and agree which medal it is. If it is a new achievement,
-add an entry to `medals.json`. Its `id` is the folder name in
-`shared/data/medals/src/`.
+## 0. Where this runs
 
-## 2. Settle the brief, one question at a time
+Generating needs **Blender with the Blender MCP add-on**, which runs on the
+user's computer. This session needs its tools (a scene-info, execute-code,
+viewport-screenshot and Hyper3D/Hunyuan3D generate tool from the `blender`
+MCP server).
 
-The user prefers one question per message. Settle, in order:
+**If those tools aren't there:**
+- In a cloud session, say generating needs a Claude Code session on their
+  computer. You can still build, check and review models they commit.
+- Locally, walk them through the setup one step at a time:
+  1. Install Blender 4.2 or later.
+  2. Install the Blender MCP add-on from github.com/ahujasid/blender-mcp:
+     Edit > Preferences > Add-ons > Install from Disk, then `addon.py`.
+  3. Press N in the viewport, open the BlenderMCP tab, tick Hyper3D Rodin
+     and/or Hunyuan3D, enter their keys, and press Connect. Rodin's trial key
+     is rate-limited; their own keys come from hyper3d.ai, fal.ai or Tencent
+     Cloud.
+  4. Register the server: `claude mcp add blender -- uvx blender-mcp`. This
+     needs `uv` and a restart of Claude Code.
+  5. Install the build's dependencies: `pip install numpy pillow resvg-py`.
 
-1. **The head and its angle.** Choose face-on, profile or three-quarter for
-   each animal, by whichever angle reads best as a silhouette. An elephant
-   reads face-on (ears), a wolf in profile (muzzle).
-2. **Bronze: the head alone.** It has to read at 43 dp, so it needs a strong
-   silhouette and two or three big planes.
-3. **Silver: texture on the head**, plus a simple setting that says *this
-   achievement* (a horizon, a plant, a landmark shape).
-4. **Gold: the scene completed.** For example a sky, a sun, stars, a
-   pattern behind the head. Gold is extravagant, but not busy.
+**The bake-off:** for the first medal made this way, generate the same tier
+with both Rodin and Hunyuan3D. Compare them in one `--try` sheet, and record
+the winner in the catalog's `"generator"` field. Use it from then on unless
+the user says otherwise.
 
-Write the agreed brief back into `medals.json`. Offer references or an AI
-concept image if the user wants one to work from. A concept is only a
-reference: the medal is redrawn as heights, never traced from someone
-else's artwork.
+## 1. The brief, one question at a time
 
-## 3. Make the heights
+Read the medal's entry. Then settle, asking one question per message:
 
-### Blender (the user sculpts; recommended for unique heads)
+1. **The animal's angle**: face-on, profile or three-quarter, by whichever
+   reads best as a silhouette.
+2. **The personality**: calm, proud, playful or old and weathered.
+3. **What makes it *this* achievement**: a setting, objects or motifs.
+4. **How each tier gets richer.** Bronze is the animal plainly. Silver adds
+   texture and setting. Gold is extravagant: a sky, sun, stars, ornament.
 
-```bash
-blender --background --python scripts/medal_blender.py -- setup --medal <id> --blend ~/medals/<id>.blend
-```
+Write the briefs into `medals.json` and the prompt you'll use into
+`"prompts"` (per tier).
 
-Tell the user how the scene works:
+## 2. Prompts that work
 
-- **Sculpt on `field`**, which has Multires (Sculpt mode, Draw / Clay Strips /
-  Crease), or model separate parts in the `bronze`, `silver` and `gold`
-  collections.
-- **A richer version of a part replaces the plain one** when it is named
-  `<part>@silver` or `<part>@gold`, for example `head` and then `head@gold`.
-- **Heights:** relief stays between the two "relief top" and "deepest cut"
-  markers (z +4.39 and −1.46). Anything inside the "field edge" circle
-  counts; everything outside is cropped.
-- **Viewport:** Solid shading with a metal MatCap and a light from the top
-  left is close to how the apps light it.
-- **Saving:** keep the `.blend` outside the repo and back it up.
+Ask for one coin seen straight on, and keep the lighting even:
 
-After each session:
+> A {metal} commemorative coin, front view, straight on, centred on a plain
+> background. High raised relief of {brief}, {personality}. Deep sculpted
+> detail, crisp edges, subtle wear and patina in the recesses, a plain raised
+> rim. No text, no letters, no numbers, no inscriptions.
 
-```bash
-blender ~/medals/<id>.blend --background --python scripts/medal_blender.py -- render --medal <id>
-```
+Why each part is there:
+- **Even lighting:** baked lighting in the AI's paint turns into fake patina.
+- **"No text":** AI coins love pseudo-lettering. Reject any candidate that
+  has it anyway.
+- **"Plain raised rim":** it hides under the shared rim.
 
-That writes `src/<id>/{bronze,silver,gold}.png`. If an `art.svg` is also
-there, it wins: delete it once the PNGs replace it.
+To keep the tiers consistent, make **gold first** (the richest), then derive
+silver and bronze from the chosen gold, using its image or front render as a
+reference with "the same {animal}, same pose, simpler". Image-to-3D from the
+same reference keeps the pose better than text alone.
 
-### SVG (you draw it, or the user uses Figma, Inkscape or Illustrator)
+## 3. Three candidates, side by side
 
-Copy the structure of `src/africa/art.svg`:
+1. Generate three candidates in Blender with the chosen generator, from the
+   prompt and any reference image.
+2. Move them apart along X so they sit side by side in the scene, and take a
+   viewport screenshot if it helps.
+3. Export each to a scratch file outside the repo with execute-code:
+   `bpy.ops.export_scene.gltf(filepath=…, export_format="GLB", use_selection=True)`.
+4. Compare them as they'd look on the coin:
+   ```bash
+   python3 scripts/generate_medals.py --try c1.glb c2.glb c3.glb --tier gold --out /tmp/try.png
+   ```
+5. Show the user the sheet (numbered left to right) and what it printed for
+   each: front found, depth, clamping. Ask which one to keep, or whether to
+   regenerate all three with a changed prompt.
 
-- **Heights** are greys over transparent field.
-- **Soft domes** come from the `dome` blur filter.
-- **Grooves** are dark strokes at low opacity.
-- **Tiers** are groups with ids `silver`, `gold`, `<part>@silver` or
-  `<part>@gold`.
+## 4. Iterate on the chosen one
 
-Draw anatomy with real structure, as tubes and planes: a nose bridge, brow,
-cheek and jaw, not one blob with dots for eyes.
+Offer one change at a time:
+- **Regenerate it** with a refined prompt or reference.
+- **Hand work:** the user sculpts on it in Blender (Sculpt mode: Crease,
+  Clay Strips, Draw) for imperfections, character and fixes.
+- **Fit only:** change `spin`, `scale`, `depth` or `wear` for it (in
+  `--fit '{"depth": 0.8}'` while trying, then in the catalog).
 
-## 4. Build and preview
+Re-run `--try` on the new version next to the previous one, so the user sees
+the difference.
 
-```bash
-python3 scripts/generate_medals.py --serve      # http://localhost:8642
-```
+## 5. Add it
 
-The preview server rebuilds on every save. The page shows the lit coin (drag
-to spin, flip to the back), the tier switch and the card coins at 88 and
-43 dp. Dropping a file on the coin previews it unsaved.
+1. Export the chosen model to a scratch `.glb`.
+2. Shrink it into place:
+   ```bash
+   python3 scripts/generate_medals.py --tidy /tmp/chosen.glb --out shared/data/medals/src/<id>/<tier>.glb
+   ```
+3. Put any fit settings it needed into `medals.json` under `"fit"`, and set
+   `status` to `draft`.
+4. Build and look:
+   ```bash
+   python3 scripts/generate_medals.py --medal <id>
+   python3 scripts/generate_medals.py --review <id> --out /tmp/review.png
+   ```
+   Locally, `--serve` shows the spinning coin at http://localhost:8642.
 
-In a cloud session nobody can open localhost. There:
+If the user made or downloaded a `.glb` themselves, skip to here: tidy it into
+place, then build and review.
 
-- run `python3 scripts/generate_medals.py --medal <id>`;
-- screenshot the page headless with Playwright. Route
-  `cdnjs.cloudflare.com` to a local `three@0.128.0` from npm when the CDN is
-  blocked, and launch with `--use-angle=swiftshader` for WebGL;
-- show the user the gold coin, a tier strip and the card coins.
+## 6. Review before showing the user
 
-For a shareable look, publish the screenshots or the coin as an artifact.
+Check every built tier:
 
-## 5. Review before showing the user
+- [ ] **Same animal, same pose** in all tiers; each tier visibly richer.
+- [ ] **Reads at 43 dp:** the bronze card alone says which animal it is.
+- [ ] **The animal leads:** gold's extra detail doesn't drown the head at
+      88 dp.
+- [ ] **Framed right:** nothing important is cut by the rim. If it is,
+      lower `scale`.
+- [ ] **Depth:** the build reported no clamping, and the relief looks struck,
+      not pillowy or flat. Adjust `depth`.
+- [ ] **No text** or pseudo-lettering, flags, logos, real people or copies of
+      real coins.
+- [ ] **Has character:** some imperfection and personality, not a smooth
+      generic coin.
 
-Check every build against these. Fix what fails before asking the user.
+## 7. Finish
 
-- [ ] **Tiers strictly add.** Silver is bronze plus more, and gold is silver
-      plus more. Nothing changes pose or moves between tiers.
-- [ ] **Reads at 43 dp.** The bronze silhouette alone says which animal it
-      is.
-- [ ] **Gold isn't mush.** At 88 dp, gold's extra detail doesn't blur the
-      head into the background. The head stays the highest, brightest thing.
-- [ ] **Stays inside the field.** The subject is within r 140 and nothing
-      crosses r 150.
-- [ ] **Heights in range.** No large areas are clamped flat at white or
-      black, and slopes look like a struck coin, not a pillow.
-- [ ] **No forbidden content.** No text, numbers, flags, logos or real
-      people. Landmarks are generic shapes, and no third-party artwork is
-      traced.
-- [ ] **Unique.** The medal says its achievement, not just its continent.
-
-## 6. Finish
-
-1. Set the medal's `status` in `medals.json` to `draft` while iterating, and to
-   `done` when the user approves it.
+1. When the user approves all three tiers, set `status` to `done`.
 2. Run `python3 scripts/generate_medals.py --check`. The TestFlight and Play
    workflows run the same check.
-3. Commit the sources and `maps/` together with a conventional message, for
-   example `feat: sculpt the Explorer of Asia medal`. Push to the working
-   branch.
+3. Commit the `.glb`s, `maps/` and `medals.json` together with a
+   conventional message, for example `feat: add the Explorer of Asia medal`.
+   Push to the working branch.
 
-Changing `_frame/frame.svg` or `_back/art.svg` rebuilds every medal. Say so
-and review a few medals, not only the one being worked on. Changing the
-build's constants or maths needs `GENERATOR_VERSION` bumped, and the preview
-page's in-browser copy kept in step.
+Changing `src/_frame/frame.svg` or `src/_back/art.svg` rebuilds every medal.
+Say so, and review several medals. Changing the build's maths or constants
+needs `GENERATOR_VERSION` bumped.
 
-## 7. In the apps
+## 8. In the apps
 
-The art is data, so a new or changed medal needs no app change once the apps
-read `shared/data/medals/maps`. Wiring the apps (card coins with the shade
-map, and the lit 3D coin in the unlock overlay) is a separate piece of work.
-`docs/MEDALS.md` "In the apps" describes it. It follows the two-platform rule:
-iOS and Android in the same PR, with matching tests.
+The models are data, so a new medal needs no app change once the apps read
+`shared/data/medals/maps`. Wiring that up (the card coins and the lit 3D coin
+in the unlock overlay) is separate work, described in `docs/MEDALS.md` "In
+the apps". It follows the two-platform rule: iOS and Android in the same PR,
+with matching tests.
