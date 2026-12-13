@@ -1,0 +1,12 @@
+---
+// Shared daily results link here (src/worker.js sends phones to their store
+// first), so this page must keep working at /daily.
+import Base from "../layouts/Base.astro";
+import DailyGames from "../components/DailyGames.astro";
+---
+<Base
+  title="voyage: new geography puzzles every day"
+  description="Shortest Route, Trivia and Hot or Cold: the same puzzles for everyone, new every day. Free on iPhone and Android."
+>
+  <DailyGames page />
+</Base>

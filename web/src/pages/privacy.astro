@@ -1,0 +1,18 @@
+---
+// /privacy is the repo's PRIVACY.md, the only copy of the policy. The stores
+// link here, so the build fails rather than publish a page without it.
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { marked } from "marked";
+import Base from "../layouts/Base.astro";
+import { REPO } from "../lib/repo";
+
+const file = process.env.PRIVACY_MD ?? join(REPO, "PRIVACY.md");
+if (!existsSync(file)) throw new Error(`${file} not found: /privacy is rendered from the repo's PRIVACY.md`);
+const markdown = readFileSync(file, "utf8");
+const title = markdown.match(/^#\s+(.+)$/m)?.[1].trim() ?? "Privacy Policy";
+const html = await marked.parse(markdown);
+---
+<Base title={`${title}: voyage`} description="How the voyage app handles your data.">
+  <section class="band"><article class="wrap prose" set:html={html} /></section>
+</Base>

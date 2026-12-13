@@ -1,0 +1,41 @@
+---
+import type { ImageMetadata } from "astro";
+import { getImage } from "astro:assets";
+import { journeyArt } from "../lib/journey";
+import globe from "../../../shared/store/v1.12.0/phoneScreenshots/01-globe.png";
+import country from "../../../shared/store/v1.12.0/phoneScreenshots/02-country.png";
+import medals from "../../../shared/store/v1.12.0/phoneScreenshots/04-achievements.png";
+import challenges from "../../../shared/store/v1.12.0/phoneScreenshots/05-challenges.png";
+
+// The Play Store screenshots (1080x1920) show the phone screen under a
+// caption: the screen is x 222-858, y 600-1920. The page crops it with CSS
+// (.shot), so the build only resizes.
+const screen = (src: ImageMetadata) => getImage({ src, width: 860, format: "webp", quality: 80 });
+const shots = {
+  globe: await screen(globe),
+  country: await screen(country),
+  medals: await screen(medals),
+  challenges: await screen(challenges),
+};
+const norway = await getImage({ src: journeyArt("NO", "day"), width: 540, format: "webp", quality: 78 });
+---
+<section class="band phones" id="app">
+  <div class="wrap">
+    <div class="kicker">The app</div>
+    <h2 class="h2">The same voyage on iPhone and Android.</h2>
+    <p class="lede">The globe, the map, the medals and the games look and work the same on both. Swipe through.</p>
+    <div class="rack" id="rack">
+      <figure><div class="dev ios"><div class="island"></div><div class="scr"><div class="app">
+        <div class="head"><img src={norway.src} alt="" loading="lazy" decoding="async"><div class="status"><span>9:41</span><span>●●● ▮</span></div></div>
+        <div class="body"><div><h4>Norway</h4><p class="sub">Oslo · Europe</p></div>
+          <div class="btns"><span class="on">✓ Visited</span><span>♡ Wishlist</span></div>
+          <div class="list"><b>Top cities <em>3 of 5</em></b><div><i class="y"></i>Oslo</div><div><i class="y"></i>Bergen</div><div><i class="y"></i>Tromsø</div><div><i></i>Stavanger</div><div><i></i>Trondheim</div></div>
+          <div class="list"><b>Top attractions <em>1 of 5</em></b><div><i class="y"></i>Geirangerfjord</div><div><i></i>Preikestolen</div></div>
+        </div></div></div></div><figcaption>iPhone<span>Journey: Norway</span></figcaption></figure>
+      <figure><div class="dev droid"><div class="hole"></div><div class="scr"><img class="shot" src={shots.globe.src} alt="voyage globe screen on Android" loading="lazy" decoding="async"></div></div><figcaption>Android<span>Your globe</span></figcaption></figure>
+      <figure><div class="dev droid"><div class="hole"></div><div class="scr"><img class="shot" src={shots.country.src} alt="France with top cities ticked off" loading="lazy" decoding="async"></div></div><figcaption>Android<span>Cities and sights</span></figcaption></figure>
+      <figure><div class="dev droid"><div class="hole"></div><div class="scr"><img class="shot" src={shots.medals.src} alt="Achievements with bronze, silver and gold" loading="lazy" decoding="async"></div></div><figcaption>Android<span>Medals</span></figcaption></figure>
+      <figure><div class="dev droid"><div class="hole"></div><div class="scr"><img class="shot" src={shots.challenges.src} alt="Challenges by continent" loading="lazy" decoding="async"></div></div><figcaption>Android<span>Challenges</span></figcaption></figure>
+    </div>
+  </div>
+</section>

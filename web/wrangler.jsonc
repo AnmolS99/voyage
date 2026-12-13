@@ -1,4 +1,4 @@
-// The site is dist/ as build.mjs writes it, plus a script that only runs for
+// The site is dist/ as `astro build` writes it, plus a script that only runs for
 // /daily. The name must match the Worker's name in the dashboard.
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
