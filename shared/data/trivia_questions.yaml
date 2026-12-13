@@ -1233,3 +1233,215 @@
   answer: ID
   hint: The temple is in Central Java.
   source: https://en.wikipedia.org/wiki/Borobudur
+
+- date: 2027-06-01
+  question: Which country is home to Christ the Redeemer, the giant statue on top of Corcovado mountain?
+  answer_type: country
+  answer: BR
+  hint: It overlooks Rio de Janeiro.
+  source: https://en.wikipedia.org/wiki/Christ_the_Redeemer_(statue)
+
+- date: 2027-06-02
+  question: Which was the first country to build railway lines just for high-speed trains, opening the first in 1964?
+  answer_type: country
+  answer: JP
+  hint: The bullet train opened just before its capital hosted the Olympics.
+  source: https://en.wikipedia.org/wiki/Shinkansen
+
+- date: 2027-06-03
+  question: Which country has Lake Volta, the world's largest artificial reservoir by surface area?
+  answer_type: country
+  answer: GH
+  hint: It's on the Gulf of Guinea, between Côte d'Ivoire and Togo.
+  source: https://en.wikipedia.org/wiki/Lake_Volta
+
+- date: 2027-06-04
+  question: Which country's flag shows a black double-headed eagle on a red background?
+  answer_type: country
+  answer: AL
+  hint: It's in the Balkans, on the Adriatic and Ionian seas.
+  source: https://en.wikipedia.org/wiki/Flag_of_Albania
+
+- date: 2027-06-05
+  question: Which capital has Tivoli Gardens, the world's second-oldest operating amusement park, opened in 1843?
+  answer_type: capital
+  answer: Copenhagen
+  country: DK
+  hint: It's the capital of the country that gave the world LEGO.
+  source: https://en.wikipedia.org/wiki/Tivoli_Gardens
+
+- date: 2027-06-06
+  question: Which country is home to Chichén Itzá, the Maya city with the step pyramid El Castillo?
+  answer_type: country
+  answer: MX
+  hint: It's on the Yucatán Peninsula.
+  source: https://en.wikipedia.org/wiki/Chichen_Itza
+
+- date: 2027-06-07
+  question: Which country has Issyk-Kul, the world's second-largest mountain lake, which rarely freezes?
+  answer_type: country
+  answer: KG
+  hint: It's a mountainous, landlocked country in Central Asia, bordering China.
+  source: https://en.wikipedia.org/wiki/Issyk-Kul
+
+- date: 2027-06-08
+  question: Which country is home to Lake Bled, with a tiny island church in the Julian Alps?
+  answer_type: country
+  answer: SI
+  hint: It's a small Alpine country with a short Adriatic coast.
+  source: https://en.wikipedia.org/wiki/Lake_Bled
+
+- date: 2027-06-09
+  question: Which country is home to Lalibela, with 11 medieval churches carved out of solid rock?
+  answer_type: country
+  answer: ET
+  hint: It's in the highlands of the Horn of Africa.
+  source: https://en.wikipedia.org/wiki/Rock-Hewn_Churches,_Lalibela
+
+- date: 2027-06-10
+  question: Which country has a famous opera house with sail-like shells, designed by a Danish architect?
+  answer_type: country
+  answer: AU
+  hint: It opened in 1973 on the harbour of the country's largest city.
+  source: https://en.wikipedia.org/wiki/Sydney_Opera_House
+
+- date: 2027-06-11
+  question: Which country has the "River of Five Colours", whose bed turns red from a water plant?
+  answer_type: country
+  answer: CO
+  hint: It's in the Serranía de la Macarena, in a country famous for its coffee.
+  source: https://en.wikipedia.org/wiki/Ca%C3%B1o_Cristales
+
+- date: 2027-06-12
+  question: Which country celebrates Independence Day today, marking a declaration made on 12 June 1898?
+  answer_type: country
+  answer: PH
+  hint: The declaration was made in Cavite, by Emilio Aguinaldo.
+  source: https://en.wikipedia.org/wiki/Philippine_Declaration_of_Independence
+
+- date: 2027-06-13
+  question: Which country has the world's longest road tunnel, at 24.5 km?
+  answer_type: country
+  answer: "NO"
+  hint: The tunnel cuts through mountains between its western fjords.
+  source: https://en.wikipedia.org/wiki/L%C3%A6rdal_Tunnel
+
+- date: 2027-06-14
+  question: Which country has Lake Retba, whose water turns pink thanks to algae?
+  answer_type: country
+  answer: SN
+  hint: It's the westernmost country of mainland Africa.
+  source: https://en.wikipedia.org/wiki/Lake_Retba
+
+- date: 2027-06-15
+  question: The word "alphabet" comes from the first 2 letters of which country's alphabet?
+  answer_type: country
+  answer: GR
+  hint: Its alphabet also gave maths letters like π.
+  source: https://en.wikipedia.org/wiki/Alphabet
+
+- date: 2027-06-16
+  question: Off which country's Le Morne peninsula do people see what looks like an underwater waterfall?
+  answer_type: country
+  answer: MU
+  hint: It's an island in the Indian Ocean, once home to the dodo.
+  source: https://en.wikipedia.org/wiki/Le_Morne_Brabant
+
+- date: 2027-06-17
+  question: Which country's parliament, founded in 930, calls itself the longest-running in the world?
+  answer_type: country
+  answer: IS
+  hint: Today is its national day, and its parliament first met at Þingvellir.
+  source: https://en.wikipedia.org/wiki/Althing
+
+- date: 2027-06-18
+  question: Which country includes Zanzibar, whose old Stone Town is a UNESCO World Heritage Site?
+  answer_type: country
+  answer: TZ
+  hint: It's in East Africa, and home to Kilimanjaro.
+  source: https://en.wikipedia.org/wiki/Zanzibar
+
+- date: 2027-06-19
+  question: Which country's mascot is the Merlion, a creature with a lion's head and a fish's body?
+  answer_type: country
+  answer: SG
+  hint: It's a city-state at the tip of the Malay Peninsula.
+  source: https://en.wikipedia.org/wiki/Merlion
+
+- date: 2027-06-20
+  question: Which country has Lake Balaton, the largest lake in Central Europe?
+  answer_type: country
+  answer: HU
+  hint: It's landlocked, and the Danube runs through its capital.
+  source: https://en.wikipedia.org/wiki/Lake_Balaton
+
+- date: 2027-06-21
+  question: Which country made the Aymara New Year, on 21 June, a national holiday in 2009?
+  answer_type: country
+  answer: BO
+  hint: It's landlocked in the Andes, and shares Lake Titicaca with Peru.
+  source: https://en.wikipedia.org/wiki/Aymara_New_Year
+
+- date: 2027-06-22
+  question: Which country is the kiwi, a flightless bird, found only in?
+  answer_type: country
+  answer: NZ
+  hint: The bird is so iconic that it's also a nickname for the country's people.
+  source: https://en.wikipedia.org/wiki/Kiwi_(bird)
+
+- date: 2027-06-23
+  question: Which is the world's only remaining sovereign grand duchy?
+  answer_type: country
+  answer: LU
+  hint: Today is its National Day, and it borders France, Germany and Belgium.
+  source: https://en.wikipedia.org/wiki/Luxembourg
+
+- date: 2027-06-24
+  question: In which country do men wear oak-leaf crowns for Jāņi, the midsummer festival celebrated today?
+  answer_type: country
+  answer: LV
+  hint: It's the middle one of the 3 Baltic states.
+  source: https://en.wikipedia.org/wiki/J%C4%81%C5%86i
+
+- date: 2027-06-25
+  question: In which country do people dance around a maypole and feast on pickled herring on Midsummer Eve, today?
+  answer_type: country
+  answer: SE
+  hint: It's the largest of the Scandinavian countries.
+  source: https://en.wikipedia.org/wiki/Midsummer
+
+- date: 2027-06-26
+  question: Which country is home to the Avenue of the Baobabs, lined with giant Grandidier's baobabs?
+  answer_type: country
+  answer: MG
+  hint: Today is its independence day, and it's a huge island off southeast Africa.
+  source: https://en.wikipedia.org/wiki/Avenue_of_the_Baobabs
+
+- date: 2027-06-27
+  question: Hergé, the creator of Tintin, was from which country?
+  answer_type: country
+  answer: BE
+  hint: Its comics tradition also gave the world the Smurfs.
+  source: https://en.wikipedia.org/wiki/Herg%C3%A9
+
+- date: 2027-06-28
+  question: Which country has Chefchaouen, nicknamed the "Blue City" for its blue-painted buildings?
+  answer_type: country
+  answer: MA
+  hint: It's in North Africa, just across the strait from Spain.
+  source: https://en.wikipedia.org/wiki/Chefchaouen
+
+- date: 2027-06-29
+  question: Which capital's astronomical clock, on its Old Town Square, dates back to 1410?
+  answer_type: capital
+  answer: Prague
+  country: CZ
+  hint: The city lies on the Vltava river.
+  source: https://en.wikipedia.org/wiki/Prague_astronomical_clock
+
+- date: 2027-06-30
+  question: Which country is the Suez Canal in, linking the Mediterranean to the Red Sea since 1869?
+  answer_type: country
+  answer: EG
+  hint: It's in northeast Africa, and home to the pyramids of Giza.
+  source: https://en.wikipedia.org/wiki/Suez_Canal
