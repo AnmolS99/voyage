@@ -1902,7 +1902,7 @@
   question: Which country switched from driving on the left to driving on the right, on this day in 1967?
   answer_type: country
   answer: SE
-  hint: All its neighbours already drove on the right, including Norway and Finland.
+  hint: All its neighbours already drove on the right.
   source: https://en.wikipedia.org/wiki/Dagen_H
 
 - date: 2027-09-04

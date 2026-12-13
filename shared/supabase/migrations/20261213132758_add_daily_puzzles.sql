@@ -196,7 +196,7 @@ insert into public.daily_puzzles (date, game, payload) values
   ('2027-09-02', 'trivia', '{"answer": "VN", "answer_type": "country", "hint": "It''s in Southeast Asia, near the border with Laos, and today is its national day.", "question": "Which country has Sơn Đoòng, the world''s largest natural cave?", "source": "https://en.wikipedia.org/wiki/Hang_S%C6%A1n_%C4%90o%C3%B2ng"}'),
   ('2027-09-03', 'hot_or_cold', '{"answer": "PR"}'),
   ('2027-09-03', 'shortest_route', '{"end": "MW", "shortest": 14, "start": "ES"}'),
-  ('2027-09-03', 'trivia', '{"answer": "SE", "answer_type": "country", "hint": "All its neighbours already drove on the right, including Norway and Finland.", "question": "Which country switched from driving on the left to driving on the right, on this day in 1967?", "source": "https://en.wikipedia.org/wiki/Dagen_H"}'),
+  ('2027-09-03', 'trivia', '{"answer": "SE", "answer_type": "country", "hint": "All its neighbours already drove on the right.", "question": "Which country switched from driving on the left to driving on the right, on this day in 1967?", "source": "https://en.wikipedia.org/wiki/Dagen_H"}'),
   ('2027-09-04', 'hot_or_cold', '{"answer": "AZ"}'),
   ('2027-09-04', 'shortest_route', '{"end": "LU", "shortest": 8, "start": "BN"}'),
   ('2027-09-04', 'trivia', '{"answer": "CN", "answer_type": "country", "hint": "The whole country runs on the time in its capital, in the east.", "question": "Which is the largest country with only 1 time zone, even though it spans 5?", "source": "https://en.wikipedia.org/wiki/Time_in_China"}'),
