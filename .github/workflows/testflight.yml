@@ -14,8 +14,6 @@ defaults:
 jobs:
   build:
     runs-on: xcode-27
-    # Builds take 7-10 min; a hung one stops at 25 instead of burning an hour
-    # of macOS minutes (billed at about 10x Linux in this private repo).
     timeout-minutes: 25
     steps:
       - name: Checkout
