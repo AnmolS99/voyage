@@ -199,7 +199,7 @@ struct ChallengeResultView: View {
             text += "\nMy streak: \(streak) 🔥\n"
         }
 
-        text += "\nGet voyage 🌍 for free: https://apple.co/4t7gZ4Y"
+        text += "\nGet voyage 🌍 for free: \(DailyStrings.shareLink)"
 
         return text
     }

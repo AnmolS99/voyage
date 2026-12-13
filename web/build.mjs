@@ -9,14 +9,13 @@ import { fileURLToPath } from "node:url";
 import { geoArea, geoOrthographic, geoPath } from "d3-geo";
 import { marked } from "marked";
 import sharp from "sharp";
+import { APP_STORE_URL, PLAY_SHARE_URL, PLAY_URL, SITE_URL } from "./src/links.js";
 
 const WEB = dirname(fileURLToPath(import.meta.url));
 const REPO = join(WEB, "..");
 const SRC = join(WEB, "src");
 const DIST = join(WEB, "dist");
 
-const APP_STORE_URL = "https://apple.co/4t7gZ4Y";
-const PLAY_URL = "https://play.google.com/store/apps/details?id=com.anmol.voyage";
 const PRIVACY_MD = process.env.PRIVACY_MD ?? join(REPO, "PRIVACY.md");
 
 // A sample traveller for the hero globe, centred on Europe.
@@ -114,6 +113,24 @@ async function globeSvg() {
 </svg>`;
 }
 
+// The card chats show for a link to the site: the hero globe on the page's own
+// background. The renderer has no CSS variables or web paths, so both are inlined.
+async function previewImage(globe) {
+  const css = read(join(SRC, "static/styles.css"));
+  const color = (name) => css.match(new RegExp(`--${name}: (#\\w+)`))[1];
+  const style = `<style>.relief{mix-blend-mode:hard-light}.visited{fill:${color("visited")}}.wishlist{fill:${color("wishlist")}}.borders{fill:none;stroke:${color("border")};stroke-width:.5}</style>`;
+  const inline = async (svg, file) => {
+    const png = await sharp(join(DIST, file)).png().toBuffer();
+    return svg.replace(`/${file}`, `data:image/png;base64,${png.toString("base64")}`);
+  };
+  let svg = globe.replace("<svg ", `<svg xmlns="http://www.w3.org/2000/svg" width="${GLOBE.size}" height="${GLOBE.size}" `).replace("<defs>", `${style}<defs>`);
+  for (const file of ["globe-texture.webp", "globe-relief.webp"]) svg = await inline(svg, file);
+  await sharp({ create: { width: 1200, height: 630, channels: 3, background: color("bg-top") } })
+    .composite([{ input: Buffer.from(svg), gravity: "centre" }])
+    .jpeg({ quality: 85 })
+    .toFile(join(DIST, "preview.jpg"));
+}
+
 function privacyPage() {
   if (!existsSync(PRIVACY_MD)) {
     throw new Error(`${PRIVACY_MD} not found: /privacy is rendered from the repo's PRIVACY.md`);
@@ -124,9 +141,12 @@ function privacyPage() {
 }
 
 const layout = read(join(SRC, "layout.html"));
-const common = { appStoreUrl: APP_STORE_URL, playUrl: PLAY_URL, year: String(new Date().getFullYear()) };
-const page = (file, { title, description, main }) =>
-  writeFileSync(join(DIST, file), fill(layout, { ...common, title, description, main }));
+const common = { siteUrl: SITE_URL, year: String(new Date().getFullYear()) };
+const page = (file, { title, description, main }) => {
+  const url = `${SITE_URL}/${file.replace(/(index)?\.html$/, "")}`;
+  writeFileSync(join(DIST, file), fill(layout, { ...common, url, title, description, main }));
+};
+const storeBadges = (playUrl) => fill(read(join(SRC, "stores.html")), { appStoreUrl: APP_STORE_URL, playUrl });
 
 rmSync(DIST, { recursive: true, force: true });
 mkdirSync(DIST, { recursive: true });
@@ -136,10 +156,19 @@ const ICONS = join(REPO, "ios/voyage/Assets.xcassets/AppIcon.appiconset");
 cpSync(join(ICONS, "voyage_icon.png"), join(DIST, "icon.png"));
 cpSync(join(ICONS, "voyage_icon_dark.png"), join(DIST, "icon-dark.png"));
 
+const globe = await globeSvg();
+await previewImage(globe);
+
 page("index.html", {
   title: "voyage — track the countries you've visited",
   description: "A free 3D globe for iPhone and Android to track the countries you've visited and the ones you dream of. No ads, no tracking.",
-  main: fill(read(join(SRC, "index.html")), { ...common, globe: await globeSvg() }),
+  main: fill(read(join(SRC, "index.html")), { globe, stores: storeBadges(PLAY_URL) }),
+});
+
+page("daily.html", {
+  title: "voyage — three geography puzzles, every day",
+  description: "Shortest Route, Trivia and Hot or Cold: the same puzzles for everyone, new every day. Free on iPhone and Android.",
+  main: fill(read(join(SRC, "daily.html")), { globe, stores: storeBadges(PLAY_SHARE_URL) }),
 });
 
 const privacy = privacyPage();
