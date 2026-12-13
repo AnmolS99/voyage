@@ -5,7 +5,8 @@
       "namespace": "android_app",
       "package_name": "com.anmol.voyage",
       "sha256_cert_fingerprints": [
-        "7C:49:D1:97:1A:A7:15:98:AD:3A:84:31:C2:14:23:B6:76:8F:24:EE:B8:B2:D8:9D:4C:A8:86:7C:B3:7D:86:2A"
+        "7C:49:D1:97:1A:A7:15:98:AD:3A:84:31:C2:14:23:B6:76:8F:24:EE:B8:B2:D8:9D:4C:A8:86:7C:B3:7D:86:2A",
+        "54:7E:66:CE:D7:2E:17:7C:EC:E2:8A:F1:4F:19:94:BC:73:97:62:17:31:19:D4:F9:5D:52:18:15:9F:E3:4F:C4"
       ]
     }
   }
