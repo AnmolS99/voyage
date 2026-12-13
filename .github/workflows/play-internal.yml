@@ -91,6 +91,9 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: voyage-release-aab
+          # Play keeps every uploaded bundle; this copy only counts against the
+          # private repo's Actions storage.
+          retention-days: 14
           # Paths are repo-relative — upload-artifact ignores the job's working-directory.
           path: android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
@@ -100,6 +103,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: android-reports
+          retention-days: 14
           path: |
             android/app/build/reports
             android/app/build/test-results
