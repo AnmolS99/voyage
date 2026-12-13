@@ -50,11 +50,10 @@
       "animal": "African elephant",
       "status": "draft",
       "brief": {
-        "bronze": "An elephant's head face-on, ears spread wide, tusks either side of the trunk.",
-        "silver": "Skin folds, ear rims and trunk rings; acacias on a low horizon.",
-        "gold": "A sunburst over the savanna, ear veins, birds."
-      },
-      "notes": "Current art is the placeholder from the style mockups."
+        "bronze": "An elephant's head face-on, calm and noble: ears relaxed but spread wide, the trunk hanging straight with a slight curl at the tip, tusks curving gently up. Big simple planes: forehead dome, ears, trunk.",
+        "silver": "Skin wrinkles, rolled ear rims and trunk rings; a low savanna horizon with a flat-topped acacia peeking out beside each ear.",
+        "gold": "A large sun behind the head with engraved rays fanning out to the field edge, a few birds flying across it, and veins on the ears."
+      }
     },
     {
       "id": "asia",

@@ -231,7 +231,12 @@ function heightsOf(img, svg) {
     const o = (y * n + x2) * 4, i = Math.floor(y / s) * K.size + Math.floor(x2 / s), w = 1 / (s * s);
     h[i] += (d[o] + d[o + 1] + d[o + 2]) / 765 * w; a[i] += d[o + 3] / 255 * w;
   }
-  return [h, a];   // grey is straight, not premultiplied, so it is the height wherever there is coverage
+  return [dequantize(h), a];   // grey is straight, not premultiplied, so it is the height wherever there is coverage
+}
+function dequantize(h) {   // generate_medals.py's dequantize: smooth 8-bit terraces, moving no pixel by half a level
+  let x = h;
+  for (let i = 0; i < 32; i++) { x = boxBlur(x, 2); for (let j = 0; j < x.length; j++) x[j] = Math.min(h[j] + 0.5 / 255, Math.max(h[j] - 0.5 / 255, x[j])); }
+  return x;
 }
 function compose([ah, aa], [fh, fa]) {
   const N = K.size, out = new Float32Array(N * N), px = K.face / N;

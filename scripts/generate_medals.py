@@ -77,7 +77,7 @@ LIGHT = (-1.0, 1.0, 1.4)  # card shading: from the top left, as the 3D key light
 
 # Bump when anything above, or the maths below, changes the output: every
 # medal then rebuilds and --check fails until they have.
-GENERATOR_VERSION = 1
+GENERATOR_VERSION = 2
 
 TIER_ID = re.compile(r"^(?:(?P<base>.+?)(?:@|__))?(?P<tier>bronze|silver|gold)$", re.IGNORECASE)
 
@@ -201,7 +201,7 @@ def render_svg(svg_text: str):
     rgba = rgba.reshape(SIZE, SUPERSAMPLE, SIZE, SUPERSAMPLE, 4).mean(axis=(1, 3))
     a = rgba[..., 3]
     grey = rgba[..., :3].mean(axis=2)
-    return grey, a
+    return dequantize(grey), a
 
 
 def load_height_png(path: Path):
@@ -215,11 +215,28 @@ def load_height_png(path: Path):
     if im.mode in ("I;16", "I;16B", "I"):
         h = np.asarray(im, dtype=np.float32) / 65535.0
     else:
-        h = np.asarray(im.convert("L"), dtype=np.float32) / 255.0
+        h = dequantize(np.asarray(im.convert("L"), dtype=np.float32) / 255.0)
     if im.width != im.height:
         raise SystemExit(f"{path}: must be square, is {im.width} x {im.height}")
     h = np.asarray(Image.fromarray(h, mode="F").resize((SIZE, SIZE), Image.LANCZOS), dtype=np.float32)
     return np.clip(h, 0, 1), (alpha if alpha is not None else np.ones_like(h))
+
+
+DEQUANTIZE_PASSES = 32
+
+
+def dequantize(h):
+    """Smooth 8-bit heights without moving them: every pixel stays within half a
+    grey level of what was drawn. A slow gradient stored in 8 bits is a flight
+    of one-level terraces, and the normal map draws every step as a line; this
+    turns them back into the ramp they came from, while edges, which jump many
+    levels, stay put."""
+    np, _ = _np()
+    lo, hi = h - 0.5 / 255, h + 0.5 / 255
+    x = h
+    for _ in range(DEQUANTIZE_PASSES):
+        x = np.clip(box_blur(x, 2), lo, hi)
+    return x.astype(np.float32)
 
 
 def radius_map():
