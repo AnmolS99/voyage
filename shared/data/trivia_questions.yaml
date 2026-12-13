@@ -2526,3 +2526,223 @@
   answer: PH
   hint: It's an island country in Southeast Asia.
   source: https://en.wikipedia.org/wiki/Jeepney
+
+- date: 2027-12-01
+  question: Which country's name simply describes where it is, in the middle of a continent?
+  answer_type: country
+  answer: CF
+  hint: It's landlocked, its continent is Africa, and today is its national day.
+  source: https://en.wikipedia.org/wiki/Central_African_Republic
+
+- date: 2027-12-02
+  question: Which country eats more sticky rice per person than any other?
+  answer_type: country
+  answer: LA
+  hint: It's the only landlocked country in Southeast Asia, and today is its national day.
+  source: https://en.wikipedia.org/wiki/Lao_cuisine
+
+- date: 2027-12-03
+  question: Which capital holds the record for the most white marble buildings?
+  answer_type: capital
+  answer: Ashgabat
+  country: TM
+  hint: It's in Central Asia, in a country that's mostly desert.
+  source: https://en.wikipedia.org/wiki/Ashgabat
+
+- date: 2027-12-04
+  question: Which country is known for "fantasy coffins", shaped like a lion, a crab or something from the person's job?
+  answer_type: country
+  answer: GH
+  hint: It's in West Africa, between Ivory Coast and Togo.
+  source: https://en.wikipedia.org/wiki/Fantasy_coffin
+
+- date: 2027-12-05
+  question: In which country does Sinterklaas, who is said to come from Spain, bring children presents tonight?
+  answer_type: country
+  answer: NL
+  hint: It's on the North Sea, and about a quarter of it lies below sea level.
+  source: https://en.wikipedia.org/wiki/Sinterklaas
+
+- date: 2027-12-06
+  question: St Nicholas, who inspired Santa Claus, was born in what is now which country?
+  answer_type: country
+  answer: TR
+  hint: It's on the Mediterranean, but also has a coast on the Black Sea.
+  source: https://en.wikipedia.org/wiki/Saint_Nicholas
+
+- date: 2027-12-07
+  question: In which country do people light candles tonight, on the Day of the Little Candles?
+  answer_type: country
+  answer: CO
+  hint: It's in South America, and the singer Shakira comes from there.
+  source: https://en.wikipedia.org/wiki/Day_of_the_Little_Candles
+
+- date: 2027-12-08
+  question: Which country has a "Rose Valley" that makes almost half of the world's rose oil?
+  answer_type: country
+  answer: BG
+  hint: It's in the Balkans, on the Black Sea.
+  source: https://en.wikipedia.org/wiki/Rose_Valley,_Bulgaria
+
+- date: 2027-12-09
+  question: In which country was Freddie Mercury, the singer of Queen, born?
+  answer_type: country
+  answer: TZ
+  hint: He was born on the island of Zanzibar, off East Africa.
+  source: https://en.wikipedia.org/wiki/Freddie_Mercury
+
+- date: 2027-12-10
+  question: Which country do the Smurfs come from?
+  answer_type: country
+  answer: BE
+  hint: Tintin comes from there too.
+  source: https://en.wikipedia.org/wiki/The_Smurfs
+
+- date: 2027-12-11
+  question: Which country has the world's longest railway tunnel, 57 km under the mountains?
+  answer_type: country
+  answer: CH
+  hint: It's a landlocked country, and the tunnel is called the Gotthard.
+  source: https://en.wikipedia.org/wiki/Gotthard_Base_Tunnel
+
+- date: 2027-12-12
+  question: Which country's flag shows a Maasai shield and 2 crossed spears?
+  answer_type: country
+  answer: KE
+  hint: It's in East Africa, and today is its independence day.
+  source: https://en.wikipedia.org/wiki/Flag_of_Kenya
+
+- date: 2027-12-13
+  question: In which country do girls wear crowns of candles today, for St Lucia's Day?
+  answer_type: country
+  answer: SE
+  hint: It's the largest of the Nordic countries.
+  source: https://en.wikipedia.org/wiki/Saint_Lucy%27s_Day
+
+- date: 2027-12-14
+  question: Explorers from which country were the first to reach the South Pole, on this day in 1911?
+  answer_type: country
+  answer: "NO"
+  hint: Led by Roald Amundsen, they beat a British team by 5 weeks.
+  source: https://en.wikipedia.org/wiki/Amundsen%27s_South_Pole_expedition
+
+- date: 2027-12-15
+  question: Which country has the Wieliczka Salt Mine, with chapels and statues carved out of salt deep underground?
+  answer_type: country
+  answer: PL
+  hint: It's in Central Europe, and the composer Chopin was born there.
+  source: https://en.wikipedia.org/wiki/Wieliczka_Salt_Mine
+
+- date: 2027-12-16
+  question: Which country's name is said to mean "Little Venice"?
+  answer_type: country
+  answer: VE
+  hint: It's in South America, on the Caribbean coast.
+  source: https://en.wikipedia.org/wiki/Venezuela
+
+- date: 2027-12-17
+  question: Which country came up with "Gross National Happiness", to measure more than just money?
+  answer_type: country
+  answer: BT
+  hint: It's a small kingdom in the Himalayas, and today is its national day.
+  source: https://en.wikipedia.org/wiki/Gross_National_Happiness
+
+- date: 2027-12-18
+  question: Which country had the world's most isolated tree, until a truck driver knocked it down in 1973?
+  answer_type: country
+  answer: NE
+  hint: It's in West Africa, and the tree stood in the Sahara.
+  source: https://en.wikipedia.org/wiki/Tree_of_T%C3%A9n%C3%A9r%C3%A9
+
+- date: 2027-12-19
+  question: Which country has villages called London and Poland, on an atoll also known as Christmas Island?
+  answer_type: country
+  answer: KI
+  hint: It's in the middle of the Pacific, on both sides of the Equator.
+  source: https://en.wikipedia.org/wiki/Kiritimati
+
+- date: 2027-12-20
+  question: In which country was beer banned until 1989, long after wine and spirits were legal again?
+  answer_type: country
+  answer: IS
+  hint: It's a Nordic island country, known for its sagas.
+  source: https://en.wikipedia.org/wiki/Prohibition_in_Iceland
+
+- date: 2027-12-21
+  question: In which country do families stay up late tonight for Yalda, eating pomegranates and watermelon?
+  answer_type: country
+  answer: IR
+  hint: It's in the Middle East, and the night is the longest of the year.
+  source: https://en.wikipedia.org/wiki/Yalda_Night
+
+- date: 2027-12-22
+  question: Which capital turns its canal into the world's largest ice-skating rink in winter?
+  answer_type: capital
+  answer: Ottawa
+  country: CA
+  hint: Its country is also known for maple syrup.
+  source: https://en.wikipedia.org/wiki/Rideau_Canal
+
+- date: 2027-12-23
+  question: In which country do people carve giant radishes into figures for a contest today?
+  answer_type: country
+  answer: MX
+  hint: It's in North America, and the contest is in the city of Oaxaca.
+  source: https://en.wikipedia.org/wiki/Night_of_the_Radishes
+
+- date: 2027-12-24
+  question: Which country has Rovaniemi, the "official" home town of Santa Claus, near the Arctic Circle?
+  answer_type: country
+  answer: FI
+  hint: It's a Nordic country that also loves saunas.
+  source: https://en.wikipedia.org/wiki/Rovaniemi
+
+- date: 2027-12-25
+  question: In which country are small paper spiders a traditional Christmas tree decoration?
+  answer_type: country
+  answer: UA
+  hint: It's in Eastern Europe, on the Black Sea, and is known for borscht.
+  source: https://en.wikipedia.org/wiki/Legend_of_the_Christmas_Spider
+
+- date: 2027-12-26
+  question: Which country has the world's oldest grapevine, more than 400 years old and still growing grapes?
+  answer_type: country
+  answer: SI
+  hint: It's in Central Europe, between Italy and Croatia, and today is a national holiday.
+  source: https://en.wikipedia.org/wiki/%C5%BDametovka
+
+- date: 2027-12-27
+  question: Which country was Hans Christian Andersen, who wrote "The Little Mermaid", from?
+  answer_type: country
+  answer: DK
+  hint: It's a Nordic country made up of a peninsula and hundreds of islands.
+  source: https://en.wikipedia.org/wiki/Hans_Christian_Andersen
+
+- date: 2027-12-28
+  question: Which country has the most time zones, 12 of them, counting its overseas territories?
+  answer_type: country
+  answer: FR
+  hint: It's in Western Europe, where it uses only 1 of them.
+  source: https://en.wikipedia.org/wiki/Time_in_France
+
+- date: 2027-12-29
+  question: In which country's desert were the first recognised dinosaur eggs found, in 1923?
+  answer_type: country
+  answer: MN
+  hint: It lies between Russia and China, and the desert is the Gobi.
+  source: https://en.wikipedia.org/wiki/Dinosaur_egg
+
+- date: 2027-12-30
+  question: Which is the world's southernmost capital city?
+  answer_type: capital
+  answer: Wellington
+  country: NZ
+  hint: It's known for strong winds, and its country for kiwis.
+  source: https://en.wikipedia.org/wiki/Wellington
+
+- date: 2027-12-31
+  question: Which country does the tradition of eating 12 grapes at midnight on New Year's Eve come from?
+  answer_type: country
+  answer: ES
+  hint: It's on the Iberian Peninsula, but it's not Portugal.
+  source: https://en.wikipedia.org/wiki/Twelve_Grapes
