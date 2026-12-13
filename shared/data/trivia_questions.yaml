@@ -2095,3 +2095,223 @@
   answer: BW
   hint: It's a landlocked country in southern Africa, and today is its independence day.
   source: https://en.wikipedia.org/wiki/Okavango_Delta
+
+- date: 2027-10-01
+  question: Which country has Igbo-Ora, a town nicknamed the "Twin Capital of the World"?
+  answer_type: country
+  answer: NG
+  hint: It's in West Africa, has Lagos as its largest city, and celebrates its independence today.
+  source: https://en.wikipedia.org/wiki/Igbo-Ora
+
+- date: 2027-10-02
+  question: In which country do the Niger, Senegal and Gambia rivers all begin?
+  answer_type: country
+  answer: GN
+  hint: It's on the West African coast, next to Sierra Leone, and today is its independence day.
+  source: https://en.wikipedia.org/wiki/Guinea
+
+- date: 2027-10-03
+  question: Which country has more varieties of potato than any other?
+  answer_type: country
+  answer: PE
+  hint: It's in the Andes, where potatoes were first grown, and is also known for ceviche.
+  source: https://en.wikipedia.org/wiki/Peruvian_cuisine
+
+- date: 2027-10-04
+  question: Which country has a traditional hat in the middle of its flag?
+  answer_type: country
+  answer: LS
+  hint: It's completely surrounded by one other country, and today is its independence day.
+  source: https://en.wikipedia.org/wiki/Flag_of_Lesotho
+
+- date: 2027-10-05
+  question: Which country grows 80–90% of the world's "true" cinnamon?
+  answer_type: country
+  answer: LK
+  hint: The spice carries the island's old name, Ceylon.
+  source: https://en.wikipedia.org/wiki/Cinnamomum_verum
+
+- date: 2027-10-06
+  question: In which country can you see the sun rise over the Pacific and set over the Atlantic?
+  answer_type: country
+  answer: PA
+  hint: It's a narrow, S-shaped country that joins 2 continents.
+  source: https://en.wikipedia.org/wiki/Geography_of_Panama
+
+- date: 2027-10-07
+  question: In which country is it illegal to keep just 1 guinea pig, because it would get lonely?
+  answer_type: country
+  answer: CH
+  hint: It's a landlocked country in the Alps.
+  source: https://en.wikipedia.org/wiki/Guinea_pig
+
+- date: 2027-10-08
+  question: Which country's salmon made raw salmon sushi popular in Japan, from the late 1980s?
+  answer_type: country
+  answer: "NO"
+  hint: It's a Nordic country with a long coast full of fjords.
+  source: https://en.wikipedia.org/wiki/Salmon_as_food
+
+- date: 2027-10-09
+  question: Which country has the Bwindi Impenetrable Forest, home to almost half of all mountain gorillas?
+  answer_type: country
+  answer: UG
+  hint: It's in East Africa, on Lake Victoria, and today is its independence day.
+  source: https://en.wikipedia.org/wiki/Bwindi_Impenetrable_National_Park
+
+- date: 2027-10-10
+  question: Which country made a 7-dollar banknote, to celebrate its rugby sevens team's Olympic gold?
+  answer_type: country
+  answer: FJ
+  hint: It's a Pacific island country, and today is its independence day.
+  source: https://en.wikipedia.org/wiki/Fijian_dollar
+
+- date: 2027-10-11
+  question: In which country was Hawaiian pizza invented, in 1962?
+  answer_type: country
+  answer: CA
+  hint: It's a long way from Hawaii, and it celebrates Thanksgiving today.
+  source: https://en.wikipedia.org/wiki/Hawaiian_pizza
+
+- date: 2027-10-12
+  question: Which country do Chupa Chups lollipops come from?
+  answer_type: country
+  answer: ES
+  hint: Their logo was designed by Salvador Dalí, and today is the country's national day.
+  source: https://en.wikipedia.org/wiki/Chupa_Chups
+
+- date: 2027-10-13
+  question: Red Bull is based on an energy drink from which Asian country?
+  answer_type: country
+  answer: TH
+  hint: The original drink, Krating Daeng, was first sold there in 1976.
+  source: https://en.wikipedia.org/wiki/Krating_Daeng
+
+- date: 2027-10-14
+  question: Which country has both the world's tallest tree and its largest, by volume?
+  answer_type: country
+  answer: US
+  hint: They're a coast redwood and a giant sequoia, in the same state.
+  source: https://en.wikipedia.org/wiki/Hyperion_(tree)
+
+- date: 2027-10-15
+  question: Which capital has an artists' district that declared itself a republic on April Fools' Day in 1997?
+  answer_type: capital
+  answer: Vilnius
+  country: LT
+  hint: It's in the Baltic states, but not on the coast.
+  source: https://en.wikipedia.org/wiki/U%C5%BEupis
+
+- date: 2027-10-16
+  question: Which country has the world's oldest national flag still in use?
+  answer_type: country
+  answer: DK
+  hint: Legend says the flag fell from the sky during a battle in 1219.
+  source: https://en.wikipedia.org/wiki/Flag_of_Denmark
+
+- date: 2027-10-17
+  question: Which country has Kolmanskop, a diamond-mining ghost town slowly filling up with desert sand?
+  answer_type: country
+  answer: NA
+  hint: It's in southern Africa, on the Atlantic coast, and was once a German colony.
+  source: https://en.wikipedia.org/wiki/Kolmanskop
+
+- date: 2027-10-18
+  question: Which is the world's lowest-lying capital, at 28 metres below sea level?
+  answer_type: capital
+  answer: Baku
+  country: AZ
+  hint: It's on the Caspian Sea.
+  source: https://en.wikipedia.org/wiki/Baku
+
+- date: 2027-10-19
+  question: In which country do most people have no family name, and use their father's or mother's first name instead?
+  answer_type: country
+  answer: IS
+  hint: Their last names end in "-son" or "-dóttir".
+  source: https://en.wikipedia.org/wiki/Icelandic_name
+
+- date: 2027-10-20
+  question: Which country has the "Merry Cemetery", where colourful gravestones tell funny poems about the dead?
+  answer_type: country
+  answer: RO
+  hint: It's in the village of Săpânța, not far from Transylvania.
+  source: https://en.wikipedia.org/wiki/Merry_Cemetery
+
+- date: 2027-10-21
+  question: Which country were the 4 developers who wrote the software for Skype from?
+  answer_type: country
+  answer: EE
+  hint: It's the northernmost of the Baltic states.
+  source: https://en.wikipedia.org/wiki/Skype
+
+- date: 2027-10-22
+  question: Which country has the world's tallest indoor waterfall, inside a building at its airport?
+  answer_type: country
+  answer: SG
+  hint: The airport is called Changi.
+  source: https://en.wikipedia.org/wiki/Jewel_Changi_Airport
+
+- date: 2027-10-23
+  question: Which country was László Bíró, the inventor of the modern ballpoint pen, born in?
+  answer_type: country
+  answer: HU
+  hint: It marks the start of its 1956 revolution today.
+  source: https://en.wikipedia.org/wiki/Ballpoint_pen
+
+- date: 2027-10-24
+  question: Which country began the 1964 Olympics under one name and ended them under another?
+  answer_type: country
+  answer: ZM
+  hint: It's in southern Africa, and became independent on this day, at the closing ceremony.
+  source: https://en.wikipedia.org/wiki/1964_Summer_Olympics
+
+- date: 2027-10-25
+  question: Which capital was renamed Nur-Sultan in 2019, then got its old name back in 2022?
+  answer_type: capital
+  answer: Astana
+  country: KZ
+  hint: It's in Central Asia, and its name simply means "capital city".
+  source: https://en.wikipedia.org/wiki/Astana
+
+- date: 2027-10-26
+  question: The croissant was inspired by the kipferl, a crescent-shaped pastry from which country?
+  answer_type: country
+  answer: AT
+  hint: It's not France, and it celebrates its national day today.
+  source: https://en.wikipedia.org/wiki/Croissant
+
+- date: 2027-10-27
+  question: Which Caribbean country was a filming location for the first "Pirates of the Caribbean" film?
+  answer_type: country
+  answer: VC
+  hint: It's named after a saint and a chain of small islands, and today is its independence day.
+  source: https://en.wikipedia.org/wiki/Pirates_of_the_Caribbean:_The_Curse_of_the_Black_Pearl
+
+- date: 2027-10-28
+  question: The word "robot" comes from a 1920 play in which country's language?
+  answer_type: country
+  answer: CZ
+  hint: It's in Central Europe, and today marks the founding of the state it was then part of.
+  source: https://en.wikipedia.org/wiki/Robot
+
+- date: 2027-10-29
+  question: Which country did the game snakes and ladders come from?
+  answer_type: country
+  answer: IN
+  hint: Many people there celebrate Diwali, the festival of lights, today.
+  source: https://en.wikipedia.org/wiki/Snakes_and_ladders
+
+- date: 2027-10-30
+  question: Which Caribbean country did the grapefruit come from, in the 18th century?
+  answer_type: country
+  answer: BB
+  hint: It's the easternmost Caribbean island, and Rihanna was born there.
+  source: https://en.wikipedia.org/wiki/Grapefruit
+
+- date: 2027-10-31
+  question: Which country was Bram Stoker, the author of "Dracula", from?
+  answer_type: country
+  answer: IE
+  hint: It's also where Halloween is thought to have begun, as the festival of Samhain.
+  source: https://en.wikipedia.org/wiki/Bram_Stoker
