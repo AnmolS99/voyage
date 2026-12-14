@@ -11,7 +11,7 @@ from the repo at build time and is never copied into `web/`:
 | Hero globe                  | `/world.json`, made from `shared/data/world.geojson` (simplified as one topology), and `shared/data/textures/` (`earth_texture.jpg` with `relief.png` hard-lit over it, as in the apps with Terrain on) |
 | Daily games practice rounds | `/daily.json`, made from `shared/data/neighbors.json` and `border_distances.json` |
 | Journey scenes              | `shared/data/journey/` (listed in `src/lib/journey.ts`)        |
-| Phone screens               | `shared/store/v1.12.0/phoneScreenshots/`                      |
+| Phone screens               | `src/assets/screens/`: the raw 1.14.0 captures from the store screenshots in Figma (section 1.14.0, `screen:*`) |
 | Fonts                       | `shared/data/fonts/`                                          |
 | Icon                        | `ios/voyage/Assets.xcassets/AppIcon.appiconset/`              |
 | Link preview `/preview.jpg` | Drawn at build time from the same globe data and textures     |
