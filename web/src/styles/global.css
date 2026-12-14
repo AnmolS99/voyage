@@ -25,7 +25,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* nav */
 nav.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:24px;padding:12px max(5vw,16px);background:color-mix(in srgb,var(--paper) 86%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
-.brand .voyage-wordmark{height:36px;width:auto;display:block;color:var(--ink);transform:translateY(9.5px)}
+.brand .voyage-wordmark{height:44px;width:auto;display:block;color:var(--ink);transform:translateY(10px)}
 .brand img{width:34px;height:34px;border-radius:9px}
 nav.top .links{display:flex;gap:22px;margin-left:auto;font-weight:600;font-size:15px}
 nav.top .links a{text-decoration:none;color:var(--ink2)}
