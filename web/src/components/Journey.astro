@@ -1,0 +1,59 @@
+---
+import { getImage } from "astro:assets";
+import { journeyArt } from "../lib/journey";
+
+// The app's own Journey headers (shared/data/journey), resized at build time.
+const SCENES = [
+  ["NO", "Norway", "Lofoten islands"],
+  ["JP", "Japan", "Chureito Pagoda, Fujiyoshida"],
+  ["PE", "Peru", "Machu Picchu, Cusco"],
+  ["MA", "Morocco", "Chefchaouen, the blue city"],
+  ["IS", "Iceland", "Seljalandsfoss, South Iceland"],
+  ["IT", "Italy", "Dinner by the Colosseum, Rome"],
+  ["KE", "Kenya", "Maasai Mara"],
+  ["NZ", "New Zealand", "Rolling hills of the North Island"],
+  ["MX", "Mexico", "Chichén Itzá, Yucatán"],
+  ["IN", "India", "The Taj Mahal, Agra"],
+];
+const scenes = await Promise.all(SCENES.map(async ([code, name, sight]) => ({
+  name,
+  sight,
+  day: await getImage({ src: journeyArt(code, "day"), width: 840, format: "webp", quality: 78 }),
+  night: await getImage({ src: journeyArt(code, "night"), width: 840, format: "webp", quality: 78 }),
+})));
+---
+<section class="band journey" id="journey">
+  <div class="wrap">
+    <div class="jhead">
+      <div>
+        <div class="kicker">Journey</div>
+        <h2 class="h2">A painted scene for every country.</h2>
+        <p class="lede">Each of the 207 countries gets its own painted-style header, by day and by night, with its top cities and sights ready to tick off.</p>
+      </div>
+      <div class="switch" role="group" aria-label="Time of day">
+        <button id="day" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Day</button>
+        <button id="nite" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4a8.5 8.5 0 1 0 11.5 11.5z"/></svg>Night</button>
+      </div>
+    </div>
+    <div class="reel" id="reel" tabindex="0" aria-label="Painted scenes, scroll sideways">
+      {scenes.map((s) => (
+        <figure class="scene">
+          <img src={s.day.src} width={s.day.attributes.width} height={s.day.attributes.height} alt={`Painted scene of ${s.name} by day`} loading="lazy" decoding="async">
+          <img class="n" src={s.night.src} width={s.night.attributes.width} height={s.night.attributes.height} alt="" loading="lazy" decoding="async">
+          <figcaption><b>{s.name}</b><span>{s.sight}</span></figcaption>
+        </figure>
+      ))}
+    </div>
+    <div class="reelnav"><button id="prev" type="button" aria-label="Previous scene">←</button><button id="next" type="button" aria-label="Next scene">→</button></div>
+    <div class="jfacts">
+      <div><h3>Top cities and sights</h3><p>Every country comes with its highlights, so the wishlist turns into a plan.</p></div>
+      <div><h3>Capitals, sealed</h3><p>A star seal marks every capital on the globe and the map.</p></div>
+      <div><h3>Daylight theme</h3><p>The app turns light and dark with the sun, with a dark icon to match.</p></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { startJourney } from "../scripts/page";
+  startJourney();
+</script>

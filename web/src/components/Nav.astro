@@ -1,0 +1,20 @@
+---
+import icon from "../../../ios/voyage/Assets.xcassets/AppIcon.appiconset/voyage_icon.png";
+import iconDark from "../../../ios/voyage/Assets.xcassets/AppIcon.appiconset/voyage_icon_dark.png";
+import { getImage } from "astro:assets";
+import Wordmark from "./Wordmark.astro";
+
+/** On the home page the links scroll; elsewhere they go back to it. */
+const home = Astro.url.pathname === "/" || Astro.url.pathname === "/index.html";
+const at = (id: string) => (home ? `#${id}` : `/#${id}`);
+const light = await getImage({ src: icon, width: 68, format: "png" });
+const dark = await getImage({ src: iconDark, width: 68, format: "png" });
+---
+<nav class="top">
+  <a class="brand" href={home ? "#top" : "/"} id="brand">
+    <picture><source srcset={dark.src} media="(prefers-color-scheme: dark)"><img src={light.src} alt="" width="34" height="34"></picture>
+    <Wordmark />
+  </a>
+  <div class="links"><a href={at("journey")}>Journey</a><a href={at("app")}>The app</a><a href={at("daily")}>Daily games</a><a href={at("medals")}>Medals</a><a href={at("privacy")}>Privacy</a></div>
+  <a class="pill" href={at("get")}>Get the app</a>
+</nav>

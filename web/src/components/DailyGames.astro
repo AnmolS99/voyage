@@ -1,0 +1,62 @@
+---
+import StoreButtons from "./StoreButtons.astro";
+import { PLAY_SHARE_URL } from "../links.js";
+
+interface Props {
+  /** On /daily this section is the page: its heading is the h1 and the store buttons sit under it. */
+  page?: boolean;
+}
+const { page = false } = Astro.props;
+const Heading = page ? "h1" : "h2";
+const today = new Date().toISOString().slice(0, 10);
+---
+<section class="band daily" id="daily">
+  <div class="wrap">
+    <div class="kicker">Daily games</div>
+    <Heading class="h2">New puzzles every day.</Heading>
+    <p class="lede">The same puzzles for everyone, each with its own streak. Pick one and give it a go.</p>
+    {page && <StoreButtons playUrl={PLAY_SHARE_URL} />}
+    <div class="console">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" id="t-route" aria-selected="true" aria-controls="s-route"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#F2F013"/><circle cx="12" cy="29" r="4" fill="#33261A"/><circle cx="32" cy="14" r="4" fill="#33261A"/><path d="M12 29c4-10 10 2 20-15" fill="none" stroke="#33261A" stroke-width="2.5" stroke-dasharray="3 3" stroke-linecap="round"/></svg><span><b>Shortest Route</b><small>Border to border</small></span></button>
+        <button class="tab" role="tab" id="t-trivia" aria-selected="false" aria-controls="s-trivia"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#D98C59"/><text x="22" y="30" text-anchor="middle" font-family="Newsreader,Georgia,serif" font-size="24" fill="#fff">?</text></svg><span><b>Trivia</b><small>One question a day</small></span></button>
+        <button class="tab" role="tab" id="t-hot" aria-selected="false" aria-controls="s-hot"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#9966CC"/><rect x="19" y="9" width="6" height="18" rx="3" fill="#fff"/><circle cx="22" cy="30" r="6" fill="#fff"/><circle cx="22" cy="30" r="3.5" fill="#C8372D"/><rect x="20.8" y="16" width="2.4" height="13" fill="#C8372D"/></svg><span><b>Hot or Cold</b><small>Find the mystery country</small></span></button>
+      </div>
+      <div class="stage" role="tabpanel" id="s-route">
+        <div class="mg"><canvas id="sr-globe" aria-label="Globe for Shortest Route. Drag to spin."></canvas><p class="banner" id="sr-banner"></p></div>
+        <div class="play">
+          <div class="ph"><h3 id="sr-title">Portugal to Poland</h3><span class="left" id="sr-left"></span></div>
+          <form class="ask" id="sr-form" autocomplete="off"><input id="sr-in" list="names" placeholder="Name a country on the way" aria-label="Name a country on the way"><button type="submit">Guess</button></form>
+          <p class="initials" id="sr-init" hidden></p>
+          <div class="glist" id="sr-list"></div>
+          <div class="hints"><button type="button" id="h-next">Next country</button><button type="button" id="h-borders">All borders</button><button type="button" id="h-init">Initials</button><button type="button" class="quiet" id="sr-reveal">Reveal answer</button></div>
+          <div class="result" id="sr-result" hidden></div>
+        </div>
+      </div>
+      <div class="stage" role="tabpanel" id="s-trivia" hidden>
+        <div class="flagbox" aria-hidden="true">13</div>
+        <div><p class="q">Which country's calendar has 13 months and runs about 7 years behind the one most of the world uses?</p>
+          <div class="opts" id="opts"></div><p class="reveal" id="reveal">Tap an answer.</p></div>
+      </div>
+      <div class="stage" role="tabpanel" id="s-hot" hidden>
+        <div class="mg"><canvas id="hc-globe" aria-label="Globe for Hot or Cold. Drag to spin, tap a country twice to guess."></canvas><p class="banner" id="hc-banner"></p></div>
+        <div class="play">
+          <div class="ph"><h3>Find today's country</h3><span class="left" id="hc-count"></span></div>
+          <p class="what">Tap a country on the globe, then tap it again to guess. The colour tells you how close you are.</p>
+          <div class="heat" aria-hidden="true"><span>Neighbour</span><i></i><span>Far away</span></div>
+          <div class="glist" id="hc-list"></div>
+          <div class="hints"><button type="button" class="quiet" id="hc-reveal">Reveal answer</button></div>
+          <div class="result" id="hc-result" hidden></div>
+        </div>
+      </div>
+    </div>
+    <div class="share"><p>Share your result. Friends get the same puzzle.</p><code id="share-text">{`Shortest Route · ${today}\nPerfect\n🟩🟩🟩\nmyvoyage.app/daily`}</code><button type="button" id="copy">Copy</button></div>
+    <datalist id="names"></datalist>
+    <p class="sample">Practice rounds for this page. In the app everyone gets the same puzzles each day. The Trivia question is a real one from December.</p>
+  </div>
+</section>
+
+<script>
+  import { startDailyGames } from "../scripts/daily-games";
+  startDailyGames();
+</script>

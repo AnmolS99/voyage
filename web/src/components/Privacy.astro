@@ -1,0 +1,36 @@
+---
+import { getImage } from "astro:assets";
+import StoreButtons from "./StoreButtons.astro";
+import { journeyArt } from "../lib/journey";
+
+// Every promise here must match PRIVACY.md.
+const japan = await getImage({ src: journeyArt("JP", "night"), width: 1000, format: "webp", quality: 78 });
+---
+<section class="band night" id="privacy">
+  <div class="wrap">
+    <div class="kicker">Privacy first</div>
+    <h2 class="h2">Designed from day one to keep your travels <span class="uline">yours<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 13 C 40 7, 90 6, 130 9 S 185 14, 196 7"/></svg></span>.</h2>
+    <p class="lede">Where you've been says a lot about you. So privacy was the first rule voyage was built around, not a setting added later: the app works fully without sending anything about you anywhere.</p>
+    <div class="priv"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><h3>No ads, no tracking</h3><p>No analytics, crash reporting or advertising SDKs, and no advertising identifiers. Nothing follows you across apps or websites.</p></div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><h3>Your travels stay on your phone</h3><p>Your countries live on your device and in your own iCloud or Google backup. The developer never receives them.</p></div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/><path d="M3 3l18 18"/></svg><h3>No sign-up</h3><p>No email, phone number or social login. Open the app and start spinning.</p></div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h7"/><circle cx="18" cy="16" r="3"/></svg><h3>Daily games are opt-in</h3><p>Nothing is sent until you set up an account. It holds a name you pick and your results, and you can delete it in the app any time.</p></div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z"/><path d="M4 4l16 16"/></svg><h3>No permissions to grant</h3><p>voyage never asks for your location, contacts, photos, camera or microphone.</p></div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M12 3v18"/><circle cx="12" cy="12" r="9"/></svg><h3>Never sold</h3><p>Your data is never sold, shared or used for advertising. Free, with no catch.</p></div></div>
+    <div class="short"><p>“voyage has no ads, no analytics and no tracking. Your travel data stays on your device, and the developer never receives it.”</p><a href="/privacy">Read the privacy policy →</a></div>
+        <div class="faq" id="faq">
+      <h2>Questions</h2>
+      <details><summary>Is voyage really free?<span class="pm" aria-hidden="true"></span></summary><p>Yes, every feature, with no ads and no subscription. On iPhone there's an optional tip jar if you'd like to say thanks.</p></details>
+      <details><summary>Do I need an account?<span class="pm" aria-hidden="true"></span></summary><p>Not for the globe. Only the daily games use one, so your results can go up against everyone else's, and it only asks for a name.</p></details>
+      <details><summary>Which phones does it run on?<span class="pm" aria-hidden="true"></span></summary><p>iPhone and Android phones. The globe, the map and the games are the same on both.</p></details>
+      <details><summary>Can I move to a new phone?<span class="pm" aria-hidden="true"></span></summary><p>Yes. On iPhone your travels sync through your own iCloud, and on Android they come along with your Google backup.</p></details>
+    </div>
+    <div class="finale" id="get">
+      <div>
+        <h2>How much of the world have you seen?</h2>
+        <StoreButtons />
+      </div>
+      <img src={japan.src} width={japan.attributes.width} height={japan.attributes.height} loading="lazy" decoding="async" alt="Painted night scene of Japan, a pagoda under cherry blossom with Mount Fuji">
+    </div>
+  </div>
+</section>
+
+<script>
+  import { startUnderline } from "../scripts/page";
+  startUnderline();
+</script>

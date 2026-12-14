@@ -1,0 +1,34 @@
+---
+import { getImage } from "astro:assets";
+import StoreButtons from "./StoreButtons.astro";
+import earthTexture from "../../../shared/data/textures/earth_texture.jpg";
+import reliefTexture from "../../../shared/data/textures/relief.png";
+
+// The apps' Terrain textures, halved to 4096 wide for the browser.
+const earth = await getImage({ src: earthTexture, width: 4096, format: "webp", quality: 82 });
+const relief = await getImage({ src: reliefTexture, width: 4096, format: "webp", quality: 82 });
+---
+<header class="band hero" id="top">
+  <div class="wrap">
+    <div>
+      <h1>Mark your journey.</h1>
+      <p class="lede">Spin a 3D globe and colour in every country you've been to. Save the ones you dream of, and play three new geography puzzles every day. Free on iPhone and Android.</p>
+      <StoreButtons />
+      <div class="counter">
+        <div class="big" id="pct">0%</div>
+        <div class="of"><b id="cnt">0 countries</b> of 207<br>coloured in on this globe</div>
+        <div class="key"><span><i style="background:var(--visited)"></i>Visited</span><span><i style="background:var(--wish)"></i>Wishlist</span></div>
+      </div>
+    </div>
+    <div class="globebox">
+      <canvas id="gl" aria-hidden="true" data-earth={earth.src} data-relief={relief.src}></canvas><canvas id="globe" aria-label="Interactive globe. Drag to spin, tap a country to mark it visited, tap again for wishlist."></canvas>
+      <div class="tip" id="tip"></div>
+      <div class="hint"><span>Drag to spin, pinch to zoom, tap to colour in.</span><span class="zoom"><button id="zoom-out" type="button" aria-label="Zoom out">−</button><button id="zoom-in" type="button" aria-label="Zoom in">+</button></span><button id="reset" type="button">Start from zero</button></div>
+    </div>
+  </div>
+</header>
+
+<script>
+  import { startHeroGlobe } from "../scripts/hero-globe";
+  startHeroGlobe();
+</script>
