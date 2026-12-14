@@ -51,6 +51,11 @@ nav.top .links a{transition:color 150ms var(--ease-out)}
 .globebox{position:relative;max-width:680px;width:100%;justify-self:center}
 #gl{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;display:block;pointer-events:none}
 #globe{position:relative;width:100%;aspect-ratio:1;display:block;touch-action:none;cursor:grab}
+/* zoomed in, the globe stays a round window */
+#gl,#globe{clip-path:circle(calc(50% - 5px))}
+.hint .zoom{display:inline-flex;gap:6px}
+.hint .zoom button{width:36px;padding:0;font-size:18px;line-height:1}
+.hint button:disabled{opacity:.4;cursor:default}
 #globe.drag{cursor:grabbing}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--paper);font:600 14px var(--b);padding:6px 10px;border-radius:10px;transform:translate(-50%,-140%);white-space:nowrap;opacity:0;transition:opacity .12s}
 .hint{display:flex;flex-wrap:wrap;justify-content:center;margin-top:10px;gap:8px;align-items:center;font-size:14px;color:var(--ink2);}
@@ -216,8 +221,8 @@ footer{background:var(--footer);color:var(--nightInk2);padding:28px max(5vw,16px
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 footer a{color:var(--nightInk);text-decoration:none;margin-left:18px}
 /* press feedback: everything you can tap gives a little under the finger */
-.pill,.store,.switch button,.reelnav button,.tab,.opts button,.hints button,.ask button,.result button,#copy{transition:transform 160ms var(--ease-out),background-color 150ms var(--ease-out),border-color 150ms var(--ease-out),color 150ms var(--ease-out)}
-.pill:active,.store:active,.switch button:active,.reelnav button:active,.tab:active,.opts button:active,.hints button:not(:disabled):active,.ask button:active,.result button:active,#copy:active{transform:scale(.97)}
+.pill,.store,.hint button,.switch button,.reelnav button,.tab,.opts button,.hints button,.ask button,.result button,#copy{transition:transform 160ms var(--ease-out),background-color 150ms var(--ease-out),border-color 150ms var(--ease-out),color 150ms var(--ease-out)}
+.pill:active,.store:active,.hint button:not(:disabled):active,.switch button:active,.reelnav button:active,.tab:active,.opts button:active,.hints button:not(:disabled):active,.ask button:active,.result button:active,#copy:active{transform:scale(.97)}
 @media(hover:hover) and (pointer:fine){
   nav.top .links a:hover{color:var(--ink)}
   .opts button:hover,.hints button:not(:disabled):hover{border-color:#33261A}

@@ -23,7 +23,7 @@ const relief = await getImage({ src: reliefTexture, width: 4096, format: "webp",
     <div class="globebox">
       <canvas id="gl" aria-hidden="true" data-earth={earth.src} data-relief={relief.src}></canvas><canvas id="globe" aria-label="Interactive globe. Drag to spin, tap a country to mark it visited, tap again for wishlist."></canvas>
       <div class="tip" id="tip"></div>
-      <div class="hint"><span>Drag to spin. Tap to colour in.</span><button id="reset" type="button">Start from zero</button></div>
+      <div class="hint"><span>Drag to spin, pinch to zoom, tap to colour in.</span><span class="zoom"><button id="zoom-out" type="button" aria-label="Zoom out">−</button><button id="zoom-in" type="button" aria-label="Zoom in">+</button></span><button id="reset" type="button">Start from zero</button></div>
     </div>
   </div>
 </header>

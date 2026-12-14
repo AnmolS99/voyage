@@ -39,6 +39,10 @@ export function startHeroGlobe() {
   let world: World | null = null;
   let size = 0, dpr = 1, rot: [number, number, number] = [-10, -32, 0], vel = [0.12, 0], dragging = false, last = 0, idleAt = 0;
   let shade: CanvasGradient | null = null;
+  // Zoom, so the small countries drawn as dots are easy to tap. 1 is the whole globe.
+  const ZOOM_MIN = 1, ZOOM_MAX = 4;
+  let zoom = 1, zoomTo = 1;
+  const radius = () => (size / 2 - 6) * zoom;
   let needs = true;
   const draw = () => { needs = true; };
   const proj = geoOrthographic().clipAngle(90).precision(0);
@@ -53,7 +57,7 @@ export function startHeroGlobe() {
     dpr = Math.min(2, window.devicePixelRatio || 1);
     cv.width = size * dpr;
     cv.height = size * dpr;
-    proj.translate([size / 2, size / 2]).scale(size / 2 - 6);
+    proj.translate([size / 2, size / 2]).scale(radius());
     shade = ctx.createRadialGradient(size * 0.36, size * 0.3, size * 0.05, size / 2, size / 2, size / 2);
     shade.addColorStop(0, "rgba(255,255,255,.18)");
     shade.addColorStop(0.6, "rgba(0,0,0,0)");
@@ -69,14 +73,14 @@ export function startHeroGlobe() {
     proj.rotate(rot);
     const centre: [number, number] = [-rot[0], -rot[1]];
     const real = gl?.ok;
-    if (real) gl!.draw(rot, size, dpr);
+    if (real) gl!.draw(rot, size, dpr, radius());
     path.context(ctx);
     if (!real) { ctx.beginPath(); path(sphere); ctx.fillStyle = COL.ocean; ctx.fill(); }
     if (world) {
       const vis = world.features.filter((f) => geoDistance(f._c, centre) < Math.PI / 2 + f._r);
       const all = new Path2D();
       path.context(all as any);
-      for (const f of vis) path(f);
+      for (const f of vis) if (f.geometry.type !== "Point") path(f);
       if (!real) {
         ctx.fillStyle = COL.land;
         ctx.fill(all);
@@ -98,19 +102,41 @@ export function startHeroGlobe() {
     ctx.beginPath();
     path(sphere);
     ctx.fill();
+    // Countries too small to draw get a dot on top, a little bigger as you zoom in.
+    if (world) {
+      const r = 3 + (zoom - 1) * 0.8;
+      for (const f of world.features) {
+        if (f.geometry.type !== "Point" || geoDistance(f.geometry.coordinates, centre) > Math.PI / 2 - 0.02) continue;
+        const [x, y] = proj(f.geometry.coordinates)!;
+        const s = status.get(f.id);
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, 2 * Math.PI);
+        ctx.fillStyle = s ? COL[s] : "#FFFDF9";
+        ctx.fill();
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = "#1A1A1F";
+        ctx.stroke();
+      }
+    }
   }
 
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   function tick(t: number) {
     const dt = Math.min(50, t - (last || t));
     last = t;
+    if (Math.abs(zoomTo - zoom) > 1e-3) {
+      zoom = reduce ? zoomTo : zoom + (zoomTo - zoom) * 0.25;
+      proj.scale(radius());
+      draw();
+    }
     if (!dragging) {
       const idle = t - idleAt > 2500;
-      vel[0] = idle && !reduce ? vel[0] + (0.012 - vel[0]) * 0.02 : vel[0] * 0.94;
+      // The idle spin slows as you zoom in, so the view doesn't race past.
+      vel[0] = idle && !reduce ? vel[0] + (0.012 / zoom - vel[0]) * 0.02 : vel[0] * 0.94;
       vel[1] *= 0.94;
       if (Math.abs(vel[0]) > 1e-4 || Math.abs(vel[1]) > 1e-4) {
         rot[0] += vel[0] * dt;
-        rot[1] = Math.max(-70, Math.min(70, rot[1] - vel[1] * dt));
+        rot[1] = Math.max(-80, Math.min(80, rot[1] - vel[1] * dt));
         draw();
       }
     }
@@ -120,20 +146,38 @@ export function startHeroGlobe() {
 
   const hit = (x: number, y: number) => (world ? countryAt(world, proj, x, y, [-rot[0], -rot[1]]) : null);
   let down: { x: number; y: number; moved: number } | null = null;
+  // Fingers on the globe, for pinch zoom.
+  const touches = new Map<number, { x: number; y: number }>();
+  let pinch: { dist: number; zoom: number } | null = null;
+  const spread = () => { const [a, b] = [...touches.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  const setZoom = (z: number, now = false) => {
+    zoomTo = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, z));
+    if (now) { zoom = zoomTo; proj.scale(radius()); draw(); }
+    ($("zoom-out") as HTMLButtonElement).disabled = zoomTo <= ZOOM_MIN;
+    ($("zoom-in") as HTMLButtonElement).disabled = zoomTo >= ZOOM_MAX;
+  };
   cv.addEventListener("pointerdown", (e) => {
+    touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    cv.setPointerCapture(e.pointerId);
+    if (touches.size === 2) {
+      pinch = { dist: spread(), zoom: zoomTo };
+      if (down) down.moved = Infinity; // a pinch is never a tap
+      return;
+    }
     down = { x: e.clientX, y: e.clientY, moved: 0 };
     dragging = true;
     vel = [0, 0];
-    cv.setPointerCapture(e.pointerId);
     cv.classList.add("drag");
   });
   cv.addEventListener("pointermove", (e) => {
     const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    if (touches.has(e.pointerId)) touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && touches.size === 2) { setZoom(pinch.zoom * (spread() / pinch.dist), true); return; }
     if (dragging && down) {
-      const dx = e.clientX - down.x, dy = e.clientY - down.y, k = (180 / (size * Math.PI)) * 1.2;
+      const dx = e.clientX - down.x, dy = e.clientY - down.y, k = (180 / (size * Math.PI * zoom)) * 1.2;
       down.moved += Math.abs(dx) + Math.abs(dy);
       rot[0] += dx * k;
-      rot[1] = Math.max(-70, Math.min(70, rot[1] - dy * k));
+      rot[1] = Math.max(-80, Math.min(80, rot[1] - dy * k));
       vel = [(dx * k) / 16, (dy * k) / 16];
       down.x = e.clientX;
       down.y = e.clientY;
@@ -147,6 +191,15 @@ export function startHeroGlobe() {
       else tip.style.opacity = "0";
     }
   });
+  // Trackpad pinches arrive as ctrl+wheel. A plain wheel keeps scrolling the page.
+  cv.addEventListener("wheel", (e) => {
+    if (!e.ctrlKey) return;
+    e.preventDefault();
+    setZoom(zoomTo * Math.exp(-e.deltaY * 0.01), true);
+  }, { passive: false });
+  $("zoom-in").onclick = () => setZoom(zoomTo * 1.6);
+  $("zoom-out").onclick = () => setZoom(zoomTo / 1.6);
+  setZoom(1);
   const showTip = (text: string, x: number, y: number) => {
     tip.textContent = text;
     tip.style.left = x + "px";
@@ -154,7 +207,9 @@ export function startHeroGlobe() {
     tip.style.opacity = "1";
   };
   const end = (e: PointerEvent) => {
-    if (!down) return;
+    touches.delete(e.pointerId);
+    if (touches.size < 2) pinch = null;
+    if (!down || touches.size) return;
     const r = cv.getBoundingClientRect();
     if (down.moved < 6) {
       const f = hit(e.clientX - r.left, e.clientY - r.top);
@@ -281,7 +336,7 @@ function earth(c: HTMLCanvasElement, status: Map<string, Status>, world: () => W
   return {
     get ok() { return ready === 2; },
     dirty() { maskDirty = true; },
-    draw(rot: number[], size: number, dpr: number) {
+    draw(rot: number[], size: number, dpr: number, scale: number) {
       if (c.width !== Math.round(size * dpr)) c.width = c.height = Math.round(size * dpr);
       const w = world();
       if (maskDirty && w) {
@@ -289,7 +344,7 @@ function earth(c: HTMLCanvasElement, status: Map<string, Status>, world: () => W
         mc.clearRect(0, 0, 2048, 1024);
         for (const k of ["v", "w"] as const) {
           mc.beginPath();
-          for (const f of w.features) if (status.get(f.id) === k) mp(f);
+          for (const f of w.features) if (status.get(f.id) === k && f.geometry.type !== "Point") mp(f);
           mc.fillStyle = COL[k];
           mc.fill();
         }
@@ -302,7 +357,7 @@ function earth(c: HTMLCanvasElement, status: Map<string, Status>, world: () => W
       g.clear(g.COLOR_BUFFER_BIT);
       g.uniform2f(U("rot"), (rot[0] * Math.PI) / 180, (rot[1] * Math.PI) / 180);
       g.uniform2f(U("ctr"), c.width / 2, c.height / 2);
-      g.uniform1f(U("rad"), (size / 2 - 6) * dpr);
+      g.uniform1f(U("rad"), scale * dpr);
       g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
     },
   };
