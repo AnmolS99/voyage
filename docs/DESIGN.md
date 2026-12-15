@@ -1,0 +1,40 @@
+# Voyage design
+
+Claude and Codex use the same [Voyage design system](https://claude.ai/artifact/3jrQLK8zhLqB26NEFQUFYm).
+The live artifact contains the design reference, components and tokens.
+The project rules in [CLAUDE.md](../CLAUDE.md) take precedence for implementation.
+
+## Changing the system together
+
+1. Check the latest artifact and the relevant issue, open PRs and Git changes.
+   In the artifact, start with Overview and Colors, or read `project/README.md`
+   and `project/tokens.json` when file access is available.
+2. Either assistant can propose changes in Git. Keep each change small and
+   include the affected token or component, old and new values, and previews
+   in both themes where relevant. Coordinate overlapping work on one issue.
+3. Use one editor at a time for the live artifact. Identify the editor and scope
+   in the shared issue or PR before editing. Re-read the affected section
+   immediately before saving. If it changed, reconcile the edits first.
+   Never replace the whole artifact from an earlier export.
+4. Verify the saved values, update the affected code and this guide, and record
+   the handoff in the issue or PR. If access is missing, leave the exact
+   artifact change marked pending for the other editor. Git and the artifact
+   do not sync automatically.
+
+## Working reference
+
+Keep geography prominent. Use the original icon and wordmark artwork.
+Use Newsreader Medium for titles, country names and prompts, Schibsted Grotesk
+for controls, body and standalone numbers. Write warmly and directly.
+Reserve celebration for a newly earned result. Respect reduced motion.
+
+Use the native palettes as implementation references. Keep visited yellow,
+wishlist purple and land green for geography. Use the native Daily badge
+colours for games. Give the primary terracotta action a dark, readable label.
+Use words or symbols alongside result colours. Check warm daylight and slate
+night surfaces, including text contrast and focus.
+
+When changing shared tokens, check both native ColorPalette files,
+`web/src/styles/global.css`, the Daily components and
+`.claude/skills/store-screenshots/figma/build_set.js` for affected mirrors.
+Reuse fonts and Journey scenes from `shared/data`.
