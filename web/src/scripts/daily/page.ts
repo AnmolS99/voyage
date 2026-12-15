@@ -5,13 +5,13 @@ import { storeFor, APP_STORE_URL } from "../../links.js";
 import { miniGlobe, type MiniGlobe } from "../mini-globe";
 import { loadWorld, type World } from "../world";
 import { CORRECT, HEAT, ROUTE, ROUTE_ENDS, ROUTE_MISSED, WRONG } from "./colors";
-import { TAB, startTabs } from "./tabs";
-import { selectedGame } from "./home";
+import { TAB } from "./tabs";
+import { dailySummary, selectedGame } from "./home";
 import { localDay, secondsUntilMidnight } from "./day";
 import { HINT, HotOrCold, ShortestRoute, Trivia, triviaPuzzle, type Outcome, type RoutePuzzle, type TriviaPuzzle } from "./games";
 import { makeGraph, type GameData, type Graph } from "./graph";
 import { aliasLabel, SearchIndex } from "./search";
-import { betterThan, bucketFor, bucketLabels, FAILURE_LABEL, HISTOGRAM_MOTION, solveRate, streakOf } from "./stats";
+import { betterThan, bucketFor, bucketLabels, FAILURE_LABEL, HISTOGRAM_MOTION, solveRate } from "./stats";
 import { store, type Finished, type Moves } from "./store";
 import { GAMES, S, type DailyGame } from "./strings";
 
@@ -51,9 +51,10 @@ export function startDaily() {
   const day = localDay();
   $("d-date").textContent = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
   phoneBanner();
-  startTabs(() => redraws.forEach((redraw) => redraw()), selectedGame(location.search));
+  navigateGames();
+  store.onChange = () => renderList(day);
+  renderList(day);
   clock(day);
-  for (const g of GAMES) status(g, day, null);
 
   Promise.all([
     fetch(`/api/daily?day=${day}`).then((r) => (r.ok ? r.json() : Promise.reject(r.status))) as Promise<Daily>,
@@ -70,16 +71,21 @@ export function startDaily() {
       };
       const route = daily.puzzles.shortest_route, trivia = daily.puzzles.trivia, hot = daily.puzzles.hot_or_cold;
       const rp = route && typeof route.start === "string" && typeof route.end === "string" && typeof route.shortest === "number" ? (route as RoutePuzzle) : null;
-      rp ? shortestRoute(ctx, rp) : unavailable("shortest_route", day);
+      rp ? shortestRoute(ctx, rp) : unavailable("shortest_route");
       const tp = trivia ? triviaPuzzle(trivia) : null;
-      tp ? triviaGame(ctx, tp) : unavailable("trivia", day);
-      typeof hot?.answer === "string" ? hotOrCold(ctx, hot.answer) : unavailable("hot_or_cold", day);
+      tp ? triviaGame(ctx, tp) : unavailable("trivia");
+      typeof hot?.answer === "string" ? hotOrCold(ctx, hot.answer) : unavailable("hot_or_cold");
+      if (rp) $("play-shortest_route").querySelector("small")!.textContent = $("dr-title").textContent;
+      if (tp) $("play-trivia").querySelector("small")!.textContent = tp.question;
+      renderList(day);
     })
     .catch((e) => {
       console.error(e);
+      for (const game of GAMES) missing.set(game, "Couldn’t load");
+      renderList(day);
       const msg = $("d-msg");
       msg.hidden = false;
-      msg.innerHTML = `Today's puzzles didn't load. <button type="button" class="linky">Try again</button> or <a href="/practice">play a practice round</a>.`;
+      msg.innerHTML = `Today's puzzles didn't load. <button type="button" class="linky">Try again</button>`;
       msg.querySelector("button")!.onclick = () => location.reload();
     });
 }
@@ -97,32 +103,80 @@ function phoneBanner() {
 
 const redraws: (() => void)[] = [];
 
+function navigateGames() {
+  function show(focus = true) {
+    if (!$("d-new").hidden) return;
+    const active = selectedGame(location.search);
+    $("d-hub").hidden = !!active;
+    $("d-header").hidden = !active;
+    $("d-title").textContent = active ? S.name(active) : "";
+    for (const game of GAMES) $(`ds-${TAB[game]}`).hidden = active !== game;
+    redraws.forEach((redraw) => redraw());
+    if (focus) {
+      (active ? $("d-title") : $("d-hub").querySelector("h1")!).focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }
+  for (const link of document.querySelectorAll<HTMLAnchorElement>("#d-hub a, #d-back")) {
+    link.onclick = (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (link.id === "d-back" && history.state?.fromHub) return history.back();
+      if (link.id === "d-back") history.replaceState(null, "", link.href);
+      else history.pushState({ fromHub: true }, "", link.href);
+      show();
+    };
+  }
+  addEventListener("popstate", () => show());
+  show(false);
+}
+
 function clock(day: string) {
+  let timer: number;
   const tick = () => {
-    if (localDay() !== day) {
-      $("d-clock").textContent = "";
+    clearTimeout(timer);
+    const now = new Date();
+    if (localDay(now) !== day) {
+      $("d-clock").textContent = "It’s a new day.";
       $("d-new").hidden = false;
+      $("d-hub").hidden = $("d-header").hidden = true;
+      $("daily").querySelector<HTMLElement>(".console")!.hidden = true;
       return;
     }
-    $("d-clock").textContent = S.countdown(secondsUntilMidnight());
+    const seconds = secondsUntilMidnight(now);
+    $("d-clock").textContent = S.countdown(seconds);
+    timer = window.setTimeout(tick, Math.min(60, seconds) * 1000 + 50);
   };
   $("d-new").onclick = () => location.reload();
+  addEventListener("pageshow", tick);
+  document.addEventListener("visibilitychange", tick);
   tick();
-  setInterval(tick, 20_000);
 }
 
-/** The tab's line: how today's game stands, and its streak. */
-function status(game: DailyGame, day: string, scoreText: ((o: Outcome) => string) | null, available = true) {
-  const r = store.result(game, day);
-  const text = !available ? S.unavailable : r && scoreText ? scoreText(r) : store.progress(game, day) ? S.inProgress : S.notStarted;
-  const { current } = streakOf(store.days(game), day);
-  $(`dst-${TAB[game]}`).textContent = current > 0 ? `${text} · ${S.streak(current)}` : text;
+const missing = new Map<DailyGame, string>();
+
+function renderList(day: string) {
+  const { entries, played } = dailySummary(day, store);
+  $("d-count").textContent = `${played}/${entries.length} played`;
+  $("d-storage").hidden = store.persistent;
+  for (const { game, started, finished, detail, streak } of entries) {
+    const link = $(`play-${game}`);
+    const reason = missing.get(game);
+    link.toggleAttribute("data-finished", finished);
+    link.querySelector(".streak")!.textContent = streak ? S.streak(streak) : "";
+    link.querySelector(".game-status")!.textContent = finished ? detail : reason ?? (started ? "Resume" : "Play");
+    if (reason) {
+      link.removeAttribute("href");
+      link.setAttribute("aria-disabled", "true");
+      link.onclick = null;
+    }
+  }
 }
 
-function unavailable(game: DailyGame, day: string) {
-  status(game, day, null, false);
-  const t = TAB[game], prefix = { route: "dr", trivia: "dq", hot: "dh" }[t];
-  $(`${prefix}-play`).innerHTML = `<p class="what">${S.unavailable}. Come back tomorrow.</p>`;
+function unavailable(game: DailyGame) {
+  missing.set(game, S.unavailable);
+  const stage = $(`ds-${TAB[game]}`);
+  stage.innerHTML = `<p class="what">${S.unavailable}. Try another game or come back tomorrow.</p>`;
 }
 
 /** "Reveal answer", then a confirm in place, as the apps' alert. */
@@ -228,6 +282,7 @@ async function result(ctx: Ctx, game: DailyGame, el: HTMLElement, r: Finished, p
 
 /** Brings a result that just appeared under the globe into view. */
 function reveal(el: HTMLElement) {
+  if (!el.getClientRects().length) return;
   el.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "nearest" });
 }
 
@@ -243,7 +298,6 @@ function shortestRoute(ctx: Ctx, puzzle: RoutePuzzle) {
   let outcome: Outcome | null = finished ? { score: finished.score, solved: finished.solved } : null;
   if (finished) game.hintsUsed = finished.hintsUsed;
   const scoreText = ShortestRoute.scoreText;
-  status(G, ctx.day, scoreText);
 
   $("dr-title").textContent = S.route.prompt(name(puzzle.start), name(puzzle.end));
   const missed = (id: string) => !!outcome && !outcome.solved && game.route.includes(id);
@@ -292,7 +346,6 @@ function shortestRoute(ctx: Ctx, puzzle: RoutePuzzle) {
   const end = async (o: Outcome) => {
     outcome = o;
     store.finish(G, ctx.day, { ...o, guesses: game.guesses, hintsUsed: game.hintsUsed, revealed: game.revealed });
-    status(G, ctx.day, scoreText);
     paint();
     if (!o.solved) globe.fly(puzzle.start, puzzle.end);
     flash($("dr-banner"), scoreText(o), o.solved ? ROUTE[0] : WRONG);
@@ -342,7 +395,6 @@ function triviaGame(ctx: Ctx, puzzle: TriviaPuzzle) {
   const moves: Moves = finished ?? store.progress(G, ctx.day) ?? { guesses: [], hintsUsed: 0, revealed: null };
   const game = new Trivia(puzzle, moves.guesses, moves.hintsUsed);
   let outcome: Outcome | null = finished ? { score: finished.score, solved: finished.solved } : game.outcome;
-  status(G, ctx.day, Trivia.scoreText);
 
   $("dq-question").textContent = puzzle.question;
   const input = $("dq-in") as HTMLInputElement;
@@ -380,7 +432,6 @@ function triviaGame(ctx: Ctx, puzzle: TriviaPuzzle) {
   const end = async (o: Outcome, now = false) => {
     outcome = o;
     store.finish(G, ctx.day, { ...o, guesses: game.guesses, hintsUsed: game.hintsUsed, revealed: null });
-    status(G, ctx.day, Trivia.scoreText);
     paint();
     if (!now) await wait(reduceMotion() ? 400 : END_MS.trivia);
     showResult();
@@ -421,7 +472,6 @@ function hotOrCold(ctx: Ctx, answer: string) {
   const moves: Moves = finished ?? store.progress(G, ctx.day) ?? { guesses: [], hintsUsed: 0, revealed: null };
   const game = new HotOrCold(answer, ctx.graph.borderDistanceKm, moves.guesses);
   let outcome: Outcome | null = finished ? { score: finished.score, solved: finished.solved } : game.outcome;
-  status(G, ctx.day, HotOrCold.scoreText);
 
   const shown = () => !!outcome;
   const globe = miniGlobe($("dh-globe") as HTMLCanvasElement, ctx.world, {
@@ -458,7 +508,6 @@ function hotOrCold(ctx: Ctx, answer: string) {
   const end = async (o: Outcome) => {
     outcome = o;
     store.finish(G, ctx.day, { ...o, guesses: game.codes, hintsUsed: 0, revealed: null });
-    status(G, ctx.day, HotOrCold.scoreText);
     paint();
     globe.fly(answer);
     flash($("dh-banner"), o.solved ? HotOrCold.scoreText(o) : S.itWas(name(answer)), o.solved ? CORRECT : WRONG);

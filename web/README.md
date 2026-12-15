@@ -25,7 +25,9 @@ the games) are in `src/scripts/`. `public/` is copied as is (Cloudflare's
 constants in `src/links.js`. Light and dark follow the visitor's system setting.
 
 The homepage links to each real puzzle with `/daily?game=<game>` using the
-same game IDs as the API. Plain `/daily` and unknown games open Shortest Route.
+same game IDs as the API. Plain `/daily` opens the game list. Unknown game IDs
+fall back to Shortest Route. Players can switch games in place, even when
+storage is disabled. In that case progress only lasts for the current page.
 The date, scores, streaks and next game use browser storage and local time.
 The homepage makes no puzzle API request. The globe loads independently when
 Explore or Medals enters the viewport. Practice lives at `/practice` and does

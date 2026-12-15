@@ -11,13 +11,15 @@ const summary = (results = {}, started = [], date = day) => dailySummary(date, {
   days: (game) => results[game] ? { [day]: results[game].solved } : {},
 });
 
-test("each homepage link opens its game, old and unknown links default to Shortest Route", () => {
+test("plain Daily opens the list, homepage links open games and unknown game IDs fall back to Shortest Route", () => {
   for (const game of GAMES) {
     const url = new URL(dailyLink(game), "https://myvoyage.app");
     assert.equal(url.pathname, "/daily");
     assert.equal(selectedGame(url.search), game);
   }
-  for (const query of ["", "?game=", "?game=other", "?game=constructor"]) {
+  assert.equal(selectedGame(""), null);
+  assert.equal(selectedGame("?source=share"), null);
+  for (const query of ["?game=", "?game=other", "?game=constructor"]) {
     assert.equal(selectedGame(query), "shortest_route");
   }
 });
