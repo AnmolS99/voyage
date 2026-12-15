@@ -11,7 +11,13 @@ type Options = {
   zoom?: number;
 };
 
-export type MiniGlobe = { redraw(): void; fly(id: string, id2?: string): void; jump(id: string, id2?: string): void };
+export type MiniGlobe = {
+  redraw(): void;
+  fly(id: string, id2?: string): void;
+  jump(id: string, id2?: string): void;
+  /** Changes the zoom, where 1 fits the whole globe. */
+  zoom(z: number): void;
+};
 
 export function miniGlobe(cv: HTMLCanvasElement, world: World, { fill, outline, borders, onTap, zoom = 1 }: Options): MiniGlobe {
   const c = cv.getContext("2d")!;
@@ -110,6 +116,7 @@ export function miniGlobe(cv: HTMLCanvasElement, world: World, { fill, outline, 
       want = [lon, -ll[1]];
     },
     jump(id, id2) { globe.fly(id, id2); if (want) { r = want.slice(); want = null; } dirty = true; },
+    zoom(z) { zoom = z; fit(); },
   };
   return globe;
 }

@@ -74,6 +74,8 @@ limits, achievements and medal tiers, challenge rules and timings, search
 ranking, theme/Daylight rules, the country dock and list filters, and the
 Journey header layout. When you change one side, find the port on the other
 (usually the same type name) and its test.
+The daily games' rules and strings have a third port, on the website
+(`web/src/scripts/daily/`, `npm test` in `web/` runs the shared fixtures).
 
 - Pages close with the shared round ✕ (`CloseToolbarItem`, `ScreenCloseButton`),
   never a "Done" button: top left on full-screen pages, top right on iOS sheets.

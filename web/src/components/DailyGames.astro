@@ -1,21 +1,13 @@
 ---
-import StoreButtons from "./StoreButtons.astro";
-import { PLAY_SHARE_URL } from "../links.js";
-
-interface Props {
-  /** On /daily this section is the page: its heading is the h1 and the store buttons sit under it. */
-  page?: boolean;
-}
-const { page = false } = Astro.props;
-const Heading = page ? "h1" : "h2";
+// The home page's practice rounds. Today's real puzzles are at /daily (DailyPlay.astro).
 const today = new Date().toISOString().slice(0, 10);
 ---
 <section class="band daily" id="daily">
   <div class="wrap">
     <div class="kicker">Daily games</div>
-    <Heading class="h2">New puzzles every day.</Heading>
-    <p class="lede">The same puzzles for everyone, each with its own streak. Pick one and give it a go.</p>
-    {page && <StoreButtons playUrl={PLAY_SHARE_URL} />}
+    <h2 class="h2">New puzzles every day.</h2>
+    <p class="lede">The same puzzles for everyone, each with its own streak. Warm up below, then play today's.</p>
+    <a class="pill terra cta" href="/daily">Play today's puzzles <span aria-hidden="true">→</span></a>
     <div class="console">
       <div class="tabs" role="tablist">
         <button class="tab" role="tab" id="t-route" aria-selected="true" aria-controls="s-route"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#F2F013"/><circle cx="12" cy="29" r="4" fill="#33261A"/><circle cx="32" cy="14" r="4" fill="#33261A"/><path d="M12 29c4-10 10 2 20-15" fill="none" stroke="#33261A" stroke-width="2.5" stroke-dasharray="3 3" stroke-linecap="round"/></svg><span><b>Shortest Route</b><small>Border to border</small></span></button>
@@ -52,7 +44,7 @@ const today = new Date().toISOString().slice(0, 10);
     </div>
     <div class="share"><p>Share your result. Friends get the same puzzle.</p><code id="share-text">{`Shortest Route · ${today}\nPerfect\n🟩🟩🟩\nmyvoyage.app/daily`}</code><button type="button" id="copy">Copy</button></div>
     <datalist id="names"></datalist>
-    <p class="sample">Practice rounds for this page. In the app everyone gets the same puzzles each day. The Trivia question is a real one from December.</p>
+    <p class="sample">Practice rounds for this page. <a href="/daily">Today's real puzzles</a> are the same ones everyone plays in the app. The Trivia question is a real one from December.</p>
   </div>
 </section>
 

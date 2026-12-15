@@ -10,6 +10,7 @@ from the repo at build time and is never copied into `web/`:
 | `/privacy`                  | `PRIVACY.md` at the repo root (the only copy of the policy)   |
 | Hero globe                  | `/world.json`, made from `shared/data/world.geojson` (simplified as one topology), and `shared/data/textures/` (`earth_texture.jpg` with `relief.png` hard-lit over it, as in the apps with Terrain on) |
 | Daily games practice rounds | `/daily.json`, made from `shared/data/neighbors.json` and `border_distances.json` |
+| Today's puzzles on `/daily` | The puzzles from Supabase at run time (`/api/daily`, below); the graph, names, capitals and aliases from `/daily-data.json`, made from `shared/data/` |
 | Journey scenes              | `shared/data/journey/` (listed in `src/lib/journey.ts`)        |
 | Phone screens               | `src/assets/screens/`: the raw 1.14.0 captures from the store screenshots in Figma (section 1.14.0, `screen:*`) |
 | Fonts                       | `shared/data/fonts/`                                          |
@@ -23,18 +24,34 @@ the games) are in `src/scripts/`. `public/` is copied as is (Cloudflare's
 `_headers` and `.well-known/`). The site's address and the store links are
 constants in `src/links.js`. Light and dark follow the visitor's system setting.
 
-## The shared link: `/daily`
+## Today's puzzles: `/daily`
 
-The daily games' share text ends with a link to `/daily`, and whoever opens it can
-be on any device. `src/worker.js` runs for that path only: iPhones go to the App
-Store and Android phones to Google Play. Everything else, including the bots that
-fetch link previews for chats, gets the `/daily` page with both badges. Links
-already sent can't be changed, so `/daily` has to keep working.
+`/daily` plays the day's real Shortest Route, Trivia and Hot or Cold, the same
+puzzles the apps get, without an account. The rules are ported from the apps in
+`src/scripts/daily/` and checked against the same vectors in
+`shared/fixtures/daily/` (`npm test`), so a rule change on the apps is a change
+here too. Results, progress and streaks stay in the browser's local storage and
+are never sent anywhere. The result screen shows how the apps' players did and
+offers the apps.
 
-Where voyage is installed, the phone opens the app's Daily tab instead of asking
-the site. Each system checks that through a file in `src/static/.well-known/`:
-`apple-app-site-association` for iOS and `assetlinks.json` for Android. Both must
-be served as JSON, without a redirect.
+The puzzles come through the Worker (`src/worker.js`, which runs only for
+`/api/*`), so visitors never talk to Supabase themselves:
+
+- `/api/daily?day=YYYY-MM-DD`: that day's puzzles and each game's histogram
+  buckets. Only someone's today is served: within a day of UTC today, the same
+  window `submit_result` takes.
+- `/api/daily/stats?day=…&game=…`: `get_daily_stats`, the counts the apps'
+  result screens show.
+
+Both are cached at the edge. The day is the visitor's local date, as in the apps.
+
+The daily games' share text ends with a link to `/daily`. Where voyage is
+installed, the phone opens the app's Daily tab instead of the site. Each system
+checks that through a file in `public/.well-known/`: `apple-app-site-association`
+for iOS and `assetlinks.json` for Android. Both must be served as JSON, without a
+redirect. Everyone else, phones included, gets the page; on a phone it also
+offers that phone's store. Links already sent can't be changed, so `/daily` has
+to keep working.
 
 `assetlinks.json` lists both keys Google Play signs the app with: the first for
 Android 17 and later, the second for older versions. The upload key doesn't belong
@@ -45,10 +62,15 @@ there.
 ```bash
 cd web
 npm install
-npm test               # which device /daily sends where
+npm test               # the daily games' rules against shared/fixtures/daily, and the Worker
 npm run dev            # Astro's dev server on http://localhost:4321, reloads on every save
-npm run preview        # builds, then serves dist/ through the Worker (wrangler) on :4321, /daily redirects included
+npm run preview        # builds, then serves dist/ through the Worker (wrangler) on :4321, /api/daily included
 ```
+
+`/daily` needs the API, so try it with `npm run preview` and a `web/.dev.vars`
+file (ignored by git) holding `SUPABASE_PUBLISHABLE_KEY=…`; add
+`SUPABASE_URL=http://127.0.0.1:54321` to use a local `supabase start` instead of
+production.
 
 The build fails if `PRIVACY.md` is missing. To preview with a different policy file,
 set `PRIVACY_MD=/path/to/file.md`.
@@ -56,7 +78,7 @@ set `PRIVACY_MD=/path/to/file.md`.
 ## Deploy (one-time setup)
 
 The site is a Cloudflare Worker: `wrangler.jsonc` serves `dist/` as Astro builds it, with
-`dist/404.html` for unknown paths, and runs `src/worker.js` for `/daily`. Workers
+`dist/404.html` for unknown paths, and runs `src/worker.js` for `/api/*`. Workers
 Builds deploys it from Git.
 
 1. Cloudflare dashboard → **Workers & Pages** → **Create application** →
@@ -69,7 +91,11 @@ Builds deploys it from Git.
    - Non-production branch deploy command: `npx wrangler versions upload`
    - Under **Advanced settings**: root directory `web`, and the build variable
      `NODE_VERSION` = `24` (Astro 7 needs Node 22.23.4 or later)
-4. After the first deploy, under **Settings → Build**: set the production branch
+4. Under the Worker's **Settings → Variables and Secrets**, add the secret
+   `SUPABASE_PUBLISHABLE_KEY`: the project's publishable key, the same one the
+   apps ship (repository secret of that name). `SUPABASE_URL` is in
+   `wrangler.jsonc`. Without the key, `/daily` says the puzzles didn't load.
+5. After the first deploy, under **Settings → Build**: set the production branch
    to `main` and, optionally, the build watch paths to `web/*`, `PRIVACY.md`,
    `shared/data/*`, `shared/store/*` and `ios/voyage/Assets.xcassets/AppIcon.appiconset/*`, so app-only commits don't redeploy the site. Other
    branches get their own preview URLs.

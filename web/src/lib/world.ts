@@ -79,3 +79,32 @@ export function dailyForWeb() {
   );
   return { neighbors, km };
 }
+
+/**
+ * Everything today's real daily games need to play and check a guess on the
+ * site, as the apps ship it: the graph (neighbours, border crossings and
+ * border-to-border km, as triangles) and each country's name, capitals and
+ * search aliases. The puzzles themselves come from Supabase at run time.
+ */
+export function dailyGameData() {
+  const { version, neighbors } = read("neighbors.json");
+  const crossings = read("border_crossings.json");
+  const distances = read("border_distances.json");
+  if (crossings.codes.join() !== distances.codes.join()) throw new Error("border_crossings.json and border_distances.json list different countries");
+  const aliases = read("country_aliases.json");
+  const countries = read("world.geojson").features.map((f: any) => {
+    const a = aliases[f.id] ?? {};
+    return {
+      code: f.id,
+      name: f.properties.name,
+      capitals: [f.properties.capital, ...(f.properties.otherCapitals ?? []).map((c: any) => c.name)].filter(Boolean),
+      // [text, kind]: other names first, then former names, then parts, as the apps search them.
+      aliases: [
+        ...(a.names ?? []).map((t: string) => [t, "name"]),
+        ...(a.formerly ?? []).map((t: string) => [t, "formerName"]),
+        ...(a.includes ?? []).map((t: string) => [t, "part"]),
+      ],
+    };
+  });
+  return { version, codes: distances.codes, crossings: crossings.rows, km: distances.rows, neighbors, countries };
+}

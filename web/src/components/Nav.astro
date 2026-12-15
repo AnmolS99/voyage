@@ -15,6 +15,6 @@ const dark = await getImage({ src: iconDark, width: 68, format: "png" });
     <picture><source srcset={dark.src} media="(prefers-color-scheme: dark)"><img src={light.src} alt="" width="34" height="34"></picture>
     <Wordmark />
   </a>
-  <div class="links"><a href={at("journey")}>Journey</a><a href={at("app")}>The app</a><a href={at("daily")}>Daily games</a><a href={at("medals")}>Medals</a><a href={at("privacy")}>Privacy</a></div>
+  <div class="links"><a href={at("journey")}>Journey</a><a href={at("app")}>The app</a><a href="/daily">Daily games</a><a href={at("medals")}>Medals</a><a href={at("privacy")}>Privacy</a></div>
   <a class="pill" href={at("get")}>Get the app</a>
 </nav>

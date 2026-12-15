@@ -1,5 +1,5 @@
 begin;
-select plan(57);
+select plan(58);
 
 -- Fake scorers, so these tests check the platform without the games' real rules:
 -- - trivia: solved when the last guess is the answer; score = number of guesses.
@@ -54,7 +54,7 @@ select table_privs_are('public', 'daily_games', 'anon', array['SELECT']);
 select table_privs_are('public', 'daily_games', 'authenticated', array['SELECT']);
 select table_privs_are('public', 'daily_results', 'anon', array[]::text[]);
 select table_privs_are('public', 'daily_results', 'authenticated', array['SELECT']);
-select table_privs_are('public', 'daily_stats', 'anon', array[]::text[]);
+select table_privs_are('public', 'daily_stats', 'anon', array['SELECT']);
 select table_privs_are('public', 'daily_stats', 'authenticated', array['SELECT']);
 
 select function_privs_are('public', 'submit_result', array['date', 'daily_game', 'jsonb', 'integer', 'text'],
@@ -62,7 +62,7 @@ select function_privs_are('public', 'submit_result', array['date', 'daily_game',
 select function_privs_are('public', 'submit_result', array['date', 'daily_game', 'jsonb', 'integer', 'text'],
   'anon', array[]::text[]);
 select function_privs_are('public', 'get_daily_stats', array['date', 'daily_game'], 'authenticated', array['EXECUTE']);
-select function_privs_are('public', 'get_daily_stats', array['date', 'daily_game'], 'anon', array[]::text[]);
+select function_privs_are('public', 'get_daily_stats', array['date', 'daily_game'], 'anon', array['EXECUTE']);
 select function_privs_are('public', 'score_daily', array['daily_game', 'jsonb', 'jsonb', 'integer', 'text'],
   'authenticated', array[]::text[]);
 select function_privs_are('public', 'daily_guess_codes', array['jsonb'], 'authenticated', array[]::text[]);
@@ -163,6 +163,16 @@ select results_eq(
 );
 select is_empty($$ select * from public.get_daily_stats(public.utc_today(), 'hot_or_cold') $$,
   'a game that is not playable has no stats');
+
+-- The website's guests see the same counts, and only counts.
+set local role anon;
+select results_eq(
+  $$ select * from public.get_daily_stats(public.utc_today(), 'trivia') $$,
+  $$ values (2, 1, '{0,0,1,0,0,1}'::int[]) $$,
+  'guests see the same stats'
+);
+reset role;
+select pg_temp.sign_in('22222222-2222-4222-8222-222222222222');
 
 -- The graph version
 

@@ -4,10 +4,9 @@
 import { SITE_URL } from "../links.js";
 import { miniGlobe, type MiniGlobe } from "./mini-globe";
 import { loadWorld, type World } from "./world";
+import { CORRECT as FOUND, HEAT, ROUTE, ROUTE_ENDS as ENDS, ROUTE_MISSED } from "./daily/colors";
 
 const $ = (id: string) => document.getElementById(id)!;
-const ROUTE = ["#1A8C40", "#EBB93A", "#EE6A2C", "#D9402F"], ENDS = "#D98C59", FOUND = "#1A8C40";
-const HEAT = ["#A11D1D", "#D63A2A", "#EE6A2C", "#F59A3A", "#E9D27A", "#9CC3DE", "#5E86B8"];
 const SHARE_LINK = `${new URL(SITE_URL).host}/daily`;
 type Data = { neighbors: Record<string, string[]>; km: Record<string, Record<string, number>> };
 
@@ -153,7 +152,7 @@ function shortestRoute(world: World, data: Data): MiniGlobe {
   const missed = (id: string) => !!SR.done && !SR.solved && route().includes(id);
   const globe = miniGlobe($("sr-globe") as HTMLCanvasElement, world, {
     fill: (id) => id === SR.start || id === SR.end || (id === SR.revealed && !SR.guesses.includes(id)) ? ENDS
-      : SR.guesses.includes(id) ? ROUTE[detour(id)] : missed(id) ? "#7CC495" : null,
+      : SR.guesses.includes(id) ? ROUTE[detour(id)] : missed(id) ? ROUTE_MISSED : null,
     outline: (id) => id === SR.start || id === SR.end || SR.guesses.includes(id) || id === SR.revealed || missed(id),
     borders: () => !!(SR.hints & 2) || !!SR.done,
     zoom: 2.6,
