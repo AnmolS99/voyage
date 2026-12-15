@@ -24,7 +24,7 @@ const NON_UN = new Set(["Antarctica", "Bermuda", "Falkland Islands", "Faroe Isla
 
 type Status = "v" | "w";
 
-export function startHeroGlobe() {
+export async function startHeroGlobe() {
   const cv = $("globe") as HTMLCanvasElement;
   const ctx = cv.getContext("2d")!;
   const tip = $("tip");
@@ -244,7 +244,7 @@ export function startHeroGlobe() {
   function update() {
     gl?.dirty();
     const v = [...status.values()].filter((s) => s === "v").length;
-    $("cnt").textContent = v + (v === 1 ? " country" : " countries");
+    $("cnt").textContent = String(v);
     $("pct").textContent = Math.round((v / 207) * 100) + "%";
     const conts = document.getElementById("conts");
     if (!world || !conts) return;
@@ -257,9 +257,9 @@ export function startHeroGlobe() {
     }).join("");
   }
 
+  world = await loadWorld();
   update();
   new ResizeObserver(resize).observe(cv);
-  loadWorld().then((w) => { world = w; update(); draw(); }).catch(() => {});
   requestAnimationFrame(tick);
 }
 

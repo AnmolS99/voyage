@@ -1,34 +1,62 @@
 ---
 import { getImage } from "astro:assets";
-import StoreButtons from "./StoreButtons.astro";
+import Today from "./Today.astro";
+import { journeyArt } from "../lib/journey";
 import earthTexture from "../../../shared/data/textures/earth_texture.jpg";
 import reliefTexture from "../../../shared/data/textures/relief.png";
 
-// The apps' Terrain textures, halved to 4096 wide for the browser.
 const earth = await getImage({ src: earthTexture, width: 4096, format: "webp", quality: 82 });
 const relief = await getImage({ src: reliefTexture, width: 4096, format: "webp", quality: 82 });
+const scene = (time: "day" | "night") => getImage({ src: journeyArt("NO", time), width: 840, format: "webp", quality: 78 });
+const [day, night] = await Promise.all([scene("day"), scene("night")]);
 ---
 <header class="band hero" id="top">
   <div class="wrap">
-    <div>
-      <h1>Mark your journey.</h1>
-      <p class="lede">Spin a 3D globe and colour in every country you've been to. Save the ones you dream of, and play three new geography puzzles every day. Free on iPhone and Android.</p>
-      <StoreButtons />
-      <div class="counter">
-        <div class="big" id="pct">0%</div>
-        <div class="of"><b id="cnt">0 countries</b> of 207<br>coloured in on this globe</div>
-        <div class="key"><span><i style="background:var(--visited)"></i>Visited</span><span><i style="background:var(--wish)"></i>Wishlist</span></div>
+    <a class="postcard" href="#journey" aria-label="Explore Journey scenes, starting in the Lofoten Islands, Norway">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset={night.src} />
+        <img src={day.src} width={day.attributes.width} height={day.attributes.height} alt="" />
+      </picture>
+      <span><b>Lofoten Islands</b>Norway</span>
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16 16 4M5 4h11v11"/></svg>
+    </a>
+    <Today />
+    <section id="explore" aria-label="Explore the globe">
+      <h2>Colour in your world.</h2>
+      <p class="explore-copy">Spin the globe to mark where you’ve been and save the places you dream of.</p>
+      <div class="globebox">
+        <img class="globe-preview" src="/preview.jpg" alt="Sample globe with visited countries in yellow and wishlist countries in purple" width="1200" height="630" loading="lazy">
+        <canvas id="gl" aria-hidden="true" data-earth={earth.src} data-relief={relief.src}></canvas>
+        <canvas id="globe" role="img" aria-label="Sample travel globe. Drag to spin. Tap to mark visited, again for wishlist, and again to clear."></canvas>
+        <div class="tip" id="tip"></div>
+        <span class="zoom">
+          <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+          <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
+        </span>
       </div>
-    </div>
-    <div class="globebox">
-      <canvas id="gl" aria-hidden="true" data-earth={earth.src} data-relief={relief.src}></canvas><canvas id="globe" aria-label="Interactive globe. Drag to spin, tap a country to mark it visited, tap again for wishlist."></canvas>
-      <div class="tip" id="tip"></div>
-      <div class="hint"><span>Drag to spin, pinch to zoom, tap to colour in.</span><span class="zoom"><button id="zoom-out" type="button" aria-label="Zoom out">−</button><button id="zoom-in" type="button" aria-label="Zoom in">+</button></span><button id="reset" type="button">Start from zero</button></div>
-    </div>
+      <div class="globe-info">
+        <div class="counter">
+          <span class="key"><i style="background:var(--visited)"></i><b id="cnt"></b> visited · <span id="pct"></span></span>
+          <span class="key"><i style="background:var(--wish)"></i>Wishlist</span>
+          <button id="reset" type="button">Start from zero</button>
+        </div>
+        <p>Drag to spin. Tap once for visited, twice for wishlist.</p>
+      </div>
+      <p class="globe-fallback">Sample travel globe. <a href="#app">Explore Voyage on your phone</a>.</p>
+    </section>
   </div>
 </header>
 
 <script>
-  import { startHeroGlobe } from "../scripts/hero-globe";
-  startHeroGlobe();
+  const explore = document.getElementById("explore")!;
+  const observer = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    observer.disconnect();
+    import("../scripts/hero-globe")
+      .then(({ startHeroGlobe }) => startHeroGlobe())
+      .then(() => explore.classList.add("ready"))
+      .catch(() => { /* Keep the static globe and app link. */ });
+  });
+  observer.observe(explore);
+  observer.observe(document.getElementById("medals")!);
 </script>

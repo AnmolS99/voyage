@@ -13,7 +13,7 @@ const KEY = "voyage.daily";
 function load(): Saved {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) ?? "null");
-    if (s?.v === 1) return s;
+    if (s?.v === 1 && s.results && s.progress) return s;
   } catch {}
   return { v: 1, results: {}, progress: {} };
 }
@@ -22,9 +22,10 @@ let saved = load();
 const write = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
 
 // Another tab may have played meanwhile.
-addEventListener("storage", (e) => { if (e.key === KEY) saved = load(); });
+addEventListener("storage", (e) => { if (e.key === KEY || e.key === null) saved = load(); });
 
 export const store = {
+  refresh() { saved = load(); },
   result: (game: DailyGame, day: string): Finished | null => saved.results[`${game}|${day}`] ?? null,
   progress(game: DailyGame, day: string): Moves | null {
     const p = saved.progress[game];
