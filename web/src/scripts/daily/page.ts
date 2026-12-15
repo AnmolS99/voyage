@@ -19,6 +19,16 @@ type Ctx = { day: string; data: GameData; graph: Graph; world: World; floors: Da
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+/** + and − on a globe, for a mouse without a pinch. */
+function zoomButtons(globe: MiniGlobe, canvas: HTMLElement) {
+  const box = document.createElement("div");
+  box.className = "zoom";
+  box.innerHTML = `<button type="button" aria-label="Zoom in">+</button><button type="button" aria-label="Zoom out">−</button>`;
+  const [zin, zout] = box.querySelectorAll("button");
+  zin.onclick = () => globe.zoomBy(1.5);
+  zout.onclick = () => globe.zoomBy(1 / 1.5);
+  canvas.parentElement!.append(box);
+}
 const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const TAB: Record<DailyGame, string> = { shortest_route: "route", trivia: "trivia", hot_or_cold: "hot" };
@@ -236,6 +246,11 @@ async function result(ctx: Ctx, game: DailyGame, el: HTMLElement, r: Finished, p
   setTimeout(() => world.classList.add("lit"), reduceMotion() ? 0 : HISTOGRAM_MOTION.highlightDelay(histogram.length));
 }
 
+/** Brings a result that just appeared under the globe into view. */
+function reveal(el: HTMLElement) {
+  el.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "nearest" });
+}
+
 // MARK: - Shortest Route
 
 function shortestRoute(ctx: Ctx, puzzle: RoutePuzzle) {
@@ -253,17 +268,21 @@ function shortestRoute(ctx: Ctx, puzzle: RoutePuzzle) {
   $("dr-title").textContent = S.route.prompt(name(puzzle.start), name(puzzle.end));
   const missed = (id: string) => !!outcome && !outcome.solved && game.route.includes(id);
   const globe = miniGlobe($("dr-globe") as HTMLCanvasElement, ctx.world, {
+    zoomable: true,
     fill: (id) => id === puzzle.start || id === puzzle.end || id === game.hinted ? ROUTE_ENDS : game.guesses.includes(id) ? ROUTE[game.detour(id)] : missed(id) ? ROUTE_MISSED : null,
     outline: (id) => id === puzzle.start || id === puzzle.end || game.guesses.includes(id) || id === game.hinted || missed(id),
     borders: () => game.hasUsed(HINT.allOutlines) || !!outcome,
   });
   redraws.push(() => globe.redraw());
+  zoomButtons(globe, $("dr-globe"));
   // Frame both ends: closer for neighbours, the whole globe for a route across it.
   const a = ctx.world.byId.get(puzzle.start), b = ctx.world.byId.get(puzzle.end);
   if (a && b) {
     const span = Math.acos(Math.max(-1, Math.min(1, Math.sin(a._c[1] * Math.PI / 180) * Math.sin(b._c[1] * Math.PI / 180) + Math.cos(a._c[1] * Math.PI / 180) * Math.cos(b._c[1] * Math.PI / 180) * Math.cos((a._c[0] - b._c[0]) * Math.PI / 180))));
     // An orthographic globe at zoom z shows asin(1 / z) radians around its centre.
-    globe.zoom(Math.max(1, Math.min(2.6, 1 / Math.sin(Math.min(span / 2 + 0.3, Math.PI / 2)))));
+    // Just past 1 the globe's edge would be cut off, so a route across it shows the whole globe.
+    const z = Math.min(2.6, 1 / Math.sin(Math.min(span / 2 + 0.3, Math.PI / 2)));
+    globe.zoom(z < 1.4 ? 1 : z);
   }
   globe.jump(puzzle.start, puzzle.end);
 
@@ -299,6 +318,7 @@ function shortestRoute(ctx: Ctx, puzzle: RoutePuzzle) {
     flash($("dr-banner"), scoreText(o), o.solved ? ROUTE[0] : WRONG);
     await wait(reduceMotion() ? 600 : o.solved ? END_MS.route : END_MS.routeMiss);
     showResult();
+    reveal($("dr-done"));
   };
 
   suggest($("dr-in") as HTMLInputElement, $("dr-list"), index, () => new Set(game.guesses.map(name)), (typed, raw) => {
@@ -384,6 +404,7 @@ function triviaGame(ctx: Ctx, puzzle: TriviaPuzzle) {
     paint();
     if (!now) await wait(reduceMotion() ? 400 : END_MS.trivia);
     showResult();
+    reveal($("dq-done"));
   };
   const nope = (text: string) => { $("dq-nope").textContent = text; };
 
@@ -424,6 +445,7 @@ function hotOrCold(ctx: Ctx, answer: string) {
 
   const shown = () => !!outcome;
   const globe = miniGlobe($("dh-globe") as HTMLCanvasElement, ctx.world, {
+    zoomable: true,
     fill: (id) => {
       const g = game.guesses.find((x) => x.code === id);
       if (g) return id === answer ? CORRECT : HEAT[g.step];
@@ -434,6 +456,7 @@ function hotOrCold(ctx: Ctx, answer: string) {
     onTap: (code) => tap(code),
   });
   redraws.push(() => globe.redraw());
+  zoomButtons(globe, $("dh-globe"));
   globe.jump(game.guesses.length ? game.guesses[game.guesses.length - 1].code : "CF");
 
   const paint = () => {
@@ -461,6 +484,7 @@ function hotOrCold(ctx: Ctx, answer: string) {
     flash($("dh-banner"), o.solved ? HotOrCold.scoreText(o) : S.itWas(name(answer)), o.solved ? CORRECT : WRONG);
     await wait(reduceMotion() ? 600 : END_MS.hot);
     showResult();
+    reveal($("dh-done"));
   };
   const tap = (code: string) => {
     const t = game.tap(code);
