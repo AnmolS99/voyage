@@ -1,15 +1,10 @@
 ---
+import DailyTabs from "./DailyTabs.astro";
 // /daily: today's real puzzles, the same ones the apps play, without an
 // account. Results stay in this browser (src/scripts/daily/store.ts). Shared
 // results link here, so this page must keep working at /daily.
 import StoreButtons from "./StoreButtons.astro";
 import { PLAY_SHARE_URL } from "../links.js";
-
-const games = [
-  { id: "route", name: "Shortest Route", icon: `<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#F2F013"/><circle cx="12" cy="29" r="4" fill="#33261A"/><circle cx="32" cy="14" r="4" fill="#33261A"/><path d="M12 29c4-10 10 2 20-15" fill="none" stroke="#33261A" stroke-width="2.5" stroke-dasharray="3 3" stroke-linecap="round"/></svg>` },
-  { id: "trivia", name: "Trivia", icon: `<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#D98C59"/><text x="22" y="30" text-anchor="middle" font-family="Newsreader,Georgia,serif" font-size="24" fill="#fff">?</text></svg>` },
-  { id: "hot", name: "Hot or Cold", icon: `<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#9966CC"/><rect x="19" y="9" width="6" height="18" rx="3" fill="#fff"/><circle cx="22" cy="30" r="6" fill="#fff"/><circle cx="22" cy="30" r="3.5" fill="#C8372D"/><rect x="20.8" y="16" width="2.4" height="13" fill="#C8372D"/></svg>` },
-];
 ---
 <section class="band daily today" id="daily">
   <div class="wrap">
@@ -22,14 +17,7 @@ const games = [
     <p class="lede">Three new geography puzzles every day, the same for everyone in the world. No account needed.</p>
     <p class="clock"><span id="d-date"></span><span id="d-clock"></span><button type="button" id="d-new" hidden>New puzzles are ready</button></p>
     <div class="console">
-      <div class="tabs" role="tablist" aria-label="Today's games">
-        {games.map((g, i) => (
-          <button class="tab" role="tab" id={`dt-${g.id}`} aria-selected={i === 0 ? "true" : "false"} aria-controls={`ds-${g.id}`}>
-            <Fragment set:html={g.icon} />
-            <span><b>{g.name}</b><small id={`dst-${g.id}`}>&nbsp;</small></span>
-          </button>
-        ))}
-      </div>
+      <DailyTabs today />
 
       <div class="stage" role="tabpanel" id="ds-route" aria-labelledby="dt-route">
         <div class="mg"><canvas id="dr-globe" aria-label="Globe for Shortest Route. Drag to spin."></canvas><p class="banner" id="dr-banner" role="status"></p></div>
