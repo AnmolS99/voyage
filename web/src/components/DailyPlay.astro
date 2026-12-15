@@ -16,8 +16,10 @@ import { PLAY_SHARE_URL } from "../links.js";
     <h1 class="h2">Today's puzzles.</h1>
     <p class="lede">Three new geography puzzles every day, the same for everyone in the world. No account needed.</p>
     <p class="clock"><span id="d-date"></span><span id="d-clock"></span><button type="button" id="d-new" hidden>New puzzles are ready</button></p>
+    <noscript>Turn on JavaScript to play today’s games.</noscript>
     <div class="console">
       <DailyTabs today />
+      <p class="loadmsg" id="d-msg" role="status">Loading today's puzzles… <a href="/practice">Try a practice round</a></p>
 
       <div class="stage" role="tabpanel" id="ds-route" aria-labelledby="dt-route">
         <div class="mg"><canvas id="dr-globe" aria-label="Globe for Shortest Route. Drag to spin."></canvas><p class="banner" id="dr-banner" role="status"></p></div>
@@ -60,7 +62,6 @@ import { PLAY_SHARE_URL } from "../links.js";
         <div class="done" id="dh-done" hidden></div>
       </div>
     </div>
-    <p class="loadmsg" id="d-msg" role="status">Loading today's puzzles…</p>
     <template id="d-getapp">
       <div class="getapp">
         <p><b>Like it? There's a new one every day in the app.</b> Keep your streaks, see your rank and colour in the countries you've been to on a 3D globe. Free, with no ads and no tracking.</p>

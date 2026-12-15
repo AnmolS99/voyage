@@ -2,7 +2,7 @@ import type { DailyGame } from "./strings";
 
 export const TAB = { shortest_route: "route", trivia: "trivia", hot_or_cold: "hot" } as const satisfies Record<DailyGame, string>;
 
-export function startTabs(redraw: () => void) {
+export function startTabs(redraw: () => void, initial: DailyGame = "shortest_route") {
   const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>(".daily [role=tab]"));
   function select(active: HTMLButtonElement) {
     for (const tab of tabs) {
@@ -13,6 +13,8 @@ export function startTabs(redraw: () => void) {
     }
     redraw();
   }
+
+  select(document.getElementById(`dt-${TAB[initial]}`) as HTMLButtonElement);
 
   tabs.forEach((tab, index) => {
     tab.onclick = () => select(tab);

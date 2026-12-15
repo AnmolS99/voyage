@@ -9,7 +9,7 @@ from the repo at build time and is never copied into `web/`:
 | --------------------------- | ------------------------------------------------------------- |
 | `/privacy`                  | `PRIVACY.md` at the repo root (the only copy of the policy)   |
 | Hero globe                  | `/world.json`, made from `shared/data/world.geojson` (simplified as one topology), and `shared/data/textures/` (`earth_texture.jpg` with `relief.png` hard-lit over it, as in the apps with Terrain on) |
-| Daily games practice rounds | `/daily.json`, made from `shared/data/neighbors.json` and `border_distances.json` |
+| Practice rounds on `/practice` | `/daily.json`, made from `shared/data/neighbors.json` and `border_distances.json` |
 | Today's puzzles on `/daily` | The puzzles from Supabase at run time (`/api/daily`, below); the graph, names, capitals and aliases from `/daily-data.json`, made from `shared/data/` |
 | Journey scenes              | `shared/data/journey/` (listed in `src/lib/journey.ts`)        |
 | Phone screens               | `src/assets/screens/`: the raw 1.14.0 captures from the store screenshots in Figma (section 1.14.0, `screen:*`) |
@@ -23,6 +23,13 @@ in `src/components/`, and the scripts that run in the browser (the globes and
 the games) are in `src/scripts/`. `public/` is copied as is (Cloudflare's
 `_headers` and `.well-known/`). The site's address and the store links are
 constants in `src/links.js`. Light and dark follow the visitor's system setting.
+
+The homepage links to each real puzzle with `/daily?game=<game>` using the
+same game IDs as the API. Plain `/daily` and unknown games open Shortest Route.
+The date, scores, streaks and next game use browser storage and local time.
+The homepage makes no puzzle API request. The globe loads independently when
+Explore or Medals enters the viewport. Practice lives at `/practice` and does
+not affect daily progress.
 
 ## Today's puzzles: `/daily`
 

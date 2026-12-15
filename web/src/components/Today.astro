@@ -1,0 +1,65 @@
+---
+import GameBadge from "./GameBadge.astro";
+import { GAMES, S } from "../scripts/daily/strings";
+import { dailyLink, invitations } from "../scripts/daily/home";
+---
+<section class="home-games" id="daily" aria-labelledby="today-title">
+  <div class="date-line">
+    <time id="today-date">Daily games</time>
+    <span id="today-count"></span>
+  </div>
+  <h1 id="today-title">Where to today?</h1>
+  <p>Three new geography puzzles every day. Free to play, no account needed.</p>
+  <div class="game-list">
+    {GAMES.map((game) => (
+      <a class="game-link" id={`play-${game}`} href={dailyLink(game)}>
+        <GameBadge game={game} />
+        <span><b>{S.name(game)}</b><small>{invitations[game]}</small></span>
+        <span class="streak"></span>
+        <svg class="chevron" aria-hidden="true" viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 4 6 6-6 6"/></svg>
+      </a>
+    ))}
+  </div>
+  <a class="pill terra play-today" href="/daily" id="play-today">
+    <span>Play Today’s Games</span>
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h14m-6-6 6 6-6 6"/></svg>
+  </a>
+  <a class="practice" href="/practice">Try a practice round</a>
+</section>
+
+<script>
+  import { localDay, secondsUntilMidnight } from "../scripts/daily/day";
+  import { dailySummary } from "../scripts/daily/home";
+  import { store } from "../scripts/daily/store";
+  import { S } from "../scripts/daily/strings";
+
+  let rollover: number;
+  function renderToday() {
+    const now = new Date();
+    const day = localDay(now);
+    const date = document.querySelector<HTMLTimeElement>("#today-date")!;
+    date.dateTime = day;
+    date.textContent = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+    const { entries, played, action, href } = dailySummary(day, store);
+    document.getElementById("today-count")!.textContent = `${played}/${entries.length} played`;
+    for (const { game, detail, streak } of entries) {
+      const link = document.getElementById(`play-${game}`)!;
+      link.querySelector("small")!.textContent = detail;
+      link.querySelector(".streak")!.textContent = streak ? S.streak(streak) : "";
+    }
+    const play = document.querySelector<HTMLAnchorElement>("#play-today")!;
+    play.href = href;
+    play.querySelector("span")!.textContent = action;
+    clearTimeout(rollover);
+    rollover = window.setTimeout(renderToday, secondsUntilMidnight(now) * 1000 + 100);
+  }
+
+  renderToday();
+  addEventListener("storage", renderToday);
+  addEventListener("pageshow", (event) => {
+    if (event.persisted) {
+      store.refresh();
+      renderToday();
+    }
+  });
+</script>

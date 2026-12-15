@@ -1,13 +1,15 @@
 ---
-import DailyTabs from "./DailyTabs.astro";
-// The home page's practice rounds. Today's real puzzles are at /daily (DailyPlay.astro).
+import Base from "../layouts/Base.astro";
+import DailyTabs from "../components/DailyTabs.astro";
+// Today's real puzzles are at /daily (DailyPlay.astro).
 const today = new Date().toISOString().slice(0, 10);
 ---
+<Base title="Practice geography games · Voyage" description="Try Shortest Route, Trivia and Hot or Cold without affecting your daily streaks.">
 <section class="band daily" id="daily">
   <div class="wrap">
-    <div class="kicker">Daily games</div>
-    <h2 class="h2">New puzzles every day.</h2>
-    <p class="lede">The same puzzles for everyone, each with its own streak. Warm up below, then play today's.</p>
+    <div class="kicker">Practice</div>
+    <h1 class="h2">Warm up for today.</h1>
+    <p class="lede">Try the games here without affecting your daily results or streaks.</p>
     <a class="pill terra cta" href="/daily">Play today's puzzles <span aria-hidden="true">→</span></a>
     <div class="console">
       <DailyTabs />
@@ -41,7 +43,7 @@ const today = new Date().toISOString().slice(0, 10);
     </div>
     <div class="share"><p>Share your result. Friends get the same puzzle.</p><code id="share-text">{`Shortest Route · ${today}\nPerfect\n🟩🟩🟩\nmyvoyage.app/daily`}</code><button type="button" id="copy">Copy</button></div>
     <datalist id="names"></datalist>
-    <p class="sample">Practice rounds for this page. <a href="/daily">Today's real puzzles</a> are the same ones everyone plays in the app. The Trivia question is a real one from December.</p>
+    <p class="sample"><a href="/daily">Today's real puzzles</a> are the same ones everyone plays in the app. The Trivia question is a real one from December.</p>
   </div>
 </section>
 
@@ -49,3 +51,4 @@ const today = new Date().toISOString().slice(0, 10);
   import { startDailyGames } from "../scripts/daily-games";
   startDailyGames();
 </script>
+</Base>

@@ -6,6 +6,7 @@ import { miniGlobe, type MiniGlobe } from "../mini-globe";
 import { loadWorld, type World } from "../world";
 import { CORRECT, HEAT, ROUTE, ROUTE_ENDS, ROUTE_MISSED, WRONG } from "./colors";
 import { TAB, startTabs } from "./tabs";
+import { selectedGame } from "./home";
 import { localDay, secondsUntilMidnight } from "./day";
 import { HINT, HotOrCold, ShortestRoute, Trivia, triviaPuzzle, type Outcome, type RoutePuzzle, type TriviaPuzzle } from "./games";
 import { makeGraph, type GameData, type Graph } from "./graph";
@@ -50,7 +51,7 @@ export function startDaily() {
   const day = localDay();
   $("d-date").textContent = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
   phoneBanner();
-  startTabs(() => redraws.forEach((redraw) => redraw()));
+  startTabs(() => redraws.forEach((redraw) => redraw()), selectedGame(location.search));
   clock(day);
   for (const g of GAMES) status(g, day, null);
 
@@ -77,7 +78,8 @@ export function startDaily() {
     .catch((e) => {
       console.error(e);
       const msg = $("d-msg");
-      msg.innerHTML = `Today's puzzles didn't load. <button type="button" class="linky">Try again</button>`;
+      msg.hidden = false;
+      msg.innerHTML = `Today's puzzles didn't load. <button type="button" class="linky">Try again</button> or <a href="/practice">play a practice round</a>.`;
       msg.querySelector("button")!.onclick = () => location.reload();
     });
 }
