@@ -11,6 +11,13 @@ learned by reading the code and that would cause a real mistake if missed.
 Feature descriptions, file tours and design rationale belong in code comments,
 tests or `docs/`, not here.
 
+## Working together
+
+Claude and Codex share Voyage. Check active issues, PRs and local changes
+before starting. Use separate worktrees for concurrent edits. Never overwrite
+the other's changes. For design work, follow [the shared design guide](docs/DESIGN.md),
+including its handoff rule for the live artifact.
+
 ## Layout
 
 ```
