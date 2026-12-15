@@ -70,9 +70,9 @@ create table public.daily_stats (
 
 alter table public.daily_stats enable row level security;
 
-grant select on table public.daily_stats to authenticated;
+grant select on table public.daily_stats to anon, authenticated;
 
-create policy "Daily stats are readable by signed-in users"
+create policy "Daily stats are readable by everyone"
   on public.daily_stats for select
-  to authenticated
+  to anon, authenticated
   using (true);

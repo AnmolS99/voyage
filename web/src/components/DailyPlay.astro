@@ -1,0 +1,88 @@
+---
+// /daily: today's real puzzles, the same ones the apps play, without an
+// account. Results stay in this browser (src/scripts/daily/store.ts). Shared
+// results link here, so this page must keep working at /daily.
+import StoreButtons from "./StoreButtons.astro";
+import { PLAY_SHARE_URL } from "../links.js";
+
+const games = [
+  { id: "route", name: "Shortest Route", icon: `<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#F2F013"/><circle cx="12" cy="29" r="4" fill="#33261A"/><circle cx="32" cy="14" r="4" fill="#33261A"/><path d="M12 29c4-10 10 2 20-15" fill="none" stroke="#33261A" stroke-width="2.5" stroke-dasharray="3 3" stroke-linecap="round"/></svg>` },
+  { id: "trivia", name: "Trivia", icon: `<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#D98C59"/><text x="22" y="30" text-anchor="middle" font-family="Newsreader,Georgia,serif" font-size="24" fill="#fff">?</text></svg>` },
+  { id: "hot", name: "Hot or Cold", icon: `<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#9966CC"/><rect x="19" y="9" width="6" height="18" rx="3" fill="#fff"/><circle cx="22" cy="30" r="6" fill="#fff"/><circle cx="22" cy="30" r="3.5" fill="#C8372D"/><rect x="20.8" y="16" width="2.4" height="13" fill="#C8372D"/></svg>` },
+];
+---
+<section class="band daily today" id="daily">
+  <div class="wrap">
+    <aside class="getbar" id="d-getbar" hidden>
+      <p><b>voyage is free on <span id="d-getbar-os">your phone</span>.</b> <span class="more">Keep your streaks next to your globe.</span></p>
+      <a class="pill terra" id="d-getbar-link" href="/#get">Get the app</a>
+    </aside>
+    <div class="kicker">Daily games</div>
+    <h1 class="h2">Today's puzzles.</h1>
+    <p class="lede">Three new geography puzzles every day, the same for everyone in the world. No account needed.</p>
+    <p class="clock"><span id="d-date"></span><span id="d-clock"></span><button type="button" id="d-new" hidden>New puzzles are ready</button></p>
+    <div class="console">
+      <div class="tabs" role="tablist" aria-label="Today's games">
+        {games.map((g, i) => (
+          <button class="tab" role="tab" id={`dt-${g.id}`} aria-selected={i === 0 ? "true" : "false"} aria-controls={`ds-${g.id}`}>
+            <Fragment set:html={g.icon} />
+            <span><b>{g.name}</b><small id={`dst-${g.id}`}>&nbsp;</small></span>
+          </button>
+        ))}
+      </div>
+
+      <div class="stage" role="tabpanel" id="ds-route" aria-labelledby="dt-route">
+        <div class="mg"><canvas id="dr-globe" aria-label="Globe for Shortest Route. Drag to spin."></canvas><p class="banner" id="dr-banner" role="status"></p></div>
+        <div class="play" id="dr-play">
+          <div class="ph"><h3 id="dr-title">&nbsp;</h3><span class="left" id="dr-left"></span></div>
+          <p class="what">Name the countries on the way, border to border. Each guess turns green when it's on a shortest route.</p>
+          <form class="ask" id="dr-form" autocomplete="off"><div class="suggest"><input id="dr-in" role="combobox" aria-expanded="false" aria-controls="dr-list" aria-autocomplete="list" placeholder="Name a country on the way" aria-label="Name a country on the way" enterkeyhint="send" autocapitalize="words" spellcheck="false"><ul role="listbox" id="dr-list" hidden></ul></div><button type="submit">Guess</button></form>
+          <p class="initials" id="dr-init" hidden></p>
+          <div class="glist" id="dr-list-guesses"></div>
+          <div class="hints"><button type="button" id="dr-h1">Next country</button><button type="button" id="dr-h2">All borders</button><button type="button" id="dr-h4">Initials</button><button type="button" class="quiet" id="dr-reveal">Reveal answer</button></div>
+          <div class="confirm" id="dr-confirm" hidden></div>
+        </div>
+        <div class="done" id="dr-done" hidden></div>
+      </div>
+
+      <div class="stage one" role="tabpanel" id="ds-trivia" aria-labelledby="dt-trivia" hidden>
+        <div class="play" id="dq-play">
+          <p class="qcard" id="dq-question">&nbsp;</p>
+          <div class="dots" id="dq-dots" aria-hidden="true"></div>
+          <form class="ask" id="dq-form" autocomplete="off"><div class="suggest"><input id="dq-in" role="combobox" aria-expanded="false" aria-controls="dq-list" aria-autocomplete="list" placeholder="Name a country" aria-label="Your answer" enterkeyhint="send" autocapitalize="words" spellcheck="false"><ul role="listbox" id="dq-list" hidden></ul></div><button type="submit">Guess</button></form>
+          <p class="nope" id="dq-nope" role="status"></p>
+          <div class="hintbox" id="dq-hint"></div>
+          <div class="glist col" id="dq-guesses"></div>
+          <div class="hints"><button type="button" class="quiet" id="dq-reveal">Reveal answer</button></div>
+          <div class="confirm" id="dq-confirm" hidden></div>
+        </div>
+        <div class="done" id="dq-done" hidden></div>
+      </div>
+
+      <div class="stage" role="tabpanel" id="ds-hot" aria-labelledby="dt-hot" hidden>
+        <div class="mg"><canvas id="dh-globe" aria-label="Globe for Hot or Cold. Drag to spin, tap a country twice to guess."></canvas><p class="banner" id="dh-banner" role="status"></p></div>
+        <div class="play" id="dh-play">
+          <div class="ph"><h3>Find today's country</h3><span class="left" id="dh-count"></span></div>
+          <p class="what">Tap a country, then tap it again to guess. The colour tells you how close you are.</p>
+          <div class="heat" aria-hidden="true"><span>Neighbour</span><i></i><span>Far away</span></div>
+          <div class="glist" id="dh-guesses"></div>
+          <div class="hints"><button type="button" class="quiet" id="dh-reveal">Reveal answer</button></div>
+          <div class="confirm" id="dh-confirm" hidden></div>
+        </div>
+        <div class="done" id="dh-done" hidden></div>
+      </div>
+    </div>
+    <p class="loadmsg" id="d-msg" role="status">Loading today's puzzles…</p>
+    <template id="d-getapp">
+      <div class="getapp">
+        <p><b>Like it? There's a new one every day in the app.</b> Keep your streaks, see your rank and colour in the countries you've been to on a 3D globe. Free, with no ads and no tracking.</p>
+        <StoreButtons playUrl={PLAY_SHARE_URL} />
+      </div>
+    </template>
+  </div>
+</section>
+
+<script>
+  import { startDaily } from "../scripts/daily/page";
+  startDaily();
+</script>

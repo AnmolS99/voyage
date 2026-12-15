@@ -14,7 +14,7 @@ puzzles, each player's results, and the world statistics shown after a game.
 | `daily_puzzles` | One payload per day and game, generated months ahead | read rows up to tomorrow (UTC), signed in or not |
 | `daily_games` | The games that can be played, with their histogram buckets | read |
 | `daily_results` | One result per player, day and game, scored by the server | read their own |
-| `daily_stats` | Players, solves and the histogram per day and game | read, when signed in |
+| `daily_stats` | Players, solves and the histogram per day and game | read, by anyone (counts only) |
 
 Clients write only through `submit_result`. The payload includes the answer,
 so a game can give instant feedback offline. Only today's puzzle can be played,
@@ -47,7 +47,16 @@ retry only network and 5xx failures:
 
 `get_daily_stats(day, game)` returns `{ players, solved, histogram }`, with
 zeros before anyone has played. The client works out the player's percentile
-from the histogram.
+from the histogram. Anyone may call it, so the website's guests see the same
+numbers.
+
+## On the website
+
+`myvoyage.app/daily` plays the same puzzles without an account: a third port of
+the rules (`web/src/scripts/daily/`, checked against the same fixtures by
+`npm test` in `web/`). It never submits a result, so the website's players aren't
+in the stats, and their streaks stay in the browser. A rule change lands there in
+the same PR as the apps. See `web/README.md`.
 
 ## In the apps
 
