@@ -9,7 +9,11 @@ type Options = {
   borders: () => boolean;
   onTap?: (id: string) => void;
   zoom?: number;
+  /** Pinch (touch or trackpad) zooms, between MIN_ZOOM and MAX_ZOOM. */
+  zoomable?: boolean;
 };
+
+export const MIN_ZOOM = 1, MAX_ZOOM = 8;
 
 export type MiniGlobe = {
   redraw(): void;
@@ -17,9 +21,11 @@ export type MiniGlobe = {
   jump(id: string, id2?: string): void;
   /** Changes the zoom, where 1 fits the whole globe. */
   zoom(z: number): void;
+  /** Zooms by a factor, within MIN_ZOOM and MAX_ZOOM. */
+  zoomBy(f: number): void;
 };
 
-export function miniGlobe(cv: HTMLCanvasElement, world: World, { fill, outline, borders, onTap, zoom = 1 }: Options): MiniGlobe {
+export function miniGlobe(cv: HTMLCanvasElement, world: World, { fill, outline, borders, onTap, zoom = 1, zoomable = false }: Options): MiniGlobe {
   const c = cv.getContext("2d")!;
   const pr = geoOrthographic().clipAngle(90).precision(0);
   const pa = geoPath(pr, c).pointRadius(2.6);
@@ -85,8 +91,26 @@ export function miniGlobe(cv: HTMLCanvasElement, world: World, { fill, outline, 
   };
   requestAnimationFrame(loop);
 
-  cv.addEventListener("pointerdown", (e) => { down = { x: e.clientX, y: e.clientY, m: 0 }; want = null; cv.setPointerCapture(e.pointerId); });
+  const setZoom = (z: number) => {
+    zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, z));
+    if (sz) pr.scale((sz / 2 - 4) * zoom);
+    dirty = true;
+  };
+  // Two fingers pinch: the zoom follows the change in their distance, and no tap or drag counts.
+  const touches = new Map<number, { x: number; y: number }>();
+  let pinch: { d: number; z: number } | null = null;
+  const spread = () => { const [a, b] = [...touches.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
+
+  cv.addEventListener("pointerdown", (e) => {
+    touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    cv.setPointerCapture(e.pointerId);
+    want = null;
+    if (zoomable && touches.size === 2) { pinch = { d: spread(), z: zoom }; down = null; return; }
+    if (touches.size === 1) down = { x: e.clientX, y: e.clientY, m: 0 };
+  });
   cv.addEventListener("pointermove", (e) => {
+    if (touches.has(e.pointerId)) touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && touches.size === 2) { setZoom(pinch.z * (spread() / pinch.d)); return; }
     if (!down) return;
     const k = (180 / (sz * Math.PI * zoom)) * 1.1, dx = e.clientX - down.x, dy = e.clientY - down.y;
     down.m += Math.abs(dx) + Math.abs(dy);
@@ -97,6 +121,8 @@ export function miniGlobe(cv: HTMLCanvasElement, world: World, { fill, outline, 
     dirty = true;
   });
   cv.addEventListener("pointerup", (e) => {
+    touches.delete(e.pointerId);
+    if (pinch) { if (!touches.size) pinch = null; return; }
     if (down && down.m < 6 && onTap) {
       const b = cv.getBoundingClientRect();
       const f = countryAt(world, pr, e.clientX - b.left, e.clientY - b.top, [-r[0], -r[1]], 10);
@@ -104,7 +130,13 @@ export function miniGlobe(cv: HTMLCanvasElement, world: World, { fill, outline, 
     }
     down = null;
   });
-  cv.addEventListener("pointercancel", () => { down = null; });
+  cv.addEventListener("pointercancel", (e) => { touches.delete(e.pointerId); if (!touches.size) pinch = null; down = null; });
+  // A trackpad pinch arrives as a wheel with ctrlKey. A plain wheel scrolls the page.
+  if (zoomable) cv.addEventListener("wheel", (e) => {
+    if (!e.ctrlKey) return;
+    e.preventDefault();
+    setZoom(zoom * Math.exp(-e.deltaY * 0.01));
+  }, { passive: false });
 
   const globe: MiniGlobe = {
     redraw() { dirty = true; },
@@ -120,7 +152,8 @@ export function miniGlobe(cv: HTMLCanvasElement, world: World, { fill, outline, 
       want = [lon, -ll[1]];
     },
     jump(id, id2) { globe.fly(id, id2); if (want) { r = want.slice(); want = null; } dirty = true; },
-    zoom(z) { zoom = z; fit(); },
+    zoom(z) { setZoom(z); },
+    zoomBy(f) { setZoom(zoom * f); },
   };
   return globe;
 }

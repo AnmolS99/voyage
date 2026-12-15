@@ -361,3 +361,6 @@ footer a{color:var(--nightInk);text-decoration:none;margin-left:18px}
 .today .mg canvas{aspect-ratio:auto;width:100%;height:min(62vh,600px);min-height:320px}
 .today .play,.today .done{width:100%;max-width:760px;justify-self:center}
 @media(max-width:700px){.today .mg canvas{height:auto;min-height:0;aspect-ratio:1}}
+.zoom{position:absolute;right:12px;bottom:12px;display:grid;gap:6px}
+.zoom button{width:40px;height:40px;border-radius:12px;border:0;background:rgba(255,253,249,.94);color:#33261A;font:600 22px/1 var(--b);box-shadow:0 4px 14px -6px rgba(0,0,0,.4);transition:transform 160ms var(--ease-out)}
+.zoom button:active{transform:scale(.97)}
