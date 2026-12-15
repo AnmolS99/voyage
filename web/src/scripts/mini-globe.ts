@@ -79,10 +79,12 @@ export function miniGlobe(cv: HTMLCanvasElement, world: World, { fill, outline, 
     c.beginPath(); pa({ type: "Sphere" }); c.lineWidth = 2.5; c.strokeStyle = "#1A1A1F"; c.stroke();
   }
 
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const loop = () => {
     if (want && !down) {
-      r[0] += (want[0] - r[0]) * 0.12;
-      r[1] += (want[1] - r[1]) * 0.12;
+      const step = motion.matches ? 1 : 0.12;
+      r[0] += (want[0] - r[0]) * step;
+      r[1] += (want[1] - r[1]) * step;
       dirty = true;
       if (Math.abs(want[0] - r[0]) + Math.abs(want[1] - r[1]) < 0.05) want = null;
     }

@@ -1,14 +1,8 @@
-// Small things every page does: night skies, the wordmark replay, the Journey
+// Small things every page does: night skies, the Journey
 // reel and the underline in the privacy heading.
 const $ = (id: string) => document.getElementById(id)!;
 
 export function startPage() {
-  // A tap on the wordmark writes it again.
-  document.getElementById("brand")?.addEventListener("click", () => {
-    const mark = document.querySelector(".voyage-wordmark");
-    mark?.replaceWith(mark.cloneNode(true));
-  });
-
   // About 70 stars per night band, each twinkling on its own clock. CSS shows them in dark mode only.
   for (const band of document.querySelectorAll(".hero,.daily,.night")) {
     const sky = document.createElement("div");
@@ -32,7 +26,7 @@ export function startJourney() {
   $("day").onclick = () => setNight(false);
   $("nite").onclick = () => setNight(true);
   const reel = $("reel");
-  const step = (d: number) => reel.scrollBy({ left: d * ((reel.firstElementChild as HTMLElement).offsetWidth + 18), behavior: "smooth" });
+  const step = (d: number) => reel.scrollBy({ left: d * ((reel.firstElementChild as HTMLElement).offsetWidth + 18) });
   $("prev").onclick = () => step(-1);
   $("next").onclick = () => step(1);
   reel.onkeydown = (e) => {

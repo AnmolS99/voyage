@@ -1,6 +1,7 @@
 // Practice rounds of the three daily games, following the apps' rules
 // (ShortestRouteGame.swift, HotOrColdGame.swift; colours from AppColors.route
 // and AppColors.heat). /daily.json carries the neighbours and border distances.
+import { startTabs } from "./daily/tabs";
 import { SITE_URL } from "../links.js";
 import { miniGlobe, type MiniGlobe } from "./mini-globe";
 import { loadWorld, type World } from "./world";
@@ -27,12 +28,10 @@ export function startDailyGames() {
   // The page is built ahead of time, so the sample's date is set here.
   setShare("Shortest Route", "Perfect\n🟩🟩🟩");
   let srG: MiniGlobe | undefined, hcG: MiniGlobe | undefined;
-  const tabs = ["route", "trivia", "hot"];
-  tabs.forEach((t) => ($("t-" + t).onclick = () => {
-    tabs.forEach((u) => { $("t-" + u).setAttribute("aria-selected", String(u === t)); $("s-" + u).hidden = u !== t; });
+  startTabs(() => {
     srG?.redraw();
     hcG?.redraw();
-  }));
+  });
 
   // Trivia: one real question from December.
   const opts: [string, boolean][] = [["Eritrea", false], ["Ethiopia", true], ["Iran", false], ["Nepal", false]];

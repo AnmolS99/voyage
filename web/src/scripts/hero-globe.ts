@@ -120,19 +120,21 @@ export function startHeroGlobe() {
     }
   }
 
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
   function tick(t: number) {
     const dt = Math.min(50, t - (last || t));
     last = t;
     if (Math.abs(zoomTo - zoom) > 1e-3) {
-      zoom = reduce ? zoomTo : zoom + (zoomTo - zoom) * 0.25;
+      zoom = motion.matches ? zoomTo : zoom + (zoomTo - zoom) * 0.25;
       proj.scale(radius());
       draw();
     }
-    if (!dragging) {
+    if (motion.matches) {
+      vel[0] = vel[1] = 0;
+    } else if (!dragging) {
       const idle = t - idleAt > 2500;
       // The idle spin slows as you zoom in, so the view doesn't race past.
-      vel[0] = idle && !reduce ? vel[0] + (0.012 / zoom - vel[0]) * 0.02 : vel[0] * 0.94;
+      vel[0] = idle ? vel[0] + (0.012 / zoom - vel[0]) * 0.02 : vel[0] * 0.94;
       vel[1] *= 0.94;
       if (Math.abs(vel[0]) > 1e-4 || Math.abs(vel[1]) > 1e-4) {
         rot[0] += vel[0] * dt;

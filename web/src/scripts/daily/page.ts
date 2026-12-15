@@ -5,6 +5,7 @@ import { storeFor, APP_STORE_URL } from "../../links.js";
 import { miniGlobe, type MiniGlobe } from "../mini-globe";
 import { loadWorld, type World } from "../world";
 import { CORRECT, HEAT, ROUTE, ROUTE_ENDS, ROUTE_MISSED, WRONG } from "./colors";
+import { TAB, startTabs } from "./tabs";
 import { localDay, secondsUntilMidnight } from "./day";
 import { HINT, HotOrCold, ShortestRoute, Trivia, triviaPuzzle, type Outcome, type RoutePuzzle, type TriviaPuzzle } from "./games";
 import { makeGraph, type GameData, type Graph } from "./graph";
@@ -31,7 +32,6 @@ function zoomButtons(globe: MiniGlobe, canvas: HTMLElement) {
 }
 const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const TAB: Record<DailyGame, string> = { shortest_route: "route", trivia: "trivia", hot_or_cold: "hot" };
 /** How long the last move shows before the result, as in the apps. */
 const END_MS = { route: 2200, routeMiss: 3500, trivia: 1200, hot: 2700 };
 
@@ -39,7 +39,8 @@ const flag = (code: string) => (/^[A-Z]{2}$/.test(code) ? String.fromCodePoint(.
 
 function flash(el: HTMLElement & { _t?: number }, text: string, color?: string) {
   el.textContent = text;
-  el.style.background = color ?? "";
+  el.toggleAttribute("data-marker", !!color);
+  el.style.setProperty("--marker", color ?? "");
   el.classList.add("on");
   clearTimeout(el._t);
   el._t = window.setTimeout(() => el.classList.remove("on"), 2400);
@@ -49,7 +50,7 @@ export function startDaily() {
   const day = localDay();
   $("d-date").textContent = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
   phoneBanner();
-  tabs();
+  startTabs(() => redraws.forEach((redraw) => redraw()));
   clock(day);
   for (const g of GAMES) status(g, day, null);
 
@@ -92,29 +93,6 @@ function phoneBanner() {
   $("d-getbar").hidden = false;
 }
 
-function tabs() {
-  const ids = Object.values(TAB);
-  for (const t of ids) {
-    $(`dt-${t}`).onclick = () => select(t);
-    $(`dt-${t}`).onkeydown = (e) => {
-      const i = ids.indexOf(t), d = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
-      if (!d) return;
-      e.preventDefault();
-      const next = ids[(i + d + ids.length) % ids.length];
-      select(next);
-      $(`dt-${next}`).focus();
-    };
-  }
-  const select = (t: string) => {
-    for (const u of ids) {
-      $(`dt-${u}`).setAttribute("aria-selected", String(u === t));
-      $(`dt-${u}`).tabIndex = u === t ? 0 : -1;
-      $(`ds-${u}`).hidden = u !== t;
-    }
-    redraws.forEach((r) => r());
-  };
-  select("route");
-}
 const redraws: (() => void)[] = [];
 
 function clock(day: string) {
