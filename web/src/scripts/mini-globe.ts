@@ -23,15 +23,19 @@ export function miniGlobe(cv: HTMLCanvasElement, world: World, { fill, outline, 
   const c = cv.getContext("2d")!;
   const pr = geoOrthographic().clipAngle(90).precision(0);
   const pa = geoPath(pr, c).pointRadius(2.6);
-  let r = [0, 0], sz = 0, dp = 1, want: number[] | null = null, dirty = true;
+  let r = [0, 0], sz = 0, w = 0, h = 0, dp = 1, want: number[] | null = null, dirty = true;
   let down: { x: number; y: number; m: number } | null = null;
   const fit = () => {
     const b = cv.getBoundingClientRect();
     if (!b.width) return;
-    sz = b.width;
+    // The globe fits the shorter side, so a wide canvas shows more around it.
+    w = b.width;
+    h = b.height || b.width;
+    sz = Math.min(w, h);
     dp = Math.min(2, devicePixelRatio || 1);
-    cv.width = cv.height = Math.round(sz * dp);
-    pr.translate([sz / 2, sz / 2]).scale((sz / 2 - 4) * zoom);
+    cv.width = Math.round(w * dp);
+    cv.height = Math.round(h * dp);
+    pr.translate([w / 2, h / 2]).scale((sz / 2 - 4) * zoom);
     dirty = true;
   };
   new ResizeObserver(fit).observe(cv);
@@ -41,7 +45,7 @@ export function miniGlobe(cv: HTMLCanvasElement, world: World, { fill, outline, 
     dirty = false;
     if (!sz) return;
     c.setTransform(dp, 0, 0, dp, 0, 0);
-    c.clearRect(0, 0, sz, sz);
+    c.clearRect(0, 0, w, h);
     pr.rotate(r as [number, number]);
     const ctr: [number, number] = [-r[0], -r[1]];
     pa.context(c);

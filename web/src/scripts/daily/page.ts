@@ -236,6 +236,11 @@ async function result(ctx: Ctx, game: DailyGame, el: HTMLElement, r: Finished, p
   setTimeout(() => world.classList.add("lit"), reduceMotion() ? 0 : HISTOGRAM_MOTION.highlightDelay(histogram.length));
 }
 
+/** Brings a result that just appeared under the globe into view. */
+function reveal(el: HTMLElement) {
+  el.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "nearest" });
+}
+
 // MARK: - Shortest Route
 
 function shortestRoute(ctx: Ctx, puzzle: RoutePuzzle) {
@@ -263,7 +268,9 @@ function shortestRoute(ctx: Ctx, puzzle: RoutePuzzle) {
   if (a && b) {
     const span = Math.acos(Math.max(-1, Math.min(1, Math.sin(a._c[1] * Math.PI / 180) * Math.sin(b._c[1] * Math.PI / 180) + Math.cos(a._c[1] * Math.PI / 180) * Math.cos(b._c[1] * Math.PI / 180) * Math.cos((a._c[0] - b._c[0]) * Math.PI / 180))));
     // An orthographic globe at zoom z shows asin(1 / z) radians around its centre.
-    globe.zoom(Math.max(1, Math.min(2.6, 1 / Math.sin(Math.min(span / 2 + 0.3, Math.PI / 2)))));
+    // Just past 1 the globe's edge would be cut off, so a route across it shows the whole globe.
+    const z = Math.min(2.6, 1 / Math.sin(Math.min(span / 2 + 0.3, Math.PI / 2)));
+    globe.zoom(z < 1.4 ? 1 : z);
   }
   globe.jump(puzzle.start, puzzle.end);
 
@@ -299,6 +306,7 @@ function shortestRoute(ctx: Ctx, puzzle: RoutePuzzle) {
     flash($("dr-banner"), scoreText(o), o.solved ? ROUTE[0] : WRONG);
     await wait(reduceMotion() ? 600 : o.solved ? END_MS.route : END_MS.routeMiss);
     showResult();
+    reveal($("dr-done"));
   };
 
   suggest($("dr-in") as HTMLInputElement, $("dr-list"), index, () => new Set(game.guesses.map(name)), (typed, raw) => {
@@ -384,6 +392,7 @@ function triviaGame(ctx: Ctx, puzzle: TriviaPuzzle) {
     paint();
     if (!now) await wait(reduceMotion() ? 400 : END_MS.trivia);
     showResult();
+    reveal($("dq-done"));
   };
   const nope = (text: string) => { $("dq-nope").textContent = text; };
 
@@ -461,6 +470,7 @@ function hotOrCold(ctx: Ctx, answer: string) {
     flash($("dh-banner"), o.solved ? HotOrCold.scoreText(o) : S.itWas(name(answer)), o.solved ? CORRECT : WRONG);
     await wait(reduceMotion() ? 600 : END_MS.hot);
     showResult();
+    reveal($("dh-done"));
   };
   const tap = (code: string) => {
     const t = game.tap(code);

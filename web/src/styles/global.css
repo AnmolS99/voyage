@@ -354,3 +354,10 @@ footer a{color:var(--nightInk);text-decoration:none;margin-left:18px}
   .today .lede{font-size:16px;margin-top:10px}
   .today .console{margin-top:24px}
 }
+/* /daily: the game picker across the top, a wide globe, then the controls and the result under it */
+.today .console{grid-template-columns:minmax(0,1fr);gap:16px}
+.today .tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.today .stage{grid-template-columns:minmax(0,1fr);min-height:0;gap:20px}
+.today .mg canvas{aspect-ratio:auto;width:100%;height:min(62vh,600px);min-height:320px}
+.today .play,.today .done{width:100%;max-width:760px;justify-self:center}
+@media(max-width:700px){.today .mg canvas{height:auto;min-height:0;aspect-ratio:1}}
