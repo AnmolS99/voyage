@@ -1,5 +1,5 @@
 ---
-import DailyTabs from "./DailyTabs.astro";
+import GameList from "./GameList.astro";
 // /daily: today's real puzzles, the same ones the apps play, without an
 // account. Results stay in this browser (src/scripts/daily/store.ts). Shared
 // results link here, so this page must keep working at /daily.
@@ -8,20 +8,22 @@ import { PLAY_SHARE_URL } from "../links.js";
 ---
 <section class="band daily today" id="daily">
   <div class="wrap">
-    <aside class="getbar" id="d-getbar" hidden>
-      <p><b>voyage is free on <span id="d-getbar-os">your phone</span>.</b> <span class="more">Keep your streaks next to your globe.</span></p>
-      <a class="pill terra" id="d-getbar-link" href="/#get">Get the app</a>
-    </aside>
-    <div class="kicker">Daily games</div>
-    <h1 class="h2">Today's puzzles.</h1>
-    <p class="lede">Three new geography puzzles every day, the same for everyone in the world. No account needed.</p>
-    <p class="clock"><span id="d-date"></span><span id="d-clock"></span><button type="button" id="d-new" hidden>New puzzles are ready</button></p>
+    <div id="d-hub">
+      <div class="date-line"><span id="d-date"></span><span id="d-count"></span></div>
+      <h1 class="h2" tabindex="-1">Today’s games</h1>
+      <GameList daily />
+    </div>
+    <div id="d-header" hidden>
+      <a href="/daily" id="d-back"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m13 4-6 6 6 6"/></svg>All games</a>
+      <h1 id="d-title" tabindex="-1"></h1>
+    </div>
+    <p class="clock"><span id="d-clock"></span><button type="button" id="d-new" hidden>Play today’s new puzzles</button></p>
+    <p id="d-storage" role="status" hidden>Storage is off. Progress lasts until you leave or reload this page.</p>
     <noscript>Turn on JavaScript to play today’s games.</noscript>
     <div class="console">
-      <DailyTabs today />
-      <p class="loadmsg" id="d-msg" role="status">Loading today's puzzles… <a href="/practice">Try a practice round</a></p>
+      <p class="loadmsg" id="d-msg" role="status">Loading today’s puzzles…</p>
 
-      <div class="stage" role="tabpanel" id="ds-route" aria-labelledby="dt-route">
+      <div class="stage" role="region" id="ds-route" aria-labelledby="d-title" hidden>
         <div class="mg"><canvas id="dr-globe" aria-label="Globe for Shortest Route. Drag to spin."></canvas><p class="banner" id="dr-banner" role="status"></p></div>
         <div class="play" id="dr-play">
           <div class="ph"><h3 id="dr-title">&nbsp;</h3><span class="left" id="dr-left"></span></div>
@@ -35,7 +37,7 @@ import { PLAY_SHARE_URL } from "../links.js";
         <div class="done" id="dr-done" hidden></div>
       </div>
 
-      <div class="stage one" role="tabpanel" id="ds-trivia" aria-labelledby="dt-trivia" hidden>
+      <div class="stage one" role="region" id="ds-trivia" aria-labelledby="d-title" hidden>
         <div class="play" id="dq-play">
           <p class="qcard" id="dq-question">&nbsp;</p>
           <div class="dots" id="dq-dots" aria-hidden="true"></div>
@@ -49,7 +51,7 @@ import { PLAY_SHARE_URL } from "../links.js";
         <div class="done" id="dq-done" hidden></div>
       </div>
 
-      <div class="stage" role="tabpanel" id="ds-hot" aria-labelledby="dt-hot" hidden>
+      <div class="stage" role="region" id="ds-hot" aria-labelledby="d-title" hidden>
         <div class="mg"><canvas id="dh-globe" aria-label="Globe for Hot or Cold. Drag to spin, tap a country twice to guess."></canvas><p class="banner" id="dh-banner" role="status"></p></div>
         <div class="play" id="dh-play">
           <div class="ph"><h3>Find today's country</h3><span class="left" id="dh-count"></span></div>
@@ -62,6 +64,11 @@ import { PLAY_SHARE_URL } from "../links.js";
         <div class="done" id="dh-done" hidden></div>
       </div>
     </div>
+    <a class="practice" href="/practice">Try a practice round</a>
+    <aside class="getbar" id="d-getbar" hidden>
+      <p><b>voyage is free on <span id="d-getbar-os">your phone</span>.</b> <span class="more">Keep your streaks next to your globe.</span></p>
+      <a class="pill terra" id="d-getbar-link" href="/#get">Get the app</a>
+    </aside>
     <template id="d-getapp">
       <div class="getapp">
         <p><b>Like it? There's a new one every day in the app.</b> Keep your streaks, see your rank and colour in the countries you've been to on a 3D globe. Free, with no ads and no tracking.</p>

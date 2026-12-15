@@ -1,5 +1,5 @@
 // What the daily games remember in this browser: each finished game (for the
-// tabs, the result and the streaks) and the game in progress. Nothing leaves
+// list, the result and the streaks) and the game in progress. Nothing leaves
 // the browser; the apps keep their own.
 import type { Outcome } from "./games.ts";
 import type { DailyGame } from "./strings.ts";
@@ -10,22 +10,36 @@ type Saved = { v: 1; results: Record<string, Finished>; progress: Partial<Record
 
 const KEY = "voyage.daily";
 
+let persistent = true;
+
 function load(): Saved {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) ?? "null");
     if (s?.v === 1 && s.results && s.progress) return s;
-  } catch {}
+  } catch { persistent = false; }
   return { v: 1, results: {}, progress: {} };
 }
 
 let saved = load();
-const write = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
+function write() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(saved));
+  } catch {
+    persistent = false;
+  }
+  store.onChange?.();
+}
 
 // Another tab may have played meanwhile.
-addEventListener("storage", (e) => { if (e.key === KEY || e.key === null) saved = load(); });
+addEventListener("storage", (e) => { if (e.key === KEY || e.key === null) store.refresh(); });
 
 export const store = {
-  refresh() { saved = load(); },
+  onChange: null as (() => void) | null,
+  get persistent() { return persistent; },
+  refresh() {
+    if (persistent) saved = load();
+    store.onChange?.();
+  },
   result: (game: DailyGame, day: string): Finished | null => saved.results[`${game}|${day}`] ?? null,
   progress(game: DailyGame, day: string): Moves | null {
     const p = saved.progress[game];

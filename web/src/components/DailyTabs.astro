@@ -3,16 +3,13 @@ import { invitations } from "../scripts/daily/home";
 import GameBadge from "./GameBadge.astro";
 import { GAMES, S } from "../scripts/daily/strings";
 import { TAB } from "../scripts/daily/tabs";
-
-interface Props { today?: boolean }
-const { today = false } = Astro.props;
 ---
-<div class="tabs" role="tablist" aria-label={today ? "Today's games" : "Practice games"}>
+<div class="tabs" role="tablist" aria-label="Practice games">
   {GAMES.map((game, i) => (
     <button type="button" class="tab" role="tab" id={`dt-${TAB[game]}`} tabindex={i === 0 ? 0 : -1}
       aria-selected={i === 0 ? "true" : "false"} aria-controls={`ds-${TAB[game]}`}>
       <GameBadge game={game} />
-      <span><b>{S.name(game)}</b><small id={`dst-${TAB[game]}`}>{today ? "\u00a0" : invitations[game]}</small></span>
+      <span><b>{S.name(game)}</b><small>{invitations[game]}</small></span>
     </button>
   ))}
 </div>
