@@ -43,8 +43,7 @@ here too. Results, progress and streaks stay in the browser's local storage and
 are never sent anywhere. The result screen shows how the apps' players did and
 offers the apps.
 
-The puzzles come through the Worker (`src/worker.js`, which runs only for
-`/api/*`), so visitors never talk to Supabase themselves:
+The Worker (`src/worker.js`) fetches puzzles for the site, so visitors never talk directly to Supabase.
 
 - `/api/daily?day=YYYY-MM-DD`: that day's puzzles and each game's histogram
   buckets. Only someone's today is served: within a day of UTC today, the same
@@ -58,6 +57,13 @@ Shared results end with `/daily?game=<game>`. Only the game ID goes in the URL.
 Even an older share opens the recipient’s local puzzle for today, including any
 saved progress or result. The apps wait for account setup before opening a game.
 Legacy links without a selector open the list.
+
+The Worker renders the selected game’s title, description, canonical URL and
+social tags in the HTML before it reaches the browser or link crawler.
+The 1200 × 630 JPEGs at `/preview/<game>.jpg` use fixed Journey illustrations,
+the app icon and shared fonts. They never read the puzzle or player data.
+With `npm run preview` running, use `node --test tests/daily-previews.test.js`
+to verify the raw HTML and image files. These checks need no Supabase key.
 
 iOS checks `apple-app-site-association` and Android checks `assetlinks.json`
 in `public/.well-known/`. Both must be served as JSON without a redirect.
@@ -88,7 +94,7 @@ set `PRIVACY_MD=/path/to/file.md`.
 ## Deploy (one-time setup)
 
 The site is a Cloudflare Worker: `wrangler.jsonc` serves `dist/` as Astro builds it, with
-`dist/404.html` for unknown paths, and runs `src/worker.js` for `/api/*`. Workers
+`dist/404.html` for unknown paths, and runs `src/worker.js` for `/api/*` and `/daily`. Workers
 Builds deploys it from Git.
 
 1. Cloudflare dashboard → **Workers & Pages** → **Create application** →

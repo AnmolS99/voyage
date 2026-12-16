@@ -1,8 +1,6 @@
-// Runs before the static site for /api/daily/*: today's daily puzzles and
-// world stats, read from Supabase with its public key and cached at the edge,
-// so visitors never talk to Supabase themselves.
+import { dailyPreview } from "./lib/daily-preview.ts";
+import { GAMES, selectedGame } from "./scripts/daily/strings.ts";
 
-const GAMES = ["shortest_route", "trivia", "hot_or_cold"];
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const ONE_DAY = 86_400_000;
 
@@ -75,9 +73,34 @@ export async function api(request, env, ctx) {
   }
 }
 
+function previewPage(response, game) {
+  if (!response.ok || !response.headers.get("content-type")?.includes("text/html")) return response;
+  const { title, description, image, alt, url } = dailyPreview(game);
+  const page = new HTMLRewriter()
+    .on("title", { element: (el) => { el.setInnerContent(title); } })
+    .on('link[rel="canonical"]', { element: (el) => { el.setAttribute("href", url); } });
+  const metadata = {
+    'meta[property="og:title"], meta[name="twitter:title"]': title,
+    'meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]': description,
+    'meta[property="og:url"]': url,
+    'meta[property="og:image"], meta[name="twitter:image"]': image,
+    'meta[property="og:image:alt"], meta[name="twitter:image:alt"]': alt,
+  };
+  for (const [selector, value] of Object.entries(metadata)) {
+    page.on(selector, { element: (el) => { el.setAttribute("content", value); } });
+  }
+  const result = page.transform(response);
+  result.headers.delete("etag");
+  return result;
+}
+
 export default {
   async fetch(request, env, ctx) {
-    const { pathname } = new URL(request.url);
+    const { pathname, search } = new URL(request.url);
+    if (pathname === "/daily" && request.method === "GET") {
+      const game = selectedGame(search);
+      if (game) return previewPage(await env.ASSETS.fetch(request), game);
+    }
     if (pathname === "/api/daily" || pathname.startsWith("/api/daily/")) return api(request, env, ctx);
     return env.ASSETS.fetch(request);
   },

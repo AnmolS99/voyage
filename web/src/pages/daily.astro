@@ -1,10 +1,11 @@
 ---
 // Shared daily results link here, so this page must keep working at /daily.
+import { dailyTitle } from "../scripts/daily/strings";
 import Base from "../layouts/Base.astro";
 import DailyPlay from "../components/DailyPlay.astro";
 ---
 <Base
-  title="voyage: today's geography puzzles"
+  title={dailyTitle(null)}
   description="Shortest Route, Trivia and Hot or Cold: three new geography puzzles every day, the same for everyone. Play today's in your browser, free."
 >
   <DailyPlay />

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { dailySummary, selectedGame } from "./home.ts";
-import { dailyLink, GAMES, S } from "./strings.ts";
+import { dailySummary } from "./home.ts";
+import { dailyLink, GAMES, S, selectedGame } from "./strings.ts";
 
 const day = "2026-12-15";
 const solved = { solved: true, score: 2 };

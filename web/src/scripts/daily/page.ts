@@ -6,7 +6,7 @@ import { miniGlobe, type MiniGlobe } from "../mini-globe";
 import { loadWorld, type World } from "../world";
 import { CORRECT, HEAT, ROUTE, ROUTE_ENDS, ROUTE_MISSED, WRONG } from "./colors";
 import { TAB } from "./tabs";
-import { dailySummary, selectedGame } from "./home";
+import { dailySummary } from "./home";
 import { localDay, secondsUntilMidnight } from "./day";
 import { HINT, HotOrCold, ShortestRoute, Trivia, triviaPuzzle, type Outcome, type RoutePuzzle, type TriviaPuzzle } from "./games";
 import { makeGraph, type GameData, type Graph } from "./graph";
@@ -14,7 +14,7 @@ import { aliasLabel, SearchIndex } from "./search";
 import { comparison, followUp, type Stats } from "./results";
 import { bucketLabels, FAILURE_LABEL, HISTOGRAM_MOTION } from "./stats";
 import { store, type Moves } from "./store";
-import { GAMES, S, type DailyGame } from "./strings";
+import { dailyTitle, GAMES, S, selectedGame, type DailyGame } from "./strings";
 
 type Daily = { day: string; puzzles: Partial<Record<DailyGame, Record<string, unknown>>>; floors: Partial<Record<DailyGame, number[]>> };
 type Ctx = { day: string; data: GameData; graph: Graph; world: World; floors: Daily["floors"]; byCode: Map<string, GameData["countries"][number]>; byName: Map<string, string> };
@@ -107,6 +107,7 @@ function navigateGames() {
   function show(focus = true) {
     if (!$("d-new").hidden) return;
     const active = selectedGame(location.search);
+    document.title = dailyTitle(active);
     $("d-hub").hidden = !!active;
     $("d-header").hidden = !active;
     $("d-title").textContent = active ? S.name(active) : "";

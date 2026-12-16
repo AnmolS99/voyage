@@ -3,12 +3,6 @@ import { HotOrCold, ShortestRoute, Trivia } from "./games.ts";
 import { streakOf } from "./stats.ts";
 import type { store } from "./store.ts";
 
-export function selectedGame(search: string): DailyGame | null {
-  const requested = new URLSearchParams(search).get("game");
-  if (requested === null) return null;
-  return GAMES.find((game) => game === requested) ?? "shortest_route";
-}
-
 export const invitations = {
   shortest_route: "Cross the fewest borders",
   trivia: "Name a country or capital",

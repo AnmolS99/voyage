@@ -6,8 +6,7 @@ import { test } from "node:test";
 import { makeGraph } from "./graph.ts";
 import { HotOrCold, ShortestRoute, Trivia, triviaPuzzle } from "./games.ts";
 import { betterThan, bucketFor, bucketLabels, HISTOGRAM_MOTION, solveRate, streakOf } from "./stats.ts";
-import { selectedGame } from "./home.ts";
-import { S } from "./strings.ts";
+import { selectedGame, S } from "./strings.ts";
 import { SearchIndex } from "./search.ts";
 
 const repo = new URL("../../../../", import.meta.url);
