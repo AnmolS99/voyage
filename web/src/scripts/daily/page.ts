@@ -1,7 +1,6 @@
 // /daily: today's real daily puzzles, played by the apps' rules (games.ts),
 // on the site's small globes. The puzzles come from /api/daily (src/worker.js),
 // the country data from /daily-data.json, and results stay in this browser.
-import { storeFor, APP_STORE_URL } from "../../links.js";
 import { miniGlobe, type MiniGlobe } from "../mini-globe";
 import { loadWorld, type World } from "../world";
 import { CORRECT, HEAT, ROUTE, ROUTE_ENDS, ROUTE_MISSED, WRONG } from "./colors";
@@ -50,7 +49,6 @@ function flash(el: HTMLElement & { _t?: number }, text: string, color?: string) 
 export function startDaily() {
   const day = localDay();
   $("d-date").textContent = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
-  phoneBanner();
   navigateGames();
   store.onChange = () => renderList(day);
   renderList(day);
@@ -91,15 +89,6 @@ export function startDaily() {
 }
 
 // MARK: - Page
-
-/** On a phone, a bar that offers its store: the game stays playable here. */
-function phoneBanner() {
-  const store = storeFor(navigator.userAgent);
-  if (!store) return;
-  $("d-getbar-os").textContent = store === APP_STORE_URL ? "iPhone" : "Android";
-  ($("d-getbar-link") as HTMLAnchorElement).href = store;
-  $("d-getbar").hidden = false;
-}
 
 const redraws: (() => void)[] = [];
 
@@ -273,12 +262,16 @@ async function result(ctx: Ctx, game: DailyGame, el: HTMLElement, r: Outcome, fr
       <button type="button" class="pill">${S.share}</button>
     </div>
     <code class="share-text" hidden>${esc(text)}</code>
-    <div class="world" aria-live="polite"></div>`;
+    <div class="world" aria-live="polite"></div>
+    <button type="button" class="see-app">Explore the free Voyage app ↓</button>`;
   el.querySelectorAll<HTMLButtonElement>(".route-stops button").forEach((button, i) => {
     button.onclick = () => parts.route?.focus(i);
   });
   renderList(ctx.day);
-  el.append(($("d-getapp") as HTMLTemplateElement).content.cloneNode(true));
+  el.querySelector<HTMLButtonElement>(".see-app")!.onclick = () => {
+    $("app-title").focus({ preventScroll: true });
+    $("app").scrollIntoView();
+  };
   el.hidden = false;
   if (celebrate) {
     const line = el.querySelector(".line")!;

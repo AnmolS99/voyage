@@ -3,8 +3,7 @@ import GameList from "./GameList.astro";
 // /daily: today's real puzzles, the same ones the apps play, without an
 // account. Results stay in this browser (src/scripts/daily/store.ts). Shared
 // results link here, so this page must keep working at /daily.
-import StoreButtons from "./StoreButtons.astro";
-import { PLAY_SHARE_URL } from "../links.js";
+import Phones from "./Phones.astro";
 ---
 <section class="band daily today" id="daily">
   <div class="wrap">
@@ -65,18 +64,9 @@ import { PLAY_SHARE_URL } from "../links.js";
       </div>
     </div>
     <a class="practice" href="/practice">Try a practice round</a>
-    <aside class="getbar" id="d-getbar" hidden>
-      <p><b>voyage is free on <span id="d-getbar-os">your phone</span>.</b> <span class="more">Keep your streaks next to your globe.</span></p>
-      <a class="pill terra" id="d-getbar-link" href="/#get">Get the app</a>
-    </aside>
-    <template id="d-getapp">
-      <div class="getapp">
-        <p><b>Like it? There's a new one every day in the app.</b> Keep your streaks, see your rank and colour in the countries you've been to on a 3D globe. Free, with no ads and no tracking.</p>
-        <StoreButtons playUrl={PLAY_SHARE_URL} />
-      </div>
-    </template>
   </div>
 </section>
+<Phones afterGame />
 
 <script>
   import { startDaily } from "../scripts/daily/page";

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { APP_STORE_URL, PLAY_SHARE_URL, storeFor } from "./links.js";
+import { APP_STORE_URL, PLAY_SHARE_URL, PLAY_URL, storeFor } from "./links.js";
 import worker, { isPlayableDay } from "./worker.js";
 
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)";
@@ -21,7 +21,10 @@ const cases = {
 };
 
 for (const [name, [userAgent, store]] of Object.entries(cases)) {
-  test(name, () => assert.equal(storeFor(userAgent), store));
+  test(name, () => {
+    assert.equal(storeFor(userAgent), store);
+    assert.equal(storeFor(userAgent, PLAY_URL), store === PLAY_SHARE_URL ? PLAY_URL : store);
+  });
 }
 
 const NOW = Date.parse("2026-12-15T12:00:00Z");

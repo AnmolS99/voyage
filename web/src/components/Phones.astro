@@ -1,8 +1,11 @@
 ---
 import type { ImageMetadata } from "astro";
 import { getImage } from "astro:assets";
-// Raw 1.14.0 captures from the store screenshots in Figma (section 1.14.0,
-// slots screen:*). Replace them here when a new version's captures are made.
+// Unframed app captures from the store screenshot sets.
+import iosMedals from "../assets/screens/ios-achievements.webp";
+import iosCountry from "../assets/screens/ios-country.webp";
+import androidChallenges from "../assets/screens/android-challenges.webp";
+import androidDaily from "../assets/screens/android-daily.webp";
 import iosGlobe from "../assets/screens/ios-globe.webp";
 import iosDaily from "../assets/screens/ios-daily.webp";
 import iosChallenges from "../assets/screens/ios-challenges.webp";
@@ -10,36 +13,127 @@ import androidCountry from "../assets/screens/android-country.webp";
 import androidMedals from "../assets/screens/android-achievements.webp";
 import androidGlobe from "../assets/screens/android-globe.webp";
 
-const SCREENS: [ImageMetadata, "ios" | "droid", string, string][] = [
-  [iosGlobe, "ios", "Your globe", "The voyage globe on iPhone, Europe and Africa with visited countries in yellow"],
-  [androidCountry, "droid", "Cities and sights", "France on Android, with its painted scene and top cities ticked off"],
-  [iosDaily, "ios", "Daily games", "The Daily tab on iPhone with Trivia, Shortest Route and Hot or Cold"],
-  [androidMedals, "droid", "Medals", "Achievements on Android with bronze, silver and gold medals"],
-  [iosChallenges, "ios", "Challenges", "Click the Country challenges by continent on iPhone"],
-  [androidGlobe, "droid", "Your globe", "The voyage globe on Android"],
+import StoreButtons from "./StoreButtons.astro";
+import { PLAY_SHARE_URL } from "../links.js";
+
+interface Props { afterGame?: boolean }
+const { afterGame = false } = Astro.props;
+type Capture = [ImageMetadata, string];
+type Screens = { ios: Capture; android: Capture };
+const features: (Screens & { label: string; title: string; text: string; night?: Screens })[] = [
+  {
+    label: "Your globe",
+    title: "Where have you been?",
+    text: "Colour the countries you’ve visited yellow and save the ones on your wishlist in purple. Spin your globe to see where you might go next.",
+    ios: [iosGlobe, "Your globe on iPhone with visited countries in yellow and wishlist countries in purple"],
+    android: [androidGlobe, "The same personal travel globe on Android"],
+  },
+  {
+    label: "Challenges",
+    title: "How well do you know the world?",
+    text: "Find countries against the clock, name capitals and match flags. Pick a continent to practise or take on the world.",
+    ios: [iosChallenges, "Click the Country challenges by continent on iPhone"],
+    android: [androidChallenges, "Click the Country challenges by continent on Android"],
+  },
+  {
+    label: "Achievements",
+    title: "Seven continents. One gold medal.",
+    text: "Visit all seven continents to earn gold for Continental Drifter. Track your progress as you explore new countries, capitals and wonders of the world.",
+    ios: [iosMedals, "Achievements on iPhone with bronze, silver and gold medals"],
+    android: [androidMedals, "Achievements on Android with bronze, silver and gold medals"],
+  },
+  {
+    label: "Daylight",
+    title: "From sunrise to sunset.",
+    text: "Plan a trip in the light theme and play a puzzle after dark. Daylight switches the app’s colours with the sun in your time zone, without asking for your location.",
+    ios: [iosCountry, "Cities and sights in France in the light theme on iPhone"],
+    android: [androidCountry, "Cities and sights in France in the light theme on Android"],
+    night: {
+      ios: [iosDaily, "Daily geography games in the dark theme on iPhone"],
+      android: [androidDaily, "Daily geography games in the dark theme on Android"],
+    },
+  },
 ];
-const screens = await Promise.all(SCREENS.map(async ([src, kind, caption, alt]) => ({
-  image: await getImage({ src, width: 540, format: "webp", quality: 82 }),
-  kind,
-  caption,
-  alt,
-})));
+
+async function screen([src, alt]: Capture, kind: string) {
+  const image = await getImage({ src, width: 540, format: "webp", quality: 82 });
+  return { image, alt, kind };
+}
+function pair({ ios, android }: Screens) {
+  return Promise.all([screen(ios, "ios"), screen(android, "droid")]);
+}
+const previews = await Promise.all(features.map(feature =>
+  Promise.all(feature.night ? [pair(feature), pair(feature.night)] : [pair(feature)])
+));
 ---
-<section class="band phones" id="app">
+<section class:list={["band", "phones", { "after-game": afterGame }]} id="app" aria-labelledby="app-title">
   <div class="wrap">
-    <div class="kicker">The app</div>
-    <h2 class="h2">The same voyage on iPhone and Android.</h2>
-    <p class="lede">The globe, the map, the medals and the games look and work the same on both. Swipe through.</p>
-    <div class="rack" id="rack">
-      {screens.map((s) => (
-        <figure>
-          <div class={`dev ${s.kind}`}>
-            {s.kind === "ios" ? <div class="island" /> : <div class="hole" />}
-            <div class="scr"><img src={s.image.src} alt={s.alt} loading="lazy" decoding="async" /></div>
-          </div>
-          <figcaption>{s.kind === "ios" ? "iPhone" : "Android"}<span>{s.caption}</span></figcaption>
-        </figure>
+    <div class="app-intro">
+      <div class="kicker">Voyage for iPhone and Android</div>
+      <h2 class="h2" id="app-title" tabindex="-1">A globe of your own.</h2>
+      <div class="switch" role="group" aria-label="App features">
+        {features.map(({ label }, index) => (
+          <button type="button" aria-pressed={index === 0 ? "true" : "false"} aria-controls={`feature-${index}`}>{label}</button>
+        ))}
+      </div>
+    </div>
+    <div class="app-features" aria-live="polite">
+      {features.map(({ title, text }, index) => (
+        <div id={`feature-${index}`} aria-hidden={index !== 0 ? "true" : "false"}>
+          <h3>{title}</h3>
+          <p>{text}</p>
+        </div>
       ))}
+    </div>
+    <div class="rack">
+      {previews.map((variants, index) => (
+        <div class="preview" hidden={index !== 0}>
+          {variants.map((devices, variant) => (
+            <div class="phone-pair" hidden={variant !== 0}>
+              {devices.map(({ image, kind, alt }) => (
+                <figure>
+                  <div class={`dev ${kind}`}>
+                    <div class={kind === "ios" ? "island" : "hole"}></div>
+                    <div class="scr"><img src={image.src} alt={alt} width={image.attributes.width} height={image.attributes.height} loading="lazy" decoding="async" /></div>
+                  </div>
+                  <figcaption>{kind === "ios" ? "iPhone" : "Android"}</figcaption>
+                </figure>
+              ))}
+            </div>
+          ))}
+          {variants.length > 1 && (
+            <div class="switch" role="group" aria-label="App theme preview">
+              <button type="button" aria-pressed="true">Day</button>
+              <button type="button" aria-pressed="false">Night</button>
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+    <div class="download" id="get">
+      <b>Free. No ads. No tracking.</b>
+      <StoreButtons playUrl={afterGame ? PLAY_SHARE_URL : undefined} qr />
+      {afterGame && <p>Results and streaks stay in this browser. The app starts its own streaks.</p>}
     </div>
   </div>
 </section>
+
+<script>
+  const app = document.querySelector(".phones")!;
+  function connect(group: string, panels: string) {
+    const buttons = app.querySelectorAll<HTMLButtonElement>(group);
+    const previews = app.querySelectorAll<HTMLElement>(panels);
+    buttons.forEach((button, index) => {
+      button.onclick = () => {
+        buttons.forEach((item, i) => {
+          item.setAttribute("aria-pressed", String(index === i));
+          const description = item.getAttribute("aria-controls");
+          if (description) document.getElementById(description)!.setAttribute("aria-hidden", String(index !== i));
+          previews[i].hidden = index !== i;
+        });
+      };
+    });
+  }
+  connect(".app-intro button", ".preview");
+  connect(".rack button", ".preview:has(.switch) .phone-pair");
+</script>
