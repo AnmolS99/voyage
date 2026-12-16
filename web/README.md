@@ -54,13 +54,14 @@ The puzzles come through the Worker (`src/worker.js`, which runs only for
 
 Both are cached at the edge. The day is the visitor's local date, as in the apps.
 
-The daily games' share text ends with a link to `/daily`. Where voyage is
-installed, the phone opens the app's Daily tab instead of the site. Each system
-checks that through a file in `public/.well-known/`: `apple-app-site-association`
-for iOS and `assetlinks.json` for Android. Both must be served as JSON, without a
-redirect. Everyone else, phones included, gets the page; on a phone it also
-offers that phone's store. Links already sent can't be changed, so `/daily` has
-to keep working.
+Shared results end with `/daily?game=<game>`. Only the game ID goes in the URL.
+Even an older share opens the recipient’s local puzzle for today, including any
+saved progress or result. The apps wait for account setup before opening a game.
+Legacy links without a selector open the list.
+
+iOS checks `apple-app-site-association` and Android checks `assetlinks.json`
+in `public/.well-known/`. Both must be served as JSON without a redirect.
+When the OS opens the link in a browser, the page also offers the phone’s store.
 
 `assetlinks.json` lists both keys Google Play signs the app with: the first for
 Android 17 and later, the second for older versions. The upload key doesn't belong

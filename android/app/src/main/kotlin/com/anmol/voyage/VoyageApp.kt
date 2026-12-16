@@ -63,6 +63,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.anmol.voyage.account.OnlineServices
+import com.anmol.voyage.daily.DailyLink
 import com.anmol.voyage.navigation.ChallengeRoutes
 import com.anmol.voyage.navigation.VoyageDestination
 import com.anmol.voyage.navigation.challengesToRegionsEnter
@@ -113,7 +114,7 @@ import kotlinx.coroutines.delay
 fun VoyageApp(
     state: VoyageState,
     modifier: Modifier = Modifier,
-    dailyRequested: Boolean = false,
+    dailyRequest: DailyLink? = null,
     onDailyRequestHandled: () -> Unit = {},
 ) {
     val navController = rememberNavController()
@@ -136,7 +137,7 @@ fun VoyageApp(
     val onDaily = currentTab == VoyageDestination.Daily
     // Being on the tab when the day turns over counts as opening it.
     LaunchedEffect(onDaily, daily.today) {
-        if (onDaily) daily.markVisited()
+        if (onDaily) daily.markVisited() else daily.requestedGame = null
     }
     var showsDailyToast by remember { mutableStateOf(false) }
     LaunchedEffect(dailyBadge) {
@@ -177,10 +178,13 @@ fun VoyageApp(
 
     // Waits for the first entry, as the NavHost has no graph to navigate before it.
     val canNavigate = backStackEntry != null
-    LaunchedEffect(dailyRequested, canNavigate) {
-        if (!dailyRequested || !canNavigate) return@LaunchedEffect
+    LaunchedEffect(dailyRequest, canNavigate) {
+        if (dailyRequest == null || !canNavigate) return@LaunchedEffect
         // A challenge being played is left alone.
-        if (session == null && !onDaily) onSelectTab(VoyageDestination.Daily)
+        if (session == null) {
+            daily.request(dailyRequest.game)
+            if (!onDaily) onSelectTab(VoyageDestination.Daily)
+        }
         onDailyRequestHandled()
     }
 

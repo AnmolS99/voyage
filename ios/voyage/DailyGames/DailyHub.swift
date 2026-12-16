@@ -34,6 +34,7 @@ final class DailyHub {
     private(set) var today: String
     private(set) var puzzles: [DailyGame: DailyPuzzle] = [:]
     var presented: DailyGameSession?
+    var requestedGame: DailyGame?
 
     let store: DailyGamesStore
     private let account: UserAccount
@@ -118,7 +119,22 @@ final class DailyHub {
         await refresh()
     }
 
+    func request(_ game: DailyGame?) {
+        if let presented, presented.id == game, presented.day == DailyDate.string(from: now()) { return }
+        presented = nil
+        requestedGame = game
+    }
+
+    func openRequestedGame() async {
+        guard let game = requestedGame, !isLocked else { return }
+        await refresh()
+        guard !Task.isCancelled, requestedGame == game, !isLocked else { return }
+        requestedGame = nil
+        if presented == nil { open(game) }
+    }
+
     func open(_ game: DailyGame) {
+        requestedGame = nil
         guard let puzzle = puzzles[game], let playable = games[game] else { return }
         let outcome = store.outcome(of: game, on: today)
         let progress = store.progress[game].flatMap { $0.day == today ? $0 : nil } ?? .init(day: today)

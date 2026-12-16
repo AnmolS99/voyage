@@ -44,7 +44,7 @@ enum DailyStrings {
     }
 
     static func shareText(game: DailyGame, day: String, summary: String) -> String {
-        "\(name(of: game)) · \(day)\n\(summary)\n\(shareLink)"
+        "\(name(of: game)) · \(day)\n\(summary)\n\(shareLink)?game=\(game.rawValue)"
     }
 
     static func guessesLeft(_ count: Int) -> String {

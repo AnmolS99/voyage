@@ -110,10 +110,12 @@ final class DailyStringsTests: XCTestCase {
         XCTAssertEqual(DailyStrings.streak(3), fill(fixture.streak.other, ["n": 3]))
         XCTAssertEqual(DailyStrings.betterThan(12), fill(fixture.betterThan, ["percent": 12]))
         XCTAssertEqual(DailyStrings.players("12,340", solvedPercent: 64), fill(fixture.players, ["players": "12,340", "percent": 64]))
-        XCTAssertEqual(
-            DailyStrings.shareText(game: .hotOrCold, day: "2026-11-30", summary: "Solved in 2"),
-            fill(fixture.shareText, ["game": "Hot or Cold", "day": "2026-11-30", "summary": "Solved in 2"])
-        )
+        for game in DailyGame.allCases {
+            XCTAssertEqual(
+                DailyStrings.shareText(game: game, day: "2026-11-30", summary: "Solved in 2"),
+                fill(fixture.shareText, ["game": DailyStrings.name(of: game), "gameId": game.rawValue, "day": "2026-11-30", "summary": "Solved in 2"])
+            )
+        }
         XCTAssertEqual(DailyStrings.countdown(secondsLeft: 18_720), fill(fixture.countdown, ["hours": 5, "minutes": 12]))
         XCTAssertEqual(DailyStrings.countdown(secondsLeft: 59), fill(fixture.countdownMinutes, ["minutes": 1]))
         for vector in fixture.countdownVectors {

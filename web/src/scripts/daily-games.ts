@@ -2,13 +2,13 @@
 // (ShortestRouteGame.swift, HotOrColdGame.swift; colours from AppColors.route
 // and AppColors.heat). /daily.json carries the neighbours and border distances.
 import { startTabs } from "./daily/tabs";
-import { SITE_URL } from "../links.js";
+import { localDay } from "./daily/day";
+import { S, type DailyGame } from "./daily/strings";
 import { miniGlobe, type MiniGlobe } from "./mini-globe";
 import { loadWorld, type World } from "./world";
 import { CORRECT as FOUND, HEAT, ROUTE, ROUTE_ENDS as ENDS, ROUTE_MISSED } from "./daily/colors";
 
 const $ = (id: string) => document.getElementById(id)!;
-const SHARE_LINK = `${new URL(SITE_URL).host}/daily`;
 type Data = { neighbors: Record<string, string[]>; km: Record<string, Record<string, number>> };
 
 const flash = (el: HTMLElement & { _t?: number }, text: string) => {
@@ -18,15 +18,13 @@ const flash = (el: HTMLElement & { _t?: number }, text: string) => {
   el._t = window.setTimeout(() => el.classList.remove("on"), 2200);
 };
 
-const setShare = (game: string, summary: string) => {
-  const d = new Date();
-  const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  $("share-text").textContent = `${game} · ${day}\n${summary}\n${SHARE_LINK}`;
+const setShare = (game: DailyGame, summary: string) => {
+  $("share-text").textContent = S.shareText(game, localDay(), summary);
 };
 
 export function startDailyGames() {
   // The page is built ahead of time, so the sample's date is set here.
-  setShare("Shortest Route", "Perfect\n🟩🟩🟩");
+  setShare("shortest_route", "Perfect\n🟩🟩🟩");
   let srG: MiniGlobe | undefined, hcG: MiniGlobe | undefined;
   startTabs(() => {
     srG?.redraw();
@@ -117,7 +115,7 @@ function shortestRoute(world: World, data: Data): MiniGlobe {
     const marks = SR.guesses.map((c) => ["🟩", "🟨", "🟧", "🟥"][detour(c)]).join("");
     const bulbs = "💡".repeat([1, 2, 4].filter((b) => SR.hints & b).length);
     const line = [marks, bulbs].filter(Boolean).join(" ");
-    setShare("Shortest Route", line ? score + "\n" + line : score);
+    setShare("shortest_route", line ? score + "\n" + line : score);
     $("sr-result").hidden = false;
     $("sr-result").innerHTML = `<b>${score}</b>${!solved ? `<span>${[SR.start, ...route(), SR.end].map(nameOf).join(" → ")}</span>` : ""}<button type="button" id="sr-again">Play again</button>`;
     $("sr-again").onclick = reset;
@@ -201,7 +199,7 @@ function hotOrCold(world: World, data: Data): MiniGlobe {
       : n === 0 ? "Gave up" : n === 1 ? "Gave up after 1 guess" : `Gave up after ${n} guesses`;
     HC.done = score;
     const marks = HC.guesses.slice(0, 20).map((c) => (c === HC.answer ? "✅" : ["🔥", "🟥", "🟧", "🟨", "🟩", "🟦", "⬜"][step(km(c))])).join("");
-    setShare("Hot or Cold", marks ? score + "\n" + marks : score);
+    setShare("hot_or_cold", marks ? score + "\n" + marks : score);
     globe.fly(HC.answer);
     $("hc-result").hidden = false;
     $("hc-result").innerHTML = `<b>${score}</b>${solved ? "" : `<span>It was ${nameOf(HC.answer)}</span>`}<button type="button" id="hc-again">New country</button>`;

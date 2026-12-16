@@ -27,7 +27,7 @@ class VoyageActivity : ComponentActivity() {
     }
 
     /** Set by the link shared results end with, until [VoyageApp] has answered it. */
-    private var dailyRequested by mutableStateOf(false)
+    private var dailyRequest by mutableStateOf<DailyLink?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Splash Screen API (backported to API 26 by core-splashscreen).
@@ -63,8 +63,8 @@ class VoyageActivity : ComponentActivity() {
             VoyageTheme(darkTheme = darkTheme) {
                 VoyageApp(
                     state = voyageState,
-                    dailyRequested = dailyRequested,
-                    onDailyRequestHandled = { dailyRequested = false },
+                    dailyRequest = dailyRequest,
+                    onDailyRequestHandled = { dailyRequest = null },
                 )
             }
         }
@@ -76,7 +76,7 @@ class VoyageActivity : ComponentActivity() {
     }
 
     private fun handleLink(intent: Intent) {
-        if (DailyLink.opensDaily(intent.dataString)) dailyRequested = true
+        DailyLink.parse(intent.dataString)?.let { dailyRequest = it }
     }
 
     override fun onStart() {

@@ -6,6 +6,7 @@ import { test } from "node:test";
 import { makeGraph } from "./graph.ts";
 import { HotOrCold, ShortestRoute, Trivia, triviaPuzzle } from "./games.ts";
 import { betterThan, bucketFor, bucketLabels, HISTOGRAM_MOTION, solveRate, streakOf } from "./stats.ts";
+import { selectedGame } from "./home.ts";
 import { S } from "./strings.ts";
 import { SearchIndex } from "./search.ts";
 
@@ -16,6 +17,12 @@ const neighbors = json("shared/data/neighbors.json");
 const crossings = json("shared/data/border_crossings.json");
 const distances = json("shared/data/border_distances.json");
 const graph = makeGraph({ version: neighbors.version, neighbors: neighbors.neighbors, codes: distances.codes, crossings: crossings.rows, km: distances.rows });
+
+test("shared links select the same game in the browser and apps", () => {
+  const { opensDaily, games } = fixture("links");
+  for (const url of opensDaily) assert.equal(selectedGame(new URL(url).search), null);
+  for (const [url, game] of Object.entries(games)) assert.equal(selectedGame(new URL(url).search), game);
+});
 
 test("graph", () => {
   const f = fixture("graph");
@@ -134,7 +141,12 @@ test("strings", () => {
   }
   assert.equal(S.betterThan(42), fill(f.betterThan, { percent: 42 }));
   assert.equal(S.players(1234, 56), fill(f.players, { players: "1,234", percent: 56 }));
-  assert.equal(S.shareText("trivia", "2026-12-15", "Solved in 1 guess\n🟩"), fill(f.shareText, { game: "Trivia", day: "2026-12-15", summary: "Solved in 1 guess\n🟩" }));
+  for (const [gameId, game] of Object.entries(f.games)) {
+    const day = "2026-12-15", summary = "Solved in 1 guess\n🟩";
+    const text = S.shareText(gameId, day, summary);
+    assert.equal(text, fill(f.shareText, { game, gameId, day, summary }));
+    assert.equal(selectedGame(new URL(text.split("\n").at(-1)).search), gameId);
+  }
   assert.equal(S.alreadyGuessed("Peru"), fill(f.alreadyGuessed, { country: "Peru" }));
   assert.equal(S.unknownCountry("Narnia"), fill(f.unknownCountry, { name: "Narnia" }));
   assert.equal(S.itWas("Peru"), fill(f.itWas, { answer: "Peru" }));

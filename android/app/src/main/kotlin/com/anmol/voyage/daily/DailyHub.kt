@@ -55,6 +55,7 @@ class DailyHub(
         private set
     var puzzles by mutableStateOf<Map<DailyGame, DailyPuzzle>>(emptyMap())
         private set
+    var requestedGame by mutableStateOf<DailyGame?>(null)
     var presented by mutableStateOf<DailyGameSession?>(null)
         private set
 
@@ -104,7 +105,23 @@ class DailyHub(
         refresh()
     }
 
+    fun request(game: DailyGame?) {
+        if (presented?.let { it.id == game && it.day == DailyDate.today(clock) } == true) return
+        presented = null
+        requestedGame = game
+    }
+
+    suspend fun openRequestedGame() {
+        val game = requestedGame ?: return
+        if (isLocked) return
+        refresh()
+        if (requestedGame != game || isLocked) return
+        requestedGame = null
+        if (presented == null) open(game)
+    }
+
     fun open(game: DailyGame) {
+        requestedGame = null
         val puzzle = puzzles[game] ?: return
         val playable = games[game] ?: return
         val outcome = store.outcome(game, today)

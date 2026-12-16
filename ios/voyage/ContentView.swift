@@ -71,7 +71,7 @@ struct ContentView: View {
                 .tag(4)
         }
         .onOpenURL { url in
-            if DailyLink.opensDaily(url) { openDaily() }
+            if let link = DailyLink(url) { openDaily(link) }
         }
         .preferredColorScheme(globeState.colorScheme)
         .onChange(of: colorScheme, initial: true) { _, scheme in
@@ -131,6 +131,7 @@ struct ContentView: View {
             if day != nil { daily.markVisited() }
         }
         .onChange(of: selectedTab) {
+            if selectedTab != 1 { daily.requestedGame = nil }
             if selectedTab == 1 {
                 showDailyBadge = false
                 withAnimation { showDailyToast = false }
@@ -142,10 +143,11 @@ struct ContentView: View {
 
     /// Home's sheets would cover the tab, so they close. A challenge being played
     /// is left alone.
-    private func openDaily() {
+    private func openDaily(_ link: DailyLink) {
         guard challenge == nil else { return }
         countryList = nil
         showingExplore = false
+        daily.request(link.game)
         selectedTab = 1
     }
 
