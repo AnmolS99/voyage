@@ -1,4 +1,5 @@
 ---
+import { S } from "../scripts/daily/strings";
 import Base from "../layouts/Base.astro";
 import DailyTabs from "../components/DailyTabs.astro";
 // Today's real puzzles are at /daily (DailyPlay.astro).
@@ -41,7 +42,7 @@ const today = new Date().toISOString().slice(0, 10);
         </div>
       </div>
     </div>
-    <div class="share"><p>Share your result. Friends get the same puzzle.</p><code id="share-text">{`Shortest Route · ${today}\nPerfect\n🟩🟩🟩\nmyvoyage.app/daily`}</code><button type="button" id="copy">Copy</button></div>
+    <div class="share"><p>Share your result. Friends can play today’s game.</p><code id="share-text">{S.shareText("shortest_route", today, "Perfect\n🟩🟩🟩")}</code><button type="button" id="copy">Copy</button></div>
     <datalist id="names"></datalist>
     <p class="sample"><a href="/daily">Today's real puzzles</a> are the same ones everyone plays in the app. The Trivia question is a real one from December.</p>
   </div>

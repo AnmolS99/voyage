@@ -48,6 +48,11 @@ struct DailyHubView: View {
     @Environment(UserAccount.self) private var account
     @State private var setupDismissed = false
 
+    private struct Request: Equatable {
+        let game: DailyGame?
+        let hasAccount: Bool
+    }
+
     private var isDarkMode: Bool { globeState.isDarkMode }
 
     var body: some View {
@@ -65,16 +70,19 @@ struct DailyHubView: View {
                 }
             }
         }
-        .task { await hub.refresh() }
+        .task(id: Request(game: hub.requestedGame, hasAccount: account.hasAccount)) {
+            if hub.requestedGame != nil && !hub.isLocked {
+                await hub.openRequestedGame()
+            } else if hub.presented == nil {
+                await hub.refresh()
+            }
+        }
         .task {
             while !Task.isCancelled {
                 let now = Date().timeIntervalSince1970
                 try? await Task.sleep(for: .seconds(60 - now.truncatingRemainder(dividingBy: 60)))
                 await hub.tick()
             }
-        }
-        .onChange(of: account.hasAccount) { _, has in
-            if has { Task { await hub.refresh() } }
         }
         .fullScreenCover(item: $hub.presented) { session in
             DailyGameScreen(session: session, hub: hub, globeState: globeState)

@@ -71,14 +71,19 @@ fun DailyScreen(hub: DailyHub, account: UserAccount, beforeCutover: @Composable 
     val hasAccount by account.hasAccount.collectAsState()
     var setupDismissed by rememberSaveable { mutableStateOf(false) }
 
+    LaunchedEffect(hub, hub.requestedGame, hasAccount) {
+        if (hub.requestedGame != null && hasAccount) {
+            hub.openRequestedGame()
+        } else if (hub.presented == null) {
+            hub.refresh()
+        }
+    }
     LaunchedEffect(hub) {
-        hub.refresh()
         while (true) {
             delay(60_000 - System.currentTimeMillis() % 60_000)
             hub.tick()
         }
     }
-    LaunchedEffect(hasAccount) { if (hasAccount) hub.refresh() }
 
     when {
         !hub.isLive -> beforeCutover()

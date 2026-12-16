@@ -60,6 +60,39 @@ final class DailyHubTests: XCTestCase {
         XCTAssertTrue(hub.isLive, "the cutover never goes back")
     }
 
+    func testSharedGamesWaitForSetupAndResumeToday() async throws {
+        publishPuzzles()
+        let hub = makeHub()
+        hub.request(.trivia)
+        await hub.openRequestedGame()
+        XCTAssertNil(hub.presented)
+        try await account.create(displayName: "Anna")
+        store.setProgress(.init(day: today, guesses: ["FR"]), of: .trivia)
+        await hub.openRequestedGame()
+        XCTAssertEqual(hub.presented?.progress.guesses, ["FR"])
+        for game in DailyGame.allCases {
+            hub.request(game)
+            await hub.openRequestedGame()
+            XCTAssertEqual(hub.presented?.id, game)
+            XCTAssertNil(hub.requestedGame)
+        }
+        store.record(DailyOutcome(score: 2, solved: true), of: .trivia, on: today)
+        hub.request(.trivia)
+        await hub.openRequestedGame()
+        XCTAssertEqual(hub.presented?.outcome, DailyOutcome(score: 2, solved: true))
+        hub.request(nil)
+        XCTAssertNil(hub.presented)
+        now.addTimeInterval(86400)
+        publishPuzzles([.trivia])
+        hub.request(.hotOrCold)
+        await hub.openRequestedGame()
+        XCTAssertNil(hub.presented)
+        hub.request(.trivia)
+        await hub.openRequestedGame()
+        XCTAssertEqual(hub.presented?.day, today)
+        XCTAssertEqual(hub.presented?.progress.guesses, [])
+    }
+
     func testCardStates() async throws {
         publishPuzzles([.trivia, .hotOrCold, .shortestRoute])
         let hub = makeHub(games: [.trivia, .hotOrCold])
@@ -191,11 +224,11 @@ final class DailyHubTests: XCTestCase {
         await waitUntil { session.stats != .loading }
         XCTAssertEqual(backend.submitted, [DailyResult(day: today, game: .trivia, guesses: ["DE", "FR"])])
         XCTAssertEqual(session.stats, .loaded(world))
-        XCTAssertEqual(hub.shareText(for: session), "Trivia · \(today)\nSolved in 2 DE FR\nhttps://myvoyage.app/daily")
+        XCTAssertEqual(hub.shareText(for: session), "Trivia · \(today)\nSolved in 2 DE FR\nhttps://myvoyage.app/daily?game=trivia")
 
         hub.presented = nil
         hub.open(.trivia)
-        XCTAssertEqual(hub.presented.flatMap(hub.shareText), "Trivia · \(today)\nSolved in 2 DE FR\nhttps://myvoyage.app/daily", "the day's moves stay for sharing")
+        XCTAssertEqual(hub.presented.flatMap(hub.shareText), "Trivia · \(today)\nSolved in 2 DE FR\nhttps://myvoyage.app/daily?game=trivia", "the day's moves stay for sharing")
     }
 
     func testTheResultStandsAloneWhenTheWorldIsOutOfReach() async throws {

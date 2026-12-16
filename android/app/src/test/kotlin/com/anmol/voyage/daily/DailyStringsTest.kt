@@ -78,10 +78,13 @@ class DailyStringsTest {
         assertPlural(fixture.getValue("streak").jsonObject, "daily_streak")
         assertEquals(fill(fixture.text("betterThan"), "percent" to 12), format("daily_better_than", 12))
         assertEquals(fill(fixture.text("players"), "players" to "12,340", "percent" to 64), format("daily_players", "12,340", 64))
-        assertEquals(
-            fill(fixture.text("shareText"), "game" to "Hot or Cold", "day" to "2026-11-30", "summary" to "Solved in 2"),
-            format("daily_share_text", "Hot or Cold", "2026-11-30", "Solved in 2"),
-        )
+        DailyGame.entries.forEach { game ->
+            val name = games.text(game.serialName)
+            assertEquals(
+                fill(fixture.text("shareText"), "game" to name, "gameId" to game.serialName, "day" to "2026-11-30", "summary" to "Solved in 2"),
+                format("daily_share_text", name, "2026-11-30", "Solved in 2", game.serialName),
+            )
+        }
         assertEquals(fill(fixture.text("countdown"), "hours" to 5, "minutes" to 12), format("daily_countdown", 5, 12))
         assertEquals(fill(fixture.text("countdownMinutes"), "minutes" to 1), format("daily_countdown_minutes", 1))
     }

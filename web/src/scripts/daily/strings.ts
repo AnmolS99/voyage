@@ -1,13 +1,15 @@
 // What the daily games say, word for word as the apps (DailyStrings.swift),
 // pinned by shared/fixtures/daily/strings.json.
 
+import { SITE_URL } from "../../links.js";
+
 export type DailyGame = "shortest_route" | "trivia" | "hot_or_cold";
 export const GAMES: DailyGame[] = ["shortest_route", "trivia", "hot_or_cold"];
 
 const plural = (n: number, one: string, other: string) => (n === 1 ? one : other).replace("{n}", String(n));
 const num = (n: number) => n.toLocaleString("en");
 
-export const SHARE_LINK = "https://myvoyage.app/daily";
+export const dailyLink = (game: DailyGame) => `/daily?game=${game}`;
 
 export const S = {
   name: (game: DailyGame) => ({ shortest_route: "Shortest Route", trivia: "Trivia", hot_or_cold: "Hot or Cold" })[game],
@@ -24,7 +26,7 @@ export const S = {
   streak: (days: number) => plural(days, "🔥 {n} day", "🔥 {n} days"),
   betterThan: (percent: number) => `You did better than ${percent}% of players today.`,
   players: (players: number, solvedPercent: number) => `🌍 ${num(players)} played · ${solvedPercent}% solved`,
-  shareText: (game: DailyGame, day: string, summary: string) => `${S.name(game)} · ${day}\n${summary}\n${SHARE_LINK}`,
+  shareText: (game: DailyGame, day: string, summary: string) => `${S.name(game)} · ${day}\n${summary}\n${SITE_URL}${dailyLink(game)}`,
   guessesLeft: (n: number) => plural(n, "{n} guess left", "{n} guesses left"),
   alreadyGuessed: (country: string) => `You've already guessed ${country}`,
   unknownCountry: (name: string) => `No country called ${name}`,

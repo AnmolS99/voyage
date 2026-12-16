@@ -77,6 +77,40 @@ class DailyHubTest {
     }
 
     @Test
+    fun `shared games wait for setup and resume today`() = test {
+        publish()
+        val hub = hub(this)
+        hub.request(DailyGame.Trivia)
+        hub.openRequestedGame()
+        assertNull(hub.presented)
+        account.create("Anna")
+        store.setProgress(DailyGamesStore.Progress(today, listOf("FR")), DailyGame.Trivia)
+        hub.openRequestedGame()
+        assertEquals(listOf("FR"), hub.presented?.progress?.guesses)
+        DailyGame.entries.forEach { game ->
+            hub.request(game)
+            hub.openRequestedGame()
+            assertEquals(game, hub.presented?.id)
+            assertNull(hub.requestedGame)
+        }
+        store.record(DailyOutcome(2, true), DailyGame.Trivia, today)
+        hub.request(DailyGame.Trivia)
+        hub.openRequestedGame()
+        assertEquals(DailyOutcome(2, true), hub.presented?.outcome)
+        hub.request(null)
+        assertNull(hub.presented)
+        clock.now = clock.now.plusSeconds(86400)
+        publish(listOf(DailyGame.Trivia))
+        hub.request(DailyGame.HotOrCold)
+        hub.openRequestedGame()
+        assertNull(hub.presented)
+        hub.request(DailyGame.Trivia)
+        hub.openRequestedGame()
+        assertEquals(today, hub.presented?.day)
+        assertEquals(emptyList<String>(), hub.presented?.progress?.guesses)
+    }
+
+    @Test
     fun `card states`() = test {
         publish()
         val hub = hub(this, games = listOf(DailyGame.Trivia, DailyGame.HotOrCold))
