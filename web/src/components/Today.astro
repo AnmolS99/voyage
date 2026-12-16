@@ -17,14 +17,12 @@ import GameList from "./GameList.astro";
 </section>
 
 <script>
-  import { localDay, secondsUntilMidnight } from "../scripts/daily/day";
+  import { localDay, watchLocalDay } from "../scripts/daily/day";
   import { dailySummary } from "../scripts/daily/home";
   import { store } from "../scripts/daily/store";
   import { S } from "../scripts/daily/strings";
 
-  let rollover: number;
-  function renderToday() {
-    const now = new Date();
+  function renderToday(now = new Date()) {
     const day = localDay(now);
     const date = document.querySelector<HTMLTimeElement>("#today-date")!;
     date.dateTime = day;
@@ -39,16 +37,11 @@ import GameList from "./GameList.astro";
     const play = document.querySelector<HTMLAnchorElement>("#play-today")!;
     play.href = href;
     play.querySelector("span")!.textContent = action;
-    clearTimeout(rollover);
-    rollover = window.setTimeout(renderToday, secondsUntilMidnight(now) * 1000 + 100);
   }
 
-  renderToday();
-  addEventListener("storage", renderToday);
   addEventListener("pageshow", (event) => {
-    if (event.persisted) {
-      store.refresh();
-      renderToday();
-    }
+    if (event.persisted) store.refresh();
   });
+  watchLocalDay(renderToday);
+  addEventListener("storage", () => renderToday());
 </script>

@@ -1,5 +1,3 @@
-// Small things every page does: night skies, the Journey
-// reel and the underline in the privacy heading.
 import { APP_STORE_URL, PLAY_URL, PLAY_SHARE_URL, storeFor } from "../links.js";
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -25,24 +23,6 @@ export function startPage() {
     }).join("");
     band.prepend(sky);
   }
-}
-
-export function startJourney() {
-  const setNight = (on: boolean) => {
-    $("journey").classList.toggle("night-on", on);
-    $("day").setAttribute("aria-pressed", String(!on));
-    $("nite").setAttribute("aria-pressed", String(on));
-  };
-  $("day").onclick = () => setNight(false);
-  $("nite").onclick = () => setNight(true);
-  const reel = $("reel");
-  const step = (d: number) => reel.scrollBy({ left: d * ((reel.firstElementChild as HTMLElement).offsetWidth + 18) });
-  $("prev").onclick = () => step(-1);
-  $("next").onclick = () => step(1);
-  reel.onkeydown = (e) => {
-    if (e.key === "ArrowRight") step(1);
-    if (e.key === "ArrowLeft") step(-1);
-  };
 }
 
 /** The hand-drawn line under "yours" draws once the heading is fully in view. */
