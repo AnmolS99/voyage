@@ -10,10 +10,10 @@ export const PLAY_SHARE_URL = `${PLAY_URL}&referrer=${encodeURIComponent(campaig
 
 const PREVIEW_BOT = /bot|crawl|spider|preview|facebookexternalhit|whatsapp/i;
 
-/** The store for a phone we're sure about: /daily's "get the app" banner. Anything else, link preview bots included, gets none. */
-export function storeFor(userAgent) {
+/** The store for a known phone platform. Anything else, link preview bots included, gets none. */
+export function storeFor(userAgent, playUrl = PLAY_SHARE_URL) {
   if (PREVIEW_BOT.test(userAgent)) return null;
   if (/iPhone|iPod/.test(userAgent)) return APP_STORE_URL;
-  if (/Android/.test(userAgent)) return PLAY_SHARE_URL;
+  if (/Android/.test(userAgent)) return playUrl;
   return null;
 }

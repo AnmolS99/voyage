@@ -1,8 +1,18 @@
 // Small things every page does: night skies, the Journey
 // reel and the underline in the privacy heading.
+import { APP_STORE_URL, PLAY_URL, PLAY_SHARE_URL, storeFor } from "../links.js";
+
 const $ = (id: string) => document.getElementById(id)!;
 
 export function startPage() {
+  const store = storeFor(navigator.userAgent, location.pathname === "/daily" ? PLAY_SHARE_URL : PLAY_URL);
+  if (store) {
+    const ios = store === APP_STORE_URL;
+    document.documentElement.dataset.platform = ios ? "ios" : "android";
+    const install = document.querySelector<HTMLAnchorElement>("nav.top .pill")!;
+    install.href = store;
+    install.textContent = ios ? "App Store" : "Google Play";
+  }
   // About 70 stars per night band, each twinkling on its own clock. CSS shows them in dark mode only.
   for (const band of document.querySelectorAll(".hero,.daily,.night")) {
     const sky = document.createElement("div");
