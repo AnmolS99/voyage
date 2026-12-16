@@ -1,7 +1,8 @@
 /* voyage site styles. Colours mirror ios/voyage/ColorPalette.swift by hand.
    Light and dark follow the system setting. */
-:root{--paper:#FAF5ED;--paper2:#F2E8DE;--card:#FFFFFF;--ink:#33261A;--ink2:#66594C;--line:#E6E0D9;--night:#F2E8DE;--night2:#FFFFFF;--nightInk:#33261A;--nightInk2:#66594C;--nightLine:#E2D6C8;--hi:var(--accentText);--progress:linear-gradient(90deg,#D9804C,#F29966);--heroGlow:#FFE9D2;--storeBg:#111;--storeInk:#fff;--phoneGlow:#FFE3C8;--tabOn:#33261A;--tabOnInk:#FAF5ED;--tabOnInk2:#D9CBBB;--footer:#E9DFD3}
-@media(prefers-color-scheme:dark){:root{--paper:#1A1A1F;--paper2:#262633;--card:#333340;--ink:#FFFFFF;--ink2:#B2B2BF;--line:#40404C;--night:#1A1A1F;--night2:#333340;--nightInk:#FFFFFF;--nightInk2:#B2B2BF;--nightLine:#40404C;--hi:#F5C4B3;--progress:linear-gradient(90deg,#8066CC,#9980E6);--heroGlow:#2A2230;--storeBg:#FFFFFF;--storeInk:#111;--phoneGlow:#2E2633;--tabOn:#FAF5ED;--tabOnInk:#33261A;--tabOnInk2:#66594C;--footer:#121217}}
+:root,.journey[data-light=day]{--paper:#FAF5ED;--paper2:#F2E8DE;--card:#FFFFFF;--ink:#33261A;--ink2:#66594C;--line:#E6E0D9;--night:#F2E8DE;--night2:#FFFFFF;--nightInk:#33261A;--nightInk2:#66594C;--nightLine:#E2D6C8;--hi:var(--accentText);--progress:linear-gradient(90deg,#D9804C,#F29966);--heroGlow:#FFE9D2;--storeBg:#111;--storeInk:#fff;--phoneGlow:#FFE3C8;--tabOn:#33261A;--tabOnInk:#FAF5ED;--tabOnInk2:#D9CBBB;--footer:#E9DFD3}
+:root{--nightPaper:#1A1A1F;--nightPaper2:#262633;--nightCard:#333340;--nightText:#FFFFFF;--nightMuted:#B2B2BF;--nightBorder:#40404C;--nightHighlight:#F5C4B3}
+@media(prefers-color-scheme:dark){:root{--paper:var(--nightPaper);--paper2:var(--nightPaper2);--card:var(--nightCard);--ink:var(--nightText);--ink2:var(--nightMuted);--line:var(--nightBorder);--night:var(--nightPaper);--night2:var(--nightCard);--nightInk:var(--nightText);--nightInk2:var(--nightMuted);--nightLine:var(--nightBorder);--hi:var(--nightHighlight);--progress:linear-gradient(90deg,#8066CC,#9980E6);--heroGlow:#2A2230;--storeBg:var(--nightText);--storeInk:#111;--phoneGlow:#2E2633;--tabOn:#FAF5ED;--tabOnInk:#33261A;--tabOnInk2:#66594C;--footer:#121217}}
 @font-face{font-family:"Newsreader";src:url(../../../shared/data/fonts/Newsreader-Medium.ttf) format("truetype");font-weight:500;font-display:swap}
 @font-face{font-family:"Schibsted Grotesk";src:url(../../../shared/data/fonts/SchibstedGrotesk-Regular.ttf) format("truetype");font-weight:400;font-display:swap}
 @font-face{font-family:"Schibsted Grotesk";src:url(../../../shared/data/fonts/SchibstedGrotesk-SemiBold.ttf) format("truetype");font-weight:600;font-display:swap}
@@ -114,11 +115,11 @@ nav.top .links a{transition:color 150ms var(--ease-out)}
 @media(max-width:860px){
   .hero{background:linear-gradient(var(--paper),var(--paper2));padding-block:8px 44px}
   .hero .wrap{grid-template-columns:1fr;gap:24px;max-width:520px}
-  .postcard{display:flex;position:relative;isolation:isolate;overflow:hidden;align-items:end;justify-content:space-between;gap:8px;border-radius:22px;height:clamp(144px,24svh,248px);padding:18px 20px;background:var(--ocean);color:white;text-decoration:none;font:600 14px/1.35 var(--b)}
-  .postcard picture,.postcard img,.postcard::after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+  .postcard{display:flex;position:relative;isolation:isolate;overflow:hidden;align-items:end;justify-content:space-between;gap:8px;border-radius:22px;min-height:clamp(144px,24svh,248px);padding:18px 20px;background:var(--ocean);color:white;text-decoration:none;font:600 14px/1.35 var(--b)}
+  .postcard img,.postcard::after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
   .postcard::after{content:"";background:linear-gradient(transparent 25%,#10111a70 65%,#10111acc)}
-  .postcard b{display:block;font:500 32px/1 var(--d);margin-bottom:3px}
-  .postcard svg{margin-bottom:3px}
+  .postcard b{display:block;font:500 32px/1 var(--d);margin-bottom:5px;text-wrap:balance}
+  .postcard svg{flex:none;margin-bottom:3px}
   .hero h1{font-size:clamp(37px,11vw,56px);margin:14px 0 8px}
   .game-list{gap:10px;margin:18px 0}
   .game-link{gap:10px;padding:11px 14px;border-radius:17px}
@@ -141,26 +142,32 @@ nav.top .links a{transition:color 150ms var(--ease-out)}
 }
 
 /* journey */
-.journey{background:var(--paper2)}
-.jhead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:24px}
+.journey{background:var(--paper2);color:var(--ink)}
+.journey[data-light=night]{--paper:var(--nightPaper);--paper2:var(--nightPaper2);--card:var(--nightCard);--ink:var(--nightText);--ink2:var(--nightMuted);--line:var(--nightBorder);--hi:var(--nightHighlight)}
+.journey .wrap{display:grid;grid-template-columns:1fr 1.65fr;gap:32px 6%;align-items:center}
+.journey-copy{align-self:end}
+.journey .h2{font-size:clamp(32px,3.7vw,54px);text-wrap:balance;letter-spacing:-.03em;overflow-wrap:anywhere}
+.location{display:flex;align-items:center;gap:7px;margin:14px 0 26px;font-weight:600}
+.location svg{flex:none;color:var(--hi)}
+.journey-foot{align-self:start;color:var(--ink2);font-size:15px}
+.capital:not(:empty){font-weight:600;margin-bottom:4px}
 .switch{display:inline-flex;padding:4px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
 .switch button{border:0;background:none;min-height:44px;padding:0 18px;border-radius:999px;font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px}
 .switch button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .switch svg{width:18px;height:18px}
-.reel{scroll-behavior:smooth;display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:36px;padding-bottom:12px;scrollbar-width:thin}
-.scene{margin:0;flex:0 0 min(78vw,420px);scroll-snap-align:start;border-radius:24px;overflow:hidden;position:relative;aspect-ratio:13/8;background:#222;box-shadow:0 18px 40px -20px rgba(51,38,26,.45)}
-.scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity 400ms var(--ease-in-out)}
-.scene img.n{opacity:0}
-.night-on .scene img.n{opacity:1}
-.scene figcaption{position:absolute;left:0;right:0;bottom:0;padding:40px 20px 16px;background:linear-gradient(transparent,rgba(0,0,0,.58) 52%,rgba(0,0,0,.72));color:#fff}
-.scene figcaption b{display:block;font:500 28px/1.1 var(--d)}
-.scene figcaption span{font-size:14px;opacity:.9}
-.reelnav{display:flex;gap:10px;margin-top:16px}
-.reelnav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:20px}
-.jfacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:40px}
-.jfacts h3{font-size:24px;margin-bottom:6px}
-.jfacts p{color:var(--ink2)}
-@media(max-width:760px){.jfacts{grid-template-columns:1fr}}
+.scene{width:100%;position:relative;grid-area:1/2/3/3;overflow:hidden;aspect-ratio:13/8;border-radius:clamp(20px,2.5vw,36px);background:var(--card);box-shadow:0 18px 40px -20px #33261a55}
+.scene img{position:absolute;width:100%;height:100%;object-fit:cover}
+.scene p:not(:empty){position:absolute;bottom:12px;left:12px;right:12px;padding:10px 16px;background:var(--paper);border-radius:14px;font-size:14px}
+@media(prefers-reduced-motion:no-preference){
+  .journey{transition:background-color 240ms var(--ease-out),color 240ms var(--ease-out)}
+}
+@media(max-width:860px){
+  .journey .wrap{grid-template-columns:1fr;gap:20px;max-width:560px}
+  .scene{grid-area:auto}
+  .journey .h2{max-width:none}
+  .location{margin:10px 0 18px;font-size:15px}
+  .journey-foot{font-size:14px}
+}
 
 /* App showcase */
 .phones{background:radial-gradient(55% 78% at 75% 55%,var(--phoneGlow),transparent),var(--paper);color:var(--ink);overflow:hidden}
@@ -324,16 +331,15 @@ footer{background:var(--footer);color:var(--nightInk2);padding:28px max(5vw,16px
 footer .wrap{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:12px}
 footer a{color:var(--nightInk);text-decoration:none;margin-left:18px}
 /* press feedback: everything you can tap gives a little under the finger */
-.pill,.store,.globebox button,.counter button,.switch button,.reelnav button,.opts button,.hints button,.ask button,.result button,#copy{transition:transform 160ms var(--ease-out),background-color 150ms var(--ease-out),border-color 150ms var(--ease-out),color 150ms var(--ease-out)}
-.pill:active,.store:active,.globebox button:not(:disabled):active,.counter button:active,.switch button:active,.reelnav button:active,.tab:active,.opts button:active,.hints button:not(:disabled):active,.ask button:active,.result button:active,#copy:active{transform:scale(.97)}
+.pill,.store,.globebox button,.counter button,.switch button,.opts button,.hints button,.ask button,.result button,#copy{transition:transform 160ms var(--ease-out),background-color 150ms var(--ease-out),border-color 150ms var(--ease-out),color 150ms var(--ease-out)}
+.pill:active,.store:active,.globebox button:not(:disabled):active,.counter button:active,.switch button:active,.tab:active,.opts button:active,.hints button:not(:disabled):active,.ask button:active,.result button:active,#copy:active{transform:scale(.97)}
 @media(hover:hover) and (pointer:fine){
   nav.top .links a:hover{color:var(--ink)}
   .opts button:hover,.hints button:not(:disabled):hover{border-color:#33261A}
-  .reelnav button:hover{border-color:var(--ink2)}
   summary:hover .pm{color:var(--nightInk)}
 }
 /* reduced motion: keep fades, drop movement */
-@media(prefers-reduced-motion:reduce){html,.reel{scroll-behavior:auto}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}
   button:active,a:active{transform:none!important}
   *{transition-property:opacity!important}
   details::details-content{transition:opacity 150ms linear,content-visibility 150ms allow-discrete!important}

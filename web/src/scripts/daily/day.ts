@@ -9,3 +9,19 @@ export function secondsUntilMidnight(date = new Date()) {
   const next = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
   return Math.max((next.getTime() - date.getTime()) / 1000, 0);
 }
+
+/** Recheck the local calendar after sleep, time zone changes and back navigation. */
+export function watchLocalDay(render: (now: Date) => void) {
+  let timer: number;
+  function refresh() {
+    const now = new Date();
+    clearTimeout(timer);
+    timer = window.setTimeout(refresh, secondsUntilMidnight(now) * 1000 + 100);
+    render(now);
+  }
+  refresh();
+  window.addEventListener("pageshow", refresh);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) refresh();
+  });
+}

@@ -1,23 +1,17 @@
 ---
 import { getImage } from "astro:assets";
 import Today from "./Today.astro";
-import { journeyArt } from "../lib/journey";
 import earthTexture from "../../../shared/data/textures/earth_texture.jpg";
 import reliefTexture from "../../../shared/data/textures/relief.png";
 
 const earth = await getImage({ src: earthTexture, width: 4096, format: "webp", quality: 82 });
 const relief = await getImage({ src: reliefTexture, width: 4096, format: "webp", quality: 82 });
-const scene = (time: "day" | "night") => getImage({ src: journeyArt("NO", time), width: 840, format: "webp", quality: 78 });
-const [day, night] = await Promise.all([scene("day"), scene("night")]);
 ---
 <header class="band hero" id="top">
   <div class="wrap">
-    <a class="postcard" href="#journey" aria-label="Explore Journey scenes, starting in the Lofoten Islands, Norway">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset={night.src} />
-        <img src={day.src} width={day.attributes.width} height={day.attributes.height} alt="" />
-      </picture>
-      <span><b>Lofoten Islands</b>Norway</span>
+    <a class="postcard" href="#journey">
+      <img hidden alt="" />
+      <span><b>Today’s Journey</b><span></span></span>
       <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16 16 4M5 4h11v11"/></svg>
     </a>
     <Today />

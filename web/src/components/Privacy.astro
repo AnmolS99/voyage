@@ -1,10 +1,10 @@
 ---
 import { getImage } from "astro:assets";
 import StoreButtons from "./StoreButtons.astro";
-import { journeyArt } from "../lib/journey";
+import japanNight from "../../../shared/data/journey/JP_night.webp";
 
 // Every promise here must match PRIVACY.md.
-const japan = await getImage({ src: journeyArt("JP", "night"), width: 1000, format: "webp", quality: 78 });
+const japan = await getImage({ src: japanNight, width: 1000, format: "webp", quality: 78 });
 ---
 <section class="band night" id="privacy">
   <div class="wrap">

@@ -1,59 +1,94 @@
 ---
-import { getImage } from "astro:assets";
-import { journeyArt } from "../lib/journey";
-
-// The app's own Journey headers (shared/data/journey), resized at build time.
-const SCENES = [
-  ["NO", "Norway", "Lofoten islands"],
-  ["JP", "Japan", "Chureito Pagoda, Fujiyoshida"],
-  ["PE", "Peru", "Machu Picchu, Cusco"],
-  ["MA", "Morocco", "Chefchaouen, the blue city"],
-  ["IS", "Iceland", "Seljalandsfoss, South Iceland"],
-  ["IT", "Italy", "Dinner by the Colosseum, Rome"],
-  ["KE", "Kenya", "Maasai Mara"],
-  ["NZ", "New Zealand", "Rolling hills of the North Island"],
-  ["MX", "Mexico", "Chichén Itzá, Yucatán"],
-  ["IN", "India", "The Taj Mahal, Agra"],
-];
-const scenes = await Promise.all(SCENES.map(async ([code, name, sight]) => ({
-  name,
-  sight,
-  day: await getImage({ src: journeyArt(code, "day"), width: 840, format: "webp", quality: 78 }),
-  night: await getImage({ src: journeyArt(code, "night"), width: 840, format: "webp", quality: 78 }),
-})));
+import { destinations } from "../lib/journey";
 ---
-<section class="band journey" id="journey">
+<section class="band journey" id="journey" aria-labelledby="destination">
   <div class="wrap">
-    <div class="jhead">
-      <div>
-        <div class="kicker">Journey</div>
-        <h2 class="h2">A painted scene for every country.</h2>
-        <p class="lede">Each of the 207 countries gets its own painted-style header, by day and by night, with its top cities and sights ready to tick off.</p>
-      </div>
+    <div class="journey-copy">
+      <div class="kicker">Today’s Journey <span aria-hidden="true">·</span> <time></time></div>
+      <h2 id="destination" class="h2">A new place every day.</h2>
+      <p class="location">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg>
+        <span></span>
+      </p>
       <div class="switch" role="group" aria-label="Time of day">
-        <button id="day" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Day</button>
-        <button id="nite" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4a8.5 8.5 0 1 0 11.5 11.5z"/></svg>Night</button>
+        <button id="day" type="button" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Day</button>
+        <button id="night" type="button" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4a8.5 8.5 0 1 0 11.5 11.5z"/></svg>Night</button>
       </div>
     </div>
-    <div class="reel" id="reel" tabindex="0" aria-label="Painted scenes, scroll sideways">
-      {scenes.map((s) => (
-        <figure class="scene">
-          <img src={s.day.src} width={s.day.attributes.width} height={s.day.attributes.height} alt={`Painted scene of ${s.name} by day`} loading="lazy" decoding="async">
-          <img class="n" src={s.night.src} width={s.night.attributes.width} height={s.night.attributes.height} alt="" loading="lazy" decoding="async">
-          <figcaption><b>{s.name}</b><span>{s.sight}</span></figcaption>
-        </figure>
-      ))}
+    <div class="scene">
+      <img hidden alt="" width="1170" height="720" />
+      <p role="status"></p>
     </div>
-    <div class="reelnav"><button id="prev" type="button" aria-label="Previous scene">←</button><button id="next" type="button" aria-label="Next scene">→</button></div>
-    <div class="jfacts">
-      <div><h3>Top cities and sights</h3><p>Every country comes with its highlights, so the wishlist turns into a plan.</p></div>
-      <div><h3>Capitals, sealed</h3><p>A star seal marks every capital on the globe and the map.</p></div>
-      <div><h3>Daylight theme</h3><p>The app turns light and dark with the sun, with a dark icon to match.</p></div>
+    <div class="journey-foot">
+      <p class="capital"></p>
+      <p>Come back tomorrow for a new destination.</p>
     </div>
   </div>
+  <script type="application/json" id="destinations" set:html={JSON.stringify(destinations()).replaceAll("<", "\u003c")} />
 </section>
 
 <script>
-  import { startJourney } from "../scripts/page";
-  startJourney();
+  import { localDay, watchLocalDay } from "../scripts/daily/day";
+  import { journeyFor, loadPainting, type Destination, type Light } from "../scripts/journey";
+
+  const scenes: Destination[] = JSON.parse(document.getElementById("destinations")!.textContent!);
+  const section = document.getElementById("journey")!;
+  const postcard = document.querySelector<HTMLAnchorElement>(".postcard")!;
+  const pictures = [postcard.querySelector("img")!, section.querySelector("img")!];
+  const status = section.querySelector(".scene p")!;
+  const system = matchMedia("(prefers-color-scheme: dark)");
+  const times = ["day", "night"] as const;
+  let selected: Light | undefined;
+  let current: Destination;
+  let request = 0;
+
+  async function paint() {
+    const id = ++request;
+    const preferred = selected ?? (system.matches ? "night" : "day");
+    const art = await loadPainting(current, preferred, async src => {
+      const image = new Image();
+      image.src = src;
+      await image.decode();
+    });
+    if (request !== id) return;
+    const light = art?.time ?? preferred;
+    section.dataset.light = light;
+    for (const time of times) {
+      const button = section.querySelector<HTMLButtonElement>(`#${time}`)!;
+      button.setAttribute("aria-pressed", String(light === time));
+      button.disabled = !art || !current[time];
+    }
+    for (const image of pictures) {
+      if (art) image.src = art.src;
+      image.hidden = !art;
+    }
+    pictures[1].alt = art ? `Painting of ${current.place}, ${current.name} by ${light}` : "";
+    status.textContent = !art ? "Today’s painting is unavailable." :
+      light !== preferred ? `Showing the ${light} view. The ${preferred} painting is unavailable.` : "";
+  }
+
+  for (const time of times) {
+    section.querySelector<HTMLButtonElement>(`#${time}`)!.onclick = () => {
+      selected = time;
+      paint();
+    };
+  }
+  system.addEventListener("change", () => { if (!selected) paint(); });
+  watchLocalDay(now => {
+    const day = localDay(now);
+    const date = section.querySelector("time")!;
+    if (date.dateTime === day) return;
+    date.dateTime = day;
+    date.textContent = now.toLocaleDateString("en-GB", { day: "numeric", month: "long" });
+    current = journeyFor(day, scenes);
+    section.querySelector("h2")!.textContent = current.place;
+    section.querySelector(".location span")!.textContent = current.name === current.continent
+      ? current.name : `${current.name} · ${current.continent}`;
+    section.querySelector(".capital")!.textContent = current.capital ? `Capital · ${current.capital}` : "";
+    postcard.querySelector("b")!.textContent = current.name;
+    postcard.querySelector("span span")!.textContent = current.place;
+    for (const image of pictures) image.hidden = true;
+    status.textContent = "";
+    paint();
+  });
 </script>
