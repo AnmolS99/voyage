@@ -11,6 +11,14 @@ const num = (n: number) => n.toLocaleString("en");
 
 export const dailyLink = (game: DailyGame) => `/daily?game=${game}`;
 
+export const dailyTitle = (game: DailyGame | null) => game ? `${S.name(game)} · Voyage Daily` : "voyage: today's geography puzzles";
+
+export function selectedGame(search: string): DailyGame | null {
+  const requested = new URLSearchParams(search).get("game");
+  if (requested === null) return null;
+  return GAMES.find((game) => game === requested) ?? "shortest_route";
+}
+
 export const S = {
   name: (game: DailyGame) => ({ shortest_route: "Shortest Route", trivia: "Trivia", hot_or_cold: "Hot or Cold" })[game],
   notStarted: "Play today's puzzle",
