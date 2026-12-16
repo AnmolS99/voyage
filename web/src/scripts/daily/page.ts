@@ -11,12 +11,12 @@ import { localDay, secondsUntilMidnight } from "./day";
 import { HINT, HotOrCold, ShortestRoute, Trivia, triviaPuzzle, type Outcome, type RoutePuzzle, type TriviaPuzzle } from "./games";
 import { makeGraph, type GameData, type Graph } from "./graph";
 import { aliasLabel, SearchIndex } from "./search";
-import { betterThan, bucketFor, bucketLabels, FAILURE_LABEL, HISTOGRAM_MOTION, solveRate } from "./stats";
-import { store, type Finished, type Moves } from "./store";
+import { comparison, followUp, type Stats } from "./results";
+import { bucketLabels, FAILURE_LABEL, HISTOGRAM_MOTION } from "./stats";
+import { store, type Moves } from "./store";
 import { GAMES, S, type DailyGame } from "./strings";
 
 type Daily = { day: string; puzzles: Partial<Record<DailyGame, Record<string, unknown>>>; floors: Partial<Record<DailyGame, number[]>> };
-type Stats = { players: number; solved: number; histogram: number[] };
 type Ctx = { day: string; data: GameData; graph: Graph; world: World; floors: Daily["floors"]; byCode: Map<string, GameData["countries"][number]>; byName: Map<string, string> };
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -117,16 +117,15 @@ function navigateGames() {
       window.scrollTo({ top: 0, behavior: "instant" });
     }
   }
-  for (const link of document.querySelectorAll<HTMLAnchorElement>("#d-hub a, #d-back")) {
-    link.onclick = (event) => {
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      if (link.id === "d-back" && history.state?.fromHub) return history.back();
-      if (link.id === "d-back") history.replaceState(null, "", link.href);
-      else history.pushState({ fromHub: true }, "", link.href);
-      show();
-    };
-  }
+  $("daily").addEventListener("click", (event) => {
+    const link = (event.target as Element).closest<HTMLAnchorElement>("#d-hub a[href], #d-back, .next-game");
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (link.closest("#d-hub")) history.pushState({ fromHub: true }, "", link.href);
+    else if (!link.search && history.state?.fromHub) return history.back();
+    else history.replaceState(history.state, "", link.href);
+    show();
+  });
   addEventListener("popstate", () => show());
   show(false);
 }
@@ -156,7 +155,14 @@ function clock(day: string) {
 const missing = new Map<DailyGame, string>();
 
 function renderList(day: string) {
-  const { entries, played } = dailySummary(day, store);
+  const summary = dailySummary(day, store, missing);
+  const { entries, played } = summary;
+  const next = followUp(summary);
+  for (const link of document.querySelectorAll<HTMLAnchorElement>(".next-game")) {
+    link.href = next.href;
+    link.querySelector("span")!.textContent = next.label;
+    link.querySelector("small")!.textContent = next.progress;
+  }
   $("d-count").textContent = `${played}/${entries.length} played`;
   $("d-storage").hidden = store.persistent;
   for (const { game, started, finished, detail, streak } of entries) {
@@ -168,7 +174,6 @@ function renderList(day: string) {
     if (reason) {
       link.removeAttribute("href");
       link.setAttribute("aria-disabled", "true");
-      link.onclick = null;
     }
   }
 }
@@ -235,47 +240,89 @@ function suggest(input: HTMLInputElement, list: HTMLElement, index: SearchIndex,
   input.form!.addEventListener("submit", (e) => { e.preventDefault(); submit(); });
 }
 
-/** The result, as the apps' result screen: answer, how it went, how the world did, a share, and the apps. */
-async function result(ctx: Ctx, game: DailyGame, el: HTMLElement, r: Finished, parts: { headline?: string; answer: string; long?: boolean; readMore?: string | null; line: string; detail?: string | null; share: string; labels?: string[] }) {
+type ResultParts = {
+  headline?: string;
+  answer: string;
+  fact?: string;
+  route?: { names: string[]; focus: (index: number) => void };
+  readMore?: string | null;
+  line: string;
+  detail?: string | null;
+  share: string;
+  labels?: string[];
+};
+
+function capitalFact(ctx: Ctx, code: string) {
+  const names = ctx.byCode.get(code)?.capitals;
+  return names?.length ? `${names.length === 1 ? "Capital" : "Capitals"} · ${names.join(", ")}` : undefined;
+}
+
+async function result(ctx: Ctx, game: DailyGame, el: HTMLElement, r: Outcome, fresh: boolean, parts: ResultParts) {
   const text = S.shareText(game, ctx.day, parts.share);
+  const celebrate = fresh && r.solved && !reduceMotion() && !el.closest(".stage[hidden]");
   el.innerHTML = `
-    ${parts.headline ? `<p class="headline">${esc(parts.headline)}</p>` : ""}
-    <p class="answer${parts.long ? " long" : ""}">${esc(parts.answer)}</p>
-    ${parts.readMore ? `<a class="more" href="${esc(parts.readMore)}" target="_blank" rel="noopener">${S.readMore}</a>` : ""}
     <p class="line ${r.solved ? "won" : "lost"}">${esc(parts.line)}${parts.detail ? `<span> · ${esc(parts.detail)}</span>` : ""}</p>
-    <div class="world" aria-live="polite"></div>
-    <div class="sharebox"><code>${esc(text)}</code><button type="button" class="pill">${S.share}</button></div>`;
+    ${parts.headline ? `<p class="headline">${esc(parts.headline)}</p>` : ""}
+    <h2 class="answer" tabindex="-1">${esc(parts.answer)}</h2>
+    ${parts.route ? `<div class="route-stops">${parts.route.names.map((name) => `<button type="button">${esc(name)}</button>`).join('<span aria-hidden="true">→</span>')}</div>` : ""}
+    ${parts.fact ? `<p class="fact">${esc(parts.fact)}</p>` : ""}
+    ${parts.readMore ? `<a class="more" href="${esc(parts.readMore)}" target="_blank" rel="noopener">${S.readMore} ↗</a>` : ""}
+    <div class="result-actions">
+      <a class="next-game" href="/daily"><small></small><span></span></a>
+      <button type="button" class="pill">${S.share}</button>
+    </div>
+    <code class="share-text" hidden>${esc(text)}</code>
+    <div class="world" aria-live="polite"></div>`;
+  el.querySelectorAll<HTMLButtonElement>(".route-stops button").forEach((button, i) => {
+    button.onclick = () => parts.route?.focus(i);
+  });
+  renderList(ctx.day);
   el.append(($("d-getapp") as HTMLTemplateElement).content.cloneNode(true));
   el.hidden = false;
-  const btn = el.querySelector<HTMLButtonElement>(".sharebox button")!;
+  if (celebrate) {
+    const line = el.querySelector(".line")!;
+    line.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], {
+      duration: 300, easing: getComputedStyle(el).getPropertyValue("--ease-out").trim(),
+    });
+  }
+  const btn = el.querySelector<HTMLButtonElement>(".result-actions button")!;
   btn.onclick = async () => {
     if (navigator.share && matchMedia("(pointer: coarse)").matches) {
       try { await navigator.share({ text }); return; } catch (e) { if ((e as Error).name === "AbortError") return; }
     }
-    try { await navigator.clipboard.writeText(text); btn.textContent = "Copied"; } catch { btn.textContent = "Select and copy"; }
+    try {
+      await navigator.clipboard.writeText(text);
+      btn.textContent = "Copied";
+    } catch {
+      el.querySelector<HTMLElement>(".share-text")!.hidden = false;
+      btn.textContent = "Select and copy";
+    }
     setTimeout(() => (btn.textContent = S.share), 1800);
   };
 
   const floors = ctx.floors[game];
-  if (!floors) return;
+  if (!floors?.length) return;
   let stats: Stats | null = null;
   try {
     const res = await fetch(`/api/daily/stats?day=${ctx.day}&game=${game}`);
     stats = res.ok ? await res.json() : null;
   } catch {}
-  if (!stats || stats.histogram.length !== floors.length + 1) return;
-  // The app's players are counted; this visitor isn't, so they join their own bar.
-  const bucket = bucketFor(r, floors);
-  const histogram = stats.histogram.map((n, i) => n + (i === bucket ? 1 : 0));
+  const compared = comparison(stats, floors, r);
+  if (!stats || !compared) return;
+  const { bucket, percent, rate } = compared;
+  const { histogram } = stats;
   const labels = parts.labels ?? bucketLabels(floors);
   const largest = Math.max(...histogram, 1);
-  const percent = betterThan(histogram, bucket);
-  const rate = solveRate(stats.players, stats.solved);
   const world = el.querySelector<HTMLElement>(".world")!;
   world.innerHTML = `
-    <div class="bars">${histogram.map((n, i) => `<div class="row${i === bucket ? " mine" : ""}"><span>${esc(labels[i] ?? "")}</span><i><b style="--w:${Math.max((n / largest) * 100, 2)}%;--d:${i * HISTOGRAM_MOTION.staggerMs}ms"></b></i><em>${n.toLocaleString("en")}</em></div>`).join("")}</div>
+    <b>Today’s app players</b>
+    <div class="bars">${histogram.map((n, i) => `<div class="row${i === bucket ? " mine" : ""}"><span>${esc(labels[i] ?? "")}</span><i><b style="--w:${(n / largest) * 100}%;--d:${i * HISTOGRAM_MOTION.staggerMs}ms"></b></i><em>${i === bucket ? "You · " : ""}${n.toLocaleString("en")}</em></div>`).join("")}</div>
     ${percent !== null ? `<p>${S.betterThan(percent)}</p>` : ""}
     ${rate !== null ? `<p class="muted">${S.players(stats.players, rate)}</p>` : ""}`;
+  if (!celebrate || !el.getClientRects().length || reduceMotion()) {
+    world.classList.add("grown", "lit");
+    return;
+  }
   requestAnimationFrame(() => requestAnimationFrame(() => world.classList.add("grown")));
   setTimeout(() => world.classList.add("lit"), reduceMotion() ? 0 : HISTOGRAM_MOTION.highlightDelay(histogram.length));
 }
@@ -283,7 +330,8 @@ async function result(ctx: Ctx, game: DailyGame, el: HTMLElement, r: Finished, p
 /** Brings a result that just appeared under the globe into view. */
 function reveal(el: HTMLElement) {
   if (!el.getClientRects().length) return;
-  el.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "nearest" });
+  el.querySelector<HTMLElement>(".answer")!.focus({ preventScroll: true });
+  el.querySelector(".result-actions")!.scrollIntoView({ behavior: reduceMotion() ? "instant" : "smooth", block: "nearest" });
 }
 
 // MARK: - Shortest Route
@@ -311,12 +359,14 @@ function shortestRoute(ctx: Ctx, puzzle: RoutePuzzle) {
   zoomButtons(globe, $("dr-globe"));
   // Frame both ends: closer for neighbours, the whole globe for a route across it.
   const a = ctx.world.byId.get(puzzle.start), b = ctx.world.byId.get(puzzle.end);
+  let routeZoom = 1;
   if (a && b) {
     const span = Math.acos(Math.max(-1, Math.min(1, Math.sin(a._c[1] * Math.PI / 180) * Math.sin(b._c[1] * Math.PI / 180) + Math.cos(a._c[1] * Math.PI / 180) * Math.cos(b._c[1] * Math.PI / 180) * Math.cos((a._c[0] - b._c[0]) * Math.PI / 180))));
     // An orthographic globe at zoom z shows asin(1 / z) radians around its centre.
     // Just past 1 the globe's edge would be cut off, so a route across it shows the whole globe.
     const z = Math.min(2.6, 1 / Math.sin(Math.min(span / 2 + 0.3, Math.PI / 2)));
-    globe.zoom(z < 1.4 ? 1 : z);
+    routeZoom = z < 1.4 ? 1 : z;
+    globe.zoom(routeZoom);
   }
   globe.jump(puzzle.start, puzzle.end);
 
@@ -334,10 +384,19 @@ function shortestRoute(ctx: Ctx, puzzle: RoutePuzzle) {
   const showResult = () => {
     if (!outcome) return;
     $("dr-play").hidden = true;
-    const route = [puzzle.start, ...(game.foundRoute ?? game.route), puzzle.end].map(name).join(" → ");
+    const route = [puzzle.start, ...(game.foundRoute ?? game.route), puzzle.end];
     const hints = game.guesses.length ? ShortestRoute.hintCount(game.hintsUsed) : null;
-    result(ctx, G, $("dr-done"), { ...outcome, ...moves, guesses: game.guesses, hintsUsed: game.hintsUsed, revealed: game.revealed }, {
-      answer: route, long: true,
+    result(ctx, G, $("dr-done"), outcome, !finished, {
+      answer: S.route.prompt(name(puzzle.start), name(puzzle.end)),
+      route: {
+        names: route.map(name),
+        focus: (i) => {
+          globe.fly(route[i]);
+          $("dr-globe").scrollIntoView({ block: "nearest" });
+          flash($("dr-banner"), [name(route[i]), capitalFact(ctx, route[i])].filter(Boolean).join(" · "));
+        },
+      },
+      fact: `This route crosses ${route.length - 1} ${route.length === 2 ? "border" : "borders"}. Select a country to explore it.`,
       line: ShortestRoute.resultText(ShortestRoute.resultLine(outcome, hints)),
       share: ShortestRoute.shareSummary(outcome, puzzle, game.guesses, game.hintsUsed, ctx.graph),
       labels: ctx.floors[G] ? [...ctx.floors[G]!.map((f) => scoreText({ score: f, solved: true })), FAILURE_LABEL] : undefined,
@@ -347,7 +406,8 @@ function shortestRoute(ctx: Ctx, puzzle: RoutePuzzle) {
     outcome = o;
     store.finish(G, ctx.day, { ...o, guesses: game.guesses, hintsUsed: game.hintsUsed, revealed: game.revealed });
     paint();
-    if (!o.solved) globe.fly(puzzle.start, puzzle.end);
+    globe.zoom(routeZoom);
+    globe.fly(puzzle.start, puzzle.end);
     flash($("dr-banner"), scoreText(o), o.solved ? ROUTE[0] : WRONG);
     await wait(reduceMotion() ? 600 : o.solved ? END_MS.route : END_MS.routeMiss);
     showResult();
@@ -420,10 +480,28 @@ function triviaGame(ctx: Ctx, puzzle: TriviaPuzzle) {
     if (!outcome) return;
     $("dq-play").hidden = true;
     const country = ctx.byCode.get(puzzle.country)?.name ?? puzzle.country;
-    result(ctx, G, $("dq-done"), { ...outcome, guesses: game.guesses, hintsUsed: game.hintsUsed, revealed: null }, {
+    const canvas = document.createElement("canvas");
+    canvas.setAttribute("aria-label", `${country} highlighted on the globe. Drag to spin.`);
+    const map = document.createElement("div");
+    map.className = "mg";
+    map.append(canvas);
+    $("ds-trivia").prepend(map);
+    const globe = miniGlobe(canvas, ctx.world, {
+      zoomable: true,
+      fill: (id) => id === puzzle.country ? ROUTE_ENDS : null,
+      outline: (id) => id === puzzle.country,
+      borders: () => true,
+    });
+    const radius = ctx.world.byId.get(puzzle.country)?._r;
+    if (radius !== undefined && radius < 0.15) globe.zoom(2);
+    globe.jump(puzzle.country);
+    zoomButtons(globe, canvas);
+    redraws.push(() => globe.redraw());
+    result(ctx, G, $("dq-done"), outcome, !finished, {
       headline: puzzle.question,
       answer: capital ? `${puzzle.answer}, ${country} ${flag(puzzle.country)}` : `${country} ${flag(puzzle.country)}`,
-      readMore: puzzle.source,
+      fact: capital ? undefined : capitalFact(ctx, puzzle.country),
+      readMore: puzzle.source ?? `https://en.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(country)}`,
       line: Trivia.scoreText(outcome),
       detail: game.hintsUsed > 0 ? S.trivia.hintUsed : null,
       share: Trivia.shareSummary(outcome, puzzle.answer, game.guesses, game.hintsUsed),
@@ -487,7 +565,7 @@ function hotOrCold(ctx: Ctx, answer: string) {
   });
   redraws.push(() => globe.redraw());
   zoomButtons(globe, $("dh-globe"));
-  globe.jump(game.guesses.length ? game.guesses[game.guesses.length - 1].code : "CF");
+  globe.jump(outcome ? answer : game.guesses.length ? game.guesses[game.guesses.length - 1].code : "CF");
 
   const paint = () => {
     const n = game.guesses.length;
@@ -499,8 +577,9 @@ function hotOrCold(ctx: Ctx, answer: string) {
   const showResult = () => {
     if (!outcome) return;
     $("dh-play").hidden = true;
-    result(ctx, G, $("dh-done"), { ...outcome, guesses: game.codes, hintsUsed: 0, revealed: null }, {
+    result(ctx, G, $("dh-done"), outcome, !finished, {
       answer: `${name(answer)} ${flag(answer)}`,
+      fact: capitalFact(ctx, answer),
       line: HotOrCold.scoreText(outcome),
       share: HotOrCold.shareSummary(outcome, answer, game.codes, ctx.graph.borderDistanceKm),
     });
@@ -509,6 +588,7 @@ function hotOrCold(ctx: Ctx, answer: string) {
     outcome = o;
     store.finish(G, ctx.day, { ...o, guesses: game.codes, hintsUsed: 0, revealed: null });
     paint();
+    globe.zoom(1);
     globe.fly(answer);
     flash($("dh-banner"), o.solved ? HotOrCold.scoreText(o) : S.itWas(name(answer)), o.solved ? CORRECT : WRONG);
     await wait(reduceMotion() ? 600 : END_MS.hot);

@@ -21,7 +21,7 @@ const scores = {
   hot_or_cold: HotOrCold.scoreText,
 };
 
-export function dailySummary(day: string, history: Pick<typeof store, "result" | "progress" | "days">) {
+export function dailySummary(day: string, history: Pick<typeof store, "result" | "progress" | "days">, missing?: ReadonlyMap<DailyGame, string>) {
   const entries = GAMES.map((game) => {
     const result = history.result(game, day);
     const started = !result && !!history.progress(game, day);
@@ -30,7 +30,8 @@ export function dailySummary(day: string, history: Pick<typeof store, "result" |
     return { game, started, finished: !!result, detail, streak: current };
   });
   const played = entries.filter((entry) => entry.finished).length;
-  const next = entries.find((entry) => entry.started) ?? entries.find((entry) => !entry.finished);
+  const remaining = entries.filter((entry) => !entry.finished && !missing?.has(entry.game));
+  const next = remaining.find((entry) => entry.started) ?? remaining[0];
   const action = !next ? "View Today’s Results" : next.started ? "Resume Game" : played ? "Play Next Game" : "Play Today’s Games";
-  return { entries, played, action, href: next ? dailyLink(next.game) : "/daily" };
+  return { entries, played, action, next, href: next ? dailyLink(next.game) : "/daily" };
 }
