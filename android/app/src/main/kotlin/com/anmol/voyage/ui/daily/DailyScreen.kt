@@ -103,7 +103,7 @@ private fun DailyCards(hub: DailyHub, locked: Boolean, onSetUp: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        if (locked) LockedBanner(onSetUp)
+        if (locked) LockedBanner(onSetUp) else DailyPostcardButton(hub, hub.today)
         DailyGame.entries.forEach { game ->
             val state = hub.cardState(game)
             DailyGameCard(

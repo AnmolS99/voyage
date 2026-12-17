@@ -5,6 +5,8 @@ import com.anmol.voyage.account.FakeDailyGame
 import com.anmol.voyage.account.InMemoryCredentialStore
 import com.anmol.voyage.account.MemoryNameCache
 import com.anmol.voyage.account.UserAccount
+import com.anmol.voyage.data.SharedFiles
+import com.anmol.voyage.ui.country.JourneyArt
 import java.io.File
 import java.nio.file.Files
 import java.time.Clock
@@ -60,6 +62,35 @@ class DailyHubTest {
     }
 
     private fun test(body: suspend TestScope.() -> Unit) = runTest(testBody = body)
+
+    @Test
+    fun `a daily postcard includes every finish once and no private moves`() {
+        val day = "2026-12-17"
+        val win = DailyOutcome(1, true)
+        store.record(win, DailyGame.Trivia, "2026-12-16")
+        store.record(win, DailyGame.Trivia, day)
+        store.record(win, DailyGame.ShortestRoute, day)
+        store.setProgress(DailyGamesStore.Progress(day, listOf("SECRET")), DailyGame.HotOrCold)
+        assertNull(DailyPostcard.earned(day, store))
+        store.record(DailyOutcome(207, false), DailyGame.HotOrCold, day)
+        val results = requireNotNull(DailyPostcard.earned(day, store))
+        assertEquals(listOf(DailyGame.ShortestRoute, DailyGame.Trivia, DailyGame.HotOrCold), results.map { it.game })
+        assertEquals(listOf(1, 2, 0), results.map { it.streak })
+        assertFalse(results.last().outcome.solved)
+        store.record(win, DailyGame.HotOrCold, day)
+        assertEquals(results, DailyPostcard.earned(day, store))
+        assertNull(DailyPostcard.earned("2026-12-18", store))
+        val places = JourneyArt.parsePlaces(SharedFiles.open("shared/data/journey/places.json"))
+        assertEquals("PA", DailyPostcard.destination(day, places.keys.sorted()))
+        assertNull(DailyPostcard.destination(day, emptyList()))
+        val card = DailyPostcard(day, "Panama", places.getValue("PA"), results.map {
+            DailyPostcard.Row(it.game.name, it.outcome.score.toString(), it.streak.toString())
+        })
+        assertEquals("17 December 2026", card.date)
+        assertFalse(card.text.contains("SECRET"))
+        assertFalse(card.text.contains("?game="))
+        assertTrue(card.text.endsWith("https://myvoyage.app/daily"))
+    }
 
     @Test
     fun `stays on the old daily until the first puzzle`() = test {

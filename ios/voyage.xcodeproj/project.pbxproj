@@ -71,6 +71,7 @@
 		E81234560105 /* country_aliases.json in Resources */ = {isa = PBXBuildFile; fileRef = E81234550105 /* country_aliases.json */; };
 		E81234560151 /* timezone_locations.json in Resources */ = {isa = PBXBuildFile; fileRef = E81234550151 /* timezone_locations.json */; };
 		E81234560108 /* journey in Resources */ = {isa = PBXBuildFile; fileRef = E81234550108 /* journey */; };
+		C0DE00000000000000030263 /* voyage-wordmark.png in Resources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000020263 /* voyage-wordmark.png */; };
 		E81234560090 /* earth_texture.jpg in Resources */ = {isa = PBXBuildFile; fileRef = E81234550090 /* earth_texture.jpg */; };
 		E81234560091 /* natural_earth_texture.jpg in Resources */ = {isa = PBXBuildFile; fileRef = E81234550091 /* natural_earth_texture.jpg */; };
 		E81234560092 /* stylized_earth_texture.jpg in Resources */ = {isa = PBXBuildFile; fileRef = E81234550092 /* stylized_earth_texture.jpg */; };
@@ -130,6 +131,7 @@
 		E81234560245 /* DailyStrings.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550245 /* DailyStrings.swift */; };
 		E81234560246 /* DailyHubView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550246 /* DailyHubView.swift */; };
 		E81234560247 /* DailyResultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550247 /* DailyResultView.swift */; };
+		C0DE00000000000000010263 /* DailyPostcard.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000000263 /* DailyPostcard.swift */; };
 		E81234560248 /* DailyStatsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550248 /* DailyStatsTests.swift */; };
 		E81234560249 /* DailyStreakTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550249 /* DailyStreakTests.swift */; };
 		E81234560282 /* DailyLinkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550282 /* DailyLinkTests.swift */; };
@@ -231,6 +233,7 @@
 		E81234550105 /* country_aliases.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = country_aliases.json; path = "../../shared/data/country_aliases.json"; sourceTree = "<group>"; };
 		E81234550151 /* timezone_locations.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = timezone_locations.json; path = "../../shared/data/timezone_locations.json"; sourceTree = "<group>"; };
 		E81234550108 /* journey */ = {isa = PBXFileReference; lastKnownFileType = folder; name = journey; path = "../../shared/data/journey"; sourceTree = "<group>"; };
+		C0DE00000000000000020263 /* voyage-wordmark.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = voyage-wordmark.png; path = "../../shared/data/voyage-wordmark.png"; sourceTree = "<group>"; };
 		E81234550090 /* earth_texture.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; name = earth_texture.jpg; path = "../../shared/data/textures/earth_texture.jpg"; sourceTree = "<group>"; };
 		E81234550091 /* natural_earth_texture.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; name = natural_earth_texture.jpg; path = "../../shared/data/textures/natural_earth_texture.jpg"; sourceTree = "<group>"; };
 		E81234550092 /* stylized_earth_texture.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; name = stylized_earth_texture.jpg; path = "../../shared/data/textures/stylized_earth_texture.jpg"; sourceTree = "<group>"; };
@@ -288,6 +291,7 @@
 		E81234550245 /* DailyStrings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyStrings.swift; sourceTree = "<group>"; };
 		E81234550246 /* DailyHubView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyHubView.swift; sourceTree = "<group>"; };
 		E81234550247 /* DailyResultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyResultView.swift; sourceTree = "<group>"; };
+		C0DE00000000000000000263 /* DailyPostcard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyPostcard.swift; sourceTree = "<group>"; };
 		E81234550248 /* DailyStatsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyStatsTests.swift; sourceTree = "<group>"; };
 		E81234550249 /* DailyStreakTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyStreakTests.swift; sourceTree = "<group>"; };
 		E81234550282 /* DailyLinkTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyLinkTests.swift; sourceTree = "<group>"; };
@@ -401,6 +405,7 @@
 				E81234550213 /* border_distances.json */,
 				E81234550151 /* timezone_locations.json */,
 				E81234550108 /* journey */,
+				C0DE00000000000000020263 /* voyage-wordmark.png */,
 				E81234550090 /* earth_texture.jpg */,
 				E81234550091 /* natural_earth_texture.jpg */,
 				E81234550092 /* stylized_earth_texture.jpg */,
@@ -549,6 +554,7 @@
 				E81234550264 /* TriviaGameView.swift */,
 				E81234550246 /* DailyHubView.swift */,
 				E81234550247 /* DailyResultView.swift */,
+				C0DE00000000000000000263 /* DailyPostcard.swift */,
 			);
 			path = DailyGames;
 			sourceTree = "<group>";
@@ -673,6 +679,7 @@
 				E81234560213 /* border_distances.json in Resources */,
 				E81234560151 /* timezone_locations.json in Resources */,
 				E81234560108 /* journey in Resources */,
+				C0DE00000000000000030263 /* voyage-wordmark.png in Resources */,
 				E81234560090 /* earth_texture.jpg in Resources */,
 				E81234560091 /* natural_earth_texture.jpg in Resources */,
 				E81234560092 /* stylized_earth_texture.jpg in Resources */,
@@ -787,6 +794,7 @@
 				E81234560264 /* TriviaGameView.swift in Sources */,
 				E81234560246 /* DailyHubView.swift in Sources */,
 				E81234560247 /* DailyResultView.swift in Sources */,
+				C0DE00000000000000010263 /* DailyPostcard.swift in Sources */,
 				E81234560224 /* ResultOutbox.swift in Sources */,
 				E81234560225 /* DailyGame.swift in Sources */,
 			);

@@ -20,6 +20,9 @@ import androidx.compose.ui.graphics.Color
  * because properties of a Kotlin object initialize in declaration order.
  */
 object VoyagePalette {
+    val postcardAccent = Color(0xFF88401F)
+    val postcardShade = Color(0xFF0C0F1E)
+
 
     // region UI button colors
 

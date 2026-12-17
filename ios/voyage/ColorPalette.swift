@@ -4,6 +4,9 @@ import UIKit
 /// Centralized color palette for the app
 /// All colors are defined once here and referenced throughout the codebase
 enum AppColors {
+    static let postcardAccent = Color(red: 136/255, green: 64/255, blue: 31/255)
+    static let postcardShade = Color(red: 12/255, green: 15/255, blue: 30/255)
+
     // MARK: - Map/Globe Colors
 
     /// Ocean blue - #2F86A6

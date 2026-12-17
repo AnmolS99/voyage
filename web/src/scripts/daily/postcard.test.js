@@ -36,15 +36,14 @@ test("exports contain only the public destination, date, summaries, streaks and 
   assert.match(postcardText(card), /Trivia · Solved in 1 guess/);
 });
 
-test("portrait and square crops preserve proportions and centre the painting", () => {
+test("portrait crops preserve proportions and centre the painting", () => {
   for (const [width, height] of [[1170, 720], [900, 1600], [2000, 600]]) {
-    for (const horizon of [770, 500]) {
-      const { x, y, w, h } = cover(width, height, 1080, horizon);
-      assert.ok(Math.abs(w / h - 1080 / horizon) < 0.00001);
-      assert.ok(x >= -0.00001 && y >= -0.00001);
-      assert.equal(x * 2 + w, width);
-      assert.equal(y * 2 + h, height);
-    }
+    const horizon = 770;
+    const { x, y, w, h } = cover(width, height, 1080, horizon);
+    assert.ok(Math.abs(w / h - 1080 / horizon) < 0.00001);
+    assert.ok(x >= -0.00001 && y >= -0.00001);
+    assert.equal(x * 2 + w, width);
+    assert.equal(y * 2 + h, height);
   }
 });
 

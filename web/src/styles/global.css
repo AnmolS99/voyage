@@ -538,8 +538,7 @@ html:has(#postcard-preview[open]){overflow:hidden}
 #postcard-preview header,.card-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #postcard-preview h2{font-size:clamp(24px,5vw,32px)}
 .close-card{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:var(--paper2);font-size:26px;line-height:1}
-#postcard-preview .switch{margin:10px auto 16px}
-#postcard-preview canvas:not([hidden]){display:block;width:auto;max-width:100%;height:auto;max-height:clamp(240px,94dvh - 285px,600px);margin:auto;border-radius:10px;box-shadow:0 6px 22px #33261a26}
+#postcard-preview canvas:not([hidden]){display:block;width:auto;max-width:100%;height:auto;max-height:clamp(240px,94dvh - 225px,600px);margin:14px auto 0;border-radius:10px;box-shadow:0 6px 22px #33261a26}
 .card-actions{margin-top:16px;flex-wrap:wrap;justify-content:center;gap:4px 12px}
 .card-actions [hidden]{display:none}
 .card-actions .pill{font-size:15px;padding-inline:16px;min-height:44px}

@@ -115,14 +115,15 @@ internal object JourneyArt {
     /** Parsed on first use and kept, as iOS's `JourneyArt.places` is. */
     @Volatile private var places: Map<String, String>? = null
 
-    fun place(assets: AssetManager, isoCode: String): String? {
-        val loaded = places ?: try {
-            parsePlaces(assets.open(PLACES))
-        } catch (_: IOException) {
-            emptyMap()
-        }.also { places = it }
-        return loaded[isoCode]
-    }
+    private fun places(assets: AssetManager): Map<String, String> = places ?: try {
+        parsePlaces(assets.open(PLACES))
+    } catch (_: IOException) {
+        emptyMap()
+    }.also { places = it }
+
+    fun codes(assets: AssetManager) = places(assets).keys.sorted()
+
+    fun place(assets: AssetManager, isoCode: String): String? = places(assets)[isoCode]
 }
 
 /** The name of the place [isoCode]'s art shows, or null when it has none. */
