@@ -1,4 +1,5 @@
 import XCTest
+import SwiftUI
 @testable import voyage
 
 /// The Daily tab's logic, as Android's `DailyHubTest` pins it too.
@@ -23,6 +24,10 @@ final class DailyHubTests: XCTestCase {
     }
 
     private func makeHub(games: [DailyGame] = DailyGame.allCases) -> DailyHub {
+        makeHub(playable: games.map(FakeDailyGame.init))
+    }
+
+    private func makeHub(playable: [any PlayableDailyGame]) -> DailyHub {
         let clock = { [unowned self] in self.now }
         return DailyHub(
             account: account,
@@ -30,7 +35,7 @@ final class DailyHubTests: XCTestCase {
             outbox: ResultOutbox(account: account, backend: backend, fileURL: directory.appending(path: "outbox.json"), now: clock),
             backend: backend,
             store: store,
-            games: games.map(FakeDailyGame.init),
+            games: playable,
             now: clock
         )
     }
@@ -43,6 +48,49 @@ final class DailyHubTests: XCTestCase {
     private func waitUntil(_ condition: () -> Bool) async {
         for _ in 0..<200 where !condition() {
             try? await Task.sleep(for: .milliseconds(10))
+        }
+    }
+
+    func testDailyPostcard() throws {
+        let hub = makeHub(playable: DailyGames.playable)
+        let day = "2026-12-17"
+        let win = DailyOutcome(score: 1, solved: true)
+        store.record(win, of: .trivia, on: "2026-12-16")
+        store.record(win, of: .trivia, on: day)
+        store.record(DailyOutcome(score: 0, solved: true), of: .shortestRoute, on: day)
+        store.setProgress(.init(day: day, guesses: ["SECRET"], revealed: "SECRET"), of: .hotOrCold)
+        XCTAssertNil(DailyPostcard.earned(on: day, hub: hub))
+        store.record(DailyOutcome(score: 207, solved: false), of: .hotOrCold, on: day)
+        let card = try XCTUnwrap(DailyPostcard.earned(on: day, hub: hub))
+        XCTAssertEqual(card.code, "PA")
+        XCTAssertEqual(card.date, "17 December 2026")
+        XCTAssertEqual(card.rows.map(\.streak), ["1-day streak", "2-day streak", "No streak"])
+        XCTAssertEqual(card.rows.map(\.score), ["Perfect", "Solved in 1 guess", "Gave up after 207 guesses"])
+        XCTAssertFalse(card.text.contains("SECRET"))
+        store.record(win, of: .hotOrCold, on: day)
+        XCTAssertEqual(DailyPostcard.earned(on: day, hub: hub), card)
+        XCTAssertNil(DailyPostcard.earned(on: "2026-12-18", hub: hub))
+        XCTAssertFalse(card.text.contains("?game="))
+        XCTAssertTrue(card.text.hasSuffix(DailyStrings.shareLink))
+        XCTAssertNil(DailyPostcard.destination(day: day, codes: []))
+        let art = try XCTUnwrap(JourneyArt.image(for: card.code, isDarkMode: false))
+        XCTAssertNotNil(UIImage(named: "voyage-wordmark"))
+        for square in [false, true] {
+            let renderer = ImageRenderer(content: PostcardArtwork(card: card, art: art, square: square))
+            let image = try XCTUnwrap(renderer.uiImage)
+            XCTAssertEqual(image.cgImage?.width, 1080)
+            XCTAssertEqual(image.cgImage?.height, square ? 1080 : 1350)
+            XCTAssertNotNil(image.pngData())
+            let cg = try XCTUnwrap(image.cgImage)
+            let logo = try XCTUnwrap(cg.cropping(to: CGRect(x: 58, y: cg.height - 89, width: 204, height: 66)))
+            let gray = try XCTUnwrap(CGContext(data: nil, width: 204, height: 66, bitsPerComponent: 8,
+                                               bytesPerRow: 204, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: 0))
+            gray.draw(logo, in: CGRect(x: 0, y: 0, width: 204, height: 66))
+            let pixels = try XCTUnwrap(gray.data).assumingMemoryBound(to: UInt8.self)
+            XCTAssertTrue(UnsafeBufferPointer(start: pixels, count: 204 * 66).contains { $0 < 100 })
+            let attachment = XCTAttachment(image: image)
+            attachment.lifetime = .keepAlways
+            add(attachment)
         }
     }
 

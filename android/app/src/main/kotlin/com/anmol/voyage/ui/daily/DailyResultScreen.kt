@@ -80,7 +80,7 @@ fun DailyGameScreen(hub: DailyHub, session: DailyGameSession) {
     if (outcome == null) {
         session.game.Play(session.puzzle, session)
     } else {
-        DailyResultScreen(session, outcome, onClose = hub::close)
+        DailyResultScreen(hub, session, outcome, onClose = hub::close)
     }
 }
 
@@ -90,7 +90,7 @@ fun DailyGameScreen(hub: DailyHub, session: DailyGameSession) {
  * spoiler-free share.
  */
 @Composable
-private fun DailyResultScreen(session: DailyGameSession, outcome: DailyOutcome, onClose: () -> Unit) {
+private fun DailyResultScreen(hub: DailyHub, session: DailyGameSession, outcome: DailyOutcome, onClose: () -> Unit) {
     val context = LocalContext.current
     val shareText = stringResource(
         R.string.daily_share_text,
@@ -161,6 +161,7 @@ private fun DailyResultScreen(session: DailyGameSession, outcome: DailyOutcome, 
                         }
                     }
                 }
+                DailyPostcardButton(hub, session.day)
                 when (val stats = session.stats) {
                     is DailyGameSession.StatsState.Loaded -> WorldStats(stats.stats, outcome, session.game.bucketLabels(stats.stats.bucketFloors))
                     DailyGameSession.StatsState.Loading -> CircularProgressIndicator(color = VoyagePalette.buttonColor)

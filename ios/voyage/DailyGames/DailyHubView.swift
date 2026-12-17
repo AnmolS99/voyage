@@ -96,6 +96,10 @@ struct DailyHubView: View {
                     lockedBanner
                 }
 
+                if !hub.isLocked {
+                    DailyPostcardButton(hub: hub, day: hub.today, isDarkMode: isDarkMode)
+                }
+
                 ForEach(DailyGame.allCases, id: \.self) { game in
                     let state = hub.cardState(of: game)
                     Button { hub.open(game) } label: {
@@ -239,7 +243,7 @@ private struct DailyGameScreen: View {
         if session.outcome == nil {
             session.game.playView(puzzle: session.puzzle, session: session, globe: globeState)
         } else {
-            DailyResultView(session: session, shareText: hub.shareText(for: session), isDarkMode: globeState.isDarkMode) {
+            DailyResultView(hub: hub, session: session, shareText: hub.shareText(for: session), isDarkMode: globeState.isDarkMode) {
                 hub.presented = nil
             }
         }

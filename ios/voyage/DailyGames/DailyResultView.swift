@@ -3,6 +3,7 @@ import SwiftUI
 /// Every daily game ends here: the player's result, then how the world did, shown
 /// only once the stats arrive (never an error), and a spoiler-free share.
 struct DailyResultView: View {
+    let hub: DailyHub
     let session: DailyGameSession
     let shareText: String?
     let isDarkMode: Bool
@@ -13,6 +14,7 @@ struct DailyResultView: View {
             ScrollView {
                 VStack(spacing: 24) {
                     header
+                    DailyPostcardButton(hub: hub, day: session.day, isDarkMode: isDarkMode)
                     if case .loaded(let stats) = session.stats, let outcome = session.outcome {
                         WorldStatsView(stats: stats, outcome: outcome, labels: session.game.bucketLabels(floors: stats.bucketFloors), isDarkMode: isDarkMode)
                     } else if session.stats == .loading {

@@ -45,6 +45,8 @@ enum JourneyArt {
         return places
     }()
 
+    static let codes = places.keys.sorted()
+
     static func place(for countryCode: String) -> String? {
         places[countryCode]
     }

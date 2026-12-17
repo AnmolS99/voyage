@@ -22,6 +22,14 @@
         android:theme="@style/Theme.Voyage"
         tools:targetApi="33">
 
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.postcards"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/postcard_paths" />
+        </provider>
+
         <!-- Takes the link shared daily results end with (daily/DailyLink.kt) itself,
              so it works with either launcher alias. singleTask because a link must
              reach the screen already open: a second one would be a second Filament
