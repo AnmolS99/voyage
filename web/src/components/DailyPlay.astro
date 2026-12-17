@@ -1,4 +1,5 @@
 ---
+import DailyPostcard from "./DailyPostcard.astro";
 import GameList from "./GameList.astro";
 // /daily: today's real puzzles, the same ones the apps play, without an
 // account. Results stay in this browser (src/scripts/daily/store.ts). Shared
@@ -10,6 +11,7 @@ import Phones from "./Phones.astro";
     <div id="d-hub">
       <div class="date-line"><span id="d-date"></span><span id="d-count"></span></div>
       <h1 class="h2" tabindex="-1">Today’s games</h1>
+      <div class="card-slot"></div>
       <GameList daily />
     </div>
     <div id="d-header" hidden>
@@ -67,6 +69,7 @@ import Phones from "./Phones.astro";
   </div>
 </section>
 <Phones afterGame />
+<DailyPostcard />
 
 <script>
   import { startDaily } from "../scripts/daily/page";

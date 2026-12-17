@@ -5,6 +5,7 @@ import { miniGlobe, type MiniGlobe } from "../mini-globe";
 import { loadWorld, type World } from "../world";
 import { CORRECT, HEAT, ROUTE, ROUTE_ENDS, ROUTE_MISSED, WRONG } from "./colors";
 import { TAB } from "./tabs";
+import { updatePostcard } from "./postcard-ui";
 import { dailySummary } from "./home";
 import { localDay, secondsUntilMidnight } from "./day";
 import { HINT, HotOrCold, ShortestRoute, Trivia, triviaPuzzle, type Outcome, type RoutePuzzle, type TriviaPuzzle } from "./games";
@@ -148,6 +149,7 @@ function renderList(day: string) {
   const summary = dailySummary(day, store, missing);
   const { entries, played } = summary;
   const next = followUp(summary);
+  updatePostcard(day, summary);
   for (const link of document.querySelectorAll<HTMLAnchorElement>(".next-game")) {
     link.href = next.href;
     link.querySelector("span")!.textContent = next.label;
@@ -262,6 +264,7 @@ async function result(ctx: Ctx, game: DailyGame, el: HTMLElement, r: Outcome, fr
       <button type="button" class="pill">${S.share}</button>
     </div>
     <code class="share-text" hidden>${esc(text)}</code>
+    <div class="card-slot"></div>
     <div class="world" aria-live="polite"></div>
     <button type="button" class="see-app">Explore the free Voyage app ↓</button>`;
   el.querySelectorAll<HTMLButtonElement>(".route-stops button").forEach((button, i) => {
@@ -325,7 +328,7 @@ async function result(ctx: Ctx, game: DailyGame, el: HTMLElement, r: Outcome, fr
 function reveal(el: HTMLElement) {
   if (!el.getClientRects().length) return;
   el.querySelector<HTMLElement>(".answer")!.focus({ preventScroll: true });
-  el.querySelector(".result-actions")!.scrollIntoView({ behavior: reduceMotion() ? "instant" : "smooth", block: "nearest" });
+  (el.querySelector(".earned-card") ?? el.querySelector(".result-actions")!).scrollIntoView({ behavior: reduceMotion() ? "instant" : "smooth", block: "nearest" });
 }
 
 // MARK: - Shortest Route

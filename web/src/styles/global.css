@@ -521,3 +521,28 @@ footer a{color:var(--nightInk);text-decoration:none;margin-left:18px}
 .mg .zoom button:focus-visible{outline-color:#fff;box-shadow:0 0 0 4px #33261A}
 .mg .zoom button{width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,253,249,.94);color:#33261A;font:600 22px/1 var(--b);box-shadow:0 4px 14px -6px rgba(0,0,0,.4);transition:transform 160ms var(--ease-out)}
 .zoom button:active{transform:scale(.97)}
+
+/* Daily postcard */
+.card-slot:empty{display:none}
+#d-hub .card-slot:not(:empty){margin-top:20px}
+.earned-card{display:flex;align-items:center;gap:14px;width:100%;padding:14px 18px;border:1px solid #DFBF9E;border-radius:18px;background:#F8E9D8;color:var(--accentInk);text-align:left}
+.earned-card small{display:block;color:var(--accentText);font:600 13px var(--b);margin-bottom:4px}
+.earned-card b{display:block;font:600 17px/1.2 var(--b)}
+.earned-card svg{margin-left:auto;flex:none}
+.stamp{flex:none;width:66px;aspect-ratio:1.3;background:var(--ocean) var(--stamp,none) center/cover;border:4px solid white;outline:1px dashed #BA8565;box-shadow:0 3px 8px #33261a25;transform:rotate(-6deg)}
+@media(hover:hover){.earned-card:hover{border-color:var(--accentText)}}
+@media(max-width:400px){.earned-card{gap:10px;padding:12px}.stamp{width:50px}.earned-card b{font-size:15px}}
+#postcard-preview{width:min(94vw,530px);max-height:94dvh;margin:auto;padding:16px clamp(14px,4vw,24px) 20px;background:var(--paper);color:var(--ink);border:none;border-radius:26px;text-align:center;overscroll-behavior:contain}
+#postcard-preview::backdrop{background:#10111aba}
+html:has(#postcard-preview[open]){overflow:hidden}
+#postcard-preview header,.card-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#postcard-preview h2{font-size:clamp(24px,5vw,32px)}
+.close-card{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:var(--paper2);font-size:26px;line-height:1}
+#postcard-preview .switch{margin:10px auto 16px}
+#postcard-preview canvas:not([hidden]){display:block;width:auto;max-width:100%;height:auto;max-height:clamp(240px,94dvh - 285px,600px);margin:auto;border-radius:10px;box-shadow:0 6px 22px #33261a26}
+.card-actions{margin-top:16px;flex-wrap:wrap;justify-content:center;gap:4px 12px}
+.card-actions [hidden]{display:none}
+.card-actions .pill{font-size:15px;padding-inline:16px;min-height:44px}
+#postcard-preview p{font-size:14px;color:var(--ink2);line-height:1.4}
+#postcard-preview p:not(:empty){margin-top:8px}
+#postcard-preview textarea{width:100%;min-height:170px;font:400 16px/1.4 var(--b)}
