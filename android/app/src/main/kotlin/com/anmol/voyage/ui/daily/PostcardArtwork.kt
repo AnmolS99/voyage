@@ -19,9 +19,9 @@ import com.anmol.voyage.daily.DailyPostcard
 import com.anmol.voyage.ui.theme.VoyagePalette
 import kotlin.math.max
 
-internal fun drawPostcard(assets: AssetManager, card: DailyPostcard, art: Bitmap, square: Boolean): Bitmap {
+internal fun drawPostcard(assets: AssetManager, card: DailyPostcard, art: Bitmap): Bitmap {
     val width = 1080f
-    val height = if (square) 1080f else 1350f
+    val height = 1350f
     val horizon = height - 580
     val image = createBitmap(width.toInt(), height.toInt())
     val canvas = Canvas(image)

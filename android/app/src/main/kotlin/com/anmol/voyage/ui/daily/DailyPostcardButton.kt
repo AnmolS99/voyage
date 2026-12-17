@@ -25,7 +25,6 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -112,16 +111,15 @@ internal fun DailyPostcardButton(hub: DailyHub, day: String) {
 @Composable
 private fun PostcardSheet(card: DailyPostcard, art: ImageBitmap?, dismiss: () -> Unit) {
     val context = LocalContext.current
-    var square by rememberSaveable { mutableStateOf(false) }
     var copied by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    val filename = "voyage-${card.day}-${if (square) "square" else "portrait"}.png"
-    var bitmap by remember(card, square, art) { mutableStateOf<Bitmap?>(null) }
-    var preparing by remember(card, square, art) { mutableStateOf(art != null) }
-    LaunchedEffect(card, square, art) {
+    val filename = "voyage-${card.day}-portrait.png"
+    var bitmap by remember(card, art) { mutableStateOf<Bitmap?>(null) }
+    var preparing by remember(card, art) { mutableStateOf(art != null) }
+    LaunchedEffect(card, art) {
         if (art != null) {
             bitmap = withContext(Dispatchers.Default) {
-                runCatching { drawPostcard(context.assets, card, art.asAndroidBitmap(), square) }.getOrNull()
+                runCatching { drawPostcard(context.assets, card, art.asAndroidBitmap()) }.getOrNull()
             }
             preparing = false
         }
@@ -146,10 +144,6 @@ private fun PostcardSheet(card: DailyPostcard, art: ImageBitmap?, dismiss: () ->
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(stringResource(R.string.postcard_title), style = MaterialTheme.typography.headlineSmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                FilterChip(!square, { square = false }, { Text(stringResource(R.string.postcard_portrait)) })
-                FilterChip(square, { square = true }, { Text(stringResource(R.string.postcard_square)) })
-            }
             if (preparing) {
                 CircularProgressIndicator()
                 return@Column

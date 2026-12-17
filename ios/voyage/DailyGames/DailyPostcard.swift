@@ -109,7 +109,6 @@ private struct PostcardPreview: View {
     let art: UIImage?
     let isDarkMode: Bool
     @Environment(\.dismiss) private var dismiss
-    @State private var square = false
     @State private var image: UIImage?
     @State private var png: PostcardPNG?
     @State private var exporting = false
@@ -121,21 +120,6 @@ private struct PostcardPreview: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
-                    if let art {
-                        Picker("Image shape", selection: $square) {
-                            Text("Portrait").tag(false)
-                            Text("Square").tag(true)
-                        }
-                        .pickerStyle(.segmented)
-                        .onChange(of: square, initial: true) {
-                            let renderer = ImageRenderer(content: PostcardArtwork(card: card, art: art, square: square)
-                                .environment(\.layoutDirection, .leftToRight))
-                            renderer.scale = 1
-                            image = renderer.uiImage
-                            png = image?.pngData().map(PostcardPNG.init(data:))
-                            rendering = false
-                        }
-                    }
                     if let image, let png {
                         let preview = Image(uiImage: image)
                         preview.resizable().scaledToFit().clipShape(RoundedRectangle(cornerRadius: 12))
@@ -172,11 +156,20 @@ private struct PostcardPreview: View {
                 .frame(maxWidth: .infinity)
             }
             .background(AppColors.pageBackground(isDarkMode: isDarkMode))
+            .task(id: card) {
+                guard let art else { return }
+                let renderer = ImageRenderer(content: PostcardArtwork(card: card, art: art)
+                    .environment(\.layoutDirection, .leftToRight))
+                renderer.scale = 1
+                image = renderer.uiImage
+                png = image?.pngData().map(PostcardPNG.init(data:))
+                rendering = false
+            }
             .navigationTitle("Your daily postcard")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { CloseToolbarItem(isDarkMode: isDarkMode, placement: .topBarTrailing) { dismiss() } }
             .fileExporter(isPresented: $exporting, document: png, contentType: .png,
-                          defaultFilename: "voyage-\(card.day)-\(square ? "square" : "portrait")") { result in
+                          defaultFilename: "voyage-\(card.day)-portrait") { result in
                 if case .failure = result { failed = true }
             }
             .alert("Couldn’t save postcard", isPresented: $failed) { Button("OK") {} }
@@ -187,10 +180,9 @@ private struct PostcardPreview: View {
 struct PostcardArtwork: View {
     let card: DailyPostcard
     let art: UIImage
-    let square: Bool
 
     var body: some View {
-        let height: CGFloat = square ? 1080 : 1350
+        let height: CGFloat = 1350
         VStack(spacing: 0) {
             Image(uiImage: art).resizable().scaledToFill()
                 .frame(width: 1080, height: height - 580).clipped()

@@ -251,8 +251,6 @@
     <string name="postcard_title">Your daily postcard</string>
     <string name="postcard_streak">%1$d-day streak</string>
     <string name="postcard_no_streak">No streak</string>
-    <string name="postcard_portrait">Portrait</string>
-    <string name="postcard_square">Square</string>
     <string name="postcard_save">Save PNG</string>
     <string name="postcard_copy">Copy text</string>
     <string name="postcard_copied">Copied</string>

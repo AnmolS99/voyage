@@ -35,7 +35,6 @@ export function updatePostcard(day: string, summary: ReturnType<typeof dailySumm
 async function openPostcard(card: Postcard) {
   const dialog = document.querySelector<HTMLDialogElement>("#postcard-preview")!;
   const canvas = dialog.querySelector("canvas")!;
-  const shapes = dialog.querySelectorAll<HTMLButtonElement>("[data-height]");
   const share = dialog.querySelector<HTMLButtonElement>("#share-card")!;
   const save = dialog.querySelector<HTMLAnchorElement>("#save-card")!;
   const copy = dialog.querySelector<HTMLButtonElement>("#copy-card")!;
@@ -44,19 +43,14 @@ async function openPostcard(card: Postcard) {
   let text = postcardText(card);
   let file: File | undefined;
   let closed = false;
-  let revision = 0;
-  function reset() {
-    revision++;
+  canvas.hidden = fallback.hidden = save.hidden = share.hidden = copy.disabled = true;
+  status.textContent = "Preparing your postcard…";
+  dialog.onclose = () => {
+    closed = true;
     if (save.href) URL.revokeObjectURL(save.href);
     save.removeAttribute("href");
-    save.hidden = share.hidden = true;
     file = undefined;
-  }
-  reset();
-  canvas.hidden = fallback.hidden = copy.disabled = true;
-  shapes.forEach(button => button.disabled = true);
-  status.textContent = "Preparing your postcard…";
-  dialog.onclose = () => { closed = true; reset(); };
+  };
   dialog.querySelector<HTMLButtonElement>(".close-card")!.onclick = () => dialog.close();
   dialog.showModal();
 
@@ -92,34 +86,23 @@ async function openPostcard(card: Postcard) {
     await postcardFonts();
     if (closed) return;
     canvas.setAttribute("aria-label", text);
-    const render = (shape: HTMLButtonElement) => {
-      reset();
-      const version = revision;
-      for (const button of shapes) button.setAttribute("aria-pressed", String(button === shape));
-      canvas.height = Number(shape.dataset.height);
-      drawPostcard(canvas, card, scene, art);
-      canvas.hidden = false;
-      status.textContent = "";
-      canvas.toBlob(blob => {
-        if (version !== revision) return;
-        if (!blob) {
-          status.textContent = "Image unavailable. Copy the text instead.";
-          return;
-        }
-        save.download = `voyage-${card.day}-${shape.textContent!.toLowerCase()}.png`;
-        save.href = URL.createObjectURL(blob);
-        save.hidden = false;
-        const png = new File([blob], save.download, { type: blob.type });
-        if (navigator.canShare?.({ files: [png] })) file = png;
-        share.hidden = !navigator.share;
-        share.textContent = file ? "Share" : "Share text";
-      }, "image/png");
-    };
-    for (const shape of shapes) {
-      shape.disabled = false;
-      shape.onclick = () => render(shape);
-    }
-    render(shapes[0]);
+    drawPostcard(canvas, card, scene, art);
+    canvas.hidden = false;
+    status.textContent = "";
+    canvas.toBlob(blob => {
+      if (closed) return;
+      if (!blob) {
+        status.textContent = "Image unavailable. Copy the text instead.";
+        return;
+      }
+      save.download = `voyage-${card.day}-portrait.png`;
+      save.href = URL.createObjectURL(blob);
+      save.hidden = false;
+      const png = new File([blob], save.download, { type: blob.type });
+      if (navigator.canShare?.({ files: [png] })) file = png;
+      share.hidden = !navigator.share;
+      share.textContent = file ? "Share" : "Share text";
+    }, "image/png");
   } catch {
     if (closed) return;
     canvas.hidden = true;
