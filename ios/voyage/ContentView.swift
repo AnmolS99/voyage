@@ -246,6 +246,8 @@ final class GlobeState {
     /// The only countries whose borders the globe draws, for a game played on
     /// outlines (Shortest Route); nil draws every border. Not persisted.
     var outlinedCountries: Set<String>?
+    var hidesEarth = false
+    var gameLandColor: UIColor?
     /// Whether selecting a country shows its capital marker on the globe.
     /// Challenge games turn this off — the marker is irrelevant there and
     /// would hint at the answer. Not persisted.

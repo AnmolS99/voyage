@@ -9,6 +9,8 @@ export const GAMES: DailyGame[] = ["shortest_route", "trivia", "hot_or_cold"];
 const plural = (n: number, one: string, other: string) => (n === 1 ? one : other).replace("{n}", String(n));
 const num = (n: number) => n.toLocaleString("en");
 
+export const flag = (code: string) => (/^[A-Z]{2}$/.test(code) ? String.fromCodePoint(...[...code].map((c) => 0x1f1a5 + c.charCodeAt(0))) : "");
+
 export const dailyLink = (game: DailyGame) => `/daily?game=${game}`;
 
 export const dailyTitle = (game: DailyGame | null) => game ? `${S.name(game)} · Voyage Daily` : "voyage: today's geography puzzles";
@@ -53,6 +55,7 @@ export const S = {
     allOutlines: "All borders",
     initials: "Initials",
     prompt: (start: string, end: string) => `${start} to ${end}`,
+    flagPrompt: (start: string, end: string) => `${start} → ${end}`,
     over: (n: number) => `+${n}`,
     startOrEnd: (country: string) => `${country} is already on the map`,
     hintsUsed: (n: number) => plural(n, "{n} hint used", "{n} hints used"),

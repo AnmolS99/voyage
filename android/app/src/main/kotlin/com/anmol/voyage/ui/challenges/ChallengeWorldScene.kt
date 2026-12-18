@@ -33,6 +33,8 @@ class ChallengeWorldScene(private val onTap: (String) -> Unit) : WorldScene {
 
     override val isAutoRotating: Boolean get() = false
 
+    var gameLandColor: Color? by mutableStateOf(null)
+    override var hidesEarth by mutableStateOf(false)
     override var outlinedCountries: Set<String>? by mutableStateOf(null)
 
     private val highlights = mutableStateMapOf<String, Color>()
@@ -45,6 +47,7 @@ class ChallengeWorldScene(private val onTap: (String) -> Unit) : WorldScene {
         isSelected = selectedCountry == name,
         hasTexture = hasTexture,
         highlight = highlights[name],
+        landColor = gameLandColor,
         isOutlined = outlinedCountries?.contains(name) ?: true,
     )
 
@@ -66,10 +69,10 @@ class ChallengeWorldScene(private val onTap: (String) -> Unit) : WorldScene {
         }
     }
 
-    /** Flies to frame [focus] without selecting anything. */
-    fun frame(focus: CountryFocus) {
+    /** Flies to frame a route's [focus] without selecting anything. */
+    fun frameRoute(focus: CountryFocus) {
         flights += 1
-        cameraFocus = CameraFocus.country(focus, request = flights)
+        cameraFocus = CameraFocus.country(focus, request = flights).copy(isRoute = true)
     }
 
     fun deselect() {
@@ -86,7 +89,7 @@ class ChallengeWorldScene(private val onTap: (String) -> Unit) : WorldScene {
         cameraFocus = CameraFocus(target, distance, request = flights)
     }
 
-    /** Clears the board for a replay — iOS's `resetAllData()` on the game's own state. */
+    /** Clears the board, keeping the globe's surface — iOS's `resetAllData()` on the game's own state. */
     fun reset() {
         selectedCountry = null
         highlights.clear()

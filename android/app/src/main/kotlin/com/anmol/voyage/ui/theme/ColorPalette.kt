@@ -188,10 +188,11 @@ object VoyagePalette {
      * (`ShortestRouteGame.distance`) — on one green, one step off yellow, two
      * orange, further red.
      */
-    val route = listOf(challengeCorrect, Color(0xFFEBB93A), Color(0xFFEE6A2C), challengeWrong)
-
-    /** Shortest Route's start and end. */
-    val routeEnds = buttonColor
+    val route = listOf(Color(0xFF39D6A0), Color(0xFFFFD166), Color(0xFFFF945C), Color(0xFFFF647C))
+    val routeEnds = Color(0xFFFFE2B8)
+    val gameLand = Color(0xFFB9A88A)
+    val gameOcean = Color(0xFF2A6173)
+    val gameGrid = Color(0xFF447988)
 
     /**
      * Confetti for a new best. iOS draws it in SwiftUI's system colors (`.red`,

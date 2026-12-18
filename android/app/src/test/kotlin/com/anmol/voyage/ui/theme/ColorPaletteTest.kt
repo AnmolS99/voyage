@@ -87,12 +87,15 @@ class ColorPaletteTest {
             listOf(0xFFA11D1D, 0xFFD63A2A, 0xFFEE6A2C, 0xFFF59A3A, 0xFFE9D27A, 0xFF9CC3DE, 0xFF5E86B8).map { Color(it) },
             VoyagePalette.heat,
         )
+        assertEquals(Color(0xFFB9A88A), VoyagePalette.gameLand)
         assertEquals(Color(0xFF1A8C40), VoyagePalette.hotOrColdAnswer)
     }
 
     @Test
     fun `shortest route colors match iOS`() {
-        assertEquals(listOf(0xFF1A8C40, 0xFFEBB93A, 0xFFEE6A2C, 0xFFD94033).map { Color(it) }, VoyagePalette.route)
-        assertEquals(Color(0xFFD98C59), VoyagePalette.routeEnds)
+        assertEquals(listOf(0xFF39D6A0, 0xFFFFD166, 0xFFFF945C, 0xFFFF647C).map { Color(it) }, VoyagePalette.route)
+        assertEquals(Color(0xFFFFE2B8), VoyagePalette.routeEnds)
+        assertEquals(Color(0xFF2A6173), VoyagePalette.gameOcean)
+        assertEquals(Color(0xFF447988), VoyagePalette.gameGrid)
     }
 }

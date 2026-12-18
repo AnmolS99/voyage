@@ -19,7 +19,7 @@ final class DailyStringsTests: XCTestCase {
     }
 
     private struct ShortestRoute: Decodable {
-        let prompt, placeholder, perfect, over, startOrEnd: String
+        let prompt, flagPrompt, placeholder, perfect, over, startOrEnd: String
         let nextCountry, allOutlines, initials: String
         let resultPerfect, noExtraGuesses, someHintsUsed, extraGuessesAndHints: String
         let hintsUsed, extraGuesses: HotOrCold.Plural
@@ -45,6 +45,7 @@ final class DailyStringsTests: XCTestCase {
         let route = try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: url)).shortestRoute
         typealias Strings = DailyStrings.ShortestRoute
         XCTAssertEqual(Strings.prompt(from: "Portugal", to: "Poland"), fill(route.prompt, ["start": "Portugal", "end": "Poland"]))
+        XCTAssertEqual(Strings.flagPrompt(from: "🇵🇹", to: "🇵🇱"), fill(route.flagPrompt, ["start": "🇵🇹", "end": "🇵🇱"]))
         XCTAssertEqual(Strings.placeholder, route.placeholder)
         XCTAssertEqual(Strings.perfect, route.perfect)
         XCTAssertEqual(Strings.over(2), fill(route.over, ["n": 2]))

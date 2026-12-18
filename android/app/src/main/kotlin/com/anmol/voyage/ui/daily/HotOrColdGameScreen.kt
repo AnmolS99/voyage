@@ -116,6 +116,8 @@ private class HotOrColdPlay(
     var onTap: (HotOrColdGame.Tap) -> Unit = {}
 
     init {
+        scene.hidesEarth = true
+        scene.gameLandColor = VoyagePalette.gameLand
         game.guesses.forEach { scene.highlight(name(it.code), VoyagePalette.heat[it.step]) }
     }
 

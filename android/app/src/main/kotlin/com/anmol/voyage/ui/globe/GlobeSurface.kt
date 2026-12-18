@@ -48,6 +48,7 @@ import com.anmol.voyage.ui.map.rememberMarkerSizes
 import com.google.android.filament.android.UiHelper
 import java.time.ZoneId
 import kotlin.math.exp
+import kotlin.math.roundToInt
 
 /**
  * How one microstate's dot is currently painted.
@@ -190,12 +191,7 @@ internal fun GlobeSurface(
     // re-selecting it after a deselect flies again — the guard iOS spends
     // `hasAnimatedToCountry` and `lastAnimatedCountry` on, for free.
     DisposableEffect(host, focus) {
-        if (focus != null) {
-            val distance = focus.fitRadiusDegrees
-                ?.let { host.distanceToFit(it, focus.target.lat) }
-                ?: focus.distance
-            host.flyTo(focus.target, distance)
-        }
+        host.focusOn(focus)
         onDispose { }
     }
 
@@ -329,8 +325,35 @@ internal class GlobeSurfaceHost(assets: AssetManager) {
     private val uiHelper = UiHelper(UiHelper.ContextErrorPolicy.DONT_CHECK)
     private val choreographer: Choreographer = Choreographer.getInstance()
     private var destroyed = false
+    private var surfaceWidth = 0
+    private var surfaceHeight = 0
     private var viewportWidth = 0f
     private var viewportHeight = 0f
+    private var viewportTop = 0f
+
+    /**
+     * Height covered at the surface's bottom, such as by the keyboard. Only the
+     * viewport moves with it: resizing the surface on every frame stutters.
+     */
+    var bottomInset = 0
+        set(value) {
+            if (field == value) return
+            field = value
+            updateViewport()
+        }
+
+    private fun updateViewport() {
+        val visibleHeight = surfaceHeight - bottomInset
+        if (destroyed || surfaceWidth <= 0 || visibleHeight <= 0) return
+        val scale = GlobeCamera.coveredScale(surfaceWidth.toFloat(), surfaceHeight.toFloat(), visibleHeight.toFloat())
+        val height = (surfaceHeight * scale).roundToInt()
+        val bottom = bottomInset + (visibleHeight - height) / 2
+        renderer.setViewport(surfaceWidth, height, bottom)
+        viewportWidth = surfaceWidth.toFloat()
+        viewportHeight = height.toFloat()
+        viewportTop = (surfaceHeight - bottom - height).toFloat()
+        frames.request()
+    }
 
     /**
      * The camera, owned here rather than held as Compose state.
@@ -467,10 +490,23 @@ internal class GlobeSurfaceHost(assets: AssetManager) {
         }
     }
 
-    /** [GlobeCamera.distanceToFit] for this globe's viewport. */
-    fun distanceToFit(radiusDegrees: Double, latitude: Double): Float {
-        val aspect = if (viewportWidth > 0f && viewportHeight > 0f) viewportWidth / viewportHeight else 1f
-        return GlobeCamera.distanceToFit(radiusDegrees, latitude, aspect)
+    /** A focus that arrived before the surface had a size to fit it to. */
+    private var pendingFocus: CameraFocus? = null
+
+    /** Flies to [focus], fitted to the whole surface so it still fits once the keyboard closes. */
+    fun focusOn(focus: CameraFocus?) {
+        val hasSize = surfaceWidth > 0 && surfaceHeight > 0
+        pendingFocus = focus.takeUnless { hasSize }
+        if (focus == null || !hasSize) return
+        val distance = focus.fitRadiusDegrees?.let {
+            val aspect = surfaceWidth.toFloat() / surfaceHeight
+            if (focus.isRoute) {
+                GlobeCamera.distanceToFitRoute(it, focus.target.lat, aspect)
+            } else {
+                GlobeCamera.distanceToFit(it, focus.target.lat, aspect)
+            }
+        }
+        flyTo(focus.target, distance ?: focus.distance)
     }
 
     /**
@@ -608,7 +644,7 @@ internal class GlobeSurfaceHost(assets: AssetManager) {
      * where the dot holds a minimum size on screen.
      */
     fun countryAt(x: Float, y: Float, hitTester: CountryHitTester, sizes: MarkerSizes): String? {
-        val latLon = camera.latLonAt(x, y, viewportWidth, viewportHeight) ?: return null
+        val latLon = camera.latLonAt(x, y - viewportTop, viewportWidth, viewportHeight) ?: return null
         val dotRadius = camera.dotRadiusInWorld(sizes.dotRadiusPx, viewportHeight) / GlobeCamera.GLOBE_RADIUS
         return hitTester.findCountry(latLon.lat, latLon.lon, pointHitRadius = Math.toDegrees(dotRadius.toDouble()))
     }
@@ -637,11 +673,10 @@ internal class GlobeSurfaceHost(assets: AssetManager) {
             }
 
             override fun onResized(width: Int, height: Int) {
-                if (destroyed) return
-                renderer.onResized(width, height)
-                viewportWidth = width.toFloat()
-                viewportHeight = height.toFloat()
-                frames.request()
+                surfaceWidth = width
+                surfaceHeight = height
+                updateViewport()
+                pendingFocus?.let(::focusOn)
             }
         }
         // A TextureView, not a SurfaceView. A SurfaceView is its own window

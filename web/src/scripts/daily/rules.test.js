@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { makeGraph } from "./graph.ts";
 import { HotOrCold, ShortestRoute, Trivia, triviaPuzzle } from "./games.ts";
 import { betterThan, bucketFor, bucketLabels, HISTOGRAM_MOTION, solveRate, streakOf } from "./stats.ts";
-import { selectedGame, S } from "./strings.ts";
+import { flag, selectedGame, S } from "./strings.ts";
 import { SearchIndex } from "./search.ts";
 
 const repo = new URL("../../../../", import.meta.url);
@@ -40,7 +40,11 @@ test("shortest route", async (t) => {
     assert.deepEqual(game.route, r.route, r.name);
     assert.equal(game.nextCountry, r.next, r.name);
   }
-  for (const r of f.foundRoutes) assert.deepEqual(new ShortestRoute({ start: r.start, end: r.end, shortest: 99 }, graph, r.guesses).foundRoute, r.route, r.name);
+  for (const r of f.foundRoutes) {
+    const game = new ShortestRoute({ start: r.start, end: r.end, shortest: 99 }, graph, r.guesses);
+    assert.deepEqual(game.foundRoute, r.route, r.name);
+    assert.deepEqual(game.revealRoute, [r.start, ...(r.route ?? game.route), r.end], r.name);
+  }
   for (const r of f.resultLines) {
     const want = r.line.kind === "extra" ? { kind: "extra", extraGuesses: r.line.extraGuesses, hints: r.line.hints } : r.line;
     assert.deepEqual(ShortestRoute.resultLine(r.outcome, r.hints), want, r.name);
@@ -152,6 +156,7 @@ test("strings", () => {
   const r = f.shortestRoute;
   for (const key of ["placeholder", "perfect", "nextCountry", "allOutlines", "initials", "resultPerfect", "someHintsUsed"]) assert.equal(S.route[key], r[key], key);
   assert.equal(S.route.prompt("Portugal", "Poland"), fill(r.prompt, { start: "Portugal", end: "Poland" }));
+  assert.equal(S.route.flagPrompt(flag("PT"), flag("PL")), fill(r.flagPrompt, { start: "🇵🇹", end: "🇵🇱" }));
   assert.equal(S.route.over(2), fill(r.over, { n: 2 }));
   assert.equal(S.route.startOrEnd("Peru"), fill(r.startOrEnd, { country: "Peru" }));
   assert.equal(S.route.noExtraGuesses("x"), fill(r.noExtraGuesses, { hints: "x" }));

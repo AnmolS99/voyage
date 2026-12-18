@@ -96,6 +96,7 @@ object CountryStyles {
         hasTexture: Boolean,
         highlight: Color? = null,
         isOutlined: Boolean = true,
+        landColor: Color? = null,
     ): CountryStyle {
         val status = when {
             highlight != null -> MapShading.Solid(highlight)
@@ -104,7 +105,7 @@ object CountryStyles {
             isWishlist -> WISHLIST
             else -> null
         }
-        val land = if (hasTexture) MapShading.None else LAND
+        val land = landColor?.let { MapShading.Solid(it) } ?: if (hasTexture) MapShading.None else LAND
         return if (isSelected) {
             CountryStyle(
                 fill = land,

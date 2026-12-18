@@ -9,8 +9,10 @@ struct GlobeView: UIViewRepresentable {
     /// When set, tapping a country calls this instead of selecting it —
     /// used by challenge games to treat taps as guesses.
     var onCountryTapped: ((String) -> Void)? = nil
+    /// Height covered at the bottom; the globe is sized for what is left.
+    var bottomInset: CGFloat = 0
 
-    func makeUIView(context: Context) -> SCNView {
+    func makeUIView(context: Context) -> GlobeContainer {
         let sceneView = SCNView()
         sceneView.scene = GlobeScene.createScene(globeState: globeState, coordinator: context.coordinator)
         sceneView.backgroundColor = .clear
@@ -42,7 +44,7 @@ struct GlobeView: UIViewRepresentable {
 
         context.coordinator.sceneView = sceneView
 
-        return sceneView
+        return GlobeContainer(sceneView: sceneView)
     }
 
     /// Reads everything the globe draws from. `GlobeState` is `@Observable`, so
@@ -55,13 +57,14 @@ struct GlobeView: UIViewRepresentable {
              globeState.pendingCameraTarget, globeState.homeRequest,
              globeState.isAutoRotating, globeState.visitedCountries,
              globeState.wishlistCountries, globeState.countryHighlightColors,
-             globeState.outlinedCountries,
+             globeState.outlinedCountries, globeState.hidesEarth, globeState.gameLandColor,
              globeState.globeStyle, globeState.showsTerrain, globeState.viewMode)
     }
 
-    func updateUIView(_ uiView: SCNView, context: Context) {
+    func updateUIView(_ uiView: GlobeContainer, context: Context) {
         observeState()
         context.coordinator.onCountryTapped = onCountryTapped
+        context.coordinator.fit(size: uiView.bounds.size, bottomInset: bottomInset)
         context.coordinator.updateVisibility()
         context.coordinator.updateGlobeStyle()
         context.coordinator.updateTerrain()
@@ -274,6 +277,7 @@ struct GlobeView: UIViewRepresentable {
         private var doubleTapDragStartY: CGFloat = 0
         private var doubleTapDragStartDistance: Float = 0
         private var lastGlobeStyle: GlobeStyle?
+        private var appliedSurface = false
         private var lastShowsTerrain: Bool?
         private var reliefTexture: MTLTexture?
 
@@ -409,6 +413,51 @@ struct GlobeView: UIViewRepresentable {
             }
         }
 
+        private var bottomInset: CGFloat = 0
+        private static let fitDuration: TimeInterval = 0.35
+        private static let fitCurve = (CGPoint(x: 0.25, y: 0.1), CGPoint(x: 0.25, y: 1))
+
+        /// Sizes and centers the globe above `bottomInset`. SceneKit animates the size
+        /// and Core Animation the position, both from where they are now, so neither
+        /// waits for the main thread while the keyboard moves.
+        func fit(size: CGSize, bottomInset: CGFloat) {
+            guard let cameraNode, let camera = cameraNode.camera, let sceneView else { return }
+            let scale = GlobeCamera.coveredScale(width: size.width, height: size.height,
+                                                 visibleHeight: size.height - bottomInset)
+            let fieldOfView = scale == 1 ? GlobeCamera.cameraFieldOfView : GlobeCamera.fieldOfView(scale: scale)
+            guard camera.fieldOfView != fieldOfView || self.bottomInset != bottomInset else { return }
+            let animated = self.bottomInset != bottomInset && !UIAccessibility.isReduceMotionEnabled
+            self.bottomInset = bottomInset
+
+            let (start, end) = Self.fitCurve
+            if animated, let current = cameraNode.presentation.camera?.fieldOfView {
+                SCNTransaction.begin()
+                SCNTransaction.disableActions = true
+                camera.fieldOfView = current
+                SCNTransaction.commit()
+            }
+            SCNTransaction.begin()
+            SCNTransaction.animationDuration = animated ? Self.fitDuration : 0
+            SCNTransaction.animationTimingFunction = CAMediaTimingFunction(
+                controlPoints: Float(start.x), Float(start.y), Float(end.x), Float(end.y))
+            camera.fieldOfView = fieldOfView
+            SCNTransaction.commit()
+
+            slide?.stopAnimation(true)
+            slide = nil
+            let offset = CGAffineTransform(translationX: 0, y: -bottomInset / 2)
+            guard animated else {
+                sceneView.transform = offset
+                return
+            }
+            let slide = UIViewPropertyAnimator(duration: Self.fitDuration, controlPoint1: start, controlPoint2: end) {
+                sceneView.transform = offset
+            }
+            slide.startAnimation()
+            self.slide = slide
+        }
+        private var slide: UIViewPropertyAnimator?
+
         func centerOnSelectedCountry() {
             guard let center = globeState.targetCountryCenter,
                   let selectedCountry = globeState.selectedCountry else { return }
@@ -428,8 +477,8 @@ struct GlobeView: UIViewRepresentable {
                 flyTo(lat: center.lat, lon: center.lon, distance: 2.8)
                 return
             }
-            let bounds = sceneView?.bounds ?? .zero
-            let aspect = bounds.height > 0 ? Double(bounds.width / bounds.height) : 1
+            let size = sceneView?.bounds.size ?? .zero
+            let aspect = size.height > 0 ? Double(size.width / size.height) : 1
             let distance = GlobeCamera.distanceToFit(radiusDegrees: focus.radiusDegrees,
                                                     latitude: focus.lat, aspect: aspect)
             flyTo(lat: focus.lat, lon: focus.lon, distance: distance)
@@ -735,15 +784,40 @@ struct GlobeView: UIViewRepresentable {
             return PolygonTriangulator.sphereToLatLon(surface)
         }
 
-        func updateGlobeStyle() {
-            guard globeState.globeStyle != lastGlobeStyle else { return }
-            lastGlobeStyle = globeState.globeStyle
+        // Equirectangular, with a line every 15 degrees and a split seam at ±180°.
+        private static let gameGrid: UIImage = {
+            let step = 128
+            let size = CGSize(width: 24 * step, height: 12 * step)
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1
+            format.opaque = true
+            return UIGraphicsImageRenderer(size: size, format: format).image { context in
+                AppColors.gameOcean.setFill()
+                context.fill(CGRect(origin: .zero, size: size))
+                AppColors.gameGrid.setFill()
+                for column in 0...24 {
+                    context.fill(CGRect(x: column * step - 1, y: 0, width: 2, height: 12 * step))
+                }
+                for row in 1..<12 {
+                    context.fill(CGRect(x: 0, y: row * step - 1, width: 24 * step, height: 2))
+                }
+            }
+        }()
 
-            guard let oceanMaterial = oceanNode?.geometry?.materials.first else { return }
+        func updateGlobeStyle() {
+            let style = globeState.hidesEarth ? nil : globeState.globeStyle
+            guard let oceanMaterial = oceanNode?.geometry?.materials.first,
+                  !appliedSurface || style != lastGlobeStyle else { return }
+            appliedSurface = true
+            lastGlobeStyle = style
+            guard let style else {
+                showEarthTexture(Self.gameGrid, on: oceanMaterial)
+                return
+            }
 
             // Compressed and at full size if it is ready (see `EarthTexture`);
             // otherwise a small copy now, and the real one once it is made.
-            let name = globeState.globeStyle.textureName
+            let name = style.textureName
             guard let device = sceneView?.device ?? MTLCreateSystemDefaultDevice() else {
                 showEarthTexture(EarthTexture.fallbackImage(named: name), on: oceanMaterial)
                 return
@@ -755,7 +829,7 @@ struct GlobeView: UIViewRepresentable {
             showEarthTexture(EarthTexture.preview(named: name), on: oceanMaterial)
             EarthTexture.load(named: name, device: device) { [weak self] contents in
                 // The style may have changed again while this one was compressed
-                guard let self, self.globeState.globeStyle.textureName == name else { return }
+                guard let self, !self.globeState.hidesEarth, self.globeState.globeStyle.textureName == name else { return }
                 self.showEarthTexture(contents, on: oceanMaterial)
             }
         }
@@ -776,11 +850,12 @@ struct GlobeView: UIViewRepresentable {
         /// Hard-lights the relief over the ocean and the polygon fills, as the map
         /// does (see `TerrainRelief`). Microstate dots are markers and stay unshaded.
         func updateTerrain() {
-            guard globeState.showsTerrain != lastShowsTerrain,
+            let enabled = !globeState.hidesEarth && globeState.showsTerrain
+            guard enabled != lastShowsTerrain,
                   let sceneView, globeNode != nil else { return }
-            lastShowsTerrain = globeState.showsTerrain
+            lastShowsTerrain = enabled
 
-            if reliefTexture == nil, globeState.showsTerrain, let device = sceneView.device {
+            if reliefTexture == nil, enabled, let device = sceneView.device {
                 reliefTexture = TerrainRelief.texture(device: device)
             }
 
@@ -789,7 +864,7 @@ struct GlobeView: UIViewRepresentable {
                 materials += node.geometry?.materials ?? []
             }
             for material in materials {
-                TerrainRelief.apply(to: material, texture: reliefTexture, enabled: globeState.showsTerrain)
+                TerrainRelief.apply(to: material, texture: reliefTexture, enabled: enabled)
             }
         }
 
@@ -813,7 +888,8 @@ struct GlobeView: UIViewRepresentable {
                                          isWishlist: wishlist.contains(name),
                                          isSelected: selected == name,
                                          override: overrides[name],
-                                         isOutlined: outlined?.contains(name) ?? true)
+                                         isOutlined: outlined?.contains(name) ?? true,
+                                         landColor: globeState.gameLandColor)
                 guard appliedStyles[name] != style else { continue }
                 appliedStyles[name] = style
                 if style.isSelected { selectedStyleChanged = true }
@@ -1136,6 +1212,49 @@ extension GlobeView.Coordinator: SCNSceneRendererDelegate {
             if sector.node.isHidden != hidden {
                 sector.node.isHidden = hidden
             }
+        }
+    }
+}
+
+/// Holds the globe's view, so it can be moved without SwiftUI's layout undoing it.
+final class GlobeContainer: UIView {
+    private let sceneView: SCNView
+
+    init(sceneView: SCNView) {
+        self.sceneView = sceneView
+        super.init(frame: .zero)
+        addSubview(sceneView)
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        sceneView.bounds.size = bounds.size
+        sceneView.center = CGPoint(x: bounds.midX, y: bounds.midY)
+    }
+}
+
+/// A full-screen globe fitted above the keyboard. SceneKit redraws a resized view
+/// in one jump, so the view keeps its size and the globe moves inside it.
+struct KeyboardFittedGlobe: View {
+    let globeState: GlobeState
+    @State private var fullHeight: CGFloat = 0
+    @State private var visibleHeight: CGFloat = 0
+
+    private var inset: CGFloat {
+        guard fullHeight > 0, visibleHeight > 0 else { return 0 }
+        return max(0, fullHeight - visibleHeight)
+    }
+
+    var body: some View {
+        ZStack {
+            Color.clear
+                .onGeometryChange(for: CGFloat.self, of: \.size.height) { visibleHeight = $0 }
+                .ignoresSafeArea(.container)
+            GlobeView(globeState: globeState, onCountryTapped: { _ in }, bottomInset: inset)
+                .onGeometryChange(for: CGFloat.self, of: \.size.height) { fullHeight = $0 }
+                .ignoresSafeArea()
         }
     }
 }

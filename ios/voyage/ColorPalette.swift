@@ -196,15 +196,17 @@ enum AppColors {
     /// A guess's fill by its steps from a shortest route (`ShortestRouteGame.distance`):
     /// on one green, one step off yellow, two orange, further red.
     static let routeUI = [
-        challengeCorrectUI,
-        UIColor(red: 0.9216, green: 0.7255, blue: 0.2275, alpha: 1.0),
-        UIColor(red: 0.9333, green: 0.4157, blue: 0.1725, alpha: 1.0),
-        challengeWrongUI,
+        UIColor(red: 57 / 255, green: 214 / 255, blue: 160 / 255, alpha: 1),
+        UIColor(red: 255 / 255, green: 209 / 255, blue: 102 / 255, alpha: 1),
+        UIColor(red: 255 / 255, green: 148 / 255, blue: 92 / 255, alpha: 1),
+        UIColor(red: 255 / 255, green: 100 / 255, blue: 124 / 255, alpha: 1),
     ]
     static let route = routeUI.map(Color.init)
-    /// The start and the end.
-    static let routeEndsUI = UIColor(buttonColor)
-    static let routeEnds = buttonColor
+    static let routeEndsUI = UIColor(red: 255 / 255, green: 226 / 255, blue: 184 / 255, alpha: 1)
+    static let routeEnds = Color(routeEndsUI)
+    static let gameLand = UIColor(red: 185 / 255, green: 168 / 255, blue: 138 / 255, alpha: 1)
+    static let gameOcean = UIColor(red: 42 / 255, green: 97 / 255, blue: 115 / 255, alpha: 1)
+    static let gameGrid = UIColor(red: 68 / 255, green: 121 / 255, blue: 136 / 255, alpha: 1)
 
     // MARK: - Medal Colors (3D achievement medals)
 

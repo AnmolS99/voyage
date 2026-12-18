@@ -34,19 +34,44 @@ enum GlobeCamera {
     /// neighbors, and nothing pulls back to the zoom-out limit. Android's
     /// `GlobeCamera.distanceToFit` is the same formula with the same constants;
     /// `CountryFocusTests` and its `GlobeCameraTest` pin the same distances.
-    static func distanceToFit(radiusDegrees: Double, latitude: Double, aspect: Double) -> Float {
+    static func distanceToFit(radiusDegrees: Double, latitude: Double, aspect: Double,
+                              margin: Double = fitMargin, furthest: Float = maxFitDistance) -> Float {
         let shortfall = max(0, abs(latitude) - maxCameraLatitude)
         let theta = (radiusDegrees + shortfall) * .pi / 180
-        let tanHalf = tan(cameraFieldOfView / 2 * .pi / 180) * min(1, aspect) * fitMargin
+        let tanHalf = tan(cameraFieldOfView / 2 * .pi / 180) * min(1, aspect) * margin
         let distance = Float(cos(theta) + sin(theta) / tanHalf)
-        return max(minFitDistance, min(maxFitDistance, distance))
+        return max(minFitDistance, min(furthest, distance))
     }
+
+    /// `distanceToFit` for a whole route: more room around it, and as far back as
+    /// the zoom goes, since its ends can be half a world apart.
+    static func distanceToFitRoute(radiusDegrees: Double, latitude: Double, aspect: Double) -> Float {
+        distanceToFit(radiusDegrees: radiusDegrees, latitude: latitude, aspect: aspect,
+                      margin: routeFitMargin, furthest: maxCameraDistance)
+    }
+
     /// `SCNCamera.fieldOfView` in `GlobeScene` — vertical, as on Android.
     static let cameraFieldOfView = 45.0
+
+    /// How much to shrink the globe when only `visibleHeight` of a view is uncovered,
+    /// such as above the keyboard: not at all until that is shorter than the view's
+    /// narrower side, which is what the globe is fitted to. Android `GlobeCamera.coveredScale`.
+    static func coveredScale(width: Double, height: Double, visibleHeight: Double) -> Double {
+        guard width > 0, height > 0, visibleHeight > 0 else { return 1 }
+        return min(1, visibleHeight / min(width, height))
+    }
+
+    /// The field of view that draws the globe at `scale` times its size.
+    static func fieldOfView(scale: Double) -> Double {
+        2 * atan(tan(cameraFieldOfView / 2 * .pi / 180) / scale) * 180 / .pi
+    }
+
     /// The `±.pi / 2.5` tilt clamp on `currentRotationX`, in degrees.
     static let maxCameraLatitude = 72.0
     /// Share of the narrower half-field of view a selected country may span.
     static let fitMargin = 0.85
+    /// Share of the narrower half-field of view a route may span.
+    static let routeFitMargin = 0.75
     /// Closest a selection flies in: Luxembourg, Vatican City, every microstate dot.
     static let minFitDistance: Float = 1.25
     /// Furthest a selection pulls back: Russia in portrait lands just inside it.

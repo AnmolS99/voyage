@@ -578,6 +578,19 @@ final class CountryFocusTests: XCTestCase {
         XCTAssertGreaterThan(GlobeCamera.distanceToFit(radiusDegrees: 20, latitude: 0, aspect: portrait), square)
     }
 
+    func testCoveredGlobeShrinksOnlyOnceTheSpaceIsShorterThanTheNarrowerSide() {
+        XCTAssertEqual(GlobeCamera.coveredScale(width: 402, height: 874, visibleHeight: 874), 1)
+        XCTAssertEqual(GlobeCamera.coveredScale(width: 402, height: 874, visibleHeight: 538), 1)
+        XCTAssertEqual(GlobeCamera.coveredScale(width: 400, height: 874, visibleHeight: 300), 0.75, accuracy: 1e-9)
+        XCTAssertEqual(GlobeCamera.coveredScale(width: 874, height: 400, visibleHeight: 200), 0.5, accuracy: 1e-9)
+    }
+
+    func testFieldOfViewScalesTheGlobe() {
+        func size(_ fieldOfView: Double) -> Double { 1 / tan(fieldOfView / 2 * .pi / 180) }
+        XCTAssertEqual(GlobeCamera.fieldOfView(scale: 1), GlobeCamera.cameraFieldOfView, accuracy: 1e-9)
+        XCTAssertEqual(size(GlobeCamera.fieldOfView(scale: 0.5)), size(GlobeCamera.cameraFieldOfView) / 2, accuracy: 1e-9)
+    }
+
     func testFittedDistancesStayInTheSelectionRange() {
         XCTAssertEqual(GlobeCamera.distanceToFit(radiusDegrees: 0, latitude: 41.9, aspect: portrait),
                        GlobeCamera.minFitDistance)
@@ -585,6 +598,14 @@ final class CountryFocusTests: XCTestCase {
                        GlobeCamera.maxFitDistance)
         XCTAssertGreaterThan(GlobeCamera.minFitDistance, GlobeCamera.minCameraDistance)
         XCTAssertLessThan(GlobeCamera.maxFitDistance, GlobeCamera.maxCameraDistance)
+    }
+
+    func testRouteGetsMoreRoomThanACountryOutToTheZoomLimit() {
+        XCTAssertEqual(GlobeCamera.distanceToFitRoute(radiusDegrees: 25, latitude: 0, aspect: portrait),
+                       3.864, accuracy: 0.002)
+        // Burkina Faso to Singapore: 54° of arc.
+        XCTAssertEqual(GlobeCamera.distanceToFitRoute(radiusDegrees: 54, latitude: 0, aspect: portrait),
+                       GlobeCamera.maxCameraDistance)
     }
 
     func testCapPastTheTiltLimitIsWidenedByTheShortfall() {

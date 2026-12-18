@@ -1,6 +1,8 @@
 package com.anmol.voyage.ui.home
 
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -8,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -25,9 +28,11 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
@@ -302,6 +307,24 @@ fun HomeScreen(
     }
 }
 
+/** Equirectangular 15° grid with a split seam at ±180°, matching GlobeView. */
+private fun gameGrid(): Bitmap {
+    val step = 128
+    val bitmap = Bitmap.createBitmap(24 * step, 12 * step, Bitmap.Config.ARGB_8888)
+    bitmap.eraseColor(VoyagePalette.gameOcean.toArgb())
+    val canvas = Canvas(bitmap)
+    val paint = Paint().apply { color = VoyagePalette.gameGrid.toArgb() }
+    for (column in 0..24) {
+        val x = (column * step).toFloat()
+        canvas.drawRect(x - 1, 0f, x + 1, bitmap.height.toFloat(), paint)
+    }
+    for (row in 1 until 12) {
+        val y = (row * step).toFloat()
+        canvas.drawRect(0f, y - 1, bitmap.width.toFloat(), y + 1, paint)
+    }
+    return bitmap
+}
+
 /** The 3D globe, or a spinner while its geometry loads. */
 @Composable
 private fun BoxScope.GlobeBody(
@@ -348,7 +371,16 @@ private fun BoxScope.GlobeBody(
         if (visible) HomeLoading()
         return
     }
-    val hasTexture = texture.image != null
+    val hidden = scene.hidesEarth
+    val surface = if (hidden) remember { gameGrid() } else texture.image
+    val hasTexture = surface != null
+
+    // Read outside composition: the keyboard's height changes on every frame it moves.
+    val ime = WindowInsets.ime
+    val density = LocalDensity.current
+    LaunchedEffect(host, hidden, ime, density) {
+        snapshotFlow { if (hidden) ime.getBottom(density) else 0 }.collect { host.bottomInset = it }
+    }
 
     // Microstates have no shape to fill, so the globe marks them the way the map
     // does — a dot in their status colors. Only the colors are resolved here;
@@ -369,8 +401,8 @@ private fun BoxScope.GlobeBody(
         outlineSectors = geometry.outlineSectors,
         microstateDots = geometry.microstateDots,
         colorFor = { name -> scene.styleFor(name, hasTexture).fill.toGlobeFillOrNull() },
-        earthTexture = texture.image,
-        reliefTexture = relief,
+        earthTexture = surface,
+        reliefTexture = if (hidden) null else relief,
         oceanColor = VoyagePalette.ocean,
         hitTester = hitTester,
         onCountryTapped = scene::onCountryTapped,

@@ -89,6 +89,10 @@ enum DailyStrings {
             "\(start) to \(end)"
         }
 
+        static func flagPrompt(from start: String, to end: String) -> String {
+            "\(start) → \(end)"
+        }
+
         static func over(_ guesses: Int) -> String {
             "+\(guesses)"
         }

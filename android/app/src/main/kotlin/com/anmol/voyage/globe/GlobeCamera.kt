@@ -265,16 +265,41 @@ data class GlobeCamera(
          * The same formula and constants as iOS `GlobeState.distanceToFit`;
          * `GlobeCameraTest` and `CountryFocusTests` pin the same distances.
          */
-        fun distanceToFit(radiusDegrees: Double, latitude: Double, aspect: Float): Float {
+        fun distanceToFit(
+            radiusDegrees: Double,
+            latitude: Double,
+            aspect: Float,
+            margin: Double = FIT_MARGIN,
+            furthest: Float = MAX_FIT_DISTANCE,
+        ): Float {
             val shortfall = (abs(latitude) - MAX_LATITUDE).coerceAtLeast(0.0)
             val theta = Math.toRadians(radiusDegrees + shortfall)
-            val tanHalf = tan(FOV_RADIANS / 2.0) * min(1.0, aspect.toDouble()) * FIT_MARGIN
+            val tanHalf = tan(FOV_RADIANS / 2.0) * min(1.0, aspect.toDouble()) * margin
             val distance = cos(theta) + sin(theta) / tanHalf
-            return distance.toFloat().coerceIn(MIN_FIT_DISTANCE, MAX_FIT_DISTANCE)
+            return distance.toFloat().coerceIn(MIN_FIT_DISTANCE, furthest)
         }
+
+        /**
+         * [distanceToFit] for a whole route: more room around it, and as far back as
+         * the zoom goes, since its ends can be half a world apart.
+         */
+        fun distanceToFitRoute(radiusDegrees: Double, latitude: Double, aspect: Float): Float =
+            distanceToFit(radiusDegrees, latitude, aspect, ROUTE_FIT_MARGIN, MAX_DISTANCE)
+
+        /**
+         * How much to shrink the globe when only [visibleHeight] of a [width] × [height]
+         * view is uncovered, such as above the keyboard: not at all until that is
+         * shorter than the view's narrower side, which is what the globe is fitted to.
+         * iOS `GlobeCamera.coveredScale`.
+         */
+        fun coveredScale(width: Float, height: Float, visibleHeight: Float): Float =
+            min(1f, visibleHeight / min(width, height))
 
         /** Share of the narrower half-field of view a selected country may span. */
         const val FIT_MARGIN = 0.85
+
+        /** Share of the narrower half-field of view a route may span. */
+        const val ROUTE_FIT_MARGIN = 0.75
 
         /** Closest a selection flies in: Luxembourg, Vatican City, every microstate dot. */
         const val MIN_FIT_DISTANCE = 1.25f

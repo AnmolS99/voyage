@@ -1,12 +1,13 @@
-// A small draggable globe styled like the apps' game globes: ocean blue, green
-// land and only the fills and outlines the game asks for.
-import { geoDistance, geoInterpolate, geoOrthographic, geoPath } from "d3-geo";
+import { GAME_GRID, GAME_LAND, GAME_OCEAN, ROUTE_ENDS } from "./daily/colors";
+import { geoDistance, geoGraticule, geoInterpolate, geoOrthographic, geoPath } from "d3-geo";
 import { countryAt, type World } from "./world";
 
 type Options = {
   fill: (id: string) => string | null;
   outline: (id: string) => boolean;
   borders: () => boolean;
+  /** Draws no land, only the filled and outlined countries. */
+  blank?: boolean;
   onTap?: (id: string) => void;
   zoom?: number;
   /** Pinch (touch or trackpad) zooms, between MIN_ZOOM and MAX_ZOOM. */
@@ -19,13 +20,14 @@ export type MiniGlobe = {
   redraw(): void;
   fly(id: string, id2?: string): void;
   jump(id: string, id2?: string): void;
+  frameRoute(stops: string[], instant?: boolean): void;
   /** Changes the zoom, where 1 fits the whole globe. */
   zoom(z: number): void;
   /** Zooms by a factor, within MIN_ZOOM and MAX_ZOOM. */
   zoomBy(f: number): void;
 };
 
-export function miniGlobe(cv: HTMLCanvasElement, world: World, { fill, outline, borders, onTap, zoom = 1, zoomable = false }: Options): MiniGlobe {
+export function miniGlobe(cv: HTMLCanvasElement, world: World, { fill, outline, borders, blank = false, onTap, zoom = 1, zoomable = false }: Options): MiniGlobe {
   const c = cv.getContext("2d")!;
   const pr = geoOrthographic().clipAngle(90).precision(0);
   const pa = geoPath(pr, c).pointRadius(2.6);
@@ -34,6 +36,7 @@ export function miniGlobe(cv: HTMLCanvasElement, world: World, { fill, outline, 
   const fit = () => {
     const b = cv.getBoundingClientRect();
     if (!b.width) return;
+    const first = !sz;
     // The globe fits the shorter side, so a wide canvas shows more around it.
     w = b.width;
     h = b.height || b.width;
@@ -41,12 +44,18 @@ export function miniGlobe(cv: HTMLCanvasElement, world: World, { fill, outline, 
     dp = Math.min(2, devicePixelRatio || 1);
     cv.width = Math.round(w * dp);
     cv.height = Math.round(h * dp);
-    pr.translate([w / 2, h / 2]).scale((sz / 2 - 4) * zoom);
-    dirty = true;
+    pr.translate([w / 2, first ? h / 2 : pr.translate()[1]]);
+    if (first) pr.scale(fitted());
+    // Resizing clears the canvas, so a frame without a paint would flash.
+    paint();
   };
+  const fitted = () => (sz / 2 - 4) * zoom;
+  const ease = (from: number, to: number) =>
+    motion.matches || Math.abs(to - from) < 0.5 ? to : from + (to - from) * 0.2;
   new ResizeObserver(fit).observe(cv);
   const shape = (f: any) => { const p = new Path2D(); pa.context(p as any); pa(f); return p; };
 
+  const grid = geoGraticule().step([15, 15]).precision(1)();
   function paint() {
     dirty = false;
     if (!sz) return;
@@ -55,25 +64,40 @@ export function miniGlobe(cv: HTMLCanvasElement, world: World, { fill, outline, 
     pr.rotate(r as [number, number]);
     const ctr: [number, number] = [-r[0], -r[1]];
     pa.context(c);
-    c.beginPath(); pa({ type: "Sphere" }); c.fillStyle = "#2F86A6"; c.fill();
+    c.beginPath(); pa({ type: "Sphere" });
+    const radius = pr.scale();
+    const sea = c.createRadialGradient(w / 2 - radius * .22, h / 2 - radius * .28, 0, w / 2, h / 2, radius);
+    sea.addColorStop(0, "#357083");
+    sea.addColorStop(.68, GAME_OCEAN);
+    sea.addColorStop(1, "#1D4654");
+    c.fillStyle = sea;
+    c.fill();
+    // Resample the long meridians without adding points to country boundaries.
+    pr.precision(.3);
+    c.beginPath(); pa(grid);
+    pr.precision(0);
+    c.strokeStyle = GAME_GRID;
+    c.lineWidth = .9;
+    c.stroke();
     const vis = world.features.filter((f) => geoDistance(f._c, ctr) < Math.PI / 2 + f._r);
-    const land = new Path2D();
-    pa.context(land as any);
-    for (const f of vis) pa(f);
-    c.fillStyle = "#34BE82";
-    c.fill(land);
-    if (borders()) { c.strokeStyle = "rgba(26,26,31,.55)"; c.lineWidth = 0.6; c.stroke(land); }
+    if (!blank || borders()) {
+      const land = new Path2D();
+      pa.context(land as any);
+      for (const f of vis) pa(f);
+      if (!blank) { c.fillStyle = GAME_LAND; c.fill(land); }
+      if (borders()) { c.strokeStyle = blank ? "#A9C4CB" : "rgba(51,38,26,.65)"; c.lineWidth = 0.6; c.stroke(land); }
+    }
     for (const f of vis) {
       const col = fill(f.id);
       if (!col) continue;
       const p = shape(f);
       c.fillStyle = col;
       c.fill(p);
-      if (outline(f.id)) { c.strokeStyle = "#1A1A1F"; c.lineWidth = 1.1; c.stroke(p); }
+      if (outline(f.id)) { c.strokeStyle = blank ? "#14323C" : "#1A1A1F"; c.lineWidth = 1.1; c.stroke(p); }
     }
     for (const f of vis) {
       if (fill(f.id) || !outline(f.id)) continue;
-      c.strokeStyle = "#1A1A1F"; c.lineWidth = 2; c.stroke(shape(f));
+      c.strokeStyle = ROUTE_ENDS; c.lineWidth = 2; c.stroke(shape(f));
     }
     pa.context(c);
     c.beginPath(); pa({ type: "Sphere" }); c.lineWidth = 2.5; c.strokeStyle = "#1A1A1F"; c.stroke();
@@ -88,6 +112,11 @@ export function miniGlobe(cv: HTMLCanvasElement, world: World, { fill, outline, 
       dirty = true;
       if (Math.abs(want[0] - r[0]) + Math.abs(want[1] - r[1]) < 0.05) want = null;
     }
+    const y = pr.translate()[1];
+    if (sz && (pr.scale() !== fitted() || y !== h / 2)) {
+      pr.scale(ease(pr.scale(), fitted())).translate([w / 2, ease(y, h / 2)]);
+      dirty = true;
+    }
     if (dirty && !cv.closest("[hidden]")) paint();
     requestAnimationFrame(loop);
   };
@@ -95,7 +124,7 @@ export function miniGlobe(cv: HTMLCanvasElement, world: World, { fill, outline, 
 
   const setZoom = (z: number) => {
     zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, z));
-    if (sz) pr.scale((sz / 2 - 4) * zoom);
+    if (sz) pr.scale(fitted());
     dirty = true;
   };
   // Two fingers pinch: the zoom follows the change in their distance, and no tap or drag counts.
@@ -154,6 +183,21 @@ export function miniGlobe(cv: HTMLCanvasElement, world: World, { fill, outline, 
       want = [lon, -ll[1]];
     },
     jump(id, id2) { globe.fly(id, id2); if (want) { r = want.slice(); want = null; } dirty = true; },
+    frameRoute(stops, instant = false) {
+      const first = stops[0], last = stops[stops.length - 1];
+      const a = world.byId.get(first), b = world.byId.get(last);
+      if (!a || !b) return;
+      const midpoint = geoInterpolate(a._c, b._c)(0.5);
+      let radius = 0;
+      for (const id of stops) {
+        const f = world.byId.get(id);
+        if (f) radius = Math.max(radius, geoDistance(midpoint, f._c) + Math.min(f._r, 0.22));
+      }
+      const z = Math.min(4, 0.86 / Math.sin(Math.min(radius + 0.04, Math.PI / 2)));
+      setZoom(z < 1.2 ? 1 : z);
+      if (instant) globe.jump(first, last);
+      else globe.fly(first, last);
+    },
     zoom(z) { setZoom(z); },
     zoomBy(f) { setZoom(zoom * f); },
   };
