@@ -350,7 +350,7 @@ private fun ShortestRouteGameScreen(puzzle: ShortestRouteGame.Puzzle, session: D
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 ScreenCloseButton(onClick = session::close)
-                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
                     HudPill(modifier = if (typing) Modifier else Modifier.fillMaxWidth()) {
                         Column(
                             modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp),

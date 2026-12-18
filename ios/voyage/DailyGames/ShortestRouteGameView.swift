@@ -330,7 +330,7 @@ struct ShortestRouteGameView: View {
                 .frame(maxWidth: showsFlags ? nil : .infinity)
                 .frame(height: ChallengeSearchField.fieldHeight + 8)
             }
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, alignment: .trailing)
         }
     }
 
