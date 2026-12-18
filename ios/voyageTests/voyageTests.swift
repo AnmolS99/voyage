@@ -596,6 +596,14 @@ final class CountryFocusTests: XCTestCase {
         XCTAssertLessThan(GlobeCamera.maxFitDistance, GlobeCamera.maxCameraDistance)
     }
 
+    func testRouteGetsMoreRoomThanACountryOutToTheZoomLimit() {
+        XCTAssertEqual(GlobeCamera.distanceToFitRoute(radiusDegrees: 25, latitude: 0, aspect: portrait),
+                       3.864, accuracy: 0.002)
+        // Burkina Faso to Singapore: 54° of arc.
+        XCTAssertEqual(GlobeCamera.distanceToFitRoute(radiusDegrees: 54, latitude: 0, aspect: portrait),
+                       GlobeCamera.maxCameraDistance)
+    }
+
     func testCapPastTheTiltLimitIsWidenedByTheShortfall() {
         let atLimit = GlobeCamera.distanceToFit(radiusDegrees: 10, latitude: 72, aspect: portrait)
         XCTAssertEqual(GlobeCamera.distanceToFit(radiusDegrees: 5, latitude: 77, aspect: portrait), atLimit,

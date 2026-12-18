@@ -283,7 +283,7 @@ private class ShortestRoutePlay(
     /** Fits the camera to all of [codes]. */
     private fun frame(codes: List<String>) {
         val foci = codes.mapNotNull { cache.hitTester.focus(name(it)) }
-        if (foci.isNotEmpty()) scene.frame(foci.reduce { all, next -> CountryFocus.enclosing(all, next) })
+        if (foci.isNotEmpty()) scene.frameRoute(foci.reduce { all, next -> CountryFocus.enclosing(all, next) })
     }
 
     /** Follows the guesses at the current zoom. */

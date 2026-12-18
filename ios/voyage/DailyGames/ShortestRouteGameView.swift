@@ -280,7 +280,7 @@ struct ShortestRouteGameView: View {
         let foci = codes.compactMap { CountryHitTester.shared.focus(of: name(of: $0)) }
         guard let first = foci.first else { return }
         let all = foci.dropFirst().reduce(first, CountryFocus.enclosing)
-        let distance = GlobeCamera.distanceToFit(radiusDegrees: all.radiusDegrees, latitude: all.lat, aspect: Double(aspect))
+        let distance = GlobeCamera.distanceToFitRoute(radiusDegrees: all.radiusDegrees, latitude: all.lat, aspect: Double(aspect))
         gameGlobe.flyTo(.init(lat: all.lat, lon: all.lon, distance: distance))
     }
 

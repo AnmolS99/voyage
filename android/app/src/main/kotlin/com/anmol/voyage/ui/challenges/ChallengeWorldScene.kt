@@ -69,10 +69,10 @@ class ChallengeWorldScene(private val onTap: (String) -> Unit) : WorldScene {
         }
     }
 
-    /** Flies to frame [focus] without selecting anything. */
-    fun frame(focus: CountryFocus) {
+    /** Flies to frame a route's [focus] without selecting anything. */
+    fun frameRoute(focus: CountryFocus) {
         flights += 1
-        cameraFocus = CameraFocus.country(focus, request = flights)
+        cameraFocus = CameraFocus.country(focus, request = flights).copy(isRoute = true)
     }
 
     fun deselect() {

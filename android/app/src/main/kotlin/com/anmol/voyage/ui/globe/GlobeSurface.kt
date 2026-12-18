@@ -493,7 +493,12 @@ internal class GlobeSurfaceHost(assets: AssetManager) {
         pendingFocus = focus.takeUnless { hasSize }
         if (focus == null || !hasSize) return
         val distance = focus.fitRadiusDegrees?.let {
-            GlobeCamera.distanceToFit(it, focus.target.lat, surfaceWidth.toFloat() / surfaceHeight)
+            val aspect = surfaceWidth.toFloat() / surfaceHeight
+            if (focus.isRoute) {
+                GlobeCamera.distanceToFitRoute(it, focus.target.lat, aspect)
+            } else {
+                GlobeCamera.distanceToFit(it, focus.target.lat, aspect)
+            }
         }
         flyTo(focus.target, distance ?: focus.distance)
     }

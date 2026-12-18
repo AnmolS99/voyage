@@ -469,6 +469,13 @@ class GlobeCameraTest {
     }
 
     @Test
+    fun `a route gets more room than a country, out to the zoom limit`() {
+        assertEquals(3.864f, GlobeCamera.distanceToFitRoute(25.0, 0.0, portrait), 0.002f)
+        // Burkina Faso to Singapore: 54° of arc.
+        assertEquals(GlobeCamera.MAX_DISTANCE, GlobeCamera.distanceToFitRoute(54.0, 0.0, portrait), 0f)
+    }
+
+    @Test
     fun `a cap past the camera's tilt limit is widened by the shortfall`() {
         val atLimit = GlobeCamera.distanceToFit(10.0, GlobeCamera.MAX_LATITUDE, portrait)
         assertEquals(atLimit, GlobeCamera.distanceToFit(5.0, GlobeCamera.MAX_LATITUDE + 5.0, portrait), 1e-5f)

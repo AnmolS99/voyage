@@ -64,13 +64,15 @@ interface WorldScene {
  *
  * A [fitRadiusDegrees] overrides [distance]: the globe works out how far back to
  * sit for a cap that wide to fill its viewport (`GlobeCamera.distanceToFit`),
- * which only it can, since it alone knows the viewport's shape.
+ * which only it can, since it alone knows the viewport's shape. [isRoute] fits a
+ * whole route instead of one country (`GlobeCamera.distanceToFitRoute`).
  */
 data class CameraFocus(
     val target: LatLon,
     val distance: Float? = GlobeFlight.SELECTION_DISTANCE,
     val request: Int = 0,
     val fitRadiusDegrees: Double? = null,
+    val isRoute: Boolean = false,
 ) {
     companion object {
         /** Flies to a selected country, framed to fit — iOS `centerOnSelectedCountry`. */
