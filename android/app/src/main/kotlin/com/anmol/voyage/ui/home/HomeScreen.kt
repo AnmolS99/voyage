@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -28,6 +28,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
@@ -374,6 +375,13 @@ private fun BoxScope.GlobeBody(
     val surface = if (hidden) remember { gameGrid() } else texture.image
     val hasTexture = surface != null
 
+    // Read outside composition: the keyboard's height changes on every frame it moves.
+    val ime = WindowInsets.ime
+    val density = LocalDensity.current
+    LaunchedEffect(host, hidden, ime, density) {
+        snapshotFlow { if (hidden) ime.getBottom(density) else 0 }.collect { host.bottomInset = it }
+    }
+
     // Microstates have no shape to fill, so the globe marks them the way the map
     // does — a dot in their status colors. Only the colors are resolved here;
     // the dots themselves are meshes built once with the rest of the geometry.
@@ -398,7 +406,7 @@ private fun BoxScope.GlobeBody(
         oceanColor = VoyagePalette.ocean,
         hitTester = hitTester,
         onCountryTapped = scene::onCountryTapped,
-        modifier = if (hidden) Modifier.imePadding().fillMaxSize() else Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize(),
         host = host,
         visible = visible,
         focus = scene.cameraFocus,

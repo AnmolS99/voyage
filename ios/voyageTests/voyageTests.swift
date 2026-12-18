@@ -578,6 +578,15 @@ final class CountryFocusTests: XCTestCase {
         XCTAssertGreaterThan(GlobeCamera.distanceToFit(radiusDegrees: 20, latitude: 0, aspect: portrait), square)
     }
 
+    func testCoveredViewDrawsTheGlobeAsAShorterOneWould() {
+        func pixels(height: Double, fieldOfView: Double) -> Double {
+            height / tan(fieldOfView / 2 * .pi / 180)
+        }
+        XCTAssertEqual(GlobeCamera.fieldOfView(height: 874, visibleHeight: 874), GlobeCamera.cameraFieldOfView, accuracy: 1e-9)
+        XCTAssertEqual(pixels(height: 874, fieldOfView: GlobeCamera.fieldOfView(height: 874, visibleHeight: 538)),
+                       pixels(height: 538, fieldOfView: GlobeCamera.cameraFieldOfView), accuracy: 1e-6)
+    }
+
     func testFittedDistancesStayInTheSelectionRange() {
         XCTAssertEqual(GlobeCamera.distanceToFit(radiusDegrees: 0, latitude: 41.9, aspect: portrait),
                        GlobeCamera.minFitDistance)

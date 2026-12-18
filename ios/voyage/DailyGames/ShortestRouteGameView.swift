@@ -96,8 +96,7 @@ struct ShortestRouteGameView: View {
         ZStack {
             GlobeBackdrop(isDarkMode: isDarkMode)
 
-            GlobeView(globeState: gameGlobe, onCountryTapped: { _ in })
-                .ignoresSafeArea(.container)
+            KeyboardFittedGlobe(globeState: gameGlobe)
                 .simultaneousGesture(TapGesture().onEnded {
                     if isSearchFocused {
                         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)

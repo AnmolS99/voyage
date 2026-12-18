@@ -329,8 +329,30 @@ internal class GlobeSurfaceHost(assets: AssetManager) {
     private val uiHelper = UiHelper(UiHelper.ContextErrorPolicy.DONT_CHECK)
     private val choreographer: Choreographer = Choreographer.getInstance()
     private var destroyed = false
+    private var surfaceWidth = 0
+    private var surfaceHeight = 0
     private var viewportWidth = 0f
     private var viewportHeight = 0f
+
+    /**
+     * Height covered at the surface's bottom, such as by the keyboard. Only the
+     * viewport moves with it: resizing the surface on every frame stutters.
+     */
+    var bottomInset = 0
+        set(value) {
+            if (field == value) return
+            field = value
+            updateViewport()
+        }
+
+    private fun updateViewport() {
+        val height = surfaceHeight - bottomInset
+        if (destroyed || surfaceWidth <= 0 || height <= 0) return
+        renderer.setViewport(surfaceWidth, height, bottomInset)
+        viewportWidth = surfaceWidth.toFloat()
+        viewportHeight = height.toFloat()
+        frames.request()
+    }
 
     /**
      * The camera, owned here rather than held as Compose state.
@@ -637,11 +659,9 @@ internal class GlobeSurfaceHost(assets: AssetManager) {
             }
 
             override fun onResized(width: Int, height: Int) {
-                if (destroyed) return
-                renderer.onResized(width, height)
-                viewportWidth = width.toFloat()
-                viewportHeight = height.toFloat()
-                frames.request()
+                surfaceWidth = width
+                surfaceHeight = height
+                updateViewport()
             }
         }
         // A TextureView, not a SurfaceView. A SurfaceView is its own window

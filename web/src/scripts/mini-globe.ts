@@ -36,6 +36,7 @@ export function miniGlobe(cv: HTMLCanvasElement, world: World, { fill, outline, 
   const fit = () => {
     const b = cv.getBoundingClientRect();
     if (!b.width) return;
+    const first = !sz;
     // The globe fits the shorter side, so a wide canvas shows more around it.
     w = b.width;
     h = b.height || b.width;
@@ -43,9 +44,14 @@ export function miniGlobe(cv: HTMLCanvasElement, world: World, { fill, outline, 
     dp = Math.min(2, devicePixelRatio || 1);
     cv.width = Math.round(w * dp);
     cv.height = Math.round(h * dp);
-    pr.translate([w / 2, h / 2]).scale((sz / 2 - 4) * zoom);
-    dirty = true;
+    pr.translate([w / 2, first ? h / 2 : pr.translate()[1]]);
+    if (first) pr.scale(fitted());
+    // Resizing clears the canvas, so a frame without a paint would flash.
+    paint();
   };
+  const fitted = () => (sz / 2 - 4) * zoom;
+  const ease = (from: number, to: number) =>
+    motion.matches || Math.abs(to - from) < 0.5 ? to : from + (to - from) * 0.2;
   new ResizeObserver(fit).observe(cv);
   const shape = (f: any) => { const p = new Path2D(); pa.context(p as any); pa(f); return p; };
 
@@ -106,6 +112,11 @@ export function miniGlobe(cv: HTMLCanvasElement, world: World, { fill, outline, 
       dirty = true;
       if (Math.abs(want[0] - r[0]) + Math.abs(want[1] - r[1]) < 0.05) want = null;
     }
+    const y = pr.translate()[1];
+    if (sz && (pr.scale() !== fitted() || y !== h / 2)) {
+      pr.scale(ease(pr.scale(), fitted())).translate([w / 2, ease(y, h / 2)]);
+      dirty = true;
+    }
     if (dirty && !cv.closest("[hidden]")) paint();
     requestAnimationFrame(loop);
   };
@@ -113,7 +124,7 @@ export function miniGlobe(cv: HTMLCanvasElement, world: World, { fill, outline, 
 
   const setZoom = (z: number) => {
     zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, z));
-    if (sz) pr.scale((sz / 2 - 4) * zoom);
+    if (sz) pr.scale(fitted());
     dirty = true;
   };
   // Two fingers pinch: the zoom follows the change in their distance, and no tap or drag counts.

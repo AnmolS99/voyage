@@ -209,10 +209,11 @@ internal class GlobeRenderer(assets: AssetManager) {
         }
     }
 
-    fun onResized(width: Int, height: Int) {
+    /** Draws into the [width] × [height] above [bottomInset], the part of the surface left empty. */
+    fun setViewport(width: Int, height: Int, bottomInset: Int) {
         viewportWidth = width
         viewportHeight = height
-        view.viewport = Viewport(0, 0, width, height)
+        view.viewport = Viewport(0, bottomInset, width, height)
         camera.setProjection(
             GlobeCamera.FOV_DEGREES,
             width.toDouble() / height.toDouble(),

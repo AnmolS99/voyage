@@ -9,6 +9,8 @@ struct GlobeView: UIViewRepresentable {
     /// When set, tapping a country calls this instead of selecting it —
     /// used by challenge games to treat taps as guesses.
     var onCountryTapped: ((String) -> Void)? = nil
+    /// Height covered at the bottom; the globe is sized for what is left.
+    var bottomInset: CGFloat = 0
 
     func makeUIView(context: Context) -> SCNView {
         let sceneView = SCNView()
@@ -62,6 +64,7 @@ struct GlobeView: UIViewRepresentable {
     func updateUIView(_ uiView: SCNView, context: Context) {
         observeState()
         context.coordinator.onCountryTapped = onCountryTapped
+        context.coordinator.fit(height: uiView.bounds.height, bottomInset: bottomInset)
         context.coordinator.updateVisibility()
         context.coordinator.updateGlobeStyle()
         context.coordinator.updateTerrain()
@@ -410,6 +413,20 @@ struct GlobeView: UIViewRepresentable {
             }
         }
 
+        /// The height the globe is framed in, above anything covering the view.
+        private var visibleHeight: CGFloat = 0
+
+        func fit(height: CGFloat, bottomInset: CGFloat) {
+            visibleHeight = height - bottomInset
+            guard let camera = cameraNode?.camera else { return }
+            let fieldOfView = GlobeCamera.fieldOfView(height: height, visibleHeight: visibleHeight)
+            guard camera.fieldOfView != fieldOfView else { return }
+            SCNTransaction.begin()
+            SCNTransaction.disableActions = true
+            camera.fieldOfView = fieldOfView
+            SCNTransaction.commit()
+        }
+
         func centerOnSelectedCountry() {
             guard let center = globeState.targetCountryCenter,
                   let selectedCountry = globeState.selectedCountry else { return }
@@ -429,8 +446,8 @@ struct GlobeView: UIViewRepresentable {
                 flyTo(lat: center.lat, lon: center.lon, distance: 2.8)
                 return
             }
-            let bounds = sceneView?.bounds ?? .zero
-            let aspect = bounds.height > 0 ? Double(bounds.width / bounds.height) : 1
+            let width = sceneView?.bounds.width ?? 0
+            let aspect = visibleHeight > 0 ? Double(width / visibleHeight) : 1
             let distance = GlobeCamera.distanceToFit(radiusDegrees: focus.radiusDegrees,
                                                     latitude: focus.lat, aspect: aspect)
             flyTo(lat: focus.lat, lon: focus.lon, distance: distance)
@@ -1165,5 +1182,48 @@ extension GlobeView.Coordinator: SCNSceneRendererDelegate {
                 sector.node.isHidden = hidden
             }
         }
+    }
+}
+
+/// A full-screen globe fitted above the keyboard. SceneKit redraws a resized view
+/// in one jump, so the view keeps its size and its camera and offset animate.
+struct KeyboardFittedGlobe: View {
+    let globeState: GlobeState
+    @State private var fullHeight: CGFloat = 0
+    @State private var visibleHeight: CGFloat = 0
+    @State private var inset: CGFloat = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        ZStack {
+            Color.clear
+                .onGeometryChange(for: CGFloat.self, of: \.size.height) { visibleHeight = $0; fit() }
+                .ignoresSafeArea(.container)
+            InsetGlobe(globeState: globeState, inset: inset)
+                .onGeometryChange(for: CGFloat.self, of: \.size.height) { fullHeight = $0; fit() }
+                .ignoresSafeArea()
+        }
+    }
+
+    private func fit() {
+        guard fullHeight > 0, visibleHeight > 0 else { return }
+        withAnimation(reduceMotion ? nil : .smooth(duration: 0.3)) {
+            inset = max(0, fullHeight - visibleHeight)
+        }
+    }
+}
+
+struct InsetGlobe: View, Animatable {
+    let globeState: GlobeState
+    var inset: CGFloat
+
+    var animatableData: CGFloat {
+        get { inset }
+        set { inset = newValue }
+    }
+
+    var body: some View {
+        GlobeView(globeState: globeState, onCountryTapped: { _ in }, bottomInset: inset)
+            .offset(y: -inset / 2)
     }
 }

@@ -43,6 +43,14 @@ enum GlobeCamera {
     }
     /// `SCNCamera.fieldOfView` in `GlobeScene` — vertical, as on Android.
     static let cameraFieldOfView = 45.0
+
+    /// The field of view that draws the globe in a view `height` tall at the size
+    /// it has in one only `visibleHeight` tall.
+    static func fieldOfView(height: Double, visibleHeight: Double) -> Double {
+        guard height > 0, visibleHeight > 0 else { return cameraFieldOfView }
+        return 2 * atan(tan(cameraFieldOfView / 2 * .pi / 180) * height / visibleHeight) * 180 / .pi
+    }
+
     /// The `±.pi / 2.5` tilt clamp on `currentRotationX`, in degrees.
     static let maxCameraLatitude = 72.0
     /// Share of the narrower half-field of view a selected country may span.
