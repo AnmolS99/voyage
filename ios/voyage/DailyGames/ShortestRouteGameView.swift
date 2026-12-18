@@ -327,9 +327,10 @@ struct ShortestRouteGameView: View {
                         .foregroundStyle(AppColors.buttonColor)
                 }
                 .padding(.horizontal, 18)
-                .frame(maxWidth: .infinity)
+                .frame(maxWidth: showsFlags ? nil : .infinity)
                 .frame(height: ChallengeSearchField.fieldHeight + 8)
             }
+            .frame(maxWidth: .infinity)
         }
     }
 
