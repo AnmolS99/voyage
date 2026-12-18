@@ -12,7 +12,7 @@ struct GlobeView: UIViewRepresentable {
     /// Height covered at the bottom; the globe is sized for what is left.
     var bottomInset: CGFloat = 0
 
-    func makeUIView(context: Context) -> SCNView {
+    func makeUIView(context: Context) -> GlobeContainer {
         let sceneView = SCNView()
         sceneView.scene = GlobeScene.createScene(globeState: globeState, coordinator: context.coordinator)
         sceneView.backgroundColor = .clear
@@ -44,7 +44,7 @@ struct GlobeView: UIViewRepresentable {
 
         context.coordinator.sceneView = sceneView
 
-        return sceneView
+        return GlobeContainer(sceneView: sceneView)
     }
 
     /// Reads everything the globe draws from. `GlobeState` is `@Observable`, so
@@ -61,7 +61,7 @@ struct GlobeView: UIViewRepresentable {
              globeState.globeStyle, globeState.showsTerrain, globeState.viewMode)
     }
 
-    func updateUIView(_ uiView: SCNView, context: Context) {
+    func updateUIView(_ uiView: GlobeContainer, context: Context) {
         observeState()
         context.coordinator.onCountryTapped = onCountryTapped
         context.coordinator.fit(height: uiView.bounds.height, bottomInset: bottomInset)
@@ -415,17 +415,49 @@ struct GlobeView: UIViewRepresentable {
 
         /// The height the globe is framed in, above anything covering the view.
         private var visibleHeight: CGFloat = 0
+        private var bottomInset: CGFloat = 0
+        private static let fitDuration: TimeInterval = 0.35
+        private static let fitCurve = (CGPoint(x: 0.25, y: 0.1), CGPoint(x: 0.25, y: 1))
 
+        /// Sizes and centers the globe above `bottomInset`. SceneKit animates the size
+        /// and Core Animation the position, both from where they are now, so neither
+        /// waits for the main thread while the keyboard moves.
         func fit(height: CGFloat, bottomInset: CGFloat) {
             visibleHeight = height - bottomInset
-            guard let camera = cameraNode?.camera else { return }
+            guard let cameraNode, let camera = cameraNode.camera, let sceneView else { return }
             let fieldOfView = GlobeCamera.fieldOfView(height: height, visibleHeight: visibleHeight)
-            guard camera.fieldOfView != fieldOfView else { return }
+            guard camera.fieldOfView != fieldOfView || self.bottomInset != bottomInset else { return }
+            let animated = self.bottomInset != bottomInset && !UIAccessibility.isReduceMotionEnabled
+            self.bottomInset = bottomInset
+
+            let (start, end) = Self.fitCurve
+            if animated, let current = cameraNode.presentation.camera?.fieldOfView {
+                SCNTransaction.begin()
+                SCNTransaction.disableActions = true
+                camera.fieldOfView = current
+                SCNTransaction.commit()
+            }
             SCNTransaction.begin()
-            SCNTransaction.disableActions = true
+            SCNTransaction.animationDuration = animated ? Self.fitDuration : 0
+            SCNTransaction.animationTimingFunction = CAMediaTimingFunction(
+                controlPoints: Float(start.x), Float(start.y), Float(end.x), Float(end.y))
             camera.fieldOfView = fieldOfView
             SCNTransaction.commit()
+
+            slide?.stopAnimation(true)
+            slide = nil
+            let offset = CGAffineTransform(translationX: 0, y: -bottomInset / 2)
+            guard animated else {
+                sceneView.transform = offset
+                return
+            }
+            let slide = UIViewPropertyAnimator(duration: Self.fitDuration, controlPoint1: start, controlPoint2: end) {
+                sceneView.transform = offset
+            }
+            slide.startAnimation()
+            self.slide = slide
         }
+        private var slide: UIViewPropertyAnimator?
 
         func centerOnSelectedCountry() {
             guard let center = globeState.targetCountryCenter,
@@ -1185,45 +1217,45 @@ extension GlobeView.Coordinator: SCNSceneRendererDelegate {
     }
 }
 
+/// Holds the globe's view, so it can be moved without SwiftUI's layout undoing it.
+final class GlobeContainer: UIView {
+    private let sceneView: SCNView
+
+    init(sceneView: SCNView) {
+        self.sceneView = sceneView
+        super.init(frame: .zero)
+        addSubview(sceneView)
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        sceneView.bounds.size = bounds.size
+        sceneView.center = CGPoint(x: bounds.midX, y: bounds.midY)
+    }
+}
+
 /// A full-screen globe fitted above the keyboard. SceneKit redraws a resized view
-/// in one jump, so the view keeps its size and its camera and offset animate.
+/// in one jump, so the view keeps its size and the globe moves inside it.
 struct KeyboardFittedGlobe: View {
     let globeState: GlobeState
     @State private var fullHeight: CGFloat = 0
     @State private var visibleHeight: CGFloat = 0
-    @State private var inset: CGFloat = 0
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var inset: CGFloat {
+        guard fullHeight > 0, visibleHeight > 0 else { return 0 }
+        return max(0, fullHeight - visibleHeight)
+    }
 
     var body: some View {
         ZStack {
             Color.clear
-                .onGeometryChange(for: CGFloat.self, of: \.size.height) { visibleHeight = $0; fit() }
+                .onGeometryChange(for: CGFloat.self, of: \.size.height) { visibleHeight = $0 }
                 .ignoresSafeArea(.container)
-            InsetGlobe(globeState: globeState, inset: inset)
-                .onGeometryChange(for: CGFloat.self, of: \.size.height) { fullHeight = $0; fit() }
+            GlobeView(globeState: globeState, onCountryTapped: { _ in }, bottomInset: inset)
+                .onGeometryChange(for: CGFloat.self, of: \.size.height) { fullHeight = $0 }
                 .ignoresSafeArea()
         }
-    }
-
-    private func fit() {
-        guard fullHeight > 0, visibleHeight > 0 else { return }
-        withAnimation(reduceMotion ? nil : .smooth(duration: 0.3)) {
-            inset = max(0, fullHeight - visibleHeight)
-        }
-    }
-}
-
-struct InsetGlobe: View, Animatable {
-    let globeState: GlobeState
-    var inset: CGFloat
-
-    var animatableData: CGFloat {
-        get { inset }
-        set { inset = newValue }
-    }
-
-    var body: some View {
-        GlobeView(globeState: globeState, onCountryTapped: { _ in }, bottomInset: inset)
-            .offset(y: -inset / 2)
     }
 }
