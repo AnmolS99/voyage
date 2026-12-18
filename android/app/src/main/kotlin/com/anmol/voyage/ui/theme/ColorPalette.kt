@@ -190,9 +190,9 @@ object VoyagePalette {
      */
     val route = listOf(Color(0xFF39D6A0), Color(0xFFFFD166), Color(0xFFFF945C), Color(0xFFFF647C))
     val routeEnds = Color(0xFFFFE2B8)
-    val gameLand = Color(0xFF94BFB7)
-    val gameOcean = Color(0xFF172C46)
-    val gameGrid = Color(0xFF304E6A)
+    val gameLand = Color(0xFFB9A88A)
+    val gameOcean = Color(0xFF2A6173)
+    val gameGrid = Color(0xFF447988)
 
     /**
      * Confetti for a new best. iOS draws it in SwiftUI's system colors (`.red`,

@@ -58,10 +58,13 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.anmol.voyage.R
 import com.anmol.voyage.daily.DailyGame
 import com.anmol.voyage.daily.DailyGameSession
@@ -78,6 +81,7 @@ import com.anmol.voyage.daily.ShortestRouteGame.Rejection
 import com.anmol.voyage.data.CountryDataCache
 import com.anmol.voyage.data.CountryFocus
 import com.anmol.voyage.data.CountrySearchIndex
+import com.anmol.voyage.data.FlagEmoji
 import com.anmol.voyage.ui.ScreenCloseButton
 import com.anmol.voyage.ui.challenges.ChallengeWorldScene
 import com.anmol.voyage.ui.challenges.FeedbackBanner
@@ -238,23 +242,29 @@ private class ShortestRoutePlay(
         val stops = game.revealRoute
         banner = null
         scene.reset()
+        if (!game.hasUsed(Hint.AllOutlines)) scene.outlinedCountries = emptySet()
         frame(stops)
         scope.launch {
             if (!reduceMotion) delay(650)
             stops.forEachIndexed { index, code ->
                 if (!reduceMotion) {
                     stopLabel = "${index + 1} / ${stops.size} · ${name(code)}"
-                    scene.highlight(name(code), VoyagePalette.route[1])
+                    show(code, VoyagePalette.route[1])
                     delay(minOf(460L, 4500L / stops.size))
                 }
                 val endpoint = code == game.puzzle.start || code == game.puzzle.end
-                scene.highlight(name(code), if (endpoint) VoyagePalette.routeEnds else VoyagePalette.route[0])
+                show(code, if (endpoint) VoyagePalette.routeEnds else VoyagePalette.route[0])
             }
             stopLabel = null
             banner = Banner.Ended(outcome)
             delay(1200)
             finish(outcome)
         }
+    }
+
+    private fun show(code: String, color: Color) {
+        scene.highlight(name(code), color)
+        scene.outlinedCountries = scene.outlinedCountries?.plus(name(code))
     }
 
     private fun finish(outcome: DailyOutcome) =
@@ -345,9 +355,17 @@ private fun ShortestRouteGameScreen(puzzle: ShortestRouteGame.Puzzle, session: D
                         modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
+                        val prompt = stringResource(R.string.daily_shortest_route_prompt, play.name(game.puzzle.start), play.name(game.puzzle.end))
+                        val flags = stringResource(
+                            R.string.daily_shortest_route_flag_prompt,
+                            FlagEmoji.of(game.puzzle.start),
+                            FlagEmoji.of(game.puzzle.end),
+                        )
+                        val titleStyle = MaterialTheme.typography.titleMedium.copy(fontFamily = LocalVoyageFonts.current.display)
                         Text(
-                            stringResource(R.string.daily_shortest_route_prompt, play.name(game.puzzle.start), play.name(game.puzzle.end)),
-                            style = MaterialTheme.typography.titleMedium.copy(fontFamily = LocalVoyageFonts.current.display),
+                            if (typing) flags else prompt,
+                            modifier = Modifier.semantics { contentDescription = prompt },
+                            style = if (typing) titleStyle.copy(fontSize = 20.sp) else titleStyle,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )

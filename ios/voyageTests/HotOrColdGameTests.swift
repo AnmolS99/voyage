@@ -113,7 +113,7 @@ final class HotOrColdGameTests: XCTestCase {
             (AppColors.heatUI[4], 0xE9D27A),
             (AppColors.heatUI[5], 0x9CC3DE),
             (AppColors.heatUI[6], 0x5E86B8),
-            (AppColors.gameLand, 0x94BFB7),
+            (AppColors.gameLand, 0xB9A88A),
             (AppColors.hotOrColdAnswerUI, 0x1A8C40),
         ]
         XCTAssertEqual(AppColors.heatUI.count, HotOrColdGame.heatCeilingsKm.count + 2)

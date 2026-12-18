@@ -1,13 +1,13 @@
 import { GAME_GRID, GAME_LAND, GAME_OCEAN, ROUTE_ENDS } from "./daily/colors";
 import { geoDistance, geoGraticule, geoInterpolate, geoOrthographic, geoPath } from "d3-geo";
-import { earth } from "./earth";
 import { countryAt, type World } from "./world";
 
 type Options = {
   fill: (id: string) => string | null;
   outline: (id: string) => boolean;
   borders: () => boolean;
-  surface?: () => "blank" | "earth";
+  /** Draws no land, only the filled and outlined countries. */
+  blank?: boolean;
   onTap?: (id: string) => void;
   zoom?: number;
   /** Pinch (touch or trackpad) zooms, between MIN_ZOOM and MAX_ZOOM. */
@@ -27,7 +27,7 @@ export type MiniGlobe = {
   zoomBy(f: number): void;
 };
 
-export function miniGlobe(cv: HTMLCanvasElement, world: World, { fill, outline, borders, surface, onTap, zoom = 1, zoomable = false }: Options): MiniGlobe {
+export function miniGlobe(cv: HTMLCanvasElement, world: World, { fill, outline, borders, blank = false, onTap, zoom = 1, zoomable = false }: Options): MiniGlobe {
   const c = cv.getContext("2d")!;
   const pr = geoOrthographic().clipAngle(90).precision(0);
   const pa = geoPath(pr, c).pointRadius(2.6);
@@ -50,8 +50,6 @@ export function miniGlobe(cv: HTMLCanvasElement, world: World, { fill, outline, 
   const shape = (f: any) => { const p = new Path2D(); pa.context(p as any); pa(f); return p; };
 
   const grid = geoGraticule().step([15, 15]).precision(1)();
-  let layer: HTMLCanvasElement | undefined;
-  let terrain: ReturnType<typeof earth>;
   function paint() {
     dirty = false;
     if (!sz) return;
@@ -60,45 +58,28 @@ export function miniGlobe(cv: HTMLCanvasElement, world: World, { fill, outline, 
     pr.rotate(r as [number, number]);
     const ctr: [number, number] = [-r[0], -r[1]];
     pa.context(c);
-    const mode = surface?.();
-    const blank = mode === "blank";
     c.beginPath(); pa({ type: "Sphere" });
-    if (mode !== "earth") {
-      const radius = pr.scale();
-      const sea = c.createRadialGradient(w / 2 - radius * .22, h / 2 - radius * .28, 0, w / 2, h / 2, radius);
-      sea.addColorStop(0, "#203D59");
-      sea.addColorStop(.68, GAME_OCEAN);
-      sea.addColorStop(1, "#0C1B31");
-      c.fillStyle = sea;
-      c.fill();
-      // Resample the long meridians without adding points to country boundaries.
-      pr.precision(.3);
-      c.beginPath(); pa(grid);
-      pr.precision(0);
-      c.strokeStyle = GAME_GRID;
-      c.lineWidth = .9;
-      c.stroke();
-    } else {
-      c.fillStyle = GAME_OCEAN;
-      c.fill();
-    }
+    const radius = pr.scale();
+    const sea = c.createRadialGradient(w / 2 - radius * .22, h / 2 - radius * .28, 0, w / 2, h / 2, radius);
+    sea.addColorStop(0, "#357083");
+    sea.addColorStop(.68, GAME_OCEAN);
+    sea.addColorStop(1, "#1D4654");
+    c.fillStyle = sea;
+    c.fill();
+    // Resample the long meridians without adding points to country boundaries.
+    pr.precision(.3);
+    c.beginPath(); pa(grid);
+    pr.precision(0);
+    c.strokeStyle = GAME_GRID;
+    c.lineWidth = .9;
+    c.stroke();
     const vis = world.features.filter((f) => geoDistance(f._c, ctr) < Math.PI / 2 + f._r);
-    if (mode === "earth" && !layer) {
-      layer = document.createElement("canvas");
-      Object.assign(layer.dataset, cv.dataset);
-      terrain = earth(layer, null, () => null, () => { dirty = true; });
-    }
-    const textured = mode === "earth" && terrain?.ok;
-    if (textured) {
-      terrain!.draw(r, w, dp, pr.scale(), h);
-      c.drawImage(layer!, 0, 0, w, h);
-    }
     if (!blank || borders()) {
       const land = new Path2D();
       pa.context(land as any);
       for (const f of vis) pa(f);
-      if (!textured && !blank) { c.fillStyle = GAME_LAND; c.fill(land); }
-      if (borders()) { c.strokeStyle = blank ? "#93AEC4" : "rgba(12,27,49,.65)"; c.lineWidth = 0.6; c.stroke(land); }
+      if (!blank) { c.fillStyle = GAME_LAND; c.fill(land); }
+      if (borders()) { c.strokeStyle = blank ? "#A9C4CB" : "rgba(51,38,26,.65)"; c.lineWidth = 0.6; c.stroke(land); }
     }
     for (const f of vis) {
       const col = fill(f.id);
@@ -106,7 +87,7 @@ export function miniGlobe(cv: HTMLCanvasElement, world: World, { fill, outline, 
       const p = shape(f);
       c.fillStyle = col;
       c.fill(p);
-      if (outline(f.id)) { c.strokeStyle = blank ? "#0C1B31" : "#1A1A1F"; c.lineWidth = 1.1; c.stroke(p); }
+      if (outline(f.id)) { c.strokeStyle = blank ? "#14323C" : "#1A1A1F"; c.lineWidth = 1.1; c.stroke(p); }
     }
     for (const f of vis) {
       if (fill(f.id) || !outline(f.id)) continue;

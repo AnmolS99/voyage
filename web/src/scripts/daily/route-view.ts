@@ -1,14 +1,22 @@
 import type { MiniGlobe } from "../mini-globe";
 import { ROUTE, ROUTE_ENDS } from "./colors";
+import { flag, S } from "./strings";
 
-export function routeView(input: HTMLInputElement, playing: (id: string) => string | null, finished?: string[]) {
+export function routeView(input: HTMLInputElement, [start, end]: [string, string], playing: (id: string) => string | null, finished?: string[]) {
   const stage = input.closest<HTMLElement>(".stage")!;
   const canvas = stage.querySelector("canvas")!;
   const viewport = window.visualViewport;
   const compact = matchMedia("(max-width: 999px)");
+  const title = stage.querySelector("h3")!;
+  const prompt = title.textContent!;
+  title.setAttribute("aria-label", prompt);
+  const setTyping = (typing: boolean) => {
+    stage.classList.toggle("typing", typing);
+    title.textContent = typing ? S.route.flagPrompt(flag(start), flag(end)) : prompt;
+  };
   const sync = () => {
     const typing = document.activeElement === input && compact.matches;
-    stage.classList.toggle("typing", typing);
+    setTyping(typing);
     if (!typing) return;
     stage.style.setProperty("--visible-height", (viewport?.height ?? innerHeight) + "px");
     stage.style.setProperty("--visible-top", (viewport?.offsetTop ?? 0) + "px");
@@ -16,7 +24,7 @@ export function routeView(input: HTMLInputElement, playing: (id: string) => stri
   input.addEventListener("focus", sync);
   input.addEventListener("blur", () => {
     const wasTyping = stage.classList.contains("typing");
-    stage.classList.remove("typing");
+    setTyping(false);
     if (wasTyping) stage.scrollIntoView({ block: "start" });
   });
   compact.addEventListener("change", sync);

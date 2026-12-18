@@ -204,9 +204,9 @@ enum AppColors {
     static let route = routeUI.map(Color.init)
     static let routeEndsUI = UIColor(red: 255 / 255, green: 226 / 255, blue: 184 / 255, alpha: 1)
     static let routeEnds = Color(routeEndsUI)
-    static let gameLand = UIColor(red: 148 / 255, green: 191 / 255, blue: 183 / 255, alpha: 1)
-    static let gameOcean = UIColor(red: 23 / 255, green: 44 / 255, blue: 70 / 255, alpha: 1)
-    static let gameGrid = UIColor(red: 48 / 255, green: 78 / 255, blue: 106 / 255, alpha: 1)
+    static let gameLand = UIColor(red: 185 / 255, green: 168 / 255, blue: 138 / 255, alpha: 1)
+    static let gameOcean = UIColor(red: 42 / 255, green: 97 / 255, blue: 115 / 255, alpha: 1)
+    static let gameGrid = UIColor(red: 68 / 255, green: 121 / 255, blue: 136 / 255, alpha: 1)
 
     // MARK: - Medal Colors (3D achievement medals)
 

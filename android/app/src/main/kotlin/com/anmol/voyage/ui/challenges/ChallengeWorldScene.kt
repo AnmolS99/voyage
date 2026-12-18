@@ -89,12 +89,10 @@ class ChallengeWorldScene(private val onTap: (String) -> Unit) : WorldScene {
         cameraFocus = CameraFocus(target, distance, request = flights)
     }
 
-    /** Clears the board for a replay — iOS's `resetAllData()` on the game's own state. */
+    /** Clears the board, keeping the globe's surface — iOS's `resetAllData()` on the game's own state. */
     fun reset() {
         selectedCountry = null
         highlights.clear()
-        hidesEarth = false
-        gameLandColor = null
         outlinedCountries = null
     }
 }

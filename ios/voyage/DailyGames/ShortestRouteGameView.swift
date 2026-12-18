@@ -214,8 +214,7 @@ struct ShortestRouteGameView: View {
         if outcome.solved { UINotificationFeedbackGenerator().notificationOccurred(.success) }
         banner = nil
         let stops = game.revealRoute
-        gameGlobe.hidesEarth = false
-        gameGlobe.outlinedCountries = nil
+        gameGlobe.outlinedCountries = game.hasUsed(.allOutlines) ? nil : []
         gameGlobe.deselectCountry(resumeAutoRotation: false)
         gameGlobe.countryHighlightColors = [:]
         frame(stops)
@@ -225,10 +224,10 @@ struct ShortestRouteGameView: View {
                 for (index, code) in stops.enumerated() {
                     if !reduceMotion {
                         stopLabel = "\(index + 1) / \(stops.count) · \(name(of: code))"
-                        gameGlobe.countryHighlightColors[name(of: code)] = AppColors.routeUI[1]
+                        show(code, in: AppColors.routeUI[1])
                         try await Task.sleep(for: .milliseconds(min(460, 4500 / stops.count)))
                     }
-                    gameGlobe.countryHighlightColors[name(of: code)] = routeColor(code)
+                    show(code, in: routeColor(code))
                 }
                 stopLabel = nil
                 banner = Banner(text: ShortestRouteGame.scoreText(for: outcome), color: outcome.solved ? AppColors.route[0] : AppColors.challengeWrong)
@@ -236,6 +235,11 @@ struct ShortestRouteGameView: View {
                 finish(outcome)
             } catch { return }
         }
+    }
+
+    private func show(_ code: String, in color: UIColor) {
+        gameGlobe.countryHighlightColors[name(of: code)] = color
+        gameGlobe.outlinedCountries?.insert(name(of: code))
     }
 
     private func routeColor(_ code: String) -> UIColor {
@@ -293,6 +297,17 @@ struct ShortestRouteGameView: View {
 
     // MARK: - HUD
 
+    private var prompt: String {
+        DailyStrings.ShortestRoute.prompt(from: name(of: game.puzzle.start), to: name(of: game.puzzle.end))
+    }
+
+    private var flagPrompt: String {
+        DailyStrings.ShortestRoute.flagPrompt(from: flagEmojiFromCode(game.puzzle.start), to: flagEmojiFromCode(game.puzzle.end))
+    }
+
+    /// The field goes away with the game, so it may never report losing focus.
+    private var showsFlags: Bool { isSearchFocused && game.outcome == nil }
+
     private var topBar: some View {
         HStack(spacing: 12) {
             SweepHUDButton(icon: "xmark", isDarkMode: isDarkMode, size: ChallengeSearchField.fieldHeight) {
@@ -300,11 +315,12 @@ struct ShortestRouteGameView: View {
             }
             GlassPill(isDarkMode: isDarkMode) {
                 VStack(spacing: 2) {
-                    Text(DailyStrings.ShortestRoute.prompt(from: name(of: game.puzzle.start), to: name(of: game.puzzle.end)))
-                        .font(.voyageDisplay(17))
+                    Text(showsFlags ? flagPrompt : prompt)
+                        .font(.voyageDisplay(showsFlags ? 22 : 17))
                         .foregroundStyle(AppColors.textPrimary(isDarkMode: isDarkMode))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
+                        .accessibilityLabel(prompt)
                     Text(stopLabel ?? game.outcome.map(ShortestRouteGame.scoreText(for:)) ?? DailyStrings.guessesLeft(game.guessesLeft))
                         .font(.voyageText(13, weight: .semibold))
                         .monospacedDigit()

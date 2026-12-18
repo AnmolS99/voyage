@@ -104,6 +104,7 @@ class DailyStringsTest {
     fun `Shortest Route matches the fixture`() {
         val route = fixture.getValue("shortestRoute").jsonObject
         assertEquals(fill(route.text("prompt"), "start" to "Portugal", "end" to "Poland"), format("daily_shortest_route_prompt", "Portugal", "Poland"))
+        assertEquals(fill(route.text("flagPrompt"), "start" to "🇵🇹", "end" to "🇵🇱"), format("daily_shortest_route_flag_prompt", "🇵🇹", "🇵🇱"))
         assertEquals(route.text("placeholder"), strings["daily_shortest_route_placeholder"])
         assertEquals(route.text("perfect"), strings["daily_shortest_route_perfect"])
         assertEquals(fill(route.text("over"), "n" to 2), format("daily_shortest_route_over", 2))

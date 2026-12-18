@@ -1,5 +1,4 @@
 ---
-import { earth, relief } from "../lib/earth";
 import { S } from "../scripts/daily/strings";
 import Base from "../layouts/Base.astro";
 import DailyTabs from "../components/DailyTabs.astro";
@@ -16,7 +15,7 @@ const today = new Date().toISOString().slice(0, 10);
     <div class="console">
       <DailyTabs />
       <div class="stage" role="tabpanel" id="ds-route" aria-labelledby="dt-route">
-        <div class="mg"><canvas id="sr-globe" data-earth={earth.src} data-relief={relief.src} aria-label="Globe for Shortest Route. Drag to spin."></canvas><p class="banner" id="sr-banner"></p></div>
+        <div class="mg"><canvas id="sr-globe" aria-label="Globe for Shortest Route. Drag to spin."></canvas><p class="banner" id="sr-banner"></p></div>
         <div class="play">
           <div class="ph"><h3 id="sr-title">Portugal to Poland</h3><span class="left" id="sr-left"></span></div>
           <form class="ask" id="sr-form" autocomplete="off"><input id="sr-in" list="names" placeholder="Name a country on the way" aria-label="Name a country on the way"><button type="submit">Guess</button></form>

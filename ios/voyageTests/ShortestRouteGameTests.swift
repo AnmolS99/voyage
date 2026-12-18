@@ -198,8 +198,8 @@ final class ShortestRouteGameTests: XCTestCase {
             (AppColors.routeUI[2], 0xFF945C),
             (AppColors.routeUI[3], 0xFF647C),
             (AppColors.routeEndsUI, 0xFFE2B8),
-            (AppColors.gameOcean, 0x172C46),
-            (AppColors.gameGrid, 0x304E6A),
+            (AppColors.gameOcean, 0x2A6173),
+            (AppColors.gameGrid, 0x447988),
         ]
         XCTAssertEqual(AppColors.routeUI.count, ShortestRouteGame.maxDetour + 1)
         XCTAssertEqual(ShortestRouteGame.shareMarks.count, AppColors.routeUI.count)

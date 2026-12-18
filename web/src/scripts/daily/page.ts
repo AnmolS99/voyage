@@ -15,7 +15,7 @@ import { aliasLabel, SearchIndex } from "./search";
 import { comparison, followUp, type Stats } from "./results";
 import { bucketLabels, FAILURE_LABEL, HISTOGRAM_MOTION } from "./stats";
 import { store, type Moves } from "./store";
-import { dailyTitle, GAMES, S, selectedGame, type DailyGame } from "./strings";
+import { dailyTitle, flag, GAMES, S, selectedGame, type DailyGame } from "./strings";
 
 type Daily = { day: string; puzzles: Partial<Record<DailyGame, Record<string, unknown>>>; floors: Partial<Record<DailyGame, number[]>> };
 type Ctx = { day: string; data: GameData; graph: Graph; world: World; floors: Daily["floors"]; byCode: Map<string, GameData["countries"][number]>; byName: Map<string, string> };
@@ -36,8 +36,6 @@ const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matche
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** How long the last move shows before the result, as in the apps. */
 const END_MS = { trivia: 1200, hot: 2700 };
-
-const flag = (code: string) => (/^[A-Z]{2}$/.test(code) ? String.fromCodePoint(...[...code].map((c) => 0x1f1a5 + c.charCodeAt(0))) : "");
 
 function flash(el: HTMLElement & { _t?: number }, text: string, color?: string) {
   el.textContent = text;
@@ -351,16 +349,16 @@ function shortestRoute(ctx: Ctx, puzzle: RoutePuzzle) {
   const scoreText = ShortestRoute.scoreText;
 
   $("dr-title").textContent = S.route.prompt(name(puzzle.start), name(puzzle.end));
-  const view = routeView($<HTMLInputElement>("dr-in"), (id) => {
+  const view = routeView($<HTMLInputElement>("dr-in"), [puzzle.start, puzzle.end], (id) => {
     if (id === puzzle.start || id === puzzle.end || id === game.hinted) return ROUTE_ENDS;
     return game.guesses.includes(id) ? ROUTE[game.detour(id)] : null;
   }, finished ? game.revealRoute : undefined);
   const globe = miniGlobe($("dr-globe") as HTMLCanvasElement, ctx.world, {
     zoomable: true,
-    surface: () => outcome ? "earth" : "blank",
+    blank: true,
     fill: view.fill,
     outline: view.outline,
-    borders: () => game.hasUsed(HINT.allOutlines) || !!outcome,
+    borders: () => game.hasUsed(HINT.allOutlines),
   });
   redraws.push(() => globe.redraw());
   zoomButtons(globe, $("dr-globe"));

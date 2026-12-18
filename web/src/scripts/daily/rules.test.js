@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { makeGraph } from "./graph.ts";
 import { HotOrCold, ShortestRoute, Trivia, triviaPuzzle } from "./games.ts";
 import { betterThan, bucketFor, bucketLabels, HISTOGRAM_MOTION, solveRate, streakOf } from "./stats.ts";
-import { selectedGame, S } from "./strings.ts";
+import { flag, selectedGame, S } from "./strings.ts";
 import { SearchIndex } from "./search.ts";
 
 const repo = new URL("../../../../", import.meta.url);
@@ -156,6 +156,7 @@ test("strings", () => {
   const r = f.shortestRoute;
   for (const key of ["placeholder", "perfect", "nextCountry", "allOutlines", "initials", "resultPerfect", "someHintsUsed"]) assert.equal(S.route[key], r[key], key);
   assert.equal(S.route.prompt("Portugal", "Poland"), fill(r.prompt, { start: "Portugal", end: "Poland" }));
+  assert.equal(S.route.flagPrompt(flag("PT"), flag("PL")), fill(r.flagPrompt, { start: "🇵🇹", end: "🇵🇱" }));
   assert.equal(S.route.over(2), fill(r.over, { n: 2 }));
   assert.equal(S.route.startOrEnd("Peru"), fill(r.startOrEnd, { country: "Peru" }));
   assert.equal(S.route.noExtraGuesses("x"), fill(r.noExtraGuesses, { hints: "x" }));

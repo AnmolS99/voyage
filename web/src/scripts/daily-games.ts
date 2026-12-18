@@ -145,15 +145,15 @@ function shortestRoute(world: World, data: Data): MiniGlobe {
     globe.frameRoute([SR.start, SR.end]);
   };
 
-  const view = routeView($("sr-in") as HTMLInputElement, (id) => {
+  const view = routeView($("sr-in") as HTMLInputElement, [SR.start, SR.end], (id) => {
     if (id === SR.start || id === SR.end || (id === SR.revealed && !SR.guesses.includes(id))) return ENDS;
     return SR.guesses.includes(id) ? ROUTE[detour(id)] : null;
   });
   const globe = miniGlobe($("sr-globe") as HTMLCanvasElement, world, {
-    surface: () => SR.done ? "earth" : "blank",
+    blank: true,
     fill: view.fill,
     outline: view.outline,
-    borders: () => !!(SR.hints & 2) || !!SR.done,
+    borders: () => !!(SR.hints & 2),
   });
 
   const input = $("sr-in") as HTMLInputElement;

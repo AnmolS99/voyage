@@ -277,6 +277,7 @@
         <item quantity="other">%d guesses left</item>
     </plurals>
     <string name="daily_shortest_route_prompt">%1$s to %2$s</string>
+    <string name="daily_shortest_route_flag_prompt">%1$s → %2$s</string>
     <string name="daily_shortest_route_placeholder">Name a country on the way</string>
     <string name="daily_shortest_route_perfect">Perfect</string>
     <string name="daily_shortest_route_over">+%1$d</string>
