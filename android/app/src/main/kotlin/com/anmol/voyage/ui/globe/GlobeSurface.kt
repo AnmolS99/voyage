@@ -190,12 +190,7 @@ internal fun GlobeSurface(
     // re-selecting it after a deselect flies again — the guard iOS spends
     // `hasAnimatedToCountry` and `lastAnimatedCountry` on, for free.
     DisposableEffect(host, focus) {
-        if (focus != null) {
-            val distance = focus.fitRadiusDegrees
-                ?.let { host.distanceToFit(it, focus.target.lat) }
-                ?: focus.distance
-            host.flyTo(focus.target, distance)
-        }
+        host.focusOn(focus)
         onDispose { }
     }
 
@@ -489,10 +484,18 @@ internal class GlobeSurfaceHost(assets: AssetManager) {
         }
     }
 
-    /** [GlobeCamera.distanceToFit] for this globe's viewport. */
-    fun distanceToFit(radiusDegrees: Double, latitude: Double): Float {
-        val aspect = if (viewportWidth > 0f && viewportHeight > 0f) viewportWidth / viewportHeight else 1f
-        return GlobeCamera.distanceToFit(radiusDegrees, latitude, aspect)
+    /** A focus that arrived before the surface had a size to fit it to. */
+    private var pendingFocus: CameraFocus? = null
+
+    /** Flies to [focus], fitted to the whole surface so it still fits once the keyboard closes. */
+    fun focusOn(focus: CameraFocus?) {
+        val hasSize = surfaceWidth > 0 && surfaceHeight > 0
+        pendingFocus = focus.takeUnless { hasSize }
+        if (focus == null || !hasSize) return
+        val distance = focus.fitRadiusDegrees?.let {
+            GlobeCamera.distanceToFit(it, focus.target.lat, surfaceWidth.toFloat() / surfaceHeight)
+        }
+        flyTo(focus.target, distance ?: focus.distance)
     }
 
     /**
@@ -662,6 +665,7 @@ internal class GlobeSurfaceHost(assets: AssetManager) {
                 surfaceWidth = width
                 surfaceHeight = height
                 updateViewport()
+                pendingFocus?.let(::focusOn)
             }
         }
         // A TextureView, not a SurfaceView. A SurfaceView is its own window
