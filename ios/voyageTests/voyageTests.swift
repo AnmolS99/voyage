@@ -578,13 +578,17 @@ final class CountryFocusTests: XCTestCase {
         XCTAssertGreaterThan(GlobeCamera.distanceToFit(radiusDegrees: 20, latitude: 0, aspect: portrait), square)
     }
 
-    func testCoveredViewDrawsTheGlobeAsAShorterOneWould() {
-        func pixels(height: Double, fieldOfView: Double) -> Double {
-            height / tan(fieldOfView / 2 * .pi / 180)
-        }
-        XCTAssertEqual(GlobeCamera.fieldOfView(height: 874, visibleHeight: 874), GlobeCamera.cameraFieldOfView, accuracy: 1e-9)
-        XCTAssertEqual(pixels(height: 874, fieldOfView: GlobeCamera.fieldOfView(height: 874, visibleHeight: 538)),
-                       pixels(height: 538, fieldOfView: GlobeCamera.cameraFieldOfView), accuracy: 1e-6)
+    func testCoveredGlobeShrinksOnlyOnceTheSpaceIsShorterThanTheNarrowerSide() {
+        XCTAssertEqual(GlobeCamera.coveredScale(width: 402, height: 874, visibleHeight: 874), 1)
+        XCTAssertEqual(GlobeCamera.coveredScale(width: 402, height: 874, visibleHeight: 538), 1)
+        XCTAssertEqual(GlobeCamera.coveredScale(width: 400, height: 874, visibleHeight: 300), 0.75, accuracy: 1e-9)
+        XCTAssertEqual(GlobeCamera.coveredScale(width: 874, height: 400, visibleHeight: 200), 0.5, accuracy: 1e-9)
+    }
+
+    func testFieldOfViewScalesTheGlobe() {
+        func size(_ fieldOfView: Double) -> Double { 1 / tan(fieldOfView / 2 * .pi / 180) }
+        XCTAssertEqual(GlobeCamera.fieldOfView(scale: 1), GlobeCamera.cameraFieldOfView, accuracy: 1e-9)
+        XCTAssertEqual(size(GlobeCamera.fieldOfView(scale: 0.5)), size(GlobeCamera.cameraFieldOfView) / 2, accuracy: 1e-9)
     }
 
     func testFittedDistancesStayInTheSelectionRange() {

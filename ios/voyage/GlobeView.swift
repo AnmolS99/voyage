@@ -64,7 +64,7 @@ struct GlobeView: UIViewRepresentable {
     func updateUIView(_ uiView: GlobeContainer, context: Context) {
         observeState()
         context.coordinator.onCountryTapped = onCountryTapped
-        context.coordinator.fit(height: uiView.bounds.height, bottomInset: bottomInset)
+        context.coordinator.fit(size: uiView.bounds.size, bottomInset: bottomInset)
         context.coordinator.updateVisibility()
         context.coordinator.updateGlobeStyle()
         context.coordinator.updateTerrain()
@@ -413,8 +413,6 @@ struct GlobeView: UIViewRepresentable {
             }
         }
 
-        /// The height the globe is framed in, above anything covering the view.
-        private var visibleHeight: CGFloat = 0
         private var bottomInset: CGFloat = 0
         private static let fitDuration: TimeInterval = 0.35
         private static let fitCurve = (CGPoint(x: 0.25, y: 0.1), CGPoint(x: 0.25, y: 1))
@@ -422,10 +420,11 @@ struct GlobeView: UIViewRepresentable {
         /// Sizes and centers the globe above `bottomInset`. SceneKit animates the size
         /// and Core Animation the position, both from where they are now, so neither
         /// waits for the main thread while the keyboard moves.
-        func fit(height: CGFloat, bottomInset: CGFloat) {
-            visibleHeight = height - bottomInset
+        func fit(size: CGSize, bottomInset: CGFloat) {
             guard let cameraNode, let camera = cameraNode.camera, let sceneView else { return }
-            let fieldOfView = GlobeCamera.fieldOfView(height: height, visibleHeight: visibleHeight)
+            let scale = GlobeCamera.coveredScale(width: size.width, height: size.height,
+                                                 visibleHeight: size.height - bottomInset)
+            let fieldOfView = scale == 1 ? GlobeCamera.cameraFieldOfView : GlobeCamera.fieldOfView(scale: scale)
             guard camera.fieldOfView != fieldOfView || self.bottomInset != bottomInset else { return }
             let animated = self.bottomInset != bottomInset && !UIAccessibility.isReduceMotionEnabled
             self.bottomInset = bottomInset
@@ -478,8 +477,8 @@ struct GlobeView: UIViewRepresentable {
                 flyTo(lat: center.lat, lon: center.lon, distance: 2.8)
                 return
             }
-            let width = sceneView?.bounds.width ?? 0
-            let aspect = visibleHeight > 0 ? Double(width / visibleHeight) : 1
+            let size = sceneView?.bounds.size ?? .zero
+            let aspect = size.height > 0 ? Double(size.width / size.height) : 1
             let distance = GlobeCamera.distanceToFit(radiusDegrees: focus.radiusDegrees,
                                                     latitude: focus.lat, aspect: aspect)
             flyTo(lat: focus.lat, lon: focus.lon, distance: distance)

@@ -53,11 +53,17 @@ enum GlobeCamera {
     /// `SCNCamera.fieldOfView` in `GlobeScene` — vertical, as on Android.
     static let cameraFieldOfView = 45.0
 
-    /// The field of view that draws the globe in a view `height` tall at the size
-    /// it has in one only `visibleHeight` tall.
-    static func fieldOfView(height: Double, visibleHeight: Double) -> Double {
-        guard height > 0, visibleHeight > 0 else { return cameraFieldOfView }
-        return 2 * atan(tan(cameraFieldOfView / 2 * .pi / 180) * height / visibleHeight) * 180 / .pi
+    /// How much to shrink the globe when only `visibleHeight` of a view is uncovered,
+    /// such as above the keyboard: not at all until that is shorter than the view's
+    /// narrower side, which is what the globe is fitted to. Android `GlobeCamera.coveredScale`.
+    static func coveredScale(width: Double, height: Double, visibleHeight: Double) -> Double {
+        guard width > 0, height > 0, visibleHeight > 0 else { return 1 }
+        return min(1, visibleHeight / min(width, height))
+    }
+
+    /// The field of view that draws the globe at `scale` times its size.
+    static func fieldOfView(scale: Double) -> Double {
+        2 * atan(tan(cameraFieldOfView / 2 * .pi / 180) / scale) * 180 / .pi
     }
 
     /// The `±.pi / 2.5` tilt clamp on `currentRotationX`, in degrees.

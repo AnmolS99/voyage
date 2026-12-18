@@ -209,11 +209,11 @@ internal class GlobeRenderer(assets: AssetManager) {
         }
     }
 
-    /** Draws into the [width] × [height] above [bottomInset], the part of the surface left empty. */
-    fun setViewport(width: Int, height: Int, bottomInset: Int) {
+    /** Draws into a [width] × [height] starting [bottom] above the surface's bottom edge; it may reach past the surface. */
+    fun setViewport(width: Int, height: Int, bottom: Int) {
         viewportWidth = width
         viewportHeight = height
-        view.viewport = Viewport(0, bottomInset, width, height)
+        view.viewport = Viewport(0, bottom, width, height)
         camera.setProjection(
             GlobeCamera.FOV_DEGREES,
             width.toDouble() / height.toDouble(),

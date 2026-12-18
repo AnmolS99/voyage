@@ -286,6 +286,15 @@ data class GlobeCamera(
         fun distanceToFitRoute(radiusDegrees: Double, latitude: Double, aspect: Float): Float =
             distanceToFit(radiusDegrees, latitude, aspect, ROUTE_FIT_MARGIN, MAX_DISTANCE)
 
+        /**
+         * How much to shrink the globe when only [visibleHeight] of a [width] × [height]
+         * view is uncovered, such as above the keyboard: not at all until that is
+         * shorter than the view's narrower side, which is what the globe is fitted to.
+         * iOS `GlobeCamera.coveredScale`.
+         */
+        fun coveredScale(width: Float, height: Float, visibleHeight: Float): Float =
+            min(1f, visibleHeight / min(width, height))
+
         /** Share of the narrower half-field of view a selected country may span. */
         const val FIT_MARGIN = 0.85
 
