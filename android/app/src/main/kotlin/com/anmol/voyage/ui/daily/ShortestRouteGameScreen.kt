@@ -2,6 +2,12 @@ package com.anmol.voyage.ui.daily
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -58,8 +64,8 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -351,9 +357,15 @@ private fun ShortestRouteGameScreen(puzzle: ShortestRouteGame.Puzzle, session: D
             ) {
                 ScreenCloseButton(onClick = session::close)
                 Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
-                    HudPill(modifier = if (typing) Modifier else Modifier.fillMaxWidth()) {
+                    HudPill {
                         Column(
-                            modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp),
+                            modifier = Modifier
+                                .animateContentSize(
+                                    animationSpec = if (reduceMotion) snap() else spring(stiffness = Spring.StiffnessMediumLow),
+                                    alignment = Alignment.Center,
+                                )
+                                .then(if (typing) Modifier else Modifier.fillMaxWidth())
+                                .padding(horizontal = 18.dp, vertical = 8.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             val prompt = stringResource(R.string.daily_shortest_route_prompt, play.name(game.puzzle.start), play.name(game.puzzle.end))
@@ -363,13 +375,24 @@ private fun ShortestRouteGameScreen(puzzle: ShortestRouteGame.Puzzle, session: D
                                 FlagEmoji.of(game.puzzle.end),
                             )
                             val titleStyle = MaterialTheme.typography.titleMedium.copy(fontFamily = LocalVoyageFonts.current.display)
-                            Text(
-                                if (typing) flags else prompt,
-                                modifier = Modifier.semantics { contentDescription = prompt },
-                                style = if (typing) titleStyle.copy(fontSize = 20.sp) else titleStyle,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
+                            AnimatedContent(
+                                targetState = typing,
+                                modifier = Modifier.clearAndSetSemantics { contentDescription = prompt },
+                                // The pill animates its own size, so this one only fades.
+                                transitionSpec = {
+                                    fadeIn(tween(200)) togetherWith fadeOut(tween(120)) using
+                                        SizeTransform(clip = false) { _, _ -> snap() }
+                                },
+                                contentAlignment = Alignment.Center,
+                                label = "prompt",
+                            ) { showsFlags ->
+                                Text(
+                                    if (showsFlags) flags else prompt,
+                                    style = if (showsFlags) titleStyle.copy(fontSize = 20.sp) else titleStyle,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
                             Text(
                                 play.stopLabel ?: game.outcome?.let { ShortestRouteDailyGame.scoreText(it) }
                                     ?: pluralStringResource(R.plurals.daily_guesses_left, game.guessesLeft, game.guessesLeft),
