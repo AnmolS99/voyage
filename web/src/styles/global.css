@@ -548,6 +548,8 @@ html:has(#postcard-preview[open]){overflow:hidden}
 /* Keep the route, current guess and suggestions inside the visual viewport above the keyboard. */
 .hide-keyboard,.ask[hidden]{display:none}
 html:has(#ds-route.typing:not([hidden])){overflow:hidden}
+/* iOS Safari clips a fixed element to its overflow:hidden section once the page has scrolled. */
+.band:has(#ds-route.typing){overflow:visible}
 .band>.wrap:has(#ds-route.typing){z-index:11}
 #ds-route,#ds-route canvas{scroll-margin-top:76px}
 #ds-route .ask[hidden]~:not(.result),#ds-route .play:has(.ask[hidden]) .what{display:none}
