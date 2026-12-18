@@ -110,7 +110,11 @@ class ShortestRouteGameTest {
 
     @Test
     fun `found routes`() {
-        fixture.foundRoutes.forEach { assertEquals(it.name, it.route, game(it.start, it.end, it.guesses).foundRoute) }
+        fixture.foundRoutes.forEach {
+            val game = game(it.start, it.end, it.guesses)
+            assertEquals(it.name, it.route, game.foundRoute)
+            assertEquals(it.name, listOf(it.start) + (it.route ?: game.route) + it.end, game.revealRoute)
+        }
     }
 
     @Test

@@ -135,16 +135,23 @@ export class ShortestRoute {
     return bestFrom(start)[1].slice(0, -1);
   }
 
+  get revealRoute(): string[] {
+    return [this.puzzle.start, ...(this.foundRoute ?? this.route), this.puzzle.end];
+  }
+
   /** The countries in between on the shortest chain the guesses make from start to end; null until they connect. */
   get foundRoute(): string[] | null {
-    const { start, end } = this.puzzle;
-    const allowed = new Set([...this.guesses, start, end]);
+    return ShortestRoute.chain(this.puzzle, this.guesses, this.graph.neighbors);
+  }
+
+  static chain({ start, end }: Pick<RoutePuzzle, "start" | "end">, guesses: string[], neighbors: Graph["neighbors"]) {
+    const allowed = new Set([...guesses, start, end]);
     const distance = new Map([[end, 0]]);
     let frontier = [end];
     while (frontier.length) {
       const next: string[] = [];
       for (const code of frontier) {
-        for (const n of this.graph.neighbors(code)) {
+        for (const n of neighbors(code)) {
           if (allowed.has(n) && !distance.has(n)) { distance.set(n, distance.get(code)! + 1); next.push(n); }
         }
       }
@@ -156,7 +163,7 @@ export class ShortestRoute {
     const path: string[] = [];
     while (steps > 1) {
       steps -= 1;
-      const closer = this.graph.neighbors(code).filter((n) => distance.get(n) === steps).sort()[0];
+      const closer = neighbors(code).filter((n) => distance.get(n) === steps).sort()[0];
       if (!closer) return null;
       code = closer;
       path.push(code);

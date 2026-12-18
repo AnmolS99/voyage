@@ -86,6 +86,7 @@ import com.anmol.voyage.ui.challenges.HudPill
 import com.anmol.voyage.ui.challenges.dismissKeyboardOnTap
 import com.anmol.voyage.ui.theme.LocalVoyageFonts
 import com.anmol.voyage.ui.theme.VoyagePalette
+import com.anmol.voyage.ui.theme.rememberReduceMotion
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -125,7 +126,7 @@ object ShortestRouteDailyGame : PlayableDailyGame {
         val route = ShortestRouteGame.Puzzle.of(puzzle) ?: return null
         val game = ShortestRouteGame(route, graph, progress.guesses)
         val cache = CountryDataCache.shared
-        return (listOf(route.start) + (game.foundRoute ?: game.route) + route.end)
+        return game.revealRoute
             .joinToString(" → ") { cache.countryWithIsoCode(it)?.name ?: it }
     }
 
@@ -168,6 +169,7 @@ private class ShortestRoutePlay(
     private val session: DailyGameSession,
     private val cache: CountryDataCache,
     private val scope: CoroutineScope,
+    private val reduceMotion: Boolean,
 ) {
     sealed interface Banner {
         data class Refused(val why: Rejection, val country: String) : Banner
@@ -183,10 +185,12 @@ private class ShortestRoutePlay(
     )
     val scene = ChallengeWorldScene(onTap = {})
     val suggestions = CountrySearchIndex.ofCountryNames(cache)
+    var stopLabel: String? by mutableStateOf(null)
     var banner: Banner? by mutableStateOf(null)
     var onEntry: (Entry) -> Unit = {}
 
     init {
+        scene.hidesEarth = true
         paint()
     }
 
@@ -205,8 +209,6 @@ private class ShortestRoutePlay(
                 save()
             }
             Entry.Solved, Entry.OutOfGuesses -> {
-                paint()
-                code?.let(::follow)
                 game.outcome?.let(::end)
             }
         }
@@ -232,15 +234,25 @@ private class ShortestRoutePlay(
 
     private fun save() = session.save(game.guesses, game.hintsUsed, game.revealed)
 
-    /** Shows how it went, and on a miss a shortest route, framed, then hands over to the result. */
     private fun end(outcome: DailyOutcome) {
-        if (!outcome.solved) {
-            paint()
-            frame(listOf(game.puzzle.start) + game.route + game.puzzle.end)
-        }
-        banner = Banner.Ended(outcome)
+        val stops = game.revealRoute
+        banner = null
+        scene.reset()
+        frame(stops)
         scope.launch {
-            delay(if (outcome.solved) REVEAL_MILLIS else MISS_REVEAL_MILLIS)
+            if (!reduceMotion) delay(650)
+            stops.forEachIndexed { index, code ->
+                if (!reduceMotion) {
+                    stopLabel = "${index + 1} / ${stops.size} · ${name(code)}"
+                    scene.highlight(name(code), VoyagePalette.route[1])
+                    delay(minOf(460L, 4500L / stops.size))
+                }
+                val endpoint = code == game.puzzle.start || code == game.puzzle.end
+                scene.highlight(name(code), if (endpoint) VoyagePalette.routeEnds else VoyagePalette.route[0])
+            }
+            stopLabel = null
+            banner = Banner.Ended(outcome)
+            delay(1200)
             finish(outcome)
         }
     }
@@ -248,17 +260,9 @@ private class ShortestRoutePlay(
     private fun finish(outcome: DailyOutcome) =
         session.finish(game.guesses, game.hintsUsed, game.revealed, cache.countryGraph.version, outcome)
 
-    /**
-     * Fills the ends and the guesses, and after a miss the rest of a shortest
-     * route as if guessed, and outlines only them unless the all-borders hint
-     * is on. The hint's country, until it is guessed, is selected in the ends'
-     * colour, so its border stands out either way.
-     */
     private fun paint() {
         val hinted = game.hinted
-        val missed = if (game.outcome?.solved == false) game.route else emptyList()
         val colors = mapOf(game.puzzle.start to VoyagePalette.routeEnds, game.puzzle.end to VoyagePalette.routeEnds) +
-            missed.associateWith { VoyagePalette.route[0] } +
             game.guesses.associateWith { VoyagePalette.route[game.detour(it)] } +
             listOfNotNull(hinted).associateWith { VoyagePalette.routeEnds }
         colors.forEach { (code, color) -> scene.highlight(name(code), color) }
@@ -277,15 +281,6 @@ private class ShortestRoutePlay(
         cache.hitTester.center(name(code))?.let { scene.flyTo(it, distance = null) }
     }
 
-    private companion object {
-        /**
-         * How long the finished route stays on the globe before the result. A
-         * miss holds longer, for the camera to frame the route it shows — iOS
-         * `revealSeconds` and `missRevealSeconds`.
-         */
-        const val REVEAL_MILLIS = 2_200L
-        const val MISS_REVEAL_MILLIS = 3_500L
-    }
 }
 
 /**
@@ -304,7 +299,8 @@ private val SUGGESTIONS_MAX_HEIGHT = 140.dp
 @Composable
 private fun ShortestRouteGameScreen(puzzle: ShortestRouteGame.Puzzle, session: DailyGameSession) {
     val scope = rememberCoroutineScope()
-    val play = remember(session) { ShortestRoutePlay(puzzle, session, CountryDataCache.shared, scope) }
+    val reduceMotion = rememberReduceMotion()
+    val play = remember(session) { ShortestRoutePlay(puzzle, session, CountryDataCache.shared, scope, reduceMotion) }
     val haptics = LocalHapticFeedback.current
     play.onEntry = { entry ->
         when (entry) {
@@ -356,7 +352,8 @@ private fun ShortestRouteGameScreen(puzzle: ShortestRouteGame.Puzzle, session: D
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
-                            pluralStringResource(R.plurals.daily_guesses_left, game.guessesLeft, game.guessesLeft),
+                            play.stopLabel ?: game.outcome?.let { ShortestRouteDailyGame.scoreText(it) }
+                                ?: pluralStringResource(R.plurals.daily_guesses_left, game.guessesLeft, game.guessesLeft),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold,
                             color = VoyagePalette.buttonColor,
@@ -365,7 +362,7 @@ private fun ShortestRouteGameScreen(puzzle: ShortestRouteGame.Puzzle, session: D
                 }
             }
 
-            if (game.hasUsed(Hint.Initials)) {
+            if (game.outcome == null && game.hasUsed(Hint.Initials)) {
                 HudPill {
                     Text(
                         game.route.joinToString(" · ") { ShortestRouteGame.initials(play.name(it)) },
@@ -396,7 +393,7 @@ private fun ShortestRouteGameScreen(puzzle: ShortestRouteGame.Puzzle, session: D
                 }
             }
 
-            if (game.guesses.isNotEmpty() || (game.canGiveUp && !typing)) GuessCard(play, typing)
+            if (game.outcome == null && (game.guesses.isNotEmpty() || (game.canGiveUp && !typing))) GuessCard(play, typing)
 
             if (game.outcome == null) {
                 // Hidden while typing, to give the globe back the room.

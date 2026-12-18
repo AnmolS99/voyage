@@ -3,7 +3,8 @@
 // the country data from /daily-data.json, and results stay in this browser.
 import { miniGlobe, type MiniGlobe } from "../mini-globe";
 import { loadWorld, type World } from "../world";
-import { CORRECT, HEAT, ROUTE, ROUTE_ENDS, ROUTE_MISSED, WRONG } from "./colors";
+import { CORRECT, HEAT, ROUTE, ROUTE_ENDS, TRIVIA_COUNTRY, WRONG } from "./colors";
+import { routeView } from "./route-view";
 import { TAB } from "./tabs";
 import { updatePostcard } from "./postcard-ui";
 import { dailySummary } from "./home";
@@ -34,7 +35,7 @@ function zoomButtons(globe: MiniGlobe, canvas: HTMLElement) {
 const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** How long the last move shows before the result, as in the apps. */
-const END_MS = { route: 2200, routeMiss: 3500, trivia: 1200, hot: 2700 };
+const END_MS = { trivia: 1200, hot: 2700 };
 
 const flag = (code: string) => (/^[A-Z]{2}$/.test(code) ? String.fromCodePoint(...[...code].map((c) => 0x1f1a5 + c.charCodeAt(0))) : "");
 
@@ -202,6 +203,10 @@ function suggest(input: HTMLInputElement, list: HTMLElement, index: SearchIndex,
     list.hidden = false;
     input.setAttribute("aria-expanded", "true");
     input.setAttribute("aria-activedescendant", `${list.id}-${active}`);
+    if (input.closest(".typing")) {
+      if (active === 0) list.scrollLeft = 0;
+      else list.children[active]?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
   };
   const submit = (item?: string) => {
     const raw = input.value;
@@ -223,7 +228,8 @@ function suggest(input: HTMLInputElement, list: HTMLElement, index: SearchIndex,
       paint();
     } else if (e.key === "Escape") close();
   });
-  list.addEventListener("pointerdown", (e) => {
+  list.addEventListener("pointerdown", (e) => e.preventDefault());
+  list.addEventListener("click", (e) => {
     const li = (e.target as HTMLElement).closest("li");
     if (!li) return;
     e.preventDefault();
@@ -345,27 +351,20 @@ function shortestRoute(ctx: Ctx, puzzle: RoutePuzzle) {
   const scoreText = ShortestRoute.scoreText;
 
   $("dr-title").textContent = S.route.prompt(name(puzzle.start), name(puzzle.end));
-  const missed = (id: string) => !!outcome && !outcome.solved && game.route.includes(id);
+  const view = routeView($<HTMLInputElement>("dr-in"), (id) => {
+    if (id === puzzle.start || id === puzzle.end || id === game.hinted) return ROUTE_ENDS;
+    return game.guesses.includes(id) ? ROUTE[game.detour(id)] : null;
+  }, finished ? game.revealRoute : undefined);
   const globe = miniGlobe($("dr-globe") as HTMLCanvasElement, ctx.world, {
     zoomable: true,
-    fill: (id) => id === puzzle.start || id === puzzle.end || id === game.hinted ? ROUTE_ENDS : game.guesses.includes(id) ? ROUTE[game.detour(id)] : missed(id) ? ROUTE_MISSED : null,
-    outline: (id) => id === puzzle.start || id === puzzle.end || game.guesses.includes(id) || id === game.hinted || missed(id),
+    surface: () => outcome ? "earth" : "blank",
+    fill: view.fill,
+    outline: view.outline,
     borders: () => game.hasUsed(HINT.allOutlines) || !!outcome,
   });
   redraws.push(() => globe.redraw());
   zoomButtons(globe, $("dr-globe"));
-  // Frame both ends: closer for neighbours, the whole globe for a route across it.
-  const a = ctx.world.byId.get(puzzle.start), b = ctx.world.byId.get(puzzle.end);
-  let routeZoom = 1;
-  if (a && b) {
-    const span = Math.acos(Math.max(-1, Math.min(1, Math.sin(a._c[1] * Math.PI / 180) * Math.sin(b._c[1] * Math.PI / 180) + Math.cos(a._c[1] * Math.PI / 180) * Math.cos(b._c[1] * Math.PI / 180) * Math.cos((a._c[0] - b._c[0]) * Math.PI / 180))));
-    // An orthographic globe at zoom z shows asin(1 / z) radians around its centre.
-    // Just past 1 the globe's edge would be cut off, so a route across it shows the whole globe.
-    const z = Math.min(2.6, 1 / Math.sin(Math.min(span / 2 + 0.3, Math.PI / 2)));
-    routeZoom = z < 1.4 ? 1 : z;
-    globe.zoom(routeZoom);
-  }
-  globe.jump(puzzle.start, puzzle.end);
+  globe.frameRoute(finished ? game.revealRoute : [puzzle.start, puzzle.end], true);
 
   const paint = () => {
     $("dr-left").textContent = outcome ? "" : S.guessesLeft(game.guessesLeft);
@@ -381,7 +380,7 @@ function shortestRoute(ctx: Ctx, puzzle: RoutePuzzle) {
   const showResult = () => {
     if (!outcome) return;
     $("dr-play").hidden = true;
-    const route = [puzzle.start, ...(game.foundRoute ?? game.route), puzzle.end];
+    const route = game.revealRoute;
     const hints = game.guesses.length ? ShortestRoute.hintCount(game.hintsUsed) : null;
     result(ctx, G, $("dr-done"), outcome, !finished, {
       answer: S.route.prompt(name(puzzle.start), name(puzzle.end)),
@@ -403,10 +402,9 @@ function shortestRoute(ctx: Ctx, puzzle: RoutePuzzle) {
     outcome = o;
     store.finish(G, ctx.day, { ...o, guesses: game.guesses, hintsUsed: game.hintsUsed, revealed: game.revealed });
     paint();
-    globe.zoom(routeZoom);
-    globe.fly(puzzle.start, puzzle.end);
+    await view.reveal(globe, game.revealRoute, name, (s) => flash($("dr-banner"), s, ROUTE[1]));
     flash($("dr-banner"), scoreText(o), o.solved ? ROUTE[0] : WRONG);
-    await wait(reduceMotion() ? 600 : o.solved ? END_MS.route : END_MS.routeMiss);
+    await wait(1200);
     showResult();
     reveal($("dr-done"));
   };
@@ -485,7 +483,7 @@ function triviaGame(ctx: Ctx, puzzle: TriviaPuzzle) {
     $("ds-trivia").prepend(map);
     const globe = miniGlobe(canvas, ctx.world, {
       zoomable: true,
-      fill: (id) => id === puzzle.country ? ROUTE_ENDS : null,
+      fill: (id) => id === puzzle.country ? TRIVIA_COUNTRY : null,
       outline: (id) => id === puzzle.country,
       borders: () => true,
     });

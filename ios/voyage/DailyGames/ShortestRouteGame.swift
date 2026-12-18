@@ -173,6 +173,8 @@ struct ShortestRouteGame {
         return Array(bestFrom(puzzle.start).path.dropLast())
     }
 
+    var revealRoute: [String] { [puzzle.start] + (foundRoute ?? route) + [puzzle.end] }
+
     /// The countries in between on the shortest chain of neighbours the guesses
     /// make from start to end, start's side first; a tie takes the earliest country
     /// by ISO code. Nil until the guesses connect them.

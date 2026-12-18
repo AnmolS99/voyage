@@ -39,6 +39,7 @@ interface WorldScene {
      * `GlobeState.outlinedCountries`.
      */
     val outlinedCountries: Set<String>? get() = null
+    val hidesEarth: Boolean get() = false
 
     /** How [name] is painted right now. */
     fun styleFor(name: String, hasTexture: Boolean): CountryStyle

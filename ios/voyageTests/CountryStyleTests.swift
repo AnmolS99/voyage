@@ -5,6 +5,18 @@ import UIKit
 /// Pins the priority rules the globe and the map both draw from.
 final class CountryStyleTests: XCTestCase {
 
+    func testGameLandUnderHeatAndSelection() {
+        let land = AppColors.gameLand
+        let heat = AppColors.heatUI[0]
+        func style(_ selected: Bool, _ highlight: UIColor?) -> CountryStyle {
+            CountryStyle(isVisited: false, isWishlist: false, isSelected: selected, override: highlight, landColor: land)
+        }
+        XCTAssertEqual(style(false, nil).fill, .custom(land))
+        XCTAssertEqual(style(false, heat).fill, .custom(heat))
+        XCTAssertEqual(style(true, heat).fill, .custom(land))
+        XCTAssertEqual(style(true, heat).border, .custom(heat))
+    }
+
     func testAnUnselectedCountryPaintsItsFillAndKeepsABlackBorder() {
         let cases: [(visited: Bool, wishlist: Bool, fill: CountryStyle.Paint)] = [
             (false, false, .plain),

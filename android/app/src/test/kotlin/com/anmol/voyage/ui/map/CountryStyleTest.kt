@@ -15,6 +15,20 @@ import org.junit.Test
  */
 class CountryStyleTest {
 
+    @Test
+    fun `game land under heat and selection`() {
+        val base = VoyagePalette.gameLand
+        val heat = VoyagePalette.heat[0]
+        fun game(selected: Boolean, highlight: Color?) = CountryStyles.of(
+            isVisited = false, isWishlist = false, isSelected = selected,
+            hasTexture = true, highlight = highlight, landColor = base,
+        )
+        assertEquals(MapShading.Solid(base), game(false, null).fill)
+        assertEquals(MapShading.Solid(heat), game(false, heat).fill)
+        assertEquals(MapShading.Solid(base), game(true, heat).fill)
+        assertEquals(MapShading.Solid(heat), game(true, heat).border)
+    }
+
     private val land = MapShading.Solid(VoyagePalette.land)
     private val visited = MapShading.Solid(VoyagePalette.visited)
     private val wishlist = MapShading.Solid(VoyagePalette.wishlist)

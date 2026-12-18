@@ -150,6 +150,8 @@ class ShortestRouteGame(
             return bestFrom(puzzle.start).second.dropLast(1)
         }
 
+    val revealRoute: List<String> get() = listOf(puzzle.start) + (foundRoute ?: route) + puzzle.end
+
     /**
      * The countries in between on the shortest chain of neighbours the guesses
      * make from start to end, start's side first; a tie takes the earliest country

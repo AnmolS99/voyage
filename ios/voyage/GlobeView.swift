@@ -55,7 +55,7 @@ struct GlobeView: UIViewRepresentable {
              globeState.pendingCameraTarget, globeState.homeRequest,
              globeState.isAutoRotating, globeState.visitedCountries,
              globeState.wishlistCountries, globeState.countryHighlightColors,
-             globeState.outlinedCountries,
+             globeState.outlinedCountries, globeState.hidesEarth, globeState.gameLandColor,
              globeState.globeStyle, globeState.showsTerrain, globeState.viewMode)
     }
 
@@ -274,6 +274,7 @@ struct GlobeView: UIViewRepresentable {
         private var doubleTapDragStartY: CGFloat = 0
         private var doubleTapDragStartDistance: Float = 0
         private var lastGlobeStyle: GlobeStyle?
+        private var appliedSurface = false
         private var lastShowsTerrain: Bool?
         private var reliefTexture: MTLTexture?
 
@@ -735,15 +736,40 @@ struct GlobeView: UIViewRepresentable {
             return PolygonTriangulator.sphereToLatLon(surface)
         }
 
-        func updateGlobeStyle() {
-            guard globeState.globeStyle != lastGlobeStyle else { return }
-            lastGlobeStyle = globeState.globeStyle
+        // Equirectangular, with a line every 15 degrees and a split seam at ±180°.
+        private static let gameGrid: UIImage = {
+            let step = 128
+            let size = CGSize(width: 24 * step, height: 12 * step)
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1
+            format.opaque = true
+            return UIGraphicsImageRenderer(size: size, format: format).image { context in
+                AppColors.gameOcean.setFill()
+                context.fill(CGRect(origin: .zero, size: size))
+                AppColors.gameGrid.setFill()
+                for column in 0...24 {
+                    context.fill(CGRect(x: column * step - 1, y: 0, width: 2, height: 12 * step))
+                }
+                for row in 1..<12 {
+                    context.fill(CGRect(x: 0, y: row * step - 1, width: 24 * step, height: 2))
+                }
+            }
+        }()
 
-            guard let oceanMaterial = oceanNode?.geometry?.materials.first else { return }
+        func updateGlobeStyle() {
+            let style = globeState.hidesEarth ? nil : globeState.globeStyle
+            guard let oceanMaterial = oceanNode?.geometry?.materials.first,
+                  !appliedSurface || style != lastGlobeStyle else { return }
+            appliedSurface = true
+            lastGlobeStyle = style
+            guard let style else {
+                showEarthTexture(Self.gameGrid, on: oceanMaterial)
+                return
+            }
 
             // Compressed and at full size if it is ready (see `EarthTexture`);
             // otherwise a small copy now, and the real one once it is made.
-            let name = globeState.globeStyle.textureName
+            let name = style.textureName
             guard let device = sceneView?.device ?? MTLCreateSystemDefaultDevice() else {
                 showEarthTexture(EarthTexture.fallbackImage(named: name), on: oceanMaterial)
                 return
@@ -755,7 +781,7 @@ struct GlobeView: UIViewRepresentable {
             showEarthTexture(EarthTexture.preview(named: name), on: oceanMaterial)
             EarthTexture.load(named: name, device: device) { [weak self] contents in
                 // The style may have changed again while this one was compressed
-                guard let self, self.globeState.globeStyle.textureName == name else { return }
+                guard let self, !self.globeState.hidesEarth, self.globeState.globeStyle.textureName == name else { return }
                 self.showEarthTexture(contents, on: oceanMaterial)
             }
         }
@@ -776,11 +802,12 @@ struct GlobeView: UIViewRepresentable {
         /// Hard-lights the relief over the ocean and the polygon fills, as the map
         /// does (see `TerrainRelief`). Microstate dots are markers and stay unshaded.
         func updateTerrain() {
-            guard globeState.showsTerrain != lastShowsTerrain,
+            let enabled = !globeState.hidesEarth && globeState.showsTerrain
+            guard enabled != lastShowsTerrain,
                   let sceneView, globeNode != nil else { return }
-            lastShowsTerrain = globeState.showsTerrain
+            lastShowsTerrain = enabled
 
-            if reliefTexture == nil, globeState.showsTerrain, let device = sceneView.device {
+            if reliefTexture == nil, enabled, let device = sceneView.device {
                 reliefTexture = TerrainRelief.texture(device: device)
             }
 
@@ -789,7 +816,7 @@ struct GlobeView: UIViewRepresentable {
                 materials += node.geometry?.materials ?? []
             }
             for material in materials {
-                TerrainRelief.apply(to: material, texture: reliefTexture, enabled: globeState.showsTerrain)
+                TerrainRelief.apply(to: material, texture: reliefTexture, enabled: enabled)
             }
         }
 
@@ -813,7 +840,8 @@ struct GlobeView: UIViewRepresentable {
                                          isWishlist: wishlist.contains(name),
                                          isSelected: selected == name,
                                          override: overrides[name],
-                                         isOutlined: outlined?.contains(name) ?? true)
+                                         isOutlined: outlined?.contains(name) ?? true,
+                                         landColor: globeState.gameLandColor)
                 guard appliedStyles[name] != style else { continue }
                 appliedStyles[name] = style
                 if style.isSelected { selectedStyleChanged = true }

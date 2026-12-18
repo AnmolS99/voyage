@@ -82,7 +82,9 @@ final class ShortestRouteGameTests: XCTestCase {
 
     func testFoundRoutes() {
         for vector in Self.fixture.foundRoutes {
-            XCTAssertEqual(game(vector.start, vector.end, guesses: vector.guesses).foundRoute, vector.route, vector.name)
+            let game = game(vector.start, vector.end, guesses: vector.guesses)
+            XCTAssertEqual(game.foundRoute, vector.route, vector.name)
+            XCTAssertEqual(game.revealRoute, [vector.start] + (vector.route ?? game.route) + [vector.end], vector.name)
         }
     }
 
@@ -191,11 +193,13 @@ final class ShortestRouteGameTests: XCTestCase {
 
     func testColorsMatchAndroid() {
         let expected: [(UIColor, Int)] = [
-            (AppColors.routeUI[0], 0x1A8C40),
-            (AppColors.routeUI[1], 0xEBB93A),
-            (AppColors.routeUI[2], 0xEE6A2C),
-            (AppColors.routeUI[3], 0xD94033),
-            (AppColors.routeEndsUI, 0xD98C59),
+            (AppColors.routeUI[0], 0x39D6A0),
+            (AppColors.routeUI[1], 0xFFD166),
+            (AppColors.routeUI[2], 0xFF945C),
+            (AppColors.routeUI[3], 0xFF647C),
+            (AppColors.routeEndsUI, 0xFFE2B8),
+            (AppColors.gameOcean, 0x172C46),
+            (AppColors.gameGrid, 0x304E6A),
         ]
         XCTAssertEqual(AppColors.routeUI.count, ShortestRouteGame.maxDetour + 1)
         XCTAssertEqual(ShortestRouteGame.shareMarks.count, AppColors.routeUI.count)

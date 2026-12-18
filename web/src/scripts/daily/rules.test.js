@@ -40,7 +40,11 @@ test("shortest route", async (t) => {
     assert.deepEqual(game.route, r.route, r.name);
     assert.equal(game.nextCountry, r.next, r.name);
   }
-  for (const r of f.foundRoutes) assert.deepEqual(new ShortestRoute({ start: r.start, end: r.end, shortest: 99 }, graph, r.guesses).foundRoute, r.route, r.name);
+  for (const r of f.foundRoutes) {
+    const game = new ShortestRoute({ start: r.start, end: r.end, shortest: 99 }, graph, r.guesses);
+    assert.deepEqual(game.foundRoute, r.route, r.name);
+    assert.deepEqual(game.revealRoute, [r.start, ...(r.route ?? game.route), r.end], r.name);
+  }
   for (const r of f.resultLines) {
     const want = r.line.kind === "extra" ? { kind: "extra", extraGuesses: r.line.extraGuesses, hints: r.line.hints } : r.line;
     assert.deepEqual(ShortestRoute.resultLine(r.outcome, r.hints), want, r.name);

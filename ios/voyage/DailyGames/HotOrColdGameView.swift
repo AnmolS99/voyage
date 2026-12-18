@@ -52,7 +52,10 @@ struct HotOrColdGameView: View {
             guesses: session.progress.guesses,
             distanceKm: CountryDataCache.shared.borderDistanceKm
         ))
-        _gameGlobe = State(initialValue: .forGame(matching: mainState))
+        let globe = GlobeState.forGame(matching: mainState)
+        globe.hidesEarth = true
+        globe.gameLandColor = AppColors.gameLand
+        _gameGlobe = State(initialValue: globe)
     }
 
     var body: some View {

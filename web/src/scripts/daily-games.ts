@@ -1,12 +1,14 @@
 // Practice rounds of the three daily games, following the apps' rules
 // (ShortestRouteGame.swift, HotOrColdGame.swift; colours from AppColors.route
 // and AppColors.heat). /daily.json carries the neighbours and border distances.
+import { routeView } from "./daily/route-view";
+import { ShortestRoute } from "./daily/games";
 import { startTabs } from "./daily/tabs";
 import { localDay } from "./daily/day";
 import { S, type DailyGame } from "./daily/strings";
 import { miniGlobe, type MiniGlobe } from "./mini-globe";
 import { loadWorld, type World } from "./world";
-import { CORRECT as FOUND, HEAT, ROUTE, ROUTE_ENDS as ENDS, ROUTE_MISSED } from "./daily/colors";
+import { CORRECT as FOUND, HEAT, ROUTE, ROUTE_ENDS as ENDS } from "./daily/colors";
 
 const $ = (id: string) => document.getElementById(id)!;
 type Data = { neighbors: Record<string, string[]>; km: Record<string, Record<string, number>> };
@@ -64,7 +66,7 @@ export function startDailyGames() {
 /** Shortest Route: name the countries on the way; each guess is coloured by how far it is off a shortest route. */
 function shortestRoute(world: World, data: Data): MiniGlobe {
   const nameOf = (id: string) => world.byId.get(id)?.properties.n ?? id;
-  const SR = { start: "PT", end: "PL", guesses: [] as string[], hints: 0, revealed: null as string | null, done: null as string | null, solved: false };
+  const SR = { start: "PT", end: "PL", guesses: [] as string[], hints: 0, revealed: null as string | null, done: null as string | null };
   const bfs = (from: string) => {
     const d: Record<string, number> = { [from]: 0 }, q = [from];
     while (q.length) { const c = q.shift()!; for (const n of data.neighbors[c] ?? []) if (d[n] === undefined) { d[n] = d[c] + 1; q.push(n); } }
@@ -73,11 +75,7 @@ function shortestRoute(world: World, data: Data): MiniGlobe {
   const dS = bfs(SR.start), dE = bfs(SR.end), total = dS[SR.end], shortest = total - 1;
   const detour = (c: string) => (dS[c] === undefined || dE[c] === undefined ? 3 : Math.min(dS[c] + dE[c] - total, 3));
   const onRoute = (c: string) => dS[c] !== undefined && dE[c] !== undefined && dS[c] + dE[c] === total;
-  const connects = () => {
-    const ok = new Set([...SR.guesses, SR.start, SR.end]), seen = new Set([SR.start]), st = [SR.start];
-    while (st.length) { const c = st.pop()!; for (const n of data.neighbors[c] ?? []) if (ok.has(n) && !seen.has(n)) { seen.add(n); st.push(n); } }
-    return seen.has(SR.end);
-  };
+  const chain = () => ShortestRoute.chain(SR, SR.guesses, (c) => data.neighbors[c] ?? []);
   // The shortest route through as many of the guesses as possible, without its ends.
   const route = () => {
     const found = new Set(SR.guesses), memo: Record<string, [number, string[]]> = {};
@@ -107,21 +105,21 @@ function shortestRoute(world: World, data: Data): MiniGlobe {
     $("sr-init").textContent = route().map((c) => initials(nameOf(c))).join(" · ");
     globe.redraw();
   };
-  const end = (solved: boolean, gave: boolean) => {
+  const end = async (solved: boolean, gave: boolean) => {
     const extra = Math.max(SR.guesses.length - shortest, 0), perfect = solved && extra === 0 && !SR.hints;
     const score = !solved ? (gave ? "Gave up" : "Out of guesses") : perfect ? "Perfect" : `+${extra}`;
     SR.done = score;
-    SR.solved = solved;
     const marks = SR.guesses.map((c) => ["🟩", "🟨", "🟧", "🟥"][detour(c)]).join("");
     const bulbs = "💡".repeat([1, 2, 4].filter((b) => SR.hints & b).length);
     const line = [marks, bulbs].filter(Boolean).join(" ");
     setShare("shortest_route", line ? score + "\n" + line : score);
+    paint();
+    const stops = [SR.start, ...(chain() ?? route()), SR.end];
+    await view.reveal(globe, stops, nameOf, (s) => flash($("sr-banner"), s));
     $("sr-result").hidden = false;
-    $("sr-result").innerHTML = `<b>${score}</b>${!solved ? `<span>${[SR.start, ...route(), SR.end].map(nameOf).join(" → ")}</span>` : ""}<button type="button" id="sr-again">Play again</button>`;
+    $("sr-result").innerHTML = `<b>${score}</b>${!solved ? `<span>${stops.map(nameOf).join(" → ")}</span>` : ""}<button type="button" id="sr-again">Play again</button>`;
     $("sr-again").onclick = reset;
     flash($("sr-banner"), score);
-    paint();
-    globe.fly(SR.start, SR.end);
   };
   const guess = (name: string) => {
     if (SR.done) return;
@@ -134,25 +132,28 @@ function shortestRoute(world: World, data: Data): MiniGlobe {
     if (SR.guesses.includes(c)) return flash($("sr-banner"), `You've already guessed ${nameOf(c)}`);
     SR.guesses.push(c);
     globe.fly(c);
-    if (connects()) return end(true, false);
+    if (chain()) return end(true, false);
     if (SR.guesses.length >= budget()) return end(false, false);
     flash($("sr-banner"), ["On a shortest route", "One country off", "Two countries off", "Way off"][detour(c)]);
     paint();
   };
   const reset = () => {
-    Object.assign(SR, { guesses: [], hints: 0, revealed: null, done: null, solved: false });
+    Object.assign(SR, { guesses: [], hints: 0, revealed: null, done: null });
+    view.reset();
     $("sr-result").hidden = true;
     paint();
-    globe.fly(SR.start, SR.end);
+    globe.frameRoute([SR.start, SR.end]);
   };
 
-  const missed = (id: string) => !!SR.done && !SR.solved && route().includes(id);
+  const view = routeView($("sr-in") as HTMLInputElement, (id) => {
+    if (id === SR.start || id === SR.end || (id === SR.revealed && !SR.guesses.includes(id))) return ENDS;
+    return SR.guesses.includes(id) ? ROUTE[detour(id)] : null;
+  });
   const globe = miniGlobe($("sr-globe") as HTMLCanvasElement, world, {
-    fill: (id) => id === SR.start || id === SR.end || (id === SR.revealed && !SR.guesses.includes(id)) ? ENDS
-      : SR.guesses.includes(id) ? ROUTE[detour(id)] : missed(id) ? ROUTE_MISSED : null,
-    outline: (id) => id === SR.start || id === SR.end || SR.guesses.includes(id) || id === SR.revealed || missed(id),
+    surface: () => SR.done ? "earth" : "blank",
+    fill: view.fill,
+    outline: view.outline,
     borders: () => !!(SR.hints & 2) || !!SR.done,
-    zoom: 2.6,
   });
 
   const input = $("sr-in") as HTMLInputElement;
@@ -170,7 +171,7 @@ function shortestRoute(world: World, data: Data): MiniGlobe {
   $("h-init").onclick = () => { SR.hints |= 4; paint(); };
   $("sr-reveal").onclick = () => end(false, true);
 
-  globe.jump(SR.start, SR.end);
+  globe.frameRoute([SR.start, SR.end], true);
   paint();
   return globe;
 }

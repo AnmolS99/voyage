@@ -1,4 +1,5 @@
 ---
+import { earth, relief } from "../lib/earth";
 import DailyPostcard from "./DailyPostcard.astro";
 import GameList from "./GameList.astro";
 // /daily: today's real puzzles, the same ones the apps play, without an
@@ -25,7 +26,7 @@ import Phones from "./Phones.astro";
       <p class="loadmsg" id="d-msg" role="status">Loading today’s puzzles…</p>
 
       <div class="stage" role="region" id="ds-route" aria-labelledby="d-title" hidden>
-        <div class="mg"><canvas id="dr-globe" aria-label="Globe for Shortest Route. Drag to spin."></canvas><p class="banner" id="dr-banner" role="status"></p></div>
+        <div class="mg"><canvas id="dr-globe" data-earth={earth.src} data-relief={relief.src} aria-label="Globe for Shortest Route. Drag to spin."></canvas><p class="banner" id="dr-banner" role="status"></p></div>
         <div class="play" id="dr-play">
           <div class="ph"><h3 id="dr-title">&nbsp;</h3><span class="left" id="dr-left"></span></div>
           <p class="what">Name the countries on the way, border to border. Each guess turns green when it's on a shortest route.</p>

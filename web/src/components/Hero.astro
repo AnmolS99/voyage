@@ -1,11 +1,6 @@
 ---
-import { getImage } from "astro:assets";
 import Today from "./Today.astro";
-import earthTexture from "../../../shared/data/textures/earth_texture.jpg";
-import reliefTexture from "../../../shared/data/textures/relief.png";
-
-const earth = await getImage({ src: earthTexture, width: 4096, format: "webp", quality: 82 });
-const relief = await getImage({ src: reliefTexture, width: 4096, format: "webp", quality: 82 });
+import { earth, relief } from "../lib/earth";
 ---
 <header class="band hero" id="top">
   <div class="wrap">

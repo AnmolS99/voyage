@@ -33,6 +33,8 @@ class ChallengeWorldScene(private val onTap: (String) -> Unit) : WorldScene {
 
     override val isAutoRotating: Boolean get() = false
 
+    var gameLandColor: Color? by mutableStateOf(null)
+    override var hidesEarth by mutableStateOf(false)
     override var outlinedCountries: Set<String>? by mutableStateOf(null)
 
     private val highlights = mutableStateMapOf<String, Color>()
@@ -45,6 +47,7 @@ class ChallengeWorldScene(private val onTap: (String) -> Unit) : WorldScene {
         isSelected = selectedCountry == name,
         hasTexture = hasTexture,
         highlight = highlights[name],
+        landColor = gameLandColor,
         isOutlined = outlinedCountries?.contains(name) ?: true,
     )
 
@@ -90,6 +93,8 @@ class ChallengeWorldScene(private val onTap: (String) -> Unit) : WorldScene {
     fun reset() {
         selectedCountry = null
         highlights.clear()
+        hidesEarth = false
+        gameLandColor = null
         outlinedCountries = null
     }
 }

@@ -32,7 +32,7 @@ struct CountryStyle: Equatable {
 
     /// `isOutlined` false hides the border, for a game that draws only some
     /// countries' outlines; a selected country keeps its border.
-    init(isVisited: Bool, isWishlist: Bool, isSelected: Bool, override: UIColor? = nil, isOutlined: Bool = true) {
+    init(isVisited: Bool, isWishlist: Bool, isSelected: Bool, override: UIColor? = nil, isOutlined: Bool = true, landColor: UIColor? = nil) {
         let status: Paint
         if let override {
             status = .custom(override)
@@ -46,7 +46,8 @@ struct CountryStyle: Equatable {
             status = .plain
         }
 
-        self.fill = isSelected ? .plain : status
+        let land = landColor.map(Paint.custom) ?? .plain
+        self.fill = isSelected || status == .plain ? land : status
         self.border = isSelected ? status : isOutlined ? .plain : .none
         self.isSelected = isSelected
     }
