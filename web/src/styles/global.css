@@ -27,7 +27,7 @@ nav.top a,footer a,.night a,.done .more{display:inline-flex;align-items:center;m
 /* nav */
 nav.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:24px;padding:12px max(5vw,16px);background:color-mix(in srgb,var(--paper) 86%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
-.brand .voyage-wordmark{height:36px;width:auto;display:block;color:var(--ink);transform:translateY(8px)}
+.brand .voyage-wordmark{height:36px;width:auto;display:block;color:var(--ink);transform:translateY(11%)}
 .brand picture{display:block;line-height:0}
 .brand img{width:34px;height:34px;border-radius:9px;flex-shrink:0}
 nav.top .links{display:flex;gap:22px;margin-left:auto;font-weight:600;font-size:15px}
@@ -42,7 +42,7 @@ nav.top .links a{transition:color 150ms var(--ease-out)}
   nav.top .pill{padding-inline:14px;font-size:14px;white-space:nowrap}
   .brand{gap:6px}
   .brand img{width:28px;height:28px}
-  .brand .voyage-wordmark{height:26px;transform:translateY(5px)}
+  .brand .voyage-wordmark{height:26px}
 }
 @media(max-width:380px){
   nav.top,nav.top .links{gap:12px}
