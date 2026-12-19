@@ -28,8 +28,12 @@ the lowercase Fraunces Medium wordmark (weight 500, optical size 36, softness 55
 WONK 1). Use the static outline in `web/src/components/Wordmark.astro` and its
 612 × 198 export in `shared/data/voyage-wordmark.png` for native postcards.
 
-Pending live artifact update for the next editor. Replace the Playwrite AR
-wordmark with the Fraunces outline in both themes and remove the pen animation.
+![Fraunces wordmark in daylight and night](voyage-wordmark.png)
+
+The live Overview, wordmark type style and Logos assets use Fraunces.
+The next cover editor should replace only the embedded `svg.name` in
+`components/Cover/preview.html` with the new outline, keeping its
+`text-primary` fill and the surrounding artwork.
 
 Use Newsreader Medium for titles, country names and prompts, Schibsted Grotesk
 for controls, body and standalone numbers. Write warmly and directly.
