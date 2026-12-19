@@ -1,3 +1,4 @@
+import { shadeGlobe } from "./globe-light";
 import { GAME_GRID, GAME_LAND, GAME_OCEAN, ROUTE_ENDS } from "./daily/colors";
 import { geoDistance, geoGraticule, geoInterpolate, geoOrthographic, geoPath } from "d3-geo";
 import { countryAt, type World } from "./world";
@@ -66,11 +67,7 @@ export function miniGlobe(cv: HTMLCanvasElement, world: World, { fill, outline, 
     pa.context(c);
     c.beginPath(); pa({ type: "Sphere" });
     const radius = pr.scale();
-    const sea = c.createRadialGradient(w / 2 - radius * .22, h / 2 - radius * .28, 0, w / 2, h / 2, radius);
-    sea.addColorStop(0, "#357083");
-    sea.addColorStop(.68, GAME_OCEAN);
-    sea.addColorStop(1, "#1D4654");
-    c.fillStyle = sea;
+    c.fillStyle = GAME_OCEAN;
     c.fill();
     // Resample the long meridians without adding points to country boundaries.
     pr.precision(.3);
@@ -87,6 +84,7 @@ export function miniGlobe(cv: HTMLCanvasElement, world: World, { fill, outline, 
       if (!blank) { c.fillStyle = GAME_LAND; c.fill(land); }
       if (borders()) { c.strokeStyle = blank ? "#A9C4CB" : "rgba(51,38,26,.65)"; c.lineWidth = 0.6; c.stroke(land); }
     }
+    shadeGlobe(c, pr.translate(), radius);
     for (const f of vis) {
       const col = fill(f.id);
       if (!col) continue;

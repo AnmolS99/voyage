@@ -70,16 +70,6 @@ internal object GlobeCountryFills {
 /**
  * Hands a palette color to Filament.
  *
- * The components are passed through **unconverted**, and that is correct only
- * because [GlobeRenderer] disables post-processing. Filament works in linear
- * space and normally encodes to sRGB in the post-processing pass; with that pass
- * off, whatever a material writes lands in the framebuffer verbatim, so passing
- * the palette's sRGB components puts the exact palette color on screen.
- *
- * Converting sRGB → linear here — the instinctive thing to do — is what renders
- * #2F86A6 ocean as #073D61, which is how this was first written and caught.
- *
- * **If post-processing is ever enabled, this must convert to linear**, or every
- * country color will shift. The two settings only make sense together.
+ * Shaders expect sRGB inputs because [GlobeRenderer] disables post-processing.
  */
 internal fun Color.toFilamentColor(): FloatArray = floatArrayOf(red, green, blue, alpha)

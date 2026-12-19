@@ -31,6 +31,7 @@ vertex {
 }
 
 fragment {
+    #include "../../../../../shared/shaders/globe.glsl"
     #include "relief.glsl"
 
     void material(inout MaterialInputs material) {
@@ -39,6 +40,7 @@ fragment {
         float t = clamp((uv.x + uv.y) * 0.5, 0.0, 1.0);
         vec4 gradientColor = mix(materialParams.colorA, materialParams.colorB, t);
         vec4 color = mix(materialParams.colorA, gradientColor, materialParams.gradient);
-        material.baseColor = vec4(hardLight(color.rgb, reliefAt(variable_spherePosition.xyz)), color.a);
+        vec3 base = materialParams.gradient > 0.5 ? color.rgb : globeLight(color.rgb, globeNormal(variable_spherePosition.xyz));
+        material.baseColor = vec4(hardLight(base, reliefAt(variable_spherePosition.xyz)), color.a);
     }
 }

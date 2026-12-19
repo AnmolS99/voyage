@@ -1,3 +1,4 @@
+import { shadowPixels } from "../scripts/globe-light";
 // The card chats show for a link to the site (/preview.jpg): the hero globe,
 // drawn the way the page draws it, on the page's paper. sharp renders SVG
 // without CSS variables or web paths, so everything is inlined.
@@ -49,15 +50,17 @@ export async function previewJpeg(): Promise<Buffer> {
   const path = geoPath(orthographic(SIZE)).digits(1).pointRadius(2.2);
   const px = SIZE * 2;
   const [earth, relief] = await Promise.all([project("earth_texture.jpg", 3, px), project("relief.png", 1, px)]);
+  const shadow = (await sharp(shadowPixels(px), { raw: { width: px, height: px, channels: 4 } })
+    .png().toBuffer()).toString("base64");
   const countries = worldForWeb().features.map((f: any) => ({ id: f.id, d: path(f.geometry) })).filter((c: any) => c.d);
   const fillOf = (id: string) => (VISITED.includes(id) ? VISITED_FILL : WISHLIST.includes(id) ? WISHLIST_FILL : null);
   const fills = countries.filter((c: any) => fillOf(c.id)).map((c: any) => `<path fill="${fillOf(c.id)}" d="${c.d}"/>`).join("");
   const sphere = path({ type: "Sphere" });
   const image = (data: string, extra = "") => `<image href="data:image/png;base64,${data}" width="${SIZE}" height="${SIZE}"${extra}/>`;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 ${SIZE} ${SIZE}">
-<defs><clipPath id="sphere"><path d="${sphere}"/></clipPath><radialGradient id="shade" cx="36%" cy="30%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient></defs>
-<g clip-path="url(#sphere)">${image(earth)}${fills}${image(relief, ' style="mix-blend-mode:hard-light"')}</g>
-<path fill="none" stroke="rgba(26,26,31,.7)" stroke-width=".6" d="${countries.map((c: any) => c.d).join("")}"/><path d="${sphere}" fill="url(#shade)"/>
+<defs><clipPath id="sphere"><path d="${sphere}"/></clipPath></defs>
+<g clip-path="url(#sphere)">${image(earth)}${fills}${image(shadow)}${image(relief, ' style="mix-blend-mode:hard-light"')}</g>
+<path fill="none" stroke="rgba(26,26,31,.7)" stroke-width=".6" d="${countries.map((c: any) => c.d).join("")}"/>
 </svg>`;
   return sharp({ create: { width: 1200, height: 630, channels: 3, background: PAPER } })
     .composite([{ input: Buffer.from(svg), gravity: "centre" }])

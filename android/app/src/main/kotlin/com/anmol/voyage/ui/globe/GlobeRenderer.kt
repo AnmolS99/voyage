@@ -185,14 +185,7 @@ internal class GlobeRenderer(assets: AssetManager) {
             clearColor = doubleArrayOf(0.0, 0.0, 0.0, 0.0)
             clear = true
         }
-        // The globe is flat-shaded palette colors on a solid background; none of
-        // the post-processing chain (bloom, TAA, tone mapping) does anything for
-        // that except cost fill rate and shift the colors away from the palette.
-        //
-        // This also switches off Filament's linear → sRGB encode, which lives in
-        // the same pass. `toFilamentColor` depends on that: it passes palette
-        // components through unconverted so they reach the screen exactly. Turn
-        // post-processing back on and that function has to convert to linear.
+        // Materials already output sRGB. Filament's post-processing would encode it twice.
         view.isPostProcessingEnabled = false
     }
 

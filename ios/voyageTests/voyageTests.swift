@@ -334,6 +334,23 @@ final class voyageTests: XCTestCase {
                        "Android's GlobeFlight.RETURN_HOME_SECONDS is the same")
     }
 
+    @MainActor
+    func testGlobeLightingMatchesSharedShader() throws {
+        let state = GlobeState(inMemory: true)
+        let scene = GlobeScene.createScene(globeState: state, coordinator: GlobeView.Coordinator(globeState: state))
+        let camera = try XCTUnwrap(scene.rootNode.childNode(withName: "camera", recursively: false))
+        let sun = try XCTUnwrap(camera.childNode(withName: "light", recursively: false))
+        XCTAssertEqual(sun.light?.type, .directional)
+        XCTAssertEqual(sun.light?.intensity, 800)
+        XCTAssertLessThan(simd_distance(-sun.simdWorldFront, simd_normalize(SIMD3<Float>(1, 1, 2))), 0.0001)
+        let ambient = try XCTUnwrap(scene.rootNode.childNode(withName: "ambientLight", recursively: false)?.light)
+        XCTAssertEqual(ambient.type, .ambient)
+        XCTAssertEqual(ambient.intensity, 600)
+        var white: CGFloat = 0
+        XCTAssertTrue((ambient.color as? UIColor)?.getWhite(&white, alpha: nil) == true)
+        XCTAssertEqual(white, 0.4, accuracy: 0.001)
+    }
+
     func testZoomRangeMatchesAndroid() {
         XCTAssertEqual(GlobeCamera.maxCameraDistance, 6.0, accuracy: 0,
                        "Zoom-out limit changed; Android clamps to the same value")

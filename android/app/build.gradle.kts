@@ -236,6 +236,7 @@ androidComponents {
         val compileMaterials = tasks.register<CompileMaterials>(
             "compile${variant.name.replaceFirstChar { it.uppercase() }}Materials",
         ) {
+            inputs.dir(layout.projectDirectory.dir("../../shared/shaders")).withPathSensitivity(PathSensitivity.RELATIVE)
             sources = layout.projectDirectory.dir("src/main/materials")
             compiler.from(matc)
         }

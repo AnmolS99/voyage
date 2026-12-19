@@ -96,7 +96,10 @@ The daily games' rules and strings have a third port, on the website
 
 ## Globe and map consistency
 
-Globe and map must look and behave the same (colors, priority, borders, capital
+Use iOS as the visual reference for every globe on iOS, Android and web.
+Match textures, lighting and relief wherever practical (see docs/DESIGN.md).
+
+Globe and map must look and behave the same (base colors, priority, borders, capital
 markers, gestures), on both platforms, so that's four renderers. Fill and border
 rules are written once in `CountryStyle` (iOS `CountryStyle.swift`, Android
 `ui/map/CountryStyle.kt`). Anything that changes how a country looks has to go
@@ -116,8 +119,8 @@ with an `if`.
 - **iOS textures:** never load Earth textures with `UIImage(named:)`. See
   `EarthTexture.swift`.
 - **Android Filament:** materials are unlit and post-processing is off. That is
-  what puts exact palette colors on screen, so enabling either shifts every
-  color. Earth textures are `RGBA8`, not sRGB. There is no skybox (the backdrop
+  required by the shared globe shader, which shades sRGB inputs explicitly.
+  Earth textures are `RGBA8`, not sRGB. There is no skybox (the backdrop
   is Compose).
 - **Android engine:** one Filament engine per Activity, owned by `HomeScreen`
   and composed *under* the `NavHost`, hidden rather than removed. Don't move

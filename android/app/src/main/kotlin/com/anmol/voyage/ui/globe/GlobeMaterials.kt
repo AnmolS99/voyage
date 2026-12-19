@@ -8,16 +8,8 @@ import java.nio.ByteBuffer
 /**
  * The globe's materials, compiled at build time from `src/main/materials`.
  *
- * All three materials are **unlit** on purpose. CLAUDE.md requires the globe and the
- * map to show identical country colors, and a lit shading model would run every
- * palette value through the lighting equation, so #34BE82 would reach the screen
- * as something else — and differently at each latitude. Unlit puts the palette
- * on screen unchanged, exactly as the flat map's `Canvas` does.
- *
- * Terrain is the one thing that shades them, and it is baked rather than lit: the
- * ocean and the fills hard-light a shaded-relief image over their color (see
- * `relief.glsl`), which the map draws with the same blend. Flat ground is neutral
- * in that image, so it still shows the palette color; only slopes change.
+ * Unlit materials let the shared globe shader match SceneKit's lighting before
+ * terrain relief, leaving outlines and markers independent of the sun.
  */
 internal class GlobeMaterials private constructor(
     val country: Material,
