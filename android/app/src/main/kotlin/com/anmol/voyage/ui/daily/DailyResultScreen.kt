@@ -7,6 +7,7 @@ import androidx.compose.animation.core.EaseInOut
 import androidx.compose.animation.core.EaseOut
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -38,12 +39,17 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
@@ -58,6 +64,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.anmol.voyage.R
+import com.anmol.voyage.daily.DailyGame
 import com.anmol.voyage.daily.DailyGameSession
 import com.anmol.voyage.daily.DailyHub
 import com.anmol.voyage.daily.DailyOutcome
@@ -71,6 +78,44 @@ import com.anmol.voyage.ui.theme.voyageCardColors
 import com.anmol.voyage.ui.theme.voyageCardElevation
 import java.text.NumberFormat
 import kotlinx.coroutines.delay
+
+@Composable
+private fun DailyConfetti(session: DailyGameSession, modifier: Modifier) {
+    val reduceMotion = rememberReduceMotion()
+    var progress by remember(session) { mutableFloatStateOf(1f) }
+    LaunchedEffect(session, reduceMotion) {
+        progress = 1f
+        if (!session.takeCelebration() || reduceMotion) return@LaunchedEffect
+        val start = withFrameNanos { it }
+        do {
+            progress = withFrameNanos { (it - start) / 850_000_000f }
+        } while (progress < 1f)
+    }
+    if (reduceMotion) return
+    Canvas(modifier) {
+        val t = progress
+        if (t >= 1f) return@Canvas
+        val alpha = ((1f - t) / 0.4f).coerceAtMost(1f)
+        val piece = Size(7.dp.toPx(), 3.dp.toPx())
+        repeat(14) { index ->
+            val side = if (index % 2 == 0) -1f else 1f
+            val reach = 64 + index * 19 % 70
+            val lift = 90 + index * 41 % 110
+            val position = center + Offset(
+                side * (32 + (reach - 32) * t * (2 - t)) * density,
+                t * (lift * (t - 1) + 30) * density,
+            )
+            rotate(index * 47 + side * 240 * t, pivot = position) {
+                drawRect(
+                    DailyGame.entries[index % DailyGame.entries.size].badgeColor,
+                    position - Offset(piece.width / 2, piece.height / 2),
+                    piece,
+                    alpha,
+                )
+            }
+        }
+    }
+}
 
 /** A game opened from the hub, full screen: the game itself, then its result — iOS's `DailyGameScreen`. */
 @Composable
@@ -113,13 +158,16 @@ private fun DailyResultScreen(hub: DailyHub, session: DailyGameSession, outcome:
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     val name = stringResource(session.id.nameRes)
-                    DailyGameBadge(
-                        session.id,
-                        Modifier.semantics {
-                            contentDescription = name
-                            heading()
-                        },
-                    )
+                    Box(contentAlignment = Alignment.Center) {
+                        DailyGameBadge(
+                            session.id,
+                            Modifier.semantics {
+                                contentDescription = name
+                                heading()
+                            },
+                        )
+                        DailyConfetti(session, Modifier.matchParentSize())
+                    }
                     val headline = session.game.headline(session.puzzle)
                     if (headline != null) {
                         Text(

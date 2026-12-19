@@ -66,6 +66,13 @@ final class DailyGameSession: Identifiable {
     nonisolated let id: DailyGame
     var day: String { puzzle.date }
 
+    private var celebrationPending = false
+
+    func takeCelebration() -> Bool {
+        defer { celebrationPending = false }
+        return celebrationPending
+    }
+
     private let onSave: (DailyGamesStore.Progress) -> Void
     private let onFinish: (DailyGameSession, DailyResult, DailyOutcome) -> Void
 
@@ -98,6 +105,7 @@ final class DailyGameSession: Identifiable {
     func finish(guesses: [String], hintsUsed: Int = 0, revealed: String? = nil, graphVersion: String? = nil, outcome: DailyOutcome) {
         guard self.outcome == nil else { return }
         save(guesses: guesses, hintsUsed: hintsUsed, revealed: revealed)
+        celebrationPending = outcome.solved
         self.outcome = outcome
         let result = DailyResult(day: day, game: game.game, guesses: guesses, hintsUsed: hintsUsed, graphVersion: graphVersion)
         onFinish(self, result, outcome)

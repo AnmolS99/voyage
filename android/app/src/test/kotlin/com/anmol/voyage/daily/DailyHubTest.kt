@@ -304,6 +304,28 @@ class DailyHubTest {
     }
 
     @Test
+    fun `only a new win celebrates once`() = test {
+        publish()
+        val hub = hub(this)
+        hub.refresh()
+        hub.open(DailyGame.Trivia)
+        val session = hub.presented!!
+        assertFalse(session.takeCelebration())
+        session.finish(listOf("FR"), outcome = DailyOutcome(1, true))
+        assertTrue(session.takeCelebration())
+        assertFalse(session.takeCelebration())
+        hub.close()
+        hub.open(DailyGame.Trivia)
+        assertFalse(hub.presented!!.takeCelebration())
+
+        hub.close()
+        hub.open(DailyGame.HotOrCold)
+        val loss = hub.presented!!
+        loss.finish(emptyList(), outcome = DailyOutcome(0, false))
+        assertFalse(loss.takeCelebration())
+    }
+
+    @Test
     fun `reopening a finished game shows its result`() = test {
         publish()
         store.record(DailyOutcome(3, false), DailyGame.Trivia, today)
