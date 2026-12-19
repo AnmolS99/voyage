@@ -241,9 +241,9 @@ nav.top .links a{transition:color 150ms var(--ease-out)}
 .tab b{display:block;font:600 18px/1.2 var(--b)}
 .tab small{display:block;font-size:14px;color:var(--nightInk2);margin-top:2px}
 .game-badge{width:44px;height:44px;padding:10px;border-radius:50%}
-.game-badge[data-game=shortest_route]{background:#F5C4B3;color:#712B13}
-.game-badge[data-game=trivia]{background:#FAC775;color:#633806}
-.game-badge[data-game=hot_or_cold]{background:#F0997B;color:#4A1B0C}
+:is(.game-badge,.done .line i)[data-game=shortest_route]{background:#F5C4B3;color:#712B13}
+:is(.game-badge,.done .line i)[data-game=trivia]{background:#FAC775;color:#633806}
+:is(.game-badge,.done .line i)[data-game=hot_or_cold]{background:#F0997B;color:#4A1B0C}
 .tab[aria-selected=true]{background:var(--tabOn);color:var(--tabOnInk)}
 .tab[aria-selected=true] small{color:var(--tabOnInk2)}
 .stage{color-scheme:light;--ink:var(--accentInk);--hi:var(--accentText);--wrong:#A11D1D;--correct:#116531;background:#FAF5ED;color:#33261A;border-radius:28px;padding:clamp(18px,2.4vw,32px);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,2.4vw,32px);align-items:center;min-height:440px;box-shadow:0 30px 60px -30px rgba(0,0,0,.7)}
@@ -471,7 +471,8 @@ footer a{color:var(--nightInk);text-decoration:none;margin-left:18px}
   .result-actions>a:active,.route-stops button:active{transform:scale(.98)}
 }
 .done .more{font-size:14px;font-weight:600;color:var(--hi);width:max-content}
-.done .line{font-weight:600}
+.done .line{position:relative;font-weight:600}
+.done .line i{position:absolute;left:min(50%,150px);top:-6px;width:7px;height:3px;pointer-events:none}
 .done .line.won{color:var(--correct)}
 .done .line.lost{color:var(--wrong)}
 .done .line span{color:#66594C;font-weight:400}

@@ -99,6 +99,10 @@ class DailyGameSession(
     /** What the game shows on Home's globe while it is played, like a challenge's scene. */
     var scene: WorldScene? by mutableStateOf(null)
 
+    private var celebrationPending = false
+
+    fun takeCelebration(): Boolean = celebrationPending.also { celebrationPending = false }
+
     fun save(guesses: List<String>, hintsUsed: Int = 0, revealed: String? = null) {
         if (outcome != null) return
         progress = progress.copy(guesses = guesses, hintsUsed = hintsUsed, revealed = revealed)
@@ -115,6 +119,7 @@ class DailyGameSession(
     ) {
         if (this.outcome != null) return
         save(guesses, hintsUsed, revealed)
+        celebrationPending = outcome.solved
         this.outcome = outcome
         onFinish(this, DailyResult(day, id, guesses, hintsUsed, graphVersion), outcome)
     }

@@ -291,6 +291,27 @@ final class DailyHubTests: XCTestCase {
         XCTAssertEqual(session.stats, .unavailable)
     }
 
+    func testOnlyANewWinCelebratesOnce() async throws {
+        publishPuzzles()
+        let hub = makeHub()
+        await hub.refresh()
+        hub.open(.trivia)
+        let session = try XCTUnwrap(hub.presented)
+        XCTAssertFalse(session.takeCelebration())
+        session.finish(guesses: ["FR"], outcome: DailyOutcome(score: 1, solved: true))
+        XCTAssertTrue(session.takeCelebration())
+        XCTAssertFalse(session.takeCelebration())
+        hub.presented = nil
+        hub.open(.trivia)
+        XCTAssertFalse(try XCTUnwrap(hub.presented).takeCelebration())
+
+        hub.presented = nil
+        hub.open(.hotOrCold)
+        let loss = try XCTUnwrap(hub.presented)
+        loss.finish(guesses: [], outcome: DailyOutcome(score: 0, solved: false))
+        XCTAssertFalse(loss.takeCelebration())
+    }
+
     func testReopeningAFinishedGameShowsItsResult() async throws {
         publishPuzzles()
         store.record(DailyOutcome(score: 3, solved: false), of: .trivia, on: today)

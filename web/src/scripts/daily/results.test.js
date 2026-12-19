@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { dailySummary } from "./home.ts";
-import { comparison, followUp } from "./results.ts";
+import { winFeedback, comparison, followUp } from "./results.ts";
 import { GAMES } from "./strings.ts";
 
 const solved = { solved: true, score: 1 };
@@ -43,4 +43,13 @@ test("empty, missing or invalid statistics leave the comparison out", () => {
     { ...stats, histogram: [1] }, { ...stats, histogram: [1, -1, 2] }, { ...stats, solved: 11 }]) {
     assert.equal(comparison(data, floors, solved), null);
   }
+});
+
+test("only a visible new win celebrates, with haptics alone under reduced motion", () => {
+  const quiet = { vibrate: false, celebrate: false };
+  assert.deepEqual(winFeedback(solved, true, true, false), { vibrate: true, celebrate: true });
+  assert.deepEqual(winFeedback(solved, true, true, true), { vibrate: true, celebrate: false });
+  assert.deepEqual(winFeedback(failed, true, true, false), quiet);
+  assert.deepEqual(winFeedback(solved, false, true, false), quiet);
+  assert.deepEqual(winFeedback(solved, true, false, false), quiet);
 });

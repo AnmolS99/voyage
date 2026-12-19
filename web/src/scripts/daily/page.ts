@@ -12,7 +12,7 @@ import { localDay, secondsUntilMidnight } from "./day";
 import { HINT, HotOrCold, ShortestRoute, Trivia, triviaPuzzle, type Outcome, type RoutePuzzle, type TriviaPuzzle } from "./games";
 import { makeGraph, type GameData, type Graph } from "./graph";
 import { aliasLabel, SearchIndex } from "./search";
-import { comparison, followUp, type Stats } from "./results";
+import { winFeedback, comparison, followUp, type Stats } from "./results";
 import { bucketLabels, FAILURE_LABEL, HISTOGRAM_MOTION } from "./stats";
 import { store, type Moves } from "./store";
 import { dailyTitle, flag, GAMES, S, selectedGame, type DailyGame } from "./strings";
@@ -253,9 +253,32 @@ function capitalFact(ctx: Ctx, code: string) {
   return names?.length ? `${names.length === 1 ? "Capital" : "Capitals"} · ${names.join(", ")}` : undefined;
 }
 
+function confetti(line: Element) {
+  for (let index = 0; index < 14; index++) {
+    const piece = document.createElement("i");
+    piece.setAttribute("aria-hidden", "true");
+    piece.dataset.game = GAMES[index % GAMES.length];
+    line.append(piece);
+    const side = index % 2 === 0 ? -1 : 1;
+    const reach = 64 + (index * 19) % 70;
+    const lift = 90 + (index * 41) % 110;
+    const frames = Array.from({ length: 11 }, (_, step) => {
+      const t = step / 10;
+      const x = side * (32 + (reach - 32) * t * (2 - t));
+      const y = t * (lift * (t - 1) + 30);
+      return {
+        transform: `translate(${x}px, ${y}px) rotate(${index * 47 + side * 240 * t}deg)`,
+        opacity: Math.min(1, (1 - t) / 0.4),
+      };
+    });
+    const animation = piece.animate(frames, 850);
+    animation.onfinish = animation.oncancel = () => piece.remove();
+  }
+}
+
 async function result(ctx: Ctx, game: DailyGame, el: HTMLElement, r: Outcome, fresh: boolean, parts: ResultParts) {
   const text = S.shareText(game, ctx.day, parts.share);
-  const celebrate = fresh && r.solved && !reduceMotion() && !el.closest(".stage[hidden]");
+
   el.innerHTML = `
     <p class="line ${r.solved ? "won" : "lost"}">${esc(parts.line)}${parts.detail ? `<span> · ${esc(parts.detail)}</span>` : ""}</p>
     ${parts.headline ? `<p class="headline">${esc(parts.headline)}</p>` : ""}
@@ -280,8 +303,12 @@ async function result(ctx: Ctx, game: DailyGame, el: HTMLElement, r: Outcome, fr
     $("app").scrollIntoView();
   };
   el.hidden = false;
+  const visible = !document.hidden && el.getClientRects().length > 0;
+  const { vibrate, celebrate } = winFeedback(r, fresh, visible, reduceMotion());
+  if (vibrate) navigator.vibrate?.(15);
   if (celebrate) {
     const line = el.querySelector(".line")!;
+    confetti(line);
     line.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], {
       duration: 300, easing: getComputedStyle(el).getPropertyValue("--ease-out").trim(),
     });
@@ -375,12 +402,12 @@ function shortestRoute(ctx: Ctx, puzzle: RoutePuzzle) {
   };
   const save = () => store.save(G, ctx.day, { guesses: game.guesses, hintsUsed: game.hintsUsed, revealed: game.revealed });
 
-  const showResult = () => {
+  const showResult = (fresh = false) => {
     if (!outcome) return;
     $("dr-play").hidden = true;
     const route = game.revealRoute;
     const hints = game.guesses.length ? ShortestRoute.hintCount(game.hintsUsed) : null;
-    result(ctx, G, $("dr-done"), outcome, !finished, {
+    result(ctx, G, $("dr-done"), outcome, fresh, {
       answer: S.route.prompt(name(puzzle.start), name(puzzle.end)),
       route: {
         names: route.map(name),
@@ -403,7 +430,7 @@ function shortestRoute(ctx: Ctx, puzzle: RoutePuzzle) {
     await view.reveal(globe, game.revealRoute, name, (s) => flash($("dr-banner"), s, ROUTE[1]));
     flash($("dr-banner"), scoreText(o), o.solved ? ROUTE[0] : WRONG);
     await wait(1200);
-    showResult();
+    showResult(true);
     reveal($("dr-done"));
   };
 
@@ -469,7 +496,7 @@ function triviaGame(ctx: Ctx, puzzle: TriviaPuzzle) {
     ($("dq-reveal") as HTMLButtonElement).disabled = !!outcome;
   };
   const save = () => store.save(G, ctx.day, { guesses: game.guesses, hintsUsed: game.hintsUsed, revealed: null });
-  const showResult = () => {
+  const showResult = (fresh = false) => {
     if (!outcome) return;
     $("dq-play").hidden = true;
     const country = ctx.byCode.get(puzzle.country)?.name ?? puzzle.country;
@@ -490,7 +517,7 @@ function triviaGame(ctx: Ctx, puzzle: TriviaPuzzle) {
     globe.jump(puzzle.country);
     zoomButtons(globe, canvas);
     redraws.push(() => globe.redraw());
-    result(ctx, G, $("dq-done"), outcome, !finished, {
+    result(ctx, G, $("dq-done"), outcome, fresh, {
       headline: puzzle.question,
       answer: capital ? `${puzzle.answer}, ${country} ${flag(puzzle.country)}` : `${country} ${flag(puzzle.country)}`,
       fact: capital ? undefined : capitalFact(ctx, puzzle.country),
@@ -505,7 +532,7 @@ function triviaGame(ctx: Ctx, puzzle: TriviaPuzzle) {
     store.finish(G, ctx.day, { ...o, guesses: game.guesses, hintsUsed: game.hintsUsed, revealed: null });
     paint();
     if (!now) await wait(reduceMotion() ? 400 : END_MS.trivia);
-    showResult();
+    showResult(true);
     reveal($("dq-done"));
   };
   const nope = (text: string) => { $("dq-nope").textContent = text; };
@@ -567,10 +594,10 @@ function hotOrCold(ctx: Ctx, answer: string) {
     ($("dh-reveal") as HTMLButtonElement).disabled = !!outcome;
     globe.redraw();
   };
-  const showResult = () => {
+  const showResult = (fresh = false) => {
     if (!outcome) return;
     $("dh-play").hidden = true;
-    result(ctx, G, $("dh-done"), outcome, !finished, {
+    result(ctx, G, $("dh-done"), outcome, fresh, {
       answer: `${name(answer)} ${flag(answer)}`,
       fact: capitalFact(ctx, answer),
       line: HotOrCold.scoreText(outcome),
@@ -585,7 +612,7 @@ function hotOrCold(ctx: Ctx, answer: string) {
     globe.fly(answer);
     flash($("dh-banner"), o.solved ? HotOrCold.scoreText(o) : S.itWas(name(answer)), o.solved ? CORRECT : WRONG);
     await wait(reduceMotion() ? 600 : END_MS.hot);
-    showResult();
+    showResult(true);
     reveal($("dh-done"));
   };
   const tap = (code: string) => {

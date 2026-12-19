@@ -3,6 +3,11 @@ import { betterThan, bucketFor, solveRate } from "./stats.ts";
 import type { Outcome } from "./games.ts";
 import type { dailySummary } from "./home.ts";
 
+export function winFeedback(outcome: Outcome, fresh: boolean, visible: boolean, reducedMotion: boolean) {
+  const won = fresh && visible && outcome.solved;
+  return { vibrate: won, celebrate: won && !reducedMotion };
+}
+
 type Summary = ReturnType<typeof dailySummary>;
 
 export function followUp({ entries, played, next, href }: Summary) {

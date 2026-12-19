@@ -44,6 +44,7 @@ struct DailyResultView: View {
     private var header: some View {
         VStack(spacing: 10) {
             DailyGameBadge(game: session.id)
+                .overlay { DailyConfetti(session: session) }
                 .accessibilityElement()
                 .accessibilityLabel(DailyStrings.name(of: session.id))
                 .accessibilityAddTraits(.isHeader)
@@ -96,6 +97,48 @@ struct DailyResultView: View {
                     .underline()
                     .foregroundStyle(AppColors.textSecondary(isDarkMode: isDarkMode))
             }
+        }
+    }
+}
+
+private struct DailyConfetti: View {
+    let session: DailyGameSession
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var start: Date?
+
+    var body: some View {
+        ZStack {
+            if let start, !reduceMotion {
+                TimelineView(.animation) { frame in
+                    let t = min(1, max(0, frame.date.timeIntervalSince(start) / 0.85))
+                    Canvas { context, size in
+                        let colors = DailyGame.allCases.map(\.badgeColor)
+                        for index in 0..<14 {
+                            let side: Double = index.isMultiple(of: 2) ? -1 : 1
+                            let reach = Double(64 + index * 19 % 70)
+                            let lift = Double(90 + index * 41 % 110)
+                            var piece = context
+                            piece.opacity = min(1, (1 - t) / 0.4)
+                            piece.translateBy(
+                                x: size.width / 2 + side * (32 + (reach - 32) * t * (2 - t)),
+                                y: size.height / 2 + t * (lift * (t - 1) + 30)
+                            )
+                            piece.rotate(by: .degrees(Double(index * 47) + side * 240 * t))
+                            piece.fill(Path(CGRect(x: -3.5, y: -1.5, width: 7, height: 3)),
+                                       with: .color(colors[index % colors.count]))
+                        }
+                    }
+                }
+                .frame(width: 280, height: 120)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            }
+        }
+        .task {
+            guard session.takeCelebration(), !reduceMotion else { return }
+            start = Date()
+            try? await Task.sleep(for: .milliseconds(850))
+            start = nil
         }
     }
 }

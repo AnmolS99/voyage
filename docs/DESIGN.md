@@ -39,6 +39,13 @@ When changing shared tokens, check both native ColorPalette files,
 `.claude/skills/store-screenshots/figma/build_set.js` for affected mirrors.
 Reuse fonts and Journey scenes from `shared/data`.
 
+## Daily win feedback
+
+Pending live artifact update for the next editor of Daily results. Add one
+850 ms burst of 14 small pieces in the three badge colors around the native
+badge or above the web score line. Keep one success haptic where supported.
+Skip confetti with reduced motion. Leave losses and reopened results quiet.
+
 ## Globe rendering
 
 Use the iOS globe as the visual reference across Home, challenges, games,
