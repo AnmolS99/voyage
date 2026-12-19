@@ -30,7 +30,7 @@ fall back to Shortest Route. Players can switch games in place, even when
 storage is disabled. In that case progress only lasts for the current page.
 The date, scores, streaks and next game use browser storage and local time.
 The homepage makes no puzzle API request. The globe loads independently when
-Explore or Medals enters the viewport. Practice lives at `/practice` and does
+Explore enters the viewport. Practice lives at `/practice` and does
 not affect daily progress.
 
 ## Today's puzzles: `/daily`

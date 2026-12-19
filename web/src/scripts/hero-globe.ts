@@ -2,7 +2,7 @@
 // wishlist, then off). It looks like the apps with Terrain on: WebGL draws the
 // Earth texture with the status fills and hard-lights the relief over both, and
 // a 2D canvas on top draws the borders. Without WebGL it falls back to flat
-// colours. The counter and the medal bars follow it.
+// colours.
 import { geoDistance, geoEquirectangular, geoOrthographic, geoPath } from "d3-geo";
 import globeLight from "../../../shared/shaders/globe.glsl?raw";
 import { shadeGlobe } from "./globe-light";
@@ -14,15 +14,6 @@ const SAMPLE = {
   visited: ["NO", "SE", "DK", "GB", "FR", "ES", "IT", "DE", "NL", "GR", "PT", "CH", "AT", "IE", "BE", "CZ", "TR", "IN", "JP", "AE", "US"],
   wishlist: ["IS", "MA", "PE", "KE", "NZ"],
 };
-
-// The apps' continent medals (Achievement.explorerThresholds): UN states only,
-// gold is the whole continent.
-const CONTINENTS: [string, number, number][] = [
-  ["Europe", 10, 25], ["Asia", 10, 25], ["Africa", 10, 30],
-  ["North America", 5, 15], ["South America", 3, 8], ["Oceania", 3, 8],
-];
-const NON_UN = new Set(["Antarctica", "Bermuda", "Falkland Islands", "Faroe Islands", "French Guiana", "French Southern and Antarctic Lands",
-  "Greenland", "Kosovo", "New Caledonia", "Puerto Rico", "Taiwan", "Western Sahara"]);
 
 type Status = "v" | "w";
 
@@ -240,15 +231,6 @@ export async function startHeroGlobe() {
     const v = [...status.values()].filter((s) => s === "v").length;
     $("cnt").textContent = String(v);
     $("pct").textContent = Math.round((v / 207) * 100) + "%";
-    const conts = document.getElementById("conts");
-    if (!world || !conts) return;
-    conts.innerHTML = CONTINENTS.map(([c, b, s]) => {
-      const all = world!.features.filter((f) => f.properties.c === c && !NON_UN.has(f.properties.n));
-      const n = all.length, have = all.filter((f) => status.get(f.id) === "v").length;
-      const tier = have >= n ? "gold" : have >= s ? "silver" : have >= b ? "bronze" : "none";
-      const next = tier === "gold" ? "Gold earned" : tier === "none" ? `${b - have} more for bronze` : tier === "bronze" ? `${s - have} more for silver` : `${n - have} more for gold`;
-      return `<div class="cont"><div class="medal ${tier}">${tier === "none" ? "–" : tier[0].toUpperCase()}</div><div><div class="row">${c}<span>${have} of ${n} · ${next}</span></div><div class="track"><span style="width:${(have / n) * 100}%"></span><i style="left:${(b / n) * 100}%"></i><i style="left:${(s / n) * 100}%"></i></div></div></div>`;
-    }).join("");
   }
 
   world = await loadWorld();
