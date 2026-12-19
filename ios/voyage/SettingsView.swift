@@ -3,6 +3,7 @@ import StoreKit
 
 struct SettingsView: View {
     @Bindable var globeState: GlobeState
+    @Binding var showingNews: Bool
     @Environment(UserAccount.self) private var account
     @State private var showingResetConfirmation = false
     @State private var showingRename = false
@@ -290,6 +291,17 @@ struct SettingsView: View {
                         }
                     }
                     .listRowBackground(AppColors.cardBackground(isDarkMode: globeState.isDarkMode))
+
+                    if WhatsNew.current != nil {
+                        Button { showingNews = true } label: {
+                            HStack {
+                                Text("What’s new").foregroundColor(.primary)
+                                Spacer()
+                                Image(systemName: "chevron.right").foregroundColor(.secondary)
+                            }
+                        }
+                        .listRowBackground(AppColors.cardBackground(isDarkMode: globeState.isDarkMode))
+                    }
 
                     HStack {
                         Text("Version")

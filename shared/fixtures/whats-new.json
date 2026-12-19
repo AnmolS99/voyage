@@ -1,0 +1,9 @@
+[
+  {"seen":null,"release":"1.17.0","installed":"1.17.1","show":false},
+  {"seen":"1.16.0","release":"1.17.0","installed":"1.17.2","show":true},
+  {"seen":"1.17.0","release":"1.17.0","installed":"1.17.2","show":false},
+  {"seen":"1.18.0","release":"1.17.0","installed":"1.17.0","show":false},
+  {"seen":"1.9.0","release":"1.10.0","installed":"1.10.0","show":true},
+  {"seen":"1.9.0","release":"1.10.0","installed":"1.9.1","show":false},
+  {"seen":"1.10","release":"1.10.0","installed":"1.10.0","show":false}
+]

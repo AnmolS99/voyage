@@ -103,6 +103,10 @@ Keep captures in the session scratchpad: `<scratch>/store-shots/<set-id>/NN-<sce
 
 ### 0. Decide the version
 
+For a coordinated release with an agreed version, verify both version files
+match it, inspect the Figma Section for existing work, then go to step 1.
+Reuse completed sets on resume. Do not bump or ask for the version again.
+
 Run `python3 $S/scripts/version.py status` and list the versions on the Figma
 page (read-only `use_figma`: `const p = figma.root.children.find(p => p.name === 'Store screenshots'); await p.loadAsync(); return p.children.map(n => n.name)`).
 

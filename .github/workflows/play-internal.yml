@@ -19,6 +19,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Validate bundled release notes
+        working-directory: ${{ github.workspace }}
+        run: python3 scripts/check_whats_new.py --platform android
+
       - name: Check the shared country fixture is current
         # Guards against world.geojson changing without regenerating the fixture
         # both platforms' parser tests assert.

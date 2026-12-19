@@ -18,6 +18,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.Check
@@ -92,6 +93,7 @@ fun SettingsScreen(
     state: VoyageState,
     modifier: Modifier = Modifier,
     account: UserAccount = OnlineServices.instance.account,
+    openNews: (() -> Unit)? = null,
 ) {
     var confirmingReset by rememberSaveable { mutableStateOf(false) }
 
@@ -150,6 +152,16 @@ fun SettingsScreen(
         SettingsSection(title = null, footer = R.string.settings_copyright) {
             RateAppLink()
             PrivacyPolicyLink()
+            if (openNews != null) {
+                Row(
+                    Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = openNews),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(stringResource(R.string.whats_new), style = MaterialTheme.typography.bodyLarge)
+                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null)
+                }
+            }
             Row(
                 modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
                 horizontalArrangement = Arrangement.SpaceBetween,

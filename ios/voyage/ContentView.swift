@@ -3,6 +3,7 @@ import UIKit
 
 struct ContentView: View {
     @State private var globeState = GlobeState()
+    @State private var showingNews = false
     @State private var selectedTab = 0
     @State private var showDailyBadge = false
     @State private var showDailyToast = false
@@ -64,11 +65,23 @@ struct ContentView: View {
                 }
                 .tag(3)
 
-            SettingsView(globeState: globeState)
+            SettingsView(globeState: globeState, showingNews: $showingNews)
                 .tabItem {
                     Label("Settings", systemImage: "gearshape.fill")
                 }
                 .tag(4)
+        }
+        .sheet(isPresented: $showingNews) {
+            if let news = WhatsNew.current {
+                WhatsNewSheet(news: news, dark: globeState.isDarkMode)
+            }
+        }
+        .task {
+            guard WhatsNew.pending() else { return }
+            try? await Task.sleep(for: .milliseconds(450))
+            guard !Task.isCancelled, selectedTab == 0, challenge == nil, countryList == nil,
+                  !showingExplore, globeState.selectedCountry == nil, WhatsNew.pending() else { return }
+            showingNews = true
         }
         .onOpenURL { url in
             if let link = DailyLink(url) { openDaily(link) }
@@ -145,6 +158,7 @@ struct ContentView: View {
     /// is left alone.
     private func openDaily(_ link: DailyLink) {
         guard challenge == nil else { return }
+        showingNews = false
         countryList = nil
         showingExplore = false
         daily.request(link.game)

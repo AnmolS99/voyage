@@ -1,0 +1,26 @@
+{
+  "version": "1.16.0",
+  "media": {
+    "poster": "daily.png",
+    "alt": "A shared Trivia result with a link to today’s game."
+  },
+  "features": [
+    {
+      "title": "Play the same puzzles",
+      "body": "Share your Daily result with a friend. The link lets them play along on iPhone or Android."
+    },
+    {
+      "icon": "reveal",
+      "title": "Stuck on a puzzle?",
+      "body": "You can reveal the answer in any Daily game, even before your first guess."
+    },
+    {
+      "icon": "route",
+      "title": "See the whole route",
+      "body": "Missed the shortest route? The globe zooms out to show you one that works."
+    }
+  ],
+  "fixes": [
+    { "body": "Pages now close the same way throughout Voyage." }
+  ]
+}

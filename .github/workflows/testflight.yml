@@ -19,6 +19,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Validate bundled release notes
+        working-directory: ${{ github.workspace }}
+        run: python3 scripts/check_whats_new.py --platform ios
+
       - name: Select Xcode
         uses: maxim-lobanov/setup-xcode@v1
         with:
