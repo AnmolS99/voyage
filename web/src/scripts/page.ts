@@ -24,13 +24,3 @@ export function startPage() {
     band.prepend(sky);
   }
 }
-
-/** The hand-drawn line under "yours" draws once the heading is fully in view. */
-export function startUnderline() {
-  const line = document.querySelector(".uline");
-  if (!line) return;
-  const io = new IntersectionObserver((entries) => {
-    if (entries.some((e) => e.isIntersecting)) { line.classList.add("on"); io.disconnect(); }
-  }, { threshold: 1 });
-  io.observe(line);
-}
