@@ -38,3 +38,18 @@ When changing shared tokens, check both native ColorPalette files,
 `web/src/styles/global.css`, the Daily components and
 `.claude/skills/store-screenshots/figma/build_set.js` for affected mirrors.
 Reuse fonts and Journey scenes from `shared/data`.
+
+## Globe rendering
+
+Use the iOS globe as the visual reference across Home, challenges, games,
+web embeds and previews. Reuse the Earth and relief assets in
+`shared/data/textures`. Apply the camera-relative upper-right sun and ambient
+fill from `GlobeScene.swift` before terrain relief. Rotation should move the
+geography through the light. Keep outlines, markers and the visited/wishlist
+gradient independent of the sun.
+
+Android and WebGL share `shared/shaders/globe.glsl`. Canvas games and previews
+approximate the same falloff with `web/src/scripts/globe-light.ts`. Preserve
+game rules that hide geography or rely on exact answer colors. Compare the
+same region at home zoom and up close, including the lower-left shadow, in
+both themes whenever changing globe rendering or texture assets.

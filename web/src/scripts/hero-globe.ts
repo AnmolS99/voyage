@@ -4,6 +4,8 @@
 // a 2D canvas on top draws the borders. Without WebGL it falls back to flat
 // colours. The counter and the medal bars follow it.
 import { geoDistance, geoEquirectangular, geoOrthographic, geoPath } from "d3-geo";
+import globeLight from "../../../shared/shaders/globe.glsl?raw";
+import { shadeGlobe } from "./globe-light";
 import { countryAt, loadWorld, type World } from "./world";
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -38,7 +40,6 @@ export async function startHeroGlobe() {
 
   let world: World | null = null;
   let size = 0, dpr = 1, rot: [number, number, number] = [-10, -32, 0], vel = [0.12, 0], dragging = false, last = 0, idleAt = 0;
-  let shade: CanvasGradient | null = null;
   // Zoom, so the small countries drawn as dots are easy to tap. 1 is the whole globe.
   const ZOOM_MIN = 1, ZOOM_MAX = 4;
   let zoom = 1, zoomTo = 1;
@@ -58,10 +59,6 @@ export async function startHeroGlobe() {
     cv.width = size * dpr;
     cv.height = size * dpr;
     proj.translate([size / 2, size / 2]).scale(radius());
-    shade = ctx.createRadialGradient(size * 0.36, size * 0.3, size * 0.05, size / 2, size / 2, size / 2);
-    shade.addColorStop(0, "rgba(255,255,255,.18)");
-    shade.addColorStop(0.6, "rgba(0,0,0,0)");
-    shade.addColorStop(1, "rgba(0,0,0,.28)");
     draw();
   }
 
@@ -92,16 +89,13 @@ export async function startHeroGlobe() {
           if (any) { ctx.fillStyle = COL[k]; ctx.fill(p); }
         }
       }
+      if (!real) shadeGlobe(ctx, proj.translate(), radius());
       ctx.strokeStyle = "rgba(26,26,31,.7)";
       ctx.lineWidth = 0.6;
       ctx.lineJoin = "round";
       ctx.stroke(all);
       path.context(ctx);
     }
-    ctx.fillStyle = shade!;
-    ctx.beginPath();
-    path(sphere);
-    ctx.fill();
     // Countries too small to draw get a dot on top, a little bigger as you zoom in.
     if (world) {
       const r = 3 + (zoom - 1) * 0.8;
@@ -274,6 +268,7 @@ function earth(c: HTMLCanvasElement, status: Map<string, Status>, world: () => W
   if (!g) return null;
   const vs = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
   const fs = `precision highp float;uniform sampler2D E,R,M;uniform vec2 rot,ctr;uniform float rad;
+  ${globeLight}
   float hl(float b,float r){return r<.5?2.*b*r:1.-2.*(1.-b)*(1.-r);}
   void main(){ vec2 q=(gl_FragCoord.xy-ctr)/rad; float d=dot(q,q); if(d>1.){gl_FragColor=vec4(0.);return;}
     float z=sqrt(1.-d), ph=asin(clamp(q.y,-1.,1.)), la=atan(q.x,z);
@@ -281,8 +276,11 @@ function earth(c: HTMLCanvasElement, status: Map<string, Status>, world: () => W
     float l=atan(y,x*cos(rot.y)+zz*sin(rot.y))-rot.x, f=asin(clamp(zz*cos(rot.y)-x*sin(rot.y),-1.,1.));
     vec2 uv=vec2(fract(l/6.2831853+.5),.5-f/3.1415927);
     vec4 m=texture2D(M,uv); vec3 b=mix(texture2D(E,uv).rgb,m.rgb,m.a); float r=texture2D(R,uv).r;
+    // Match the native perspective for lighting while keeping d3 geography orthographic.
+    float depth = 15.0 / (4.0 + z);
+    b = globeLight(b, vec3(q * depth / sqrt(15.0), 4.0 - depth));
     vec3 o=vec3(hl(b.r,r),hl(b.g,r),hl(b.b,r));
-    float edge=smoothstep(1.,.985,sqrt(d)); gl_FragColor=vec4(o*edge,edge); }`;
+    float edge=1. - smoothstep(rad - 1., rad, sqrt(d) * rad); gl_FragColor=vec4(o*edge,edge); }`;
   const shader = (type: number, src: string) => {
     const s = g.createShader(type)!;
     g.shaderSource(s, src);
