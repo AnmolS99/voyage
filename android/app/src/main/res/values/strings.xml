@@ -129,6 +129,10 @@
     <string name="settings_reset_message">This will clear all visited countries, wishlist and challenge statistics. It cannot be undone.</string>
     <string name="settings_reset_confirm">Reset</string>
     <string name="settings_cancel">Cancel</string>
+    <string name="whats_new">What’s new</string>
+    <string name="news_version">Version %1$s</string>
+    <string name="news_also">Also in this update</string>
+    <string name="news_fixes">In this update</string>
     <string name="settings_version">Version</string>
     <string name="settings_rate_app">Rate voyage</string>
     <string name="settings_privacy_policy">Privacy policy</string>

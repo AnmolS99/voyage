@@ -44,6 +44,7 @@
 		E81234560010 /* world.geojson in Resources */ = {isa = PBXBuildFile; fileRef = E81234550010 /* world.geojson */; };
 		E81234560011 /* MapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550011 /* MapView.swift */; };
 		E81234560014 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550014 /* SettingsView.swift */; };
+		C0DE00000000000000060910 /* WhatsNew.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000050910 /* WhatsNew.swift */; };
 		E81234560018 /* GlobeCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550018 /* GlobeCache.swift */; };
 		E81234560046 /* GlobeInertia.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550051 /* GlobeInertia.swift */; };
 		E81234560161 /* GlobeCamera.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550161 /* GlobeCamera.swift */; };
@@ -71,6 +72,7 @@
 		E81234560105 /* country_aliases.json in Resources */ = {isa = PBXBuildFile; fileRef = E81234550105 /* country_aliases.json */; };
 		E81234560151 /* timezone_locations.json in Resources */ = {isa = PBXBuildFile; fileRef = E81234550151 /* timezone_locations.json */; };
 		E81234560108 /* journey in Resources */ = {isa = PBXBuildFile; fileRef = E81234550108 /* journey */; };
+		C0DE00000000000000060912 /* whats-new in Resources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000050912 /* whats-new */; };
 		C0DE00000000000000030263 /* voyage-wordmark.png in Resources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000020263 /* voyage-wordmark.png */; };
 		E81234560090 /* earth_texture.jpg in Resources */ = {isa = PBXBuildFile; fileRef = E81234550090 /* earth_texture.jpg */; };
 		E81234560091 /* natural_earth_texture.jpg in Resources */ = {isa = PBXBuildFile; fileRef = E81234550091 /* natural_earth_texture.jpg */; };
@@ -119,6 +121,7 @@
 		E81234560226 /* UserAccountTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550226 /* UserAccountTests.swift */; };
 		E81234560227 /* ResultOutboxTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550227 /* ResultOutboxTests.swift */; };
 		E81234560228 /* DailyDateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550228 /* DailyDateTests.swift */; };
+		C0DE00000000000000060911 /* WhatsNewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000050911 /* WhatsNewTests.swift */; };
 		E81234560229 /* OnlineFakes.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550229 /* OnlineFakes.swift */; };
 		E81234560230 /* account_disclosure.json in Resources */ = {isa = PBXBuildFile; fileRef = E81234550230 /* account_disclosure.json */; };
 		E81234560232 /* Auth in Frameworks */ = {isa = PBXBuildFile; productRef = E812345A0002 /* Auth */; };
@@ -140,6 +143,7 @@
 		E81234560252 /* percentile.json in Resources */ = {isa = PBXBuildFile; fileRef = E81234550252 /* percentile.json */; };
 		E81234560253 /* streaks.json in Resources */ = {isa = PBXBuildFile; fileRef = E81234550253 /* streaks.json */; };
 		E81234560283 /* links.json in Resources */ = {isa = PBXBuildFile; fileRef = E81234550283 /* links.json */; };
+		C0DE00000000000000060913 /* whats-new.json in Resources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000050913 /* whats-new.json */; };
 		E81234560254 /* strings.json in Resources */ = {isa = PBXBuildFile; fileRef = E81234550254 /* strings.json */; };
 		E81234560255 /* HotOrColdGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550255 /* HotOrColdGame.swift */; };
 		E81234560256 /* HotOrColdGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550256 /* HotOrColdGameView.swift */; };
@@ -206,6 +210,7 @@
 		E81234550010 /* world.geojson */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = world.geojson; path = "../../shared/data/world.geojson"; sourceTree = "<group>"; };
 		E81234550011 /* MapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapView.swift; sourceTree = "<group>"; };
 		E81234550014 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		C0DE00000000000000050910 /* WhatsNew.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhatsNew.swift; sourceTree = "<group>"; };
 		E81234550016 /* voyage.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = voyage.entitlements; sourceTree = "<group>"; };
 		E81234550018 /* GlobeCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlobeCache.swift; sourceTree = "<group>"; };
 		E81234550051 /* GlobeInertia.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlobeInertia.swift; sourceTree = "<group>"; };
@@ -233,6 +238,7 @@
 		E81234550105 /* country_aliases.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = country_aliases.json; path = "../../shared/data/country_aliases.json"; sourceTree = "<group>"; };
 		E81234550151 /* timezone_locations.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = timezone_locations.json; path = "../../shared/data/timezone_locations.json"; sourceTree = "<group>"; };
 		E81234550108 /* journey */ = {isa = PBXFileReference; lastKnownFileType = folder; name = journey; path = "../../shared/data/journey"; sourceTree = "<group>"; };
+		C0DE00000000000000050912 /* whats-new */ = {isa = PBXFileReference; lastKnownFileType = folder; name = whats-new; path = "../../shared/data/whats-new"; sourceTree = "<group>"; };
 		C0DE00000000000000020263 /* voyage-wordmark.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = voyage-wordmark.png; path = "../../shared/data/voyage-wordmark.png"; sourceTree = "<group>"; };
 		E81234550090 /* earth_texture.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; name = earth_texture.jpg; path = "../../shared/data/textures/earth_texture.jpg"; sourceTree = "<group>"; };
 		E81234550091 /* natural_earth_texture.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; name = natural_earth_texture.jpg; path = "../../shared/data/textures/natural_earth_texture.jpg"; sourceTree = "<group>"; };
@@ -281,6 +287,7 @@
 		E81234550226 /* UserAccountTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserAccountTests.swift; sourceTree = "<group>"; };
 		E81234550227 /* ResultOutboxTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultOutboxTests.swift; sourceTree = "<group>"; };
 		E81234550228 /* DailyDateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyDateTests.swift; sourceTree = "<group>"; };
+		C0DE00000000000000050911 /* WhatsNewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhatsNewTests.swift; sourceTree = "<group>"; };
 		E81234550229 /* OnlineFakes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnlineFakes.swift; sourceTree = "<group>"; };
 		E81234550230 /* account_disclosure.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = account_disclosure.json; path = "../../shared/fixtures/account_disclosure.json"; sourceTree = "<group>"; };
 		E81234550240 /* DailyStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyStats.swift; sourceTree = "<group>"; };
@@ -300,6 +307,7 @@
 		E81234550252 /* percentile.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = percentile.json; path = "../../shared/fixtures/daily/percentile.json"; sourceTree = "<group>"; };
 		E81234550253 /* streaks.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = streaks.json; path = "../../shared/fixtures/daily/streaks.json"; sourceTree = "<group>"; };
 		E81234550283 /* links.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = links.json; path = "../../shared/fixtures/daily/links.json"; sourceTree = "<group>"; };
+		C0DE00000000000000050913 /* whats-new.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = whats-new.json; path = "../../shared/fixtures/whats-new.json"; sourceTree = "<group>"; };
 		E81234550254 /* strings.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = strings.json; path = "../../shared/fixtures/daily/strings.json"; sourceTree = "<group>"; };
 		E81234550255 /* HotOrColdGame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotOrColdGame.swift; sourceTree = "<group>"; };
 		E81234550256 /* HotOrColdGameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotOrColdGameView.swift; sourceTree = "<group>"; };
@@ -362,6 +370,7 @@
 				E81234550032 /* HomeView.swift */,
 				E81234550104 /* CountriesDock.swift */,
 				E81234550014 /* SettingsView.swift */,
+				C0DE00000000000000050910 /* WhatsNew.swift */,
 				E81234550031 /* CountryListView.swift */,
 				E81234550106 /* CountrySearchIndex.swift */,
 				E81234550150 /* Daylight.swift */,
@@ -405,6 +414,7 @@
 				E81234550213 /* border_distances.json */,
 				E81234550151 /* timezone_locations.json */,
 				E81234550108 /* journey */,
+				C0DE00000000000000050912 /* whats-new */,
 				C0DE00000000000000020263 /* voyage-wordmark.png */,
 				E81234550090 /* earth_texture.jpg */,
 				E81234550091 /* natural_earth_texture.jpg */,
@@ -464,11 +474,13 @@
 				E81234550265 /* TriviaGameTests.swift */,
 				E81234550251 /* DailyHubTests.swift */,
 				E81234550228 /* DailyDateTests.swift */,
+				C0DE00000000000000050911 /* WhatsNewTests.swift */,
 				E81234550229 /* OnlineFakes.swift */,
 				E81234550230 /* account_disclosure.json */,
 				E81234550252 /* percentile.json */,
 				E81234550253 /* streaks.json */,
 				E81234550283 /* links.json */,
+				C0DE00000000000000050913 /* whats-new.json */,
 				E81234550254 /* strings.json */,
 				E81234550258 /* hot_or_cold.json */,
 				E81234550262 /* shortest_route.json */,
@@ -679,6 +691,7 @@
 				E81234560213 /* border_distances.json in Resources */,
 				E81234560151 /* timezone_locations.json in Resources */,
 				E81234560108 /* journey in Resources */,
+				C0DE00000000000000060912 /* whats-new in Resources */,
 				C0DE00000000000000030263 /* voyage-wordmark.png in Resources */,
 				E81234560090 /* earth_texture.jpg in Resources */,
 				E81234560091 /* natural_earth_texture.jpg in Resources */,
@@ -703,6 +716,7 @@
 				E81234560252 /* percentile.json in Resources */,
 				E81234560253 /* streaks.json in Resources */,
 				E81234560283 /* links.json in Resources */,
+				C0DE00000000000000060913 /* whats-new.json in Resources */,
 				E81234560254 /* strings.json in Resources */,
 				E81234560258 /* hot_or_cold.json in Resources */,
 				E81234560262 /* shortest_route.json in Resources */,
@@ -720,6 +734,7 @@
 				E81234560001 /* voyageApp.swift in Sources */,
 				E81234560002 /* ContentView.swift in Sources */,
 				E81234560014 /* SettingsView.swift in Sources */,
+				C0DE00000000000000060910 /* WhatsNew.swift in Sources */,
 				E81234560003 /* GlobeView.swift in Sources */,
 				E81234560011 /* MapView.swift in Sources */,
 				E81234560004 /* GlobeScene.swift in Sources */,
@@ -831,6 +846,7 @@
 				E81234560265 /* TriviaGameTests.swift in Sources */,
 				E81234560251 /* DailyHubTests.swift in Sources */,
 				E81234560228 /* DailyDateTests.swift in Sources */,
+				C0DE00000000000000060911 /* WhatsNewTests.swift in Sources */,
 				E81234560229 /* OnlineFakes.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

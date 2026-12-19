@@ -8,7 +8,7 @@ description: >-
   drafted or reviewed from the commits since the last version. Dispatches the repo's store-listing.yml workflow, which
   exports the Figma frames and runs fastlane deliver/supply in CI. Use whenever
   the user asks to upload, publish, push or update store screenshots, the store
-  listing, release notes, "What's New", promotional text or App Store/Play
+  listing, store release notes, promotional text or App Store/Play
   metadata — even if they don't name the workflow. Never submits the App Store
   version for review; Play changes go to review on their own while managed
   publishing is off.
@@ -71,6 +71,11 @@ names another; if the two apps disagree, ask which.
 
 ### 2. Choose the screenshots
 
+When a release plan or the user already chose screenshots, use that choice.
+For keep, skip Figma entirely and pass `screenshots=false`. For a selected set
+verify its Section and required sizes without re-asking. Only when undecided,
+follow the selection procedure below.
+
 Not every release gets new screenshots. List the versions on the Figma page
 `Store screenshots` (read-only `use_figma` on fileKey `CphnOVwvLUEKxSDfplU37i`:
 `const p = figma.root.children.find(p => p.name === 'Store screenshots'); await p.loadAsync(); return p.children.map(n => n.name)`);
@@ -97,6 +102,13 @@ uploading only the other store, keeping the stores' screenshots, or making the
 missing set with `store-screenshots`.
 
 ### 3. Draft the text
+
+In a coordinated release, use the release plan’s shipped baseline, approved
+copy choices and platform-specific changes. Cross-check new in-app highlights
+with the release diff. A retained sheet belongs to an earlier release and must
+not supply this version’s store notes. Keep unselected metadata files unchanged.
+Combine review with the release review and carry forward explicit approvals
+for unchanged scope. Resume at step 5 if the approved text is already pushed.
 
 Read the user-facing commits since the version before it was set:
 
@@ -166,7 +178,7 @@ gh run list --workflow=store-listing.yml --branch <branch> --limit 1 --json data
 ```
 
 Without `gh`, use the GitHub MCP `run_workflow` / `list_workflow_runs` on
-`AnmolS99/voyage`, as `testflight-build` describes. Report the run URL. Only
+`AnmolS99/voyage`, as `testflight-build` describes. Report the run URL. During a coordinated release monitor through completion. Otherwise only
 watch it (`gh run watch <id>`) if the user asks.
 
 ### 7. Tell the user what's left

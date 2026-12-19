@@ -71,3 +71,12 @@ approximate the same falloff with `web/src/scripts/globe-light.ts`. Preserve
 game rules that hide geography or rely on exact answer colors. Compare the
 same region at home zoom and up close, including the lower-left shadow, in
 both themes whenever changing globe rendering or texture assets.
+
+## What’s new
+
+Pending live artifact handoff for the next Components editor. Add the native
+What’s new sheet and the Settings row above Version. Use the shared release
+in `shared/data/whats-new/` for a preview in both themes. The sheet has a
+Newsreader title, Schibsted version, optional wide illustration or silent clip,
+short feature rows and a quieter fixes section. Keep platform dismissal
+conventions. No new tokens. See the `release` and `whats-new` skills.

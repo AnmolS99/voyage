@@ -3,7 +3,7 @@ name: testflight-build
 description: >-
   Create a new TestFlight build of the voyage iOS app by dispatching the repo's
   GitHub Actions workflow (testflight.yml). Use this whenever the user asks to
-  ship, release, deploy, or "make a new TestFlight build," push a beta, or get a
+  make a new TestFlight build, push a beta, or get a
   build to testers — even if they don't name the workflow. Handles branch
   selection, warns about unpushed work, and returns the Actions run link. Do NOT
   archive or upload locally; signing lives in CI.
@@ -57,6 +57,10 @@ Follow these in order. A build dispatch pushes a real build to real testers, so
 confirm the target before firing.
 
 ### 1. Determine the target branch
+
+For a coordinated release, reuse the agreed branch and authorized scope.
+Confirm the reviewed commit includes the selected announcement before dispatch.
+Keeping an older announcement is valid. Standalone builds never require new copy.
 
 Default to the **current checked-out branch**:
 
@@ -121,7 +125,8 @@ minutes. Builds are serialized (`concurrency: testflight-build`,
 `cancel-in-progress: false`), so if one is already running, this one queues
 behind it.
 
-Then stop — the user monitors from here. Only watch to completion
+For a coordinated `release`, record the run and monitor it through completion
+before the listing step. For a standalone build, stop — the user monitors from here. Only watch to completion
 (`gh run watch <databaseId>`, or polling `list_workflow_runs`) if the user
 explicitly asks you to follow it.
 

@@ -3,12 +3,12 @@ name: play-internal-build
 description: >-
   Create a new Google Play internal testing build of the voyage Android app by
   dispatching the repo's GitHub Actions workflow (play-internal.yml). Use this
-  whenever the user asks to ship, release, deploy, or make a new Android build,
+  whenever the user asks to make a new Android internal build,
   push an Android beta, upload to Play / Google Play / internal testing, or get
   an Android build to testers — even if they don't name the workflow. Handles
   branch selection, warns about unpushed work, and returns the Actions run
   link. Do NOT build, sign or upload locally; signing lives in CI. For iOS /
-  TestFlight use testflight-build instead; "ship both" means running both.
+  TestFlight use testflight-build instead; use release for a coordinated version and listing.
 ---
 
 # Play Internal Testing Build
@@ -54,6 +54,10 @@ A dispatch pushes a real build to real testers, so confirm the target before
 firing.
 
 ### 1. Determine the target branch
+
+For a coordinated release, reuse the agreed branch and authorized scope.
+Confirm the reviewed commit includes the selected announcement before dispatch.
+Keeping an older announcement is valid. Standalone builds never require new copy.
 
 Default to the current branch (`git branch --show-current`); use the one the
 user named if they named one. State which branch you're about to build and get
@@ -101,7 +105,8 @@ first, and take the top run's `html_url`.
 
 Builds are serialized (`concurrency: play-internal-build`,
 `cancel-in-progress: false`), so one already running makes this one queue.
-Then stop — only watch to completion if the user asks.
+For a coordinated `release`, record the run and monitor it through completion
+before the listing step. For a standalone build, stop — only watch to completion if the user asks.
 
 ## If something goes wrong
 

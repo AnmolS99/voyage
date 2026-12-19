@@ -41,6 +41,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.platform.LocalContext
+import com.anmol.voyage.ui.settings.WhatsNewSheet
+import com.anmol.voyage.ui.theme.isDarkNow
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -178,8 +185,26 @@ fun VoyageApp(
 
     // Waits for the first entry, as the NavHost has no graph to navigate before it.
     val canNavigate = backStackEntry != null
+    val context = LocalContext.current
+    val news by produceState<WhatsNew?>(null) {
+        value = withContext(Dispatchers.IO) { WhatsNew.load(context) }
+    }
+    var showNews by rememberSaveable { mutableStateOf(false) }
+    var checkedNews by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(news, canNavigate, state.isLoaded, dailyRequest, currentRoute) {
+        val announcement = news ?: return@LaunchedEffect
+        if (checkedNews || !canNavigate || !state.isLoaded) return@LaunchedEffect
+        checkedNews = true
+        if (!announcement.pending(context) || dailyRequest != null || currentRoute != VoyageDestination.Home.route) return@LaunchedEffect
+        delay(450)
+        if (state.selectedCountry == null && daily.presented == null && announcement.pending(context)) showNews = true
+    }
+    if (showNews && dailyRequest == null) {
+        news?.let { WhatsNewSheet(it, state.themeMode.isDarkNow()) { showNews = false } }
+    }
     LaunchedEffect(dailyRequest, canNavigate) {
         if (dailyRequest == null || !canNavigate) return@LaunchedEffect
+        showNews = false
         // A challenge being played is left alone.
         if (session == null) {
             daily.request(dailyRequest.game)
@@ -205,6 +230,7 @@ fun VoyageApp(
                 VoyageContent(
                     state = state,
                     navController = navController,
+                    openNews = if (news != null) ({ showNews = true }) else null,
                     onHome = currentRoute == VoyageDestination.Home.route,
                     session = session,
                     dailyScene = dailySession?.scene,
@@ -275,6 +301,7 @@ private fun DestinationIcon(destination: VoyageDestination, dailyBadge: Boolean)
 private fun VoyageContent(
     state: VoyageState,
     navController: NavHostController,
+    openNews: (() -> Unit)?,
     onHome: Boolean,
     session: ChallengeSession?,
     dailyScene: WorldScene?,
@@ -330,7 +357,7 @@ private fun VoyageContent(
                         // the globe behind it.
                         destination == VoyageDestination.Home -> Unit
                         destination == VoyageDestination.Achievements -> AchievementsScreen(state = state)
-                        destination == VoyageDestination.Settings -> SettingsScreen(state = state)
+                        destination == VoyageDestination.Settings -> SettingsScreen(state = state, openNews = openNews)
                         destination == VoyageDestination.Daily -> DailyScreen(
                             hub = OnlineServices.instance.daily,
                             account = OnlineServices.instance.account,

@@ -5,6 +5,7 @@ struct voyageApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
+        WhatsNew.migrateExistingInstall()
         // Parse country data in the background while the globe scene loads
         CountryDataCache.prewarm()
 
