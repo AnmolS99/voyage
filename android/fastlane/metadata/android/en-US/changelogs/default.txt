@@ -1,6 +1,8 @@
-Share your daily result, and your friends can play the same puzzles.
+Finish all three daily games and earn a postcard to share.
 
-• Shared results now come with a link that opens the daily games, or helps friends get the app, whatever phone they have
-• Stuck? Reveal the answer in any daily game
-• Missed the Shortest Route? The globe now colours one in and moves to show all of it
-• Every page now closes the same way
+• A different painted destination each day, with your scores and streaks
+• Missed the Shortest Route? Watch it appear one country at a time
+• A little confetti when you solve a daily game
+• Links to a shared result now open that exact game
+• The Shortest Route globe has a fresh look and always shows both ends of the journey
+• Softer, more natural light on the globe
