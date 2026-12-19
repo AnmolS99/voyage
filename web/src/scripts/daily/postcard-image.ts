@@ -50,7 +50,7 @@ export function drawPostcard(canvas: HTMLCanvasElement, card: Postcard, scene: D
 
   ctx.fillStyle = "#F2E8DE";
   ctx.fillRect(0, height - 112, width, 112);
-  const mark = document.querySelector<SVGPathElement>(".voyage-wordmark .vw-full")!;
+  const mark = document.querySelector<SVGPathElement>(".voyage-wordmark path")!;
   const box = mark.ownerSVGElement!.viewBox.baseVal;
   const scale = 204 / box.width;
   ctx.save();
