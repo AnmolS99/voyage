@@ -12,7 +12,8 @@ const dark = await getImage({ src: iconDark, width: 68, format: "png" });
 ---
 <nav class="top">
   <a class="brand" href={home ? "#top" : "/"} id="brand">
-    <picture><source srcset={dark.src} media="(prefers-color-scheme: dark)"><img src={light.src} alt="" width="34" height="34"></picture>
+    <img class="light" src={light.src} alt="" width="34" height="34">
+    <img class="dark" src={dark.src} alt="" width="34" height="34">
     <Wordmark />
   </a>
   <div class="links">
