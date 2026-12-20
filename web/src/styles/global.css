@@ -1,12 +1,12 @@
 /* voyage site styles. Colours mirror ios/voyage/ColorPalette.swift by hand.
-   Light and dark follow the system setting. */
+   Light and dark follow the sun (scripts/daylight.ts). */
 :root,.journey[data-light=day]{--paper:#FAF5ED;--paper2:#F2E8DE;--card:#FFFFFF;--ink:#33261A;--ink2:#66594C;--line:#E6E0D9;--night:#F2E8DE;--night2:#FFFFFF;--nightInk:#33261A;--nightInk2:#66594C;--nightLine:#E2D6C8;--hi:var(--accentText);--progress:linear-gradient(90deg,#D9804C,#F29966);--heroGlow:#FFE9D2;--storeBg:#111;--storeInk:#fff;--phoneGlow:#FFE3C8;--tabOn:#33261A;--tabOnInk:#FAF5ED;--tabOnInk2:#D9CBBB;--footer:#E9DFD3}
 :root{--nightPaper:#1A1A1F;--nightPaper2:#262633;--nightCard:#333340;--nightText:#FFFFFF;--nightMuted:#B2B2BF;--nightBorder:#40404C;--nightHighlight:#F5C4B3}
-@media(prefers-color-scheme:dark){:root{--paper:var(--nightPaper);--paper2:var(--nightPaper2);--card:var(--nightCard);--ink:var(--nightText);--ink2:var(--nightMuted);--line:var(--nightBorder);--night:var(--nightPaper);--night2:var(--nightCard);--nightInk:var(--nightText);--nightInk2:var(--nightMuted);--nightLine:var(--nightBorder);--hi:var(--nightHighlight);--progress:linear-gradient(90deg,#8066CC,#9980E6);--heroGlow:#2A2230;--storeBg:var(--nightText);--storeInk:#111;--phoneGlow:#2E2633;--tabOn:#FAF5ED;--tabOnInk:#33261A;--tabOnInk2:#66594C;--footer:#121217}}
+:root[data-theme=dark]{color-scheme:dark;--paper:var(--nightPaper);--paper2:var(--nightPaper2);--card:var(--nightCard);--ink:var(--nightText);--ink2:var(--nightMuted);--line:var(--nightBorder);--night:var(--nightPaper);--night2:var(--nightCard);--nightInk:var(--nightText);--nightInk2:var(--nightMuted);--nightLine:var(--nightBorder);--hi:var(--nightHighlight);--progress:linear-gradient(90deg,#8066CC,#9980E6);--heroGlow:#2A2230;--storeBg:var(--nightText);--storeInk:#111;--phoneGlow:#2E2633;--tabOn:#FAF5ED;--tabOnInk:#33261A;--tabOnInk2:#66594C;--footer:#121217}
 @font-face{font-family:"Newsreader";src:url(../../../shared/data/fonts/Newsreader-Medium.ttf) format("truetype");font-weight:500;font-display:swap}
 @font-face{font-family:"Schibsted Grotesk";src:url(../../../shared/data/fonts/SchibstedGrotesk-Regular.ttf) format("truetype");font-weight:400;font-display:swap}
 @font-face{font-family:"Schibsted Grotesk";src:url(../../../shared/data/fonts/SchibstedGrotesk-SemiBold.ttf) format("truetype");font-weight:600;font-display:swap}
-:root{color-scheme:light dark;
+:root{color-scheme:light;
 --ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1);--terra:#D98C59;--accentInk:#33261A;--accentText:#88401F;--ocean:#2F86A6;--land:#34BE82;--visited:#F2F013;--wish:#9966CC;
 --d:"Newsreader",Georgia,serif;--b:"Schibsted Grotesk",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
@@ -28,7 +28,6 @@ nav.top a,footer a,.night a,.done .more{display:inline-flex;align-items:center;m
 nav.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:24px;padding:12px max(5vw,16px);background:color-mix(in srgb,var(--paper) 86%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
 .brand .voyage-wordmark{height:36px;width:auto;display:block;color:var(--ink);transform:translateY(11%)}
-.brand picture{display:block;line-height:0}
 .brand img{width:34px;height:34px;border-radius:9px;flex-shrink:0}
 nav.top .links{display:flex;gap:22px;margin-left:auto;font-weight:600;font-size:15px}
 nav.top .links a{text-decoration:none;color:var(--ink2)}
@@ -46,7 +45,7 @@ nav.top .links a{transition:color 150ms var(--ease-out)}
 }
 @media(max-width:380px){
   nav.top,nav.top .links{gap:12px}
-  .brand picture{display:none}
+  .brand img{display:none}
   nav.top .pill{padding-inline:11px;font-size:13px}
   .brand .voyage-wordmark{height:23px}
   nav.top .links{font-size:13px}
@@ -314,7 +313,8 @@ footer a{color:var(--nightInk);text-decoration:none;margin-left:18px}
 .band{position:relative}
 .band>.wrap{position:relative;z-index:1}
 .sky{position:absolute;inset:0;pointer-events:none;display:none;overflow:hidden}
-@media(prefers-color-scheme:dark){.sky{display:block}}
+[data-theme=dark] .sky{display:block}
+:root:not([data-theme=dark]) .brand .dark,[data-theme=dark] .brand .light{display:none}
 .sky i{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:var(--o);animation:tw var(--t) ease-in-out var(--dl) infinite alternate}
 .sky i.b{box-shadow:0 0 5px 1px rgba(255,255,255,.35)}
 @keyframes tw{to{opacity:calc(var(--o) * .55)}}

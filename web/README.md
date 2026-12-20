@@ -22,7 +22,9 @@ from the repo at build time and is never copied into `web/`:
 in `src/components/`, and the scripts that run in the browser (the globes and
 the games) are in `src/scripts/`. `public/` is copied as is (Cloudflare's
 `_headers` and `.well-known/`). The site's address and the store links are
-constants in `src/links.js`. Light and dark follow the visitor's system setting.
+constants in `src/links.js`. Light and dark follow the sun, like the
+apps' Daylight theme: `src/scripts/daylight.ts` ports `Daylight.swift` and reads the
+city of the visitor's time zone from `shared/data/timezone_locations.json`.
 
 The homepage links to each real puzzle with `/daily?game=<game>` using the
 same game IDs as the API. Plain `/daily` opens the game list. Unknown game IDs

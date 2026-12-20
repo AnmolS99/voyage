@@ -36,7 +36,6 @@ import { destinations } from "../lib/journey";
   const postcard = document.querySelector<HTMLAnchorElement>(".postcard")!;
   const pictures = [postcard.querySelector("img")!, section.querySelector("img")!];
   const status = section.querySelector(".scene p")!;
-  const system = matchMedia("(prefers-color-scheme: dark)");
   const times = ["day", "night"] as const;
   let selected: Light | undefined;
   let current: Destination;
@@ -44,7 +43,7 @@ import { destinations } from "../lib/journey";
 
   async function paint() {
     const id = ++request;
-    const preferred = selected ?? (system.matches ? "night" : "day");
+    const preferred = selected ?? (document.documentElement.dataset.theme === "dark" ? "night" : "day");
     const art = await loadPainting(current, preferred, async src => {
       const image = new Image();
       image.src = src;
@@ -73,7 +72,7 @@ import { destinations } from "../lib/journey";
       paint();
     };
   }
-  system.addEventListener("change", () => { if (!selected) paint(); });
+  document.addEventListener("themechange", () => { if (!selected) paint(); });
   watchLocalDay(now => {
     const day = localDay(now);
     const date = section.querySelector("time")!;
