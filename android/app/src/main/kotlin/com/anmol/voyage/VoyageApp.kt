@@ -194,10 +194,11 @@ fun VoyageApp(
     LaunchedEffect(news, canNavigate, state.isLoaded, dailyRequest, currentRoute) {
         val announcement = news ?: return@LaunchedEffect
         if (checkedNews || !canNavigate || !state.isLoaded) return@LaunchedEffect
+        val onQuietHome = dailyRequest == null && currentRoute == VoyageDestination.Home.route
+        if (onQuietHome && announcement.pending(context)) delay(450)
+        // Only after the delay: startup can restart this effect during it.
         checkedNews = true
-        if (!announcement.pending(context) || dailyRequest != null || currentRoute != VoyageDestination.Home.route) return@LaunchedEffect
-        delay(450)
-        if (state.selectedCountry == null && daily.presented == null && announcement.pending(context)) showNews = true
+        if (onQuietHome && state.selectedCountry == null && daily.presented == null && announcement.pending(context)) showNews = true
     }
     if (showNews && dailyRequest == null) {
         news?.let { WhatsNewSheet(it, state.themeMode.isDarkNow()) { showNews = false } }
