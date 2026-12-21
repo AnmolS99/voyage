@@ -112,3 +112,7 @@ link, an ISO code isn't in `world.geojson`, a capital isn't one of its
 country's capitals, or a question appears twice. `trivia.py` also flags gaps
 between dates and an answer's country coming back within 60 days, which the
 generator refuses too. Whether the facts are true, and fun, is up to the review.
+
+## After a question runs
+
+Use the [Trivia video guide](TRIVIA_VIDEO.md) to turn a past question into a short.

@@ -48,3 +48,6 @@ ios/Secrets.xcconfig
 journey-art/
 
 __pycache__/
+
+# Local Trivia video projects, renders and generated assets
+/trivia-videos/
