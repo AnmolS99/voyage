@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "puppeteer-core": "^24.31.0",
+    "three": "^0.180.0"
+  },
+  "name": "voyage-trivia"
+}

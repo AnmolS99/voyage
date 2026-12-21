@@ -1,0 +1,114 @@
+"""Print a Markdown production brief for an earlier Voyage Trivia puzzle."""
+
+import argparse
+import datetime as dt
+import json
+import shutil
+from pathlib import Path
+
+from daily_puzzles.trivia import bank
+from generate_daily_puzzles import World
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "shared/data"
+KIT = ROOT / "video/trivia/kit"
+
+
+def start_episode(day, brief, base=ROOT / "trivia-videos"):
+    folder = base / day.isoformat()
+    folder.mkdir(parents=True, exist_ok=True)
+    versions = [int(p.name[1:]) for p in folder.glob("v*") if p.name[1:].isdigit()]
+    target = folder / f"v{max(versions, default=0) + 1}"
+    target.mkdir()
+    for item in KIT.iterdir():
+        if item.is_file() and not item.name.startswith("."):
+            shutil.copyfile(item, target / item.name)
+    shutil.copyfile(DATA / "fonts/SchibstedGrotesk-Bold.ttf", target / "font.ttf")
+    for asset in ("fonts/SchibstedGrotesk-OFL.txt", "voyage-wordmark.png"):
+        shutil.copy(DATA / asset, target)
+    review = target / "review"
+    review.mkdir()
+    shutil.copyfile(KIT.parent / "bolivia-v6/Cover.jpg", review / "reference.jpg")
+    settings = {"date": day.isoformat(), "frames": None, "coverFrame": None}
+    (target / "episode.json").write_text(json.dumps(settings, indent=2) + "\n")
+    (target / "brief.md").write_text(brief, encoding="utf-8")
+    return target
+
+
+def main():
+    today = dt.date.today()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("date", nargs="?", type=dt.date.fromisoformat,
+                        default=today - dt.timedelta(days=1), help="YYYY-MM-DD (default yesterday, local time)")
+    parser.add_argument("--init", action="store_true", help="Create a new version with the 3D kit")
+    args = parser.parse_args()
+    day = args.date
+    if day >= today:
+        parser.error("Choose a past puzzle to avoid spoiling today's or a future answer.")
+
+    world = World()
+    entry = bank(world).get(day)
+    if not entry:
+        parser.error(f"No Trivia question for {day}.")
+
+    capital = entry["answer_type"] == "capital"
+    iso = entry["country"] if capital else entry["answer"]
+    country = world.countries[iso].name
+    answer = f"{entry['answer']}, {country}" if capital else country
+    brief = f"""# Daily Trivia · {day.day} {day:%B %Y}
+
+{entry["question"]}
+
+- Answer — {answer} ({iso})
+- Hint — {entry["hint"]}
+- Starting source — {entry["source"]}
+
+## Story and Instagram review
+
+- Verify that the puzzle ran. Record primary sources and any uncertainty.
+- Draft three hooks. Record the chosen one and explain any review warnings.
+- Complete the last sentence with the opening line. Time the read and guess.
+- Check the globe position, labels and reveal for {answer}.
+
+## Shot plan
+
+| Seconds | Spoken beat | Action and reaction | Camera and focus | Visible text and layer (caption or graphic), sound |
+| --- | --- | --- | --- | --- |
+| | Hook | | | |
+| | Visual clue | | | |
+| | Guess and reveal | | | |
+| | Explanation | | | |
+| | Return to opening | | | |
+
+## Reel cover
+
+- Match review/reference.jpg. Plan three pre-reveal variations of a surprised close-up with sharp eyes and one clue.
+- Place a white setup and gold question below the face. Keep the answer hidden and both lines legible in every crop.
+- Run node render.mjs --covers with those frame numbers. Review covers.html in review/ at full, 3:4 and square crops.
+- Record the winner, reason and fallback timestamp. Set coverFrame in episode.json.
+- Run node render.mjs --cover-only and verify the final Cover.jpg after export.
+
+## Philippines V2 review log
+
+Compare to video/trivia/philippines-v2/storyboard.jpg. Record frame numbers, issues and fixes.
+
+- Performance or subject motion, prop contact and scale
+- Landscape, light, moving elements and geographic accuracy
+- Camera continuity, muted readability and frame where the answer appears
+- Check titles, map labels, props and captions for duplicate facts, including fades
+- Small wordmark alone near the midpoint, then a clean loop
+- Full playback with audio and muted, encoded join and technical checks
+
+## Handoff
+
+- Reused assets, rights, generation settings, attempts and spend
+- Final paths, remaining caveats and one measure for the next episode
+"""
+    if args.init:
+        print(start_episode(day, brief))
+    else:
+        print(brief, end="")
+
+
+if __name__ == "__main__":
+    main()
