@@ -4,11 +4,15 @@ import Hero from "../components/Hero.astro";
 import Journey from "../components/Journey.astro";
 import Phones from "../components/Phones.astro";
 import Privacy from "../components/Privacy.astro";
+import { SITE_URL } from "../links.js";
+
+const site = { "@context": "https://schema.org", "@type": "WebSite", name: "Voyage", url: `${SITE_URL}/` };
 ---
 <Base
   title="Voyage · Daily geography games and a globe for your travels"
   description="A free 3D globe for iPhone and Android. Colour in every country you've been to, save the ones you dream of and play new geography puzzles every day. No ads, no tracking."
 >
+  <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(site)} />
   <Hero />
   <Journey />
   <Phones />

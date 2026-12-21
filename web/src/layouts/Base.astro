@@ -11,8 +11,9 @@ import { followDaylight, isNight } from "../scripts/daylight";
 interface Props {
   title: string;
   description: string;
+  noindex?: boolean;
 }
-const { title, description } = Astro.props;
+const { title, description, noindex = false } = Astro.props;
 const url = new URL(Astro.url.pathname.replace(/(index)?\.html$/, ""), Astro.site).href;
 const preview = new URL("/preview.jpg", Astro.site).href;
 const favicon = await getImage({ src: icon, width: 64, format: "png" });
@@ -27,7 +28,8 @@ const themeColors = { light: "#FAF5ED", dark: "#1A1A1F" };
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content={description}>
-<link rel="canonical" href={url}>
+{noindex ? <meta name="robots" content="noindex"> : <link rel="canonical" href={url}>}
+<slot name="head" />
 <meta property="og:title" content={title}>
 <meta property="og:description" content={description}>
 <meta property="og:type" content="website">

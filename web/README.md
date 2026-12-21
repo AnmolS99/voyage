@@ -75,6 +75,19 @@ When the OS opens the link in a browser, the page also offers the phone’s stor
 Android 17 and later, the second for older versions. The upload key doesn't belong
 there.
 
+## Search engines
+
+`/sitemap.xml` lists every page in `src/pages/` except `/404`, plus the three
+`/daily?game=<game>` links. New pages join it by themselves. `/robots.txt`
+allows all crawlers and points to the sitemap. With `npm run preview` running,
+`node --test tests/search.test.js` checks that every listed address loads
+without a redirect, names itself as canonical, and has its own title,
+description and visible heading.
+
+Search Console measures impressions and clicks without a script on the site.
+Verify `myvoyage.app` there as a domain property (a DNS record in Cloudflare),
+then submit `https://myvoyage.app/sitemap.xml`.
+
 ## Run it locally
 
 ```bash
