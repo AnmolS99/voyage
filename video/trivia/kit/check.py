@@ -52,6 +52,15 @@ def check_fast_start(path):
     raise ValueError("Missing MP4 fast start")
 
 
+def clear_frames(folder, frames):
+    if folder.is_symlink():
+        raise ValueError("Refusing to clean a linked frames directory")
+    for index in range(frames):
+        image = folder / f"{index:04d}.jpg"
+        if image.is_file() and not image.is_symlink():
+            image.unlink()
+
+
 def review(path, frames, dest):
     if frames <= 1:
         raise ValueError("Set the intended frame count in episode.json or pass --frames")

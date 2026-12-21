@@ -103,6 +103,7 @@ Compare to video/trivia/philippines-v2/storyboard.jpg. Record frame numbers, iss
 
 - Reused assets, rights, generation settings, attempts and spend
 - Final paths, remaining caveats and one measure for the next episode
+- After approval, follow docs/TRIVIA_VIDEO.md#clean-up-each-episode. Record protected versions, files removed and space reclaimed.
 """
     if args.init:
         print(start_episode(day, brief))
