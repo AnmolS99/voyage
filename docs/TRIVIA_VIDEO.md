@@ -116,3 +116,20 @@ Watch the full encoded cut with sound and muted at phone size. Inspect the join 
 Deliver the MP4, cover, caption and editable source ZIP with scripts, lockfile, brief, citations, permissions, credits, takes, assets and reproduction instructions. Test extraction and a sample render in a fresh directory. Exclude secrets, caches, dependencies and frames. Keep the episode folder and archive locally. They are ignored by Git. The project carries the implementation and storyboard. Full playback and an exact rerender require the local master or archived inputs. To rehearse Philippines V2 or Tuvalu V3, copy the contents of the kit and the matching example into a scratch directory and restore read.wav, font.ttf, world.jpg and voyage-wordmark.png from that episode’s source archive. Run the commands above there.
 
 Publish only on explicit request. Use [voyage-growth](../.claude/skills/voyage-growth/SKILL.md) at 24 hours and seven days with available Insights. Record one observation and change one thing in the next episode.
+
+## Clean up each episode
+
+**After each export** the current kit removes only the numbered JPEGs it rendered after the encoded master and review previews pass validation. A failed export leaves frames for diagnosis. Use `KEEP_FRAMES=1 sh export.sh Voyage-COUNTRY-vN.mp4` when further work requires individual frames. Standalone proof renders and older local copies of the kit retain their frames. Use the current kit for new versions.
+
+**During review** keep drafts and comparisons available. When the user identifies a published version, create an empty `PUBLISHED` file in that version directory. Use `KEEP` for any earlier cut the user wants preserved. Protect known published or requested cuts even if the marker is missing. A version number alone never indicates approval.
+
+**After approval** run cleanup from the repo root. Identify the exact approved master and list only confirmed superseded, unpublished versions of that episode. Omit `--superseded` to clear just the approved version’s review clips. Skip uncertain versions and anything still needed for review. For example, after Tuvalu V3 approval, with V1 and V2 retired:
+
+```sh
+master=trivia-videos/2026-12-14/v3/Voyage-Tuvalu-v3.mp4
+python3 scripts/trivia_video_cleanup.py "$master" --superseded v1 v2
+# Inspect the list before applying the same selection.
+python3 scripts/trivia_video_cleanup.py "$master" --superseded v1 v2 --apply
+```
+
+The script checks each source ZIP for integrity and the core 3D project files. Apply also decodes the retained master and checks its timing against episode.json before deleting anything. Legacy or incomplete archives require separate review. Cleanup targets standard comparison clips, loop previews, Changes.mp4 and the named superseded masters. Keep all archives, covers, captions, source media and shared dependencies. Leave unrecognized files alone. Record the retained master, protected versions, files removed and size in the local brief. Rerun the preview to verify the result.

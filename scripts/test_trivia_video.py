@@ -6,6 +6,10 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
+from zipfile import BadZipFile, ZipFile
+
+import trivia_video_cleanup as cleaner
 
 from trivia_video_brief import KIT, ROOT, start_episode
 
@@ -43,6 +47,76 @@ class EpisodeTest(unittest.TestCase):
         self.assertNotEqual(run.returncode, 0)
         self.assertFalse(run.stdout)
         self.assertIn(b"past puzzle", run.stderr)
+
+
+class CleanupTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name).resolve()
+        patch = mock.patch.object(cleaner, "EPISODES", self.root)
+        patch.start()
+        self.addCleanup(patch.stop)
+        day = self.root / "2026-12-14"
+        self.old = day / "v1/Voyage-Tuvalu-v1.mp4"
+        self.final = day / "v2/Voyage-Tuvalu-v2.mp4"
+        for movie in (self.old, self.final):
+            movie.parent.mkdir(parents=True)
+            movie.write_bytes(b"movie")
+            with ZipFile(movie.with_name(movie.stem + "-source.zip"), "w") as archive:
+                for name in ("film.js", "mix.py", "episode.json", "read.wav"):
+                    archive.writestr(name, "source")
+        self.preview = self.final.parent / "Compare-V1-V2.mp4"
+        self.preview.touch()
+
+    def test_preview_apply_and_repeat(self):
+        for name in ("omni.mp4", "Cover.jpg", "caption.txt", "Changes.mov", "Compare-Other.mp4"):
+            (self.old.parent / name).touch()
+        (self.old.parent / "Changes.mp4").symlink_to(self.final)
+        files = set(self.root.rglob("*"))
+        with mock.patch.object(subprocess, "run") as validate:
+            cleaner.cleanup(self.final, ["v1"])
+            validate.assert_not_called()
+            self.assertEqual(files, set(self.root.rglob("*")))
+            cleaner.cleanup(self.final, ["v1"], apply=True)
+            validate.assert_called_once()
+        self.assertEqual(files - {self.old, self.preview}, set(self.root.rglob("*")))
+        self.assertEqual(cleaner.plan(self.final, ["v1"]), [])
+
+    def test_keep_current_published_and_unselected(self):
+        self.assertEqual(cleaner.plan(self.final, []), [self.preview])
+        for version in ("v2", "v3", "../v1"):
+            with self.assertRaises(ValueError):
+                cleaner.plan(self.final, [version])
+        for name in ("KEEP", "PUBLISHED"):
+            marker = self.old.parent / name
+            marker.touch()
+            with self.assertRaises(ValueError):
+                cleaner.plan(self.final, ["v1"])
+            marker.unlink()
+
+    def test_validation_failure_preserves_files(self):
+        with mock.patch.object(subprocess, "run", side_effect=subprocess.CalledProcessError(1, "check")):
+            with self.assertRaises(subprocess.CalledProcessError):
+                cleaner.cleanup(self.final, ["v1"], apply=True)
+        archive = next(self.old.parent.glob("*.zip"))
+        archive.write_bytes(b"broken")
+        with self.assertRaises(BadZipFile):
+            cleaner.cleanup(self.final, ["v1"], apply=True)
+        self.assertTrue(self.old.exists() and self.preview.exists())
+
+    def test_frame_scope(self):
+        frames = self.root / "frames"
+        frames.mkdir()
+        for name in ("0000.jpg", "0002.jpg", "cover.jpg"):
+            (frames / name).touch()
+        (frames / "0001.jpg").symlink_to(self.final)
+        check.clear_frames(frames, 2)
+        self.assertEqual({p.name for p in frames.iterdir()}, {"0001.jpg", "0002.jpg", "cover.jpg"})
+        link = self.root / "linked"
+        link.symlink_to(frames)
+        with self.assertRaises(ValueError):
+            check.clear_frames(link, 3)
 
 
 class MediaTest(unittest.TestCase):
