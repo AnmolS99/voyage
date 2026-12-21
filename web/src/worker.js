@@ -1,5 +1,5 @@
 import { dailyPreview } from "./lib/daily-preview.ts";
-import { GAMES, selectedGame } from "./scripts/daily/strings.ts";
+import { GAMES, S, selectedGame } from "./scripts/daily/strings.ts";
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const ONE_DAY = 86_400_000;
@@ -78,7 +78,10 @@ function previewPage(response, game) {
   const { title, description, image, alt, url } = dailyPreview(game);
   const page = new HTMLRewriter()
     .on("title", { element: (el) => { el.setInnerContent(title); } })
-    .on('link[rel="canonical"]', { element: (el) => { el.setAttribute("href", url); } });
+    .on('link[rel="canonical"]', { element: (el) => { el.setAttribute("href", url); } })
+    .on("#d-hub", { element: (el) => { el.setAttribute("hidden", ""); } })
+    .on("#d-header", { element: (el) => { el.removeAttribute("hidden"); } })
+    .on("#d-title", { element: (el) => { el.setInnerContent(S.name(game)); } });
   const metadata = {
     'meta[property="og:title"], meta[name="twitter:title"]': title,
     'meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]': description,
