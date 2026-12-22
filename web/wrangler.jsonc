@@ -1,6 +1,6 @@
 // The site is dist/ as `astro build` writes it, plus a script (src/worker.js)
 // for shared Daily previews and /api/daily/*. The name must match the Worker's name in the
-// dashboard. SUPABASE_PUBLISHABLE_KEY and SUPABASE_SECRET_KEY are secrets set there (README.md).
+// dashboard. SUPABASE_PUBLISHABLE_KEY and SUPABASE_CLOUDFLARE_WORKER_SECRET_KEY are secrets set there (README.md).
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "voyage",

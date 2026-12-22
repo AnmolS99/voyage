@@ -79,7 +79,7 @@ test("browser fallback forwards Daily links with their game selector intact", as
 const id = "3f1c0a52-7c1e-4b7a-9d55-0c2f4c1d9e10";
 const finished = { id, day: today, game: "trivia", guesses: ["DE", "FR"], hintsUsed: 0, graphVersion: "abc" };
 const allow = { limit: async () => ({ success: true }) };
-const submitEnv = { ...env, SUPABASE_SECRET_KEY: "sb_secret_test", RESULT_LIMITER: allow };
+const submitEnv = { ...env, SUPABASE_CLOUDFLARE_WORKER_SECRET_KEY: "sb_secret_test", RESULT_LIMITER: allow };
 const submit = (body, { e = submitEnv, origin = "https://myvoyage.app", method = "POST" } = {}) =>
   worker.fetch(new Request("https://myvoyage.app/api/daily/results", {
     method, headers: { Origin: origin, "CF-Connecting-IP": "192.0.2.1" }, body: method === "POST" ? JSON.stringify(body) : undefined,
@@ -108,7 +108,7 @@ test("results that can't count never reach Supabase", async (t) => {
   }
   assert.equal((await submit(finished, { origin: "https://example.com" })).status, 403);
   assert.equal((await submit(finished, { method: "GET" })).status, 405);
-  assert.equal((await submit(finished, { e: { ...submitEnv, SUPABASE_SECRET_KEY: "" } })).status, 503);
+  assert.equal((await submit(finished, { e: { ...submitEnv, SUPABASE_CLOUDFLARE_WORKER_SECRET_KEY: "" } })).status, 503);
   let key;
   const limited = { limit: async (options) => { key = options.key; return { success: false }; } };
   assert.equal((await submit(finished, { e: { ...submitEnv, RESULT_LIMITER: limited } })).status, 429);

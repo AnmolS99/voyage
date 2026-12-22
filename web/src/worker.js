@@ -72,13 +72,13 @@ async function submit(request, env, ctx) {
   const { origin } = new URL(request.url);
   if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
   if (request.headers.get("Origin") !== origin) return json({ error: "Not allowed" }, 403);
-  if (!env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY || !env.RESULT_LIMITER) return json({ error: "Results aren't set up" }, 503);
+  if (!env.SUPABASE_URL || !env.SUPABASE_CLOUDFLARE_WORKER_SECRET_KEY || !env.RESULT_LIMITER) return json({ error: "Results aren't set up" }, 503);
   const { success } = await env.RESULT_LIMITER.limit({ key: request.headers.get("CF-Connecting-IP") ?? "unknown" });
   if (!success) return json({ error: "Too many results" }, 429);
   const body = await submission(request);
   if (!body) return json({ error: "Not a valid result" }, 400);
   try {
-    const value = counts(await supabase(env, "rpc/submit_guest_result", { key: env.SUPABASE_SECRET_KEY, body }));
+    const value = counts(await supabase(env, "rpc/submit_guest_result", { key: env.SUPABASE_CLOUDFLARE_WORKER_SECRET_KEY, body }));
     ctx?.waitUntil?.(globalThis.caches?.default.put(cacheKey(origin, STATS_PATH, body.day, body.game), statsResponse(value)));
     return json(value);
   } catch (e) {

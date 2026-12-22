@@ -107,7 +107,7 @@ npm run preview        # builds, then serves dist/ through the Worker (wrangler)
 `/daily` needs the API, so try it with `npm run preview` and a `web/.dev.vars`
 file (ignored by git) holding `SUPABASE_PUBLISHABLE_KEY=…`; add
 `SUPABASE_URL=http://127.0.0.1:54321` to use a local `supabase start` instead of
-production. Finished games are only counted with a `SUPABASE_SECRET_KEY` too: use
+production. Finished games are only counted with a `SUPABASE_CLOUDFLARE_WORKER_SECRET_KEY` too: use
 the local stack's, never production's, or your test games end up in the real stats.
 
 The build fails if `PRIVACY.md` is missing. To preview with a different policy file,
@@ -133,7 +133,7 @@ Builds deploys it from Git.
    `SUPABASE_PUBLISHABLE_KEY`: the project's publishable key, the same one the
    apps ship (repository secret of that name). `SUPABASE_URL` is in
    `wrangler.jsonc`. Without the key, `/daily` says the puzzles didn't load.
-   Also add the secret `SUPABASE_SECRET_KEY`: a secret key made only for this
+   Also add the secret `SUPABASE_CLOUDFLARE_WORKER_SECRET_KEY`: a secret key made only for this
    Worker (Supabase → **Settings → API Keys**), so it can be revoked on its own.
    It bypasses row level security, so it belongs nowhere else. Without it,
    finished games aren't counted.
