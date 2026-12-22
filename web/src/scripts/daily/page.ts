@@ -1,6 +1,7 @@
 // /daily: today's real daily puzzles, played by the apps' rules (games.ts),
 // on the site's small globes. The puzzles come from /api/daily (src/worker.js),
-// the country data from /daily-data.json, and results stay in this browser.
+// the country data from /daily-data.json. Results are kept in this browser and
+// counted anonymously in the world stats (submit.ts).
 import { miniGlobe, type MiniGlobe } from "../mini-globe";
 import { loadWorld, type World } from "../world";
 import { CORRECT, HEAT, ROUTE, ROUTE_ENDS, TRIVIA_COUNTRY, WRONG } from "./colors";
@@ -14,7 +15,8 @@ import { makeGraph, type GameData, type Graph } from "./graph";
 import { aliasLabel, SearchIndex } from "./search";
 import { winFeedback, comparison, followUp, type Stats } from "./results";
 import { bucketLabels, FAILURE_LABEL, HISTOGRAM_MOTION } from "./stats";
-import { store, type Moves } from "./store";
+import { store, type Finished, type Moves } from "./store";
+import { submitResult } from "./submit";
 import { dailyTitle, flag, GAMES, S, selectedGame, type DailyGame } from "./strings";
 
 type Daily = { day: string; puzzles: Partial<Record<DailyGame, Record<string, unknown>>>; floors: Partial<Record<DailyGame, number[]>> };
@@ -76,6 +78,7 @@ export function startDaily() {
       if (rp) $("play-shortest_route").querySelector("small")!.textContent = $("dr-title").textContent;
       if (tp) $("play-trivia").querySelector("small")!.textContent = tp.question;
       renderList(day);
+      for (const [game, played] of store.unsent()) submitResult(game, played, data.version);
     })
     .catch((e) => {
       console.error(e);
@@ -276,6 +279,11 @@ function confetti(line: Element) {
   }
 }
 
+function finish(ctx: Ctx, game: DailyGame, finished: Finished) {
+  store.finish(game, ctx.day, finished);
+  submitResult(game, ctx.day, ctx.graph.version);
+}
+
 async function result(ctx: Ctx, game: DailyGame, el: HTMLElement, r: Outcome, fresh: boolean, parts: ResultParts) {
   const text = S.shareText(game, ctx.day, parts.share);
 
@@ -330,12 +338,14 @@ async function result(ctx: Ctx, game: DailyGame, el: HTMLElement, r: Outcome, fr
 
   const floors = ctx.floors[game];
   if (!floors?.length) return;
-  let stats: Stats | null = null;
-  try {
-    const res = await fetch(`/api/daily/stats?day=${ctx.day}&game=${game}`);
-    stats = res.ok ? await res.json() : null;
-  } catch {}
-  const compared = comparison(stats, floors, r);
+  let stats: Stats | null = await submitResult(game, ctx.day, ctx.graph.version);
+  if (!stats) {
+    try {
+      const res = await fetch(`/api/daily/stats?day=${ctx.day}&game=${game}`);
+      stats = res.ok ? await res.json() : null;
+    } catch {}
+  }
+  const compared = comparison(stats, floors, r, store.submission(game, ctx.day)?.counted ?? false);
   if (!stats || !compared) return;
   const { bucket, percent, rate } = compared;
   const { histogram } = stats;
@@ -343,7 +353,7 @@ async function result(ctx: Ctx, game: DailyGame, el: HTMLElement, r: Outcome, fr
   const largest = Math.max(...histogram, 1);
   const world = el.querySelector<HTMLElement>(".world")!;
   world.innerHTML = `
-    <b>Today’s app players</b>
+    <b>Today’s players</b>
     <div class="bars">${histogram.map((n, i) => `<div class="row${i === bucket ? " mine" : ""}"><span>${esc(labels[i] ?? "")}</span><i><b style="--w:${(n / largest) * 100}%;--d:${i * HISTOGRAM_MOTION.staggerMs}ms"></b></i><em>${i === bucket ? "You · " : ""}${n.toLocaleString("en")}</em></div>`).join("")}</div>
     ${percent !== null ? `<p>${S.betterThan(percent)}</p>` : ""}
     ${rate !== null ? `<p class="muted">${S.players(stats.players, rate)}</p>` : ""}`;
@@ -425,7 +435,7 @@ function shortestRoute(ctx: Ctx, puzzle: RoutePuzzle) {
   };
   const end = async (o: Outcome) => {
     outcome = o;
-    store.finish(G, ctx.day, { ...o, guesses: game.guesses, hintsUsed: game.hintsUsed, revealed: game.revealed });
+    finish(ctx, G, { ...o, guesses: game.guesses, hintsUsed: game.hintsUsed, revealed: game.revealed });
     paint();
     await view.reveal(globe, game.revealRoute, name, (s) => flash($("dr-banner"), s, ROUTE[1]));
     flash($("dr-banner"), scoreText(o), o.solved ? ROUTE[0] : WRONG);
@@ -529,7 +539,7 @@ function triviaGame(ctx: Ctx, puzzle: TriviaPuzzle) {
   };
   const end = async (o: Outcome, now = false) => {
     outcome = o;
-    store.finish(G, ctx.day, { ...o, guesses: game.guesses, hintsUsed: game.hintsUsed, revealed: null });
+    finish(ctx, G, { ...o, guesses: game.guesses, hintsUsed: game.hintsUsed, revealed: null });
     paint();
     if (!now) await wait(reduceMotion() ? 400 : END_MS.trivia);
     showResult(true);
@@ -606,7 +616,7 @@ function hotOrCold(ctx: Ctx, answer: string) {
   };
   const end = async (o: Outcome) => {
     outcome = o;
-    store.finish(G, ctx.day, { ...o, guesses: game.codes, hintsUsed: 0, revealed: null });
+    finish(ctx, G, { ...o, guesses: game.codes, hintsUsed: 0, revealed: null });
     paint();
     globe.zoom(1);
     globe.fly(answer);

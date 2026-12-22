@@ -41,9 +41,11 @@ not affect daily progress.
 puzzles the apps get, without an account. The rules are ported from the apps in
 `src/scripts/daily/` and checked against the same vectors in
 `shared/fixtures/daily/` (`npm test`), so a rule change on the apps is a change
-here too. Results, progress and streaks stay in the browser's local storage and
-are never sent anywhere. The result screen shows how the apps' players did and
-offers the apps.
+here too. Results, progress and streaks are kept in the browser's local storage.
+A finished game is also sent once, without anything about the player, to count in
+the world stats (`src/scripts/daily/submit.ts`); a failed send is tried again on
+the next visit. The result screen shows how the day's players did, on the apps and
+the website together, and offers the apps.
 
 The Worker (`src/worker.js`) fetches puzzles for the site, so visitors never talk directly to Supabase.
 
@@ -53,7 +55,11 @@ The Worker (`src/worker.js`) fetches puzzles for the site, so visitors never tal
 - `/api/daily/stats?day=…&game=…`: `get_daily_stats`, the counts the apps'
   result screens show.
 
-Both are cached at the edge. The day is the visitor's local date, as in the apps.
+- `POST /api/daily/results`: counts a finished game through `submit_guest_result`
+  and answers with the new stats. Same-origin only, and limited per IP address by
+  the `RESULT_LIMITER` binding in `wrangler.jsonc`.
+
+The first two are cached at the edge. The day is the visitor's local date, as in the apps.
 
 Shared results end with `/daily?game=<game>`. Only the game ID goes in the URL.
 Even an older share opens the recipient’s local puzzle for today, including any
@@ -101,7 +107,8 @@ npm run preview        # builds, then serves dist/ through the Worker (wrangler)
 `/daily` needs the API, so try it with `npm run preview` and a `web/.dev.vars`
 file (ignored by git) holding `SUPABASE_PUBLISHABLE_KEY=…`; add
 `SUPABASE_URL=http://127.0.0.1:54321` to use a local `supabase start` instead of
-production.
+production. Finished games are only counted with a `SUPABASE_CLOUDFLARE_WORKER_SECRET_KEY` too: use
+the local stack's, never production's, or your test games end up in the real stats.
 
 The build fails if `PRIVACY.md` is missing. To preview with a different policy file,
 set `PRIVACY_MD=/path/to/file.md`.
@@ -126,6 +133,10 @@ Builds deploys it from Git.
    `SUPABASE_PUBLISHABLE_KEY`: the project's publishable key, the same one the
    apps ship (repository secret of that name). `SUPABASE_URL` is in
    `wrangler.jsonc`. Without the key, `/daily` says the puzzles didn't load.
+   Also add the secret `SUPABASE_CLOUDFLARE_WORKER_SECRET_KEY`: a secret key made only for this
+   Worker (Supabase → **Settings → API Keys**), so it can be revoked on its own.
+   It bypasses row level security, so it belongs nowhere else. Without it,
+   finished games aren't counted.
 5. After the first deploy, under **Settings → Build**: set the production branch
    to `main` and, optionally, the build watch paths to `web/*`, `PRIVACY.md`,
    `shared/data/*`, `shared/store/*` and `ios/voyage/Assets.xcassets/AppIcon.appiconset/*`, so app-only commits don't redeploy the site. Other

@@ -1,6 +1,6 @@
 # Privacy Policy
 
-_Last updated: 8 December 2026_
+_Last updated: 22 December 2026_
 
 voyage is an app for exploring a 3D globe and keeping track of the countries
 you have visited and want to visit. It is made by Anmol Singh, an independent
@@ -11,7 +11,8 @@ on iOS or Android.
 stays on your device and in your own iCloud or Google backup, and the developer
 never receives it. The online daily games are optional: only if you set up an
 online account does voyage store your chosen name and your daily game results
-on its server, and you can delete them in the app at any time.**
+on its server, and you can delete them in the app at any time. Daily games
+played on the website are counted anonymously.**
 
 ## What voyage stores on your device
 
@@ -50,8 +51,8 @@ requests contain no personal data or identifiers.
 
 Playing the daily games online, to see how you did against other players and to
 keep your results and streaks across your devices, needs an **online account**.
-It is optional. Until you set one up on the daily games' setup screen, nothing
-about you or your play is sent.
+It is optional. Until you set one up on the daily games' setup screen, the app
+sends nothing about you or your play.
 
 ### What an online account stores
 
@@ -79,6 +80,22 @@ compare with friends you choose. The developer also looks at results to see how
 hard each day's puzzles were and how many people play each game, to make the
 games better. Your name and results are never shown to other
 players today, and are never sold or used for advertising.
+
+### Playing on the website
+
+You can play the daily games at <https://myvoyage.app/daily> without an account.
+Your guesses, results and streaks are saved in your browser. When you finish a
+game, your guesses and the hints you used are sent to voyage's server, which works out the score
+and adds it to the day's world statistics. It keeps the game, the day, the
+score, whether you solved it, when it was sent and a random number made up for
+that one game, so it isn't counted twice. It does not keep your guesses, and
+nothing it keeps says who you are or links one of your games to another. That
+also means the developer can't find your results to show or delete them. You can
+clear what is saved in your browser in its settings.
+
+The website is hosted by [Cloudflare](https://www.cloudflare.com/privacypolicy/).
+Your IP address is used briefly to limit how many results can be sent at once,
+and voyage does not store it.
 
 ### Your other devices
 
@@ -148,7 +165,9 @@ and delete your personal data. For the online account, you can see and change
 your display name and delete everything in the app, as described above, or
 contact the developer. All other data is on your own devices and in your own
 cloud accounts. The legal basis for the online account is your consent, given
-when you set it up, which you can withdraw by deleting it.
+when you set it up, which you can withdraw by deleting it. For the website's
+anonymous counts, it is the legitimate interest in showing how the day's players
+did.
 
 ## Changes to this policy
 

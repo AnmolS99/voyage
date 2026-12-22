@@ -20,13 +20,13 @@ export function followUp({ entries, played, next, href }: Summary) {
 
 export type Stats = { players: number; solved: number; histogram: number[] };
 
-export function comparison(stats: Stats | null, floors: number[], outcome: Outcome) {
+export function comparison(stats: Stats | null, floors: number[], outcome: Outcome, counted: boolean) {
   if (!stats || !Number.isInteger(stats.players) || stats.players <= 0 ||
       !Number.isInteger(stats.solved) || stats.solved < 0 || stats.solved > stats.players ||
       !Array.isArray(stats.histogram) || stats.histogram.length !== floors.length + 1 ||
       !stats.histogram.every((n) => Number.isInteger(n) && n >= 0)) return null;
   const bucket = bucketFor(outcome, floors);
   // The shared percentile calculation expects the player in their own bucket.
-  const withPlayer = stats.histogram.map((n, i) => n + Number(i === bucket));
+  const withPlayer = counted ? stats.histogram : stats.histogram.map((n, i) => n + Number(i === bucket));
   return { bucket, percent: betterThan(withPlayer, bucket), rate: solveRate(stats.players, stats.solved) };
 }

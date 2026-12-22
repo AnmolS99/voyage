@@ -75,3 +75,52 @@ test("browser fallback forwards Daily links with their game selector intact", as
     assert.equal(await page.text(), `https://myvoyage.app${path}`);
   }
 });
+
+const id = "3f1c0a52-7c1e-4b7a-9d55-0c2f4c1d9e10";
+const finished = { id, day: today, game: "trivia", guesses: ["DE", "FR"], hintsUsed: 0, graphVersion: "abc" };
+const allow = { limit: async () => ({ success: true }) };
+const submitEnv = { ...env, SUPABASE_CLOUDFLARE_WORKER_SECRET_KEY: "sb_secret_test", RESULT_LIMITER: allow };
+const submit = (body, { e = submitEnv, origin = "https://myvoyage.app", method = "POST" } = {}) =>
+  worker.fetch(new Request("https://myvoyage.app/api/daily/results", {
+    method, headers: { Origin: origin, "CF-Connecting-IP": "192.0.2.1" }, body: method === "POST" ? JSON.stringify(body) : undefined,
+  }), e, { waitUntil() {} });
+
+test("a finished game is counted with the secret key and answers with the new stats", async (t) => {
+  const row = { players: 4, solved: 3, histogram: [1, 2, 0, 0, 0, 1] };
+  t.mock.method(globalThis, "fetch", async (url, init) => {
+    assert.equal(String(url), "https://example.supabase.co/rest/v1/rpc/submit_guest_result");
+    assert.equal(init.method, "POST");
+    assert.equal(init.headers.apikey, "sb_secret_test");
+    assert.deepEqual(JSON.parse(init.body), { id, day: today, game: "trivia", guesses: ["DE", "FR"], hints_used: 0, graph_version: "abc" });
+    return Response.json([row]);
+  });
+  const res = await submit(finished);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("Cache-Control"), "no-store");
+  assert.deepEqual(await res.json(), row);
+});
+
+test("results that can't count never reach Supabase", async (t) => {
+  const fetched = t.mock.method(globalThis, "fetch", async () => Response.json([]));
+  for (const bad of [null, {}, { ...finished, id: "me" }, { ...finished, day: "2020-01-01" }, { ...finished, game: "chess" },
+    { ...finished, guesses: "FR" }, { ...finished, hintsUsed: "1" }, { ...finished, guesses: ["x".repeat(9000)] }]) {
+    assert.equal((await submit(bad)).status, 400, JSON.stringify(bad)?.slice(0, 80));
+  }
+  assert.equal((await submit(finished, { origin: "https://example.com" })).status, 403);
+  assert.equal((await submit(finished, { method: "GET" })).status, 405);
+  assert.equal((await submit(finished, { e: { ...submitEnv, SUPABASE_CLOUDFLARE_WORKER_SECRET_KEY: "" } })).status, 503);
+  let key;
+  const limited = { limit: async (options) => { key = options.key; return { success: false }; } };
+  assert.equal((await submit(finished, { e: { ...submitEnv, RESULT_LIMITER: limited } })).status, 429);
+  assert.equal(key, "192.0.2.1");
+  assert.equal(fetched.mock.callCount(), 0);
+});
+
+test("only a result the server refuses is final; other failures can be retried", async (t) => {
+  t.mock.method(console, "error", () => {});
+  for (const [status, expected] of [[400, 400], [401, 502], [404, 502], [500, 502]]) {
+    const mock = t.mock.method(globalThis, "fetch", async () => new Response("{}", { status }));
+    assert.equal((await submit(finished)).status, expected);
+    mock.mock.restore();
+  }
+});
