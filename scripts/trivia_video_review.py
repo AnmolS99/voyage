@@ -4,6 +4,9 @@ import argparse
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
+
+from trivia_post import PLATFORMS, problems, read_post
 
 
 SKILLS = Path(__file__).resolve().parents[1] / ".claude" / "skills"
@@ -20,24 +23,37 @@ def main():
         parser.error("Target must be positive")
     hooks = args.episode / "hooks.txt"
     script = args.episode / "script.txt"
-    caption = args.episode / "caption.txt"
-    drafts = [script] if args.script_only else [script, caption]
-    for path in [hooks, *drafts]:
+    for path in (hooks, script):
         if not path.is_file() or not path.read_text(encoding="utf-8").strip():
             parser.error(f"Missing or empty {path}")
     lines = hooks.read_text(encoding="utf-8").splitlines()
     if len({line.strip().casefold() for line in lines if line.strip()}) < 3:
         parser.error("Write three distinct hooks, one per line")
+    if not args.script_only and (found := problems(args.episode)):
+        parser.error("Fix the posting text:\n" + "\n".join(found))
+    with tempfile.TemporaryDirectory() as folder:
+        return review(args, hooks, script, Path(folder))
+
+
+def review(args, hooks, script, folder):
     checks = [
         ("ig-reel/hookscore.py", hooks),
         ("ig-reel/beats.py", script, "--target", str(args.target)),
     ]
+    drafts = [script]
+    if not args.script_only:
+        for platform in PLATFORMS:
+            post = read_post(args.episode, platform)
+            comment = folder / f"{platform}-comment.txt"
+            comment.write_text(post["First comment"], encoding="utf-8")
+            checks.append(("ig-human/humanize.py", comment, "--report"))
+            drafts.append(folder / f"{platform}-caption.txt")
+            drafts[-1].write_text(post["Caption"], encoding="utf-8")
+        keywords = ["--keywords", args.keywords] if args.keywords else []
+        checks.append(("ig-caption/caption.py", folder / "instagram-caption.txt", *keywords))
     for draft in drafts:
         checks.append(("ig-human/humanize.py", draft, "--report"))
         checks.append(("ig-human/detect.py", draft))
-    if not args.script_only:
-        keywords = ["--keywords", args.keywords] if args.keywords else []
-        checks.append(("ig-caption/caption.py", caption, *keywords))
     failed = False
     for tool, path, *options in checks:
         print(f"\n## {tool} · {path.name}", flush=True)

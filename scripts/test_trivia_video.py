@@ -9,6 +9,7 @@ import unittest
 from unittest import mock
 from zipfile import BadZipFile, ZipFile
 
+import trivia_post
 import trivia_video_cleanup as cleaner
 
 from trivia_video_brief import KIT, ROOT, start_episode
@@ -33,7 +34,7 @@ class EpisodeTest(unittest.TestCase):
             self.assertEqual(json.loads((target / "episode.json").read_text()),
                              {"date": str(day), "frames": None, "coverFrame": None})
             for asset in ("stage.js", "render.mjs", "text-review.mjs", "check.py", "export.sh", "font.ttf",
-                          "voyage-wordmark.png", "index.html", "package-lock.json"):
+                          "voyage-wordmark.png", "index.html", "package-lock.json", "instagram.txt", "tiktok.txt"):
                 self.assertTrue((target / asset).is_file(), asset)
             self.assertEqual((target / "review/reference.jpg").read_bytes(),
                              (KIT.parent / "bolivia-v6/Cover.jpg").read_bytes())
@@ -47,6 +48,33 @@ class EpisodeTest(unittest.TestCase):
         self.assertNotEqual(run.returncode, 0)
         self.assertFalse(run.stdout)
         self.assertIn(b"past puzzle", run.stderr)
+
+
+class PostTest(unittest.TestCase):
+    def check(self, title="Name this country", caption="Guess", tiktok="Your guess?", music="Pick: a\nBackup: b\nStart: 0:00\nVolume: 20%"):
+        with tempfile.TemporaryDirectory() as folder:
+            for platform, text in (("instagram", caption), ("tiktok", tiktok)):
+                heading = f"== Title ==\n{title}\n" if platform == "tiktok" else ""
+                Path(folder, f"{platform}.txt").write_text(
+                    f"{heading}== Caption ==\n{text}\n== First comment ==\n{platform}\n== Soundtrack ==\n{music}\n")
+            return trivia_post.problems(folder)
+
+    def test_complete_post_passes(self):
+        self.assertEqual(self.check(), [])
+
+    def test_blank_templates_are_incomplete(self):
+        with tempfile.TemporaryDirectory() as folder:
+            trivia_post.start_post(Path(folder))
+            found = trivia_post.problems(folder)
+        self.assertIn("tiktok.txt Title is missing", found)
+        self.assertIn("instagram.txt Caption is missing", found)
+        self.assertIn("instagram.txt Soundtrack needs a Pick", found)
+
+    def test_rejects_bad_text(self):
+        for change in ({"title": ""}, {"title": "x" * 91}, {"title": "#quiz"}, {"tiktok": "Guess"},
+                       {"caption": "#a #b #c #d #e #f"}, {"caption": "https://example.com"}, {"music": "Pick: a"}):
+            with self.subTest(change=change):
+                self.assertTrue(self.check(**change))
 
 
 class CleanupTest(unittest.TestCase):
