@@ -5,6 +5,8 @@ import re
 import shutil
 from pathlib import Path
 
+from trivia_post import start_post
+
 ROOT = Path(__file__).resolve().parents[1]
 FONTS = ROOT / "shared/data/fonts"
 KIT = ROOT / "video/trivia/carousel/kit"
@@ -25,6 +27,7 @@ def start(slug, base=ROOT / "trivia-videos/carousels"):
     for package in ("package.json", "package-lock.json"):
         shutil.copyfile(PACKAGES / package, target / package)
     (target / "data").symlink_to(ROOT / "shared/data")
+    start_post(target)
     return target
 
 

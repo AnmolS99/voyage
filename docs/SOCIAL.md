@@ -23,3 +23,19 @@ Git carries the Voyage skills and four Instagram skills used in production (ig-r
 | [Remocn](https://github.com/remocn/remocn/tree/7a7e03f67858f1959d5d404eada792ccca212bd1/plugins/remocn/skills/remocn) | remocn component selector |
 
 Keep upstream notices with optional installs. Check [Remotion's own terms](https://www.remotion.dev/license) for the video runtime. On upgrades review upstream changes and external calls before replacing installed files. Keep Voyage's orchestration in its own skills.
+
+## Posting text
+
+Every trivia Reel and carousel ships with `instagram.txt` and `tiktok.txt`, created blank by the starter scripts. Write each one for its platform. Never paste the same caption or comment into both. Check them with `python3 scripts/trivia_post.py <version folder>`.
+
+| Section | Instagram | TikTok |
+| --- | --- | --- |
+| Title | None | Required, up to 90 characters, no hashtags. A hook people would search for, without the answer. If the video uploader has no title field, use it as the first line of the caption. |
+| Caption | Hook before the "more" cut, a little context, one invitation, up to five hashtags | Shorter and more casual, with searchable words in the first line, up to five hashtags |
+| First comment | Starts the conversation or gives a nudge | A different nudge or question in TikTok's tone |
+| Soundtrack | From the Meta Sound Collection | From TikTok's Commercial Music Library |
+
+- **Soundtrack:** fill in Pick, Backup, Start and Volume. Business accounts need music cleared for commercial use, and a licence on one platform does not cover the other. Name a track only after finding it in that platform's library. Otherwise give search words with mood, instruments and tempo, and say that it has not been checked.
+- **Reels** already carry a voice and sound mix. Keep the original audio, and add music only if it stays well under the voice. The Pick can be "Original audio, no added track", with a quiet track as the Backup.
+- **Carousels** have no sound of their own, so always choose a track. It should suit the mood without hinting at the country.
+- Leave the answer out of every section for a post that keeps it secret.

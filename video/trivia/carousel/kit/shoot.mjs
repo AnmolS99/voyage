@@ -1,4 +1,4 @@
-// node shoot.mjs            Exports slides/, then checks margins, contrast, spoilers, caption and crops.
+// node shoot.mjs            Exports slides/, then checks margins, contrast, spoilers and crops.
 // node shoot.mjs --reveal   Exports the answer Story to reveal-later/.
 import fs from "node:fs";
 import { compose, withPage } from "./browser.mjs";
@@ -54,13 +54,11 @@ await withPage(async (page) => {
   if (reveal) return;
 
   const texts = { "slides": await page.evaluate(() => document.querySelector("main").innerText) };
-  for (const f of ["caption.txt", "alt-text.txt"]) texts[f] = fs.existsSync(f) ? fs.readFileSync(f, "utf8") : "";
+  for (const f of ["instagram.txt", "tiktok.txt", "alt-text.txt"]) texts[f] = fs.existsSync(f) ? fs.readFileSync(f, "utf8") : "";
   for (const [where, text] of Object.entries(texts)) {
     if (!text.trim()) problems.push(`${where} is missing`);
     for (const word of [episode.answer.name, ...episode.answer.avoid]) if (text.toLowerCase().includes(word.toLowerCase())) problems.push(`${where} gives away the answer with "${word}"`);
   }
-  if ((texts["caption.txt"].match(/#\w/g) ?? []).length > 5) problems.push("caption.txt has more than five hashtags");
-  if (/https?:/.test(texts["caption.txt"])) problems.push("caption.txt has a link");
 
   await compose(page, `<div style="display:grid;grid-template-columns:repeat(4,480px);gap:10px;background:#808080">${names.map((n) => `<img src="${n}" width="480">`).join("")}</div>`, "review/sheet.jpg");
   const crop = (w, ratio) => `<div style="width:${w}px;aspect-ratio:${ratio};background:url(${names[0]}) center/cover"></div>`;

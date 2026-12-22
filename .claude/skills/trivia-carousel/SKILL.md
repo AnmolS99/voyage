@@ -10,9 +10,9 @@ Read .agents/product-marketing.md and [the design guide](../../../docs/DESIGN.md
 2. **Start a version** with `python3 scripts/trivia_carousel.py name-this-country-2`. Run it again for a revision: it copies the latest version, art included, and leaves the old one intact. In the new folder run `npm ci`, then fill in `episode.js`.
 3. **Prove one hard model**, ideally a character, before building the rest. `node render.mjs <scene>` drafts one scene and `node render.mjs` drafts them all. Look at `review/strip.jpg` and zoom in on faces, joins and edges. Fix, then repeat.
 4. **Render** with `node render.mjs --final`, naming only the scenes that changed. Allow about two minutes for all eight and run it in the background.
-5. **Export** with `node shoot.mjs`. It writes `slides/` and checks margins, contrast, spoilers and the caption. Look at `review/sheet.jpg`, `review/crops.jpg` and every changed slide at full size. Set each clue's `crop` (centre x, centre y, size) so its recap tile is readable.
-6. **Write** `caption.txt` and `alt-text.txt`. Run the caption through ig-human. Ask for the country and the clue that gave it away, then invite a follow. No link, at most five hashtags.
-7. **Hand over** the slides in order, the caption and the alt text. `node shoot.mjs --reveal` makes the answer Story in `reveal-later/` for a day or two later. Say what was not checked, such as the preview inside Instagram. Never post or publish.
+5. **Export** with `node shoot.mjs`. It writes `slides/` and checks margins, contrast and spoilers, including in the posting text. Look at `review/sheet.jpg`, `review/crops.jpg` and every changed slide at full size. Set each clue's `crop` (centre x, centre y, size) so its recap tile is readable.
+6. **Write** `alt-text.txt`, `instagram.txt` and `tiktok.txt` following [posting text](../../../docs/SOCIAL.md#posting-text): a separate caption, first comment and soundtrack for each platform, plus a TikTok title. In each caption ask for the country and the clue that gave it away, then invite a follow. Run both captions and comments through ig-human, then `python3 scripts/trivia_post.py <version folder>` from the repo root and `node shoot.mjs` again.
+7. **Hand over** the slides in order, the alt text, and the Instagram and TikTok text under separate headings, ready to copy. `node shoot.mjs --reveal` makes the answer Story in `reveal-later/` for a day or two later. Say what was not checked, such as the preview inside Instagram. Never post or publish.
 
 ## Slides
 
@@ -23,7 +23,7 @@ Read .agents/product-marketing.md and [the design guide](../../../docs/DESIGN.md
 | 7 | "Got it yet?" with a picture and a few words for each clue |
 | 8 | "What's your guess?", the comment request and the follow banner |
 
-- Never reveal the answer on slides, in file names, the caption, alt text or location tag. List the country, its people, places and languages in `answer.avoid` so the check can find them. Keep its flag colours and outline out of the art.
+- Never reveal the answer on slides, in file names, posting text, alt text or location tag. List the country, its people, places and languages in `answer.avoid` so the check can find them. Keep its flag colours and outline out of the art.
 - Clues should surprise and still make sense to someone who can't name the country. The fifth should let many people get it.
 - Newsreader is for titles only. Schibsted Grotesk is for everything else, including numbers on props.
 - Keep the flight path and the plane that crosses slide edges. They invite the swipe. The path is drawn for five clues.
