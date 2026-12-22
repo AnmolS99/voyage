@@ -1,6 +1,6 @@
 // The site is dist/ as `astro build` writes it, plus a script (src/worker.js)
 // for shared Daily previews and /api/daily/*. The name must match the Worker's name in the
-// dashboard. SUPABASE_PUBLISHABLE_KEY is a secret set there (README.md).
+// dashboard. SUPABASE_PUBLISHABLE_KEY and SUPABASE_SECRET_KEY are secrets set there (README.md).
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "voyage",
@@ -9,6 +9,8 @@
   "vars": {
     "SUPABASE_URL": "https://zvjjlpgihximougsjrrc.supabase.co"
   },
+  // Finished games one IP address can submit: a shared network fits, a script doesn't.
+  "ratelimits": [{ "name": "RESULT_LIMITER", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

@@ -32,16 +32,18 @@ test("only three finished games earn the all-finished message", () => {
 const stats = { players: 10, solved: 8, histogram: [3, 5, 2] };
 const floors = [1, 2];
 
-test("app comparison excludes the browser player and never ranks a failed attempt", () => {
-  assert.deepEqual(comparison(stats, floors, solved), { bucket: 0, percent: 70, rate: 80 });
-  assert.deepEqual(comparison(stats, floors, failed), { bucket: 2, percent: null, rate: 80 });
+test("the comparison leaves the player out, whether or not the stats count them, and never ranks a failed attempt", () => {
+  assert.deepEqual(comparison(stats, floors, solved, false), { bucket: 0, percent: 70, rate: 80 });
+  assert.deepEqual(comparison(stats, floors, failed, false), { bucket: 2, percent: null, rate: 80 });
+  assert.deepEqual(comparison({ players: 11, solved: 9, histogram: [4, 5, 2] }, floors, solved, true), { bucket: 0, percent: 70, rate: 82 });
+  assert.equal(comparison({ players: 1, solved: 1, histogram: [1, 0, 0] }, floors, solved, true).percent, null);
   assert.deepEqual(stats.histogram, [3, 5, 2]);
 });
 
 test("empty, missing or invalid statistics leave the comparison out", () => {
   for (const data of [null, {}, { players: 0, solved: 0, histogram: [0, 0, 0] },
     { ...stats, histogram: [1] }, { ...stats, histogram: [1, -1, 2] }, { ...stats, solved: 11 }]) {
-    assert.equal(comparison(data, floors, solved), null);
+    assert.equal(comparison(data, floors, solved, false), null);
   }
 });
 

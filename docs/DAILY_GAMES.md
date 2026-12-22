@@ -14,9 +14,10 @@ puzzles, each player's results, and the world statistics shown after a game.
 | `daily_puzzles` | One payload per day and game, generated months ahead | read rows up to tomorrow (UTC), signed in or not |
 | `daily_games` | The games that can be played, with their histogram buckets | read |
 | `daily_results` | One result per player, day and game, scored by the server | read their own |
+| `daily_guest_results` | One score per game finished on the website, with no player or guesses | nothing |
 | `daily_stats` | Players, solves and the histogram per day and game | read, by anyone (counts only) |
 
-Clients write only through `submit_result`. The payload includes the answer,
+The apps write only through `submit_result`, and the website through its Worker. The payload includes the answer,
 so a game can give instant feedback offline. Only today's puzzle can be played,
 so the most a curious player can spoil is today's puzzle, for themselves.
 
@@ -54,9 +55,23 @@ numbers.
 
 `myvoyage.app/daily` plays the same puzzles without an account: a third port of
 the rules (`web/src/scripts/daily/`, checked against the same fixtures by
-`npm test` in `web/`). It never submits a result, so the website's players aren't
-in the stats, and their streaks stay in the browser. A rule change lands there in
+`npm test` in `web/`). Streaks stay in the browser. A rule change lands there in
 the same PR as the apps. See `web/README.md`.
+
+Finished games count in the same `daily_stats` as the apps', so everyone sees one
+total. `submit_guest_result` scores the guesses like `submit_result`, but stores
+only the score, under an id the browser makes up for that one game: a retry isn't
+counted twice, and a player's games can't be linked. Only `service_role` may call
+it, so results come in through the Worker, which limits them per IP address.
+
+Guests can replay in a private window, so don't rank players by these results.
+To see how many of a day's players came from the website:
+
+```sql
+select s.date, s.game, s.players, count(g.id) as website
+from daily_stats s left join daily_guest_results g using (date, game)
+group by s.date, s.game order by s.date desc, s.game;
+```
 
 ## In the apps
 

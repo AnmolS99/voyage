@@ -1,5 +1,5 @@
 begin;
-select plan(58);
+select plan(72);
 
 -- Fake scorers, so these tests check the platform without the games' real rules:
 -- - trivia: solved when the last guess is the answer; score = number of guesses.
@@ -27,7 +27,7 @@ insert into public.daily_games (game, bucket_floors) values
 on conflict (game) do update set bucket_floors = excluded.bucket_floors;
 delete from public.daily_games where game = 'hot_or_cold';
 
-truncate public.daily_puzzles, public.daily_results, public.daily_stats;
+truncate public.daily_puzzles, public.daily_results, public.daily_guest_results, public.daily_stats;
 
 insert into public.daily_puzzles (date, game, payload)
 select public.utc_today() + d, 'trivia', '{"answer": "FR"}'
@@ -66,6 +66,19 @@ select function_privs_are('public', 'get_daily_stats', array['date', 'daily_game
 select function_privs_are('public', 'score_daily', array['daily_game', 'jsonb', 'jsonb', 'integer', 'text'],
   'authenticated', array[]::text[]);
 select function_privs_are('public', 'daily_guess_codes', array['jsonb'], 'authenticated', array[]::text[]);
+
+select table_privs_are('public', 'daily_guest_results', 'anon', array[]::text[]);
+select table_privs_are('public', 'daily_guest_results', 'authenticated', array[]::text[]);
+select function_privs_are('public', 'submit_guest_result', array['uuid', 'date', 'daily_game', 'jsonb', 'integer', 'text'],
+  'anon', array[]::text[]);
+select function_privs_are('public', 'submit_guest_result', array['uuid', 'date', 'daily_game', 'jsonb', 'integer', 'text'],
+  'authenticated', array[]::text[]);
+select function_privs_are('public', 'submit_guest_result', array['uuid', 'date', 'daily_game', 'jsonb', 'integer', 'text'],
+  'service_role', array['EXECUTE']);
+select function_privs_are('public', 'count_daily_result', array['date', 'daily_game', 'daily_score'],
+  'authenticated', array[]::text[]);
+select function_privs_are('public', 'grade_daily_result', array['date', 'daily_game', 'jsonb', 'integer', 'text'],
+  'authenticated', array[]::text[]);
 
 -- Puzzles
 
@@ -197,6 +210,40 @@ select is_empty($$ select from public.daily_results where user_id = '22222222-22
   'deleting a user deletes their results');
 select results_eq($$ select players from public.daily_stats where date = public.utc_today() and game = 'trivia' $$,
   array[2], 'but they stay counted');
+
+-- The website's guests
+
+set local role service_role;
+select results_eq(
+  $$ select * from public.submit_guest_result('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', public.utc_today(), 'trivia', '["DE", "FR"]') $$,
+  $$ values (3, 2, '{0,1,1,0,0,1}'::int[]) $$,
+  'a guest is counted with the apps'' players, and gets the new stats back'
+);
+select results_eq(
+  $$ select * from public.submit_guest_result('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', public.utc_today(), 'trivia', '["DE", "FR"]') $$,
+  $$ values (3, 2, '{0,1,1,0,0,1}'::int[]) $$,
+  'a retry is not counted again'
+);
+select results_eq(
+  $$ select * from public.submit_guest_result('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', public.utc_today(), 'trivia', '["DE"]') $$,
+  $$ values (4, 2, '{0,1,1,0,0,2}'::int[]) $$,
+  'another guest who fails is counted with the failures'
+);
+select throws_ok(
+  $$ select public.submit_guest_result('cccccccc-cccc-4ccc-8ccc-cccccccccccc', public.utc_today() - 2, 'trivia', '["FR"]') $$,
+  '22023', 'Only today''s puzzle can be submitted', 'guests can only submit today''s puzzle');
+select throws_ok(
+  $$ select public.submit_guest_result('cccccccc-cccc-4ccc-8ccc-cccccccccccc', public.utc_today(), 'trivia', '["FR", "FR"]') $$,
+  '22023', 'Guesses must not repeat', 'guests'' guesses are validated');
+select throws_ok(
+  $$ select public.submit_guest_result(null, public.utc_today(), 'trivia', '["FR"]') $$,
+  '23502', null, 'an id is required');
+reset role;
+select results_eq(
+  $$ select score, solved from public.daily_guest_results order by id $$,
+  $$ values (2, true), (1, false) $$,
+  'refused guests store nothing'
+);
 
 select * from finish();
 rollback;

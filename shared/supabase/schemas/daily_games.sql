@@ -76,3 +76,16 @@ create policy "Daily stats are readable by everyone"
   on public.daily_stats for select
   to anon, authenticated
   using (true);
+
+create table public.daily_guest_results (
+  date date not null,
+  game public.daily_game not null,
+  id uuid not null,
+  score int not null,
+  solved boolean not null,
+  created_at timestamptz not null default now(),
+  primary key (date, game, id),
+  foreign key (date, game) references public.daily_puzzles (date, game)
+);
+
+alter table public.daily_guest_results enable row level security;
