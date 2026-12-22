@@ -135,12 +135,16 @@
 		E81234560246 /* DailyHubView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550246 /* DailyHubView.swift */; };
 		E81234560247 /* DailyResultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550247 /* DailyResultView.swift */; };
 		C0DE00000000000000010263 /* DailyPostcard.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000000263 /* DailyPostcard.swift */; };
+		E81234560285 /* FloatingPostcard.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550285 /* FloatingPostcard.swift */; };
+		E81234560284 /* PostcardMotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550284 /* PostcardMotion.swift */; };
 		E81234560248 /* DailyStatsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550248 /* DailyStatsTests.swift */; };
 		E81234560249 /* DailyStreakTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550249 /* DailyStreakTests.swift */; };
 		E81234560282 /* DailyLinkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550282 /* DailyLinkTests.swift */; };
 		E81234560250 /* DailyStringsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550250 /* DailyStringsTests.swift */; };
 		E81234560251 /* DailyHubTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550251 /* DailyHubTests.swift */; };
+		E81234560286 /* PostcardMotionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550286 /* PostcardMotionTests.swift */; };
 		E81234560252 /* percentile.json in Resources */ = {isa = PBXBuildFile; fileRef = E81234550252 /* percentile.json */; };
+		E81234560287 /* postcard_motion.json in Resources */ = {isa = PBXBuildFile; fileRef = E81234550287 /* postcard_motion.json */; };
 		E81234560253 /* streaks.json in Resources */ = {isa = PBXBuildFile; fileRef = E81234550253 /* streaks.json */; };
 		E81234560283 /* links.json in Resources */ = {isa = PBXBuildFile; fileRef = E81234550283 /* links.json */; };
 		C0DE00000000000000060913 /* whats-new.json in Resources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000050913 /* whats-new.json */; };
@@ -299,12 +303,16 @@
 		E81234550246 /* DailyHubView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyHubView.swift; sourceTree = "<group>"; };
 		E81234550247 /* DailyResultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyResultView.swift; sourceTree = "<group>"; };
 		C0DE00000000000000000263 /* DailyPostcard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyPostcard.swift; sourceTree = "<group>"; };
+		E81234550285 /* FloatingPostcard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FloatingPostcard.swift; sourceTree = "<group>"; };
+		E81234550284 /* PostcardMotion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostcardMotion.swift; sourceTree = "<group>"; };
 		E81234550248 /* DailyStatsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyStatsTests.swift; sourceTree = "<group>"; };
 		E81234550249 /* DailyStreakTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyStreakTests.swift; sourceTree = "<group>"; };
 		E81234550282 /* DailyLinkTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyLinkTests.swift; sourceTree = "<group>"; };
 		E81234550250 /* DailyStringsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyStringsTests.swift; sourceTree = "<group>"; };
 		E81234550251 /* DailyHubTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyHubTests.swift; sourceTree = "<group>"; };
+		E81234550286 /* PostcardMotionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostcardMotionTests.swift; sourceTree = "<group>"; };
 		E81234550252 /* percentile.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = percentile.json; path = "../../shared/fixtures/daily/percentile.json"; sourceTree = "<group>"; };
+		E81234550287 /* postcard_motion.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = postcard_motion.json; path = "../../shared/fixtures/postcard_motion.json"; sourceTree = "<group>"; };
 		E81234550253 /* streaks.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = streaks.json; path = "../../shared/fixtures/daily/streaks.json"; sourceTree = "<group>"; };
 		E81234550283 /* links.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = links.json; path = "../../shared/fixtures/daily/links.json"; sourceTree = "<group>"; };
 		C0DE00000000000000050913 /* whats-new.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = whats-new.json; path = "../../shared/fixtures/whats-new.json"; sourceTree = "<group>"; };
@@ -473,11 +481,13 @@
 				E81234550261 /* ShortestRouteGameTests.swift */,
 				E81234550265 /* TriviaGameTests.swift */,
 				E81234550251 /* DailyHubTests.swift */,
+				E81234550286 /* PostcardMotionTests.swift */,
 				E81234550228 /* DailyDateTests.swift */,
 				C0DE00000000000000050911 /* WhatsNewTests.swift */,
 				E81234550229 /* OnlineFakes.swift */,
 				E81234550230 /* account_disclosure.json */,
 				E81234550252 /* percentile.json */,
+				E81234550287 /* postcard_motion.json */,
 				E81234550253 /* streaks.json */,
 				E81234550283 /* links.json */,
 				C0DE00000000000000050913 /* whats-new.json */,
@@ -567,6 +577,8 @@
 				E81234550246 /* DailyHubView.swift */,
 				E81234550247 /* DailyResultView.swift */,
 				C0DE00000000000000000263 /* DailyPostcard.swift */,
+				E81234550285 /* FloatingPostcard.swift */,
+				E81234550284 /* PostcardMotion.swift */,
 			);
 			path = DailyGames;
 			sourceTree = "<group>";
@@ -714,6 +726,7 @@
 				E81234560214 /* graph.json in Resources */,
 				E81234560230 /* account_disclosure.json in Resources */,
 				E81234560252 /* percentile.json in Resources */,
+				E81234560287 /* postcard_motion.json in Resources */,
 				E81234560253 /* streaks.json in Resources */,
 				E81234560283 /* links.json in Resources */,
 				C0DE00000000000000060913 /* whats-new.json in Resources */,
@@ -810,6 +823,8 @@
 				E81234560246 /* DailyHubView.swift in Sources */,
 				E81234560247 /* DailyResultView.swift in Sources */,
 				C0DE00000000000000010263 /* DailyPostcard.swift in Sources */,
+				E81234560285 /* FloatingPostcard.swift in Sources */,
+				E81234560284 /* PostcardMotion.swift in Sources */,
 				E81234560224 /* ResultOutbox.swift in Sources */,
 				E81234560225 /* DailyGame.swift in Sources */,
 			);
@@ -845,6 +860,7 @@
 				E81234560261 /* ShortestRouteGameTests.swift in Sources */,
 				E81234560265 /* TriviaGameTests.swift in Sources */,
 				E81234560251 /* DailyHubTests.swift in Sources */,
+				E81234560286 /* PostcardMotionTests.swift in Sources */,
 				E81234560228 /* DailyDateTests.swift in Sources */,
 				C0DE00000000000000060911 /* WhatsNewTests.swift in Sources */,
 				E81234560229 /* OnlineFakes.swift in Sources */,

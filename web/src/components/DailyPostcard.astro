@@ -10,7 +10,15 @@
     <h2 id="postcard-heading">Your daily postcard</h2>
     <button type="button" aria-label="Close" class="close-card" autofocus>×</button>
   </header>
-  <canvas width="1080" height="1350" role="img" hidden></canvas>
+  <div class="floating-card" hidden>
+    <span class="cast-shadow"></span>
+    <span class="contact-shadow"></span>
+    <div class="sheet">
+      <canvas width="1080" height="1350" role="img"></canvas>
+      <span class="shade"></span>
+      <span class="sheen"></span>
+    </div>
+  </div>
   <p role="status"></p>
   <div class="card-actions">
     <button type="button" class="pill terra" id="share-card" hidden>Share</button>
