@@ -57,6 +57,18 @@ Pending live artifact update for the next editor of Daily results. Add one
 badge or above the web score line. Keep one success haptic where supported.
 Skip confetti with reduced motion. Leave losses and reopened results quiet.
 
+## Daily postcard
+
+Pending live artifact update for the next Components editor. The postcard
+preview is a stiff, matte card hovering above the page. It leans with the
+phone or mouse, dips where it is tapped, and can be picked up, swung and
+flicked before it springs home. With reduced motion it only follows a finger.
+Shared and saved images stay flat.
+
+The motion and light are one model with three ports (`PostcardMotion`,
+`postcard-motion.ts`). To retune it, edit the website's port, run
+`node scripts/generate_postcard_fixture.js` and copy the values to the apps.
+
 ## Globe rendering
 
 Use the iOS globe as the visual reference across Home, challenges, games,

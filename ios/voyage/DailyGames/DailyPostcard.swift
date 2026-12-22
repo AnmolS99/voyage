@@ -121,11 +121,14 @@ private struct PostcardPreview: View {
             ScrollView {
                 VStack(spacing: 16) {
                     if let image, let png {
-                        let preview = Image(uiImage: image)
-                        preview.resizable().scaledToFit().clipShape(RoundedRectangle(cornerRadius: 12))
+                        FloatingPostcard(image: image, isDarkMode: isDarkMode)
+                            .containerRelativeFrame(.vertical) { height, _ in min(height * 0.6, 500) }
+                            .accessibilityElement()
+                            .accessibilityAddTraits(.isImage)
                             .accessibilityLabel(card.text)
+                            .zIndex(1)
                         HStack(spacing: 10) {
-                            ShareLink(item: png, preview: SharePreview("Voyage Daily", image: preview)) {
+                            ShareLink(item: png, preview: SharePreview("Voyage Daily", image: Image(uiImage: image))) {
                                 Label("Share", systemImage: "square.and.arrow.up")
                             }
                             Button { exporting = true } label: { Label("Save PNG", systemImage: "arrow.down.to.line") }
@@ -155,6 +158,7 @@ private struct PostcardPreview: View {
                 .padding(20)
                 .frame(maxWidth: .infinity)
             }
+            .scrollClipDisabled()
             .background(AppColors.pageBackground(isDarkMode: isDarkMode))
             .task(id: card) {
                 guard let art else { return }

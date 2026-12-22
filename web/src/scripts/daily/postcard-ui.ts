@@ -34,7 +34,8 @@ export function updatePostcard(day: string, summary: ReturnType<typeof dailySumm
 
 async function openPostcard(card: Postcard) {
   const dialog = document.querySelector<HTMLDialogElement>("#postcard-preview")!;
-  const canvas = dialog.querySelector("canvas")!;
+  const stage = dialog.querySelector<HTMLElement>(".floating-card")!;
+  const canvas = stage.querySelector("canvas")!;
   const share = dialog.querySelector<HTMLButtonElement>("#share-card")!;
   const save = dialog.querySelector<HTMLAnchorElement>("#save-card")!;
   const copy = dialog.querySelector<HTMLButtonElement>("#copy-card")!;
@@ -43,10 +44,12 @@ async function openPostcard(card: Postcard) {
   let text = postcardText(card);
   let file: File | undefined;
   let closed = false;
-  canvas.hidden = fallback.hidden = save.hidden = share.hidden = copy.disabled = true;
+  let settle: (() => void) | undefined;
+  stage.hidden = fallback.hidden = save.hidden = share.hidden = copy.disabled = true;
   status.textContent = "Preparing your postcard…";
   dialog.onclose = () => {
     closed = true;
+    settle?.();
     if (save.href) URL.revokeObjectURL(save.href);
     save.removeAttribute("href");
     file = undefined;
@@ -83,11 +86,13 @@ async function openPostcard(card: Postcard) {
     });
     if (!painting) throw new Error("Painting unavailable");
     const { drawPostcard, postcardFonts } = await import("./postcard-image");
+    const { floatPostcard } = await import("./postcard-float");
     await postcardFonts();
     if (closed) return;
     canvas.setAttribute("aria-label", text);
     drawPostcard(canvas, card, scene, art);
-    canvas.hidden = false;
+    stage.hidden = false;
+    settle = floatPostcard(stage);
     status.textContent = "";
     canvas.toBlob(blob => {
       if (closed) return;
@@ -105,7 +110,8 @@ async function openPostcard(card: Postcard) {
     }, "image/png");
   } catch {
     if (closed) return;
-    canvas.hidden = true;
+    settle?.();
+    stage.hidden = true;
     fallback.value = text;
     fallback.hidden = false;
     status.textContent = "Image unavailable. You can still share your results.";
