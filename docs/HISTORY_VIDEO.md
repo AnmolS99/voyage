@@ -61,7 +61,7 @@ Every history cover carries a red wax seal pressed with the year of the story. T
 
 Follow [Japan V6 sound and timing](../video/trivia/kit/SOUND.md) after the proof. Conform the proof and remaining scenes to the chosen read. Leave space for the decisive sound, then time the reaction to its decay.
 
-Default to the Gemini voice Laomedeia. Record a few full reads and compare them blind with the last episode. Transcribe each phrase of the chosen take before timing shots. A voice can add or drop a word that changes a number, such as "2,600 dollars" for "2,600 barrels". Write units in full.
+Default to the Gemini voice Algieba. Record a few full reads and compare them blind with the last episode. Transcribe each phrase of the chosen take before timing shots. A voice can add or drop a word that changes a number, such as "2,600 dollars" for "2,600 barrels". Write units in full.
 
 ## Proof
 
