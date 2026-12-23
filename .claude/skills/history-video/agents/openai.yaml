@@ -1,0 +1,4 @@
+interface:
+  display_name: "Voyage History Video"
+  short_description: "Make cinematic 3D shorts that tell one true story from history"
+  default_prompt: "Use $history-video to turn my draft into a Voyage history short, starting with the script."

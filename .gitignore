@@ -49,5 +49,6 @@ journey-art/
 
 __pycache__/
 
-# Local Trivia video projects, renders and generated assets
+# Local video projects, renders and generated assets
 /trivia-videos/
+/history-videos/
