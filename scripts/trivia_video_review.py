@@ -6,7 +6,7 @@ import subprocess
 import sys
 import tempfile
 
-from trivia_post import PLATFORMS, problems, read_post
+from trivia_post import platforms, problems, read_post
 
 
 SKILLS = Path(__file__).resolve().parents[1] / ".claude" / "skills"
@@ -42,11 +42,12 @@ def review(args, hooks, script, folder):
     ]
     drafts = [script]
     if not args.script_only:
-        for platform in PLATFORMS:
+        for platform in platforms(args.episode):
             post = read_post(args.episode, platform)
-            comment = folder / f"{platform}-comment.txt"
-            comment.write_text(post["First comment"], encoding="utf-8")
-            checks.append(("ig-human/humanize.py", comment, "--report"))
+            if "First comment" in post:
+                comment = folder / f"{platform}-comment.txt"
+                comment.write_text(post["First comment"], encoding="utf-8")
+                checks.append(("ig-human/humanize.py", comment, "--report"))
             drafts.append(folder / f"{platform}-caption.txt")
             drafts[-1].write_text(post["Caption"], encoding="utf-8")
         keywords = ["--keywords", args.keywords] if args.keywords else []

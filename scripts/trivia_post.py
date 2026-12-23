@@ -1,4 +1,4 @@
-"""Check the Instagram, TikTok and YouTube posting text of a video or carousel."""
+"""Check the Instagram, TikTok, YouTube and Snapchat posting text of a video or carousel."""
 
 import argparse
 import re
@@ -8,15 +8,23 @@ from pathlib import Path
 
 COMMON = ("Caption", "First comment", "Soundtrack")
 PLATFORMS = {"instagram": COMMON, "tiktok": ("Title", *COMMON), "youtube": ("Title", *COMMON)}
+VIDEO_PLATFORMS = {**PLATFORMS, "snapchat": ("Caption", "Headline", "Link sticker")}
 LIMITS = {("instagram", "Caption"): 2200, ("tiktok", "Caption"): 2000, ("tiktok", "Title"): 90,
-          ("youtube", "Caption"): 5000, ("youtube", "Title"): 100}
+          ("youtube", "Caption"): 5000, ("youtube", "Title"): 100,
+          ("snapchat", "Caption"): 160, ("snapchat", "Headline"): 40}
+BLANKS = {"Soundtrack": "Pick:\nBackup:\nStart:\nVolume:\n",
+          "Link sticker": "Text: Daily trivia\nLink: https://myvoyage.app/\n"}
 MAX_TAGS = 5
 
 
+def platforms(folder):
+    """Only videos, which have an episode.json, go to Snapchat."""
+    return VIDEO_PLATFORMS if (Path(folder) / "episode.json").is_file() else PLATFORMS
+
+
 def start_post(folder):
-    for platform, sections in PLATFORMS.items():
-        blanks = {"Soundtrack": "Pick:\nBackup:\nStart:\nVolume:\n"}
-        text = "\n".join(f"== {name} ==\n{blanks.get(name, '')}" for name in sections)
+    for platform, sections in platforms(folder).items():
+        text = "\n".join(f"== {name} ==\n{BLANKS.get(name, '')}" for name in sections)
         (folder / f"{platform}.txt").write_text(text, encoding="utf-8")
 
 
@@ -30,8 +38,9 @@ def read_post(folder, platform):
 
 
 def problems(folder):
-    found, posts = [], {p: read_post(folder, p) for p in PLATFORMS}
-    for platform, sections in PLATFORMS.items():
+    expected = platforms(folder)
+    found, posts = [], {p: read_post(folder, p) for p in expected}
+    for platform, sections in expected.items():
         post = posts[platform]
         for name in sections:
             text, where = post.get(name, ""), f"{platform}.txt {name}"
@@ -44,17 +53,16 @@ def problems(folder):
             if name == "Soundtrack":
                 found.extend(f"{where} needs a {key}" for key in ("Pick", "Backup", "Start", "Volume")
                              if not re.search(rf"^{key}:[ \t]*\S", text, re.M))
-            elif re.search(r"https?:|www\.", text):
+            elif name != "Link sticker" and re.search(r"https?:|www\.", text):
                 found.append(f"{where} has a link")
             if platform == "youtube" and name in ("Title", "Caption") and re.search("[<>]", text):
                 found.append(f"{where} has < or >, which YouTube rejects")
         tags = sum(len(re.findall(r"#\w", post.get(name, ""))) for name in ("Caption", "First comment"))
         if tags > MAX_TAGS:
             found.append(f"{platform}.txt has more than {MAX_TAGS} hashtags")
-        if "#" in post.get("Title", ""):
-            found.append(f"{platform}.txt Title has a hashtag")
+        found.extend(f"{platform}.txt {name} has a hashtag" for name in ("Title", "Headline") if "#" in post.get(name, ""))
     for name in ("Caption", "First comment"):
-        for a, b in combinations(PLATFORMS, 2):
+        for a, b in combinations(expected, 2):
             if posts[a].get(name) and posts[a].get(name) == posts[b].get(name):
                 found.append(f"{name} is the same in {a}.txt and {b}.txt")
     return found

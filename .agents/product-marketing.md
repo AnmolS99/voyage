@@ -20,7 +20,7 @@ Someone who enjoys a daily quiz can keep exploring the same countries on a perso
 
 Warm, playful, specific. Explain a surprising fact like a friend who just learned it. Let viewers guess, give a complete answer, then make one small invitation. No logo intro, forced urgency, generic engagement bait, automated DMs or follower farming. Use Japan V4 for cinematic 3D, expressive eyes, contact, motion blur and warm light across history and trivia. Instagram Agent Skill leads the editorial review. Follow docs/DESIGN.md and docs/TRIVIA_VIDEO.md.
 
-Instagram @myvoyage.app is the first test. Adapt the clean vertical master for Shorts and TikTok. Use a spoiler-free cover, caption and tags. Keep the reveal out of location metadata. Keep the last shot moving. Use one brief, story-specific follow invitation with the Voyage wordmark. Put the puzzle date in the caption. Put the invitation to play in the caption. For app-focused posts, give a concrete reason to install and use the appropriate store link from web/src/links.js.
+Instagram @myvoyage.app is the first test. Adapt the clean vertical master for Shorts, TikTok and Snapchat Spotlight. Use a spoiler-free cover, caption and tags. Keep the reveal out of location metadata. Keep the last shot moving. Use one brief, story-specific follow invitation with the Voyage wordmark. Put the puzzle date in the caption. Put the invitation to play in the caption. For app-focused posts, give a concrete reason to install and use the appropriate store link from web/src/links.js.
 
 ## Learning
 
