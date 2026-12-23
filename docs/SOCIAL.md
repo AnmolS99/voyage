@@ -26,16 +26,18 @@ Keep upstream notices with optional installs. Check [Remotion's own terms](https
 
 ## Posting text
 
-Every trivia Reel and carousel ships with `instagram.txt` and `tiktok.txt`, created blank by the starter scripts. Write each one for its platform. Never paste the same caption or comment into both. Check them with `python3 scripts/trivia_post.py <version folder>`.
+Every video and carousel ships with `instagram.txt`, `tiktok.txt` and `youtube.txt`, created blank by the starter scripts. Write each one for its platform. Never paste the same caption or comment into two of them. Check them with `python3 scripts/trivia_post.py <version folder>`.
 
-| Section | Instagram | TikTok |
-| --- | --- | --- |
-| Title | None | Required, up to 90 characters, no hashtags. A hook people would search for, without the answer. If the video uploader has no title field, use it as the first line of the caption. |
-| Caption | Hook before the "more" cut, a little context, one invitation, up to five hashtags | Shorter and more casual, with searchable words in the first line, up to five hashtags |
-| First comment | Starts the conversation or gives a nudge | A different nudge or question in TikTok's tone |
-| Soundtrack | From the Meta Sound Collection | From TikTok's Commercial Music Library |
+| Section | Instagram | TikTok | YouTube |
+| --- | --- | --- | --- |
+| Title | None | Required, up to 90 characters, no hashtags. A hook people would search for, without the answer. If the video uploader has no title field, use it as the first line of the caption. | Required, up to 100 characters, no hashtags. The question people would type into search, with the subject in the first 40 characters and no answer. |
+| Caption | Hook before the "more" cut, a little context, one invitation, up to five hashtags | Shorter and more casual, with searchable words in the first line, up to five hashtags | Goes in the description. Two or three plain sentences with the names, places and dates people search for, then one invitation and up to five hashtags |
+| First comment | Starts the conversation or gives a nudge | A different nudge or question in TikTok's tone | A question worth answering at length, to pin |
+| Soundtrack | From the Meta Sound Collection | From TikTok's Commercial Music Library | From the YouTube Audio Library |
 
-- **Soundtrack:** fill in Pick, Backup, Start and Volume. Business accounts need music cleared for commercial use, and a licence on one platform does not cover the other. Name a track only after finding it in that platform's library. Otherwise give search words with mood, instruments and tempo, and say that it has not been checked.
+- **Soundtrack:** fill in Pick, Backup, Start and Volume. Business accounts need music cleared for commercial use, and a licence on one platform does not cover another. Name a track only after finding it in that platform's library. Otherwise give search words with mood, instruments and tempo, and say that it has not been checked.
 - **Reels** already carry a voice and sound mix. Keep the original audio, and add music only if it stays well under the voice. The Pick can be "Original audio, no added track", with a quiet track as the Backup.
 - **Carousels** have no sound of their own, so always choose a track. It should suit the mood without hinting at the country.
+- **YouTube videos** go up as Shorts from the same master. Upload `Cover.jpg` as the thumbnail where Studio offers it. Otherwise choose the frame closest to the cover. YouTube also asks whether the video is made for kids. The user decides that.
+- **YouTube carousels** go up as image posts of up to 10 images. Those have no title field, so start the text with the title.
 - Leave the answer out of every section for a post that keeps it secret.

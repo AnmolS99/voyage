@@ -35,7 +35,7 @@ class EpisodeTest(unittest.TestCase):
             self.assertEqual(json.loads((target / "episode.json").read_text()),
                              {"date": str(day), "frames": None, "coverFrame": None})
             for asset in ("stage.js", "render.mjs", "text-review.mjs", "check.py", "export.sh", "font.ttf",
-                          "voyage-wordmark.png", "index.html", "package-lock.json", "instagram.txt", "tiktok.txt"):
+                          "voyage-wordmark.png", "index.html", "package-lock.json", "instagram.txt", "tiktok.txt", "youtube.txt"):
                 self.assertTrue((target / asset).is_file(), asset)
             self.assertEqual((target / "review/reference.jpg").read_bytes(),
                              (KIT.parent / "bolivia-v6/Cover.jpg").read_bytes())
@@ -57,7 +57,7 @@ class HistoryTest(unittest.TestCase):
             first = start_history("alaska", "Alaska", Path(folder))
             second = start_history("alaska", "Alaska", Path(folder))
             self.assertEqual([first.name, second.name], ["v1", "v2"])
-            for asset in ("stage.js", "render.mjs", "figure.js", "detail.js", "encode.sh", "font.ttf", "instagram.txt"):
+            for asset in ("stage.js", "render.mjs", "figure.js", "detail.js", "encode.sh", "font.ttf", "instagram.txt", "youtube.txt"):
                 self.assertTrue((second / asset).is_file(), asset)
             self.assertEqual(json.loads((second / "episode.json").read_text()),
                              {"story": "alaska", "frames": None, "coverFrame": None})
@@ -65,10 +65,10 @@ class HistoryTest(unittest.TestCase):
 
 
 class PostTest(unittest.TestCase):
-    def check(self, title="Name this country", caption="Guess", tiktok="Your guess?", music="Pick: a\nBackup: b\nStart: 0:00\nVolume: 20%"):
+    def check(self, title="Name this country", caption="Guess", tiktok="Your guess?", youtube="Which country is it?", music="Pick: a\nBackup: b\nStart: 0:00\nVolume: 20%"):
         with tempfile.TemporaryDirectory() as folder:
-            for platform, text in (("instagram", caption), ("tiktok", tiktok)):
-                heading = f"== Title ==\n{title}\n" if platform == "tiktok" else ""
+            for platform, text in (("instagram", caption), ("tiktok", tiktok), ("youtube", youtube)):
+                heading = f"== Title ==\n{title}\n" if platform != "instagram" else ""
                 Path(folder, f"{platform}.txt").write_text(
                     f"{heading}== Caption ==\n{text}\n== First comment ==\n{platform}\n== Soundtrack ==\n{music}\n")
             return trivia_post.problems(folder)
@@ -81,11 +81,13 @@ class PostTest(unittest.TestCase):
             trivia_post.start_post(Path(folder))
             found = trivia_post.problems(folder)
         self.assertIn("tiktok.txt Title is missing", found)
+        self.assertIn("youtube.txt Title is missing", found)
         self.assertIn("instagram.txt Caption is missing", found)
         self.assertIn("instagram.txt Soundtrack needs a Pick", found)
 
     def test_rejects_bad_text(self):
         for change in ({"title": ""}, {"title": "x" * 91}, {"title": "#quiz"}, {"tiktok": "Guess"},
+                       {"youtube": "Guess"}, {"youtube": "Your guess?"}, {"youtube": "a > b"},
                        {"caption": "#a #b #c #d #e #f"}, {"caption": "https://example.com"}, {"music": "Pick: a"}):
             with self.subTest(change=change):
                 self.assertTrue(self.check(**change))
