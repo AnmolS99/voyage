@@ -46,13 +46,16 @@ try {
     }
   async function draw(i, cover = false) {
     if (errors.length) throw Error(errors.join("\n"));
+    const plate = "cycles/" + String(i).padStart(4, "0") + ".png";
     const { data, lines } = await page.evaluate(
-      async ([t, c]) => {
+      async ([t, c, image]) => {
         window.frameText = [];
-        const data = await window.draw(t, c);
+        const data = image && window.composite
+          ? await window.composite(image, t, "cover")
+          : await window.draw(t, c);
         return { data, lines: window.frameText };
       },
-      [i / 30, cover],
+      [i / 30, cover, cover && fs.existsSync(plate) ? plate : null],
     );
     checkText(lines, cover ? `cover ${i}` : i);
     if (errors.length) throw Error(errors.join("\n"));

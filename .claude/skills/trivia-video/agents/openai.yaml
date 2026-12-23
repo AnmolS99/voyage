@@ -1,4 +1,4 @@
 interface:
   display_name: "Voyage Trivia Video"
-  short_description: "Make and review cinematic Voyage Trivia shorts using Philippines V2"
-  default_prompt: "Use $trivia-video to make a looping Voyage short from yesterday’s Trivia using the Philippines V2 standard."
+  short_description: "Make and review cinematic Voyage Trivia shorts using Japan V4"
+  default_prompt: "Use $trivia-video to make a looping Voyage short from yesterday’s Trivia using the Japan V4 standard."

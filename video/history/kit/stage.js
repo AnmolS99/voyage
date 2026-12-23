@@ -67,14 +67,14 @@ const flat = (color) => new T.MeshBasicMaterial({ color }),
 function scene(bg) {
   let s = new T.Scene();
   s.background = new T.Color(bg);
-  s.add(new T.HemisphereLight(0xfff6ed, 0xa8b5e8, 1.2));
-  let l = add(s, new T.DirectionalLight(0xffd198, 2.55), 5, 7, 3);
+  s.add(new T.HemisphereLight(0xffe7ce, 0xa3bfda, 1.67));
+  let l = add(s, new T.DirectionalLight(0xffd19b, 3.21), .55, 5, -6);
   l.castShadow = true;
   l.shadow.mapSize.set(3072, 3072);
   l.shadow.radius = 3;
   Object.assign(l.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5 });
   l.shadow.normalBias = 0.006;
-  add(s, new T.DirectionalLight(0x99daff, 2.3), -3, 3, -5);
+  add(s, new T.DirectionalLight(0xffeddd, 1.79), -2, 3, 5);
   reflect(s);
   return s;
 }
@@ -210,7 +210,7 @@ const grade = new T.ShaderMaterial({
  float shade=contact(z);
  col*=mix(vec3(1.),vec3(.2,.13,.2),shade);
  col=mix(col,haze,z>200.?0.:(1.-exp(-max(0.,z-air.x)*air.y)));
- col+=glow*.014;
+ col+=glow*.016;
  gl_FragColor=vec4(col*part,part);
  }`,
 });
@@ -221,7 +221,7 @@ const show = new T.ShaderMaterial({
   vertexShader: wholeScreen,
   fragmentShader: `varying vec2 st;uniform sampler2D map;
  void main(){vec3 c=texture2D(map,st).rgb;
- float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.07);
+ float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.1);
  c=c*vec3(1.033,1.,.991)+vec3(.001,.0015,.004);
  c=mix(c,.76+.24*(1.-exp(-(c-.76)*4.)),step(.76,c));
  gl_FragColor=vec4(c,1.);
@@ -254,6 +254,7 @@ const haze = (s, color, start, density) => (s.userData.haze = [new T.Color(color
 
 const PARTS = Number(new URLSearchParams(location.search).get("parts")) || episode.parts || 10, clock = { t: 0, ghost: false, cut: true };
 function expose(sea, head, offset = 0.46, aperture) {
+  window.focusDist = cam.position.distanceTo(head.getWorldPosition(new V())) - offset;
   if (clock.ghost) return;
   const dist = cam.position.distanceTo(head.getWorldPosition(new V())), u = grade.uniforms;
   const [c, start, density] = sea.userData.haze ?? [new T.Color(0), 0, 0];

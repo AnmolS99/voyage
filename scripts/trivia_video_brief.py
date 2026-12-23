@@ -15,7 +15,18 @@ DATA = ROOT / "shared/data"
 KIT = ROOT / "video/trivia/kit"
 
 
-def start_version(folder, settings, brief, kits=(KIT,)):
+SOUND_REVIEW = """## Japan V6 sound and timing
+
+Follow SOUND.md in the episode kit. Use the edited read as the clock.
+
+- Chosen take, verified words, pauses kept and trims
+- Phrase times, caption changes, contact frames and effect onsets
+- Music entrances, overlaps, decays, speech ducking and intentional quiet beats
+- Solo music, full mix, muted captions and encoded loop checks, issues and fixes
+"""
+
+
+def start_version(folder, settings, brief, kits=(KIT, ROOT / "video/history/kit")):
     """Create the next unused vN in folder with the kit files, font and wordmark."""
     folder.mkdir(parents=True, exist_ok=True)
     versions = [int(p.name[1:]) for p in folder.glob("v*") if p.name[1:].isdigit()]
@@ -31,6 +42,7 @@ def start_version(folder, settings, brief, kits=(KIT,)):
     review = target / "review"
     review.mkdir()
     shutil.copyfile(KIT.parent / "bolivia-v6/Cover.jpg", review / "reference.jpg")
+    shutil.copyfile(ROOT / "video/history/japan-v4/storyboard.jpg", review / "storyboard.jpg")
     settings = {**settings, "frames": None, "coverFrame": None}
     (target / "episode.json").write_text(json.dumps(settings, indent=2) + "\n")
     (target / "brief.md").write_text(brief, encoding="utf-8")
@@ -87,6 +99,7 @@ def main():
 | | Explanation | | | |
 | | Return to opening | | | |
 
+{SOUND_REVIEW}
 ## Reel cover
 
 - Match review/reference.jpg. Plan three pre-reveal variations of a surprised close-up with sharp eyes and one clue.
@@ -95,15 +108,15 @@ def main():
 - Record the winner, reason and fallback timestamp. Set coverFrame in episode.json.
 - Run node render.mjs --cover-only and verify the final Cover.jpg after export.
 
-## Philippines V2 review log
+## Japan V4 review log
 
-Compare to video/trivia/philippines-v2/storyboard.jpg. Record frame numbers, issues and fixes.
+Compare to review/storyboard.jpg. Record frame numbers, issues and fixes.
 
 - Performance or subject motion, prop contact and scale
 - Landscape, light, moving elements and geographic accuracy
 - Camera continuity, muted readability and frame where the answer appears
 - Check titles, map labels, props and captions for duplicate facts, including fades
-- Small wordmark alone near the midpoint, then a clean loop
+- One brief story-specific follow invitation on a quiet beat, then a clean loop
 - Full playback with audio and muted, encoded join and technical checks
 
 ## Handoff
