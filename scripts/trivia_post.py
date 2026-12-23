@@ -1,13 +1,15 @@
-"""Check the Instagram and TikTok posting text of a trivia Reel or carousel."""
+"""Check the Instagram, TikTok and YouTube posting text of a video or carousel."""
 
 import argparse
 import re
 import sys
+from itertools import combinations
 from pathlib import Path
 
 COMMON = ("Caption", "First comment", "Soundtrack")
-PLATFORMS = {"instagram": COMMON, "tiktok": ("Title", *COMMON)}
-LIMITS = {("instagram", "Caption"): 2200, ("tiktok", "Caption"): 2000, ("tiktok", "Title"): 90}
+PLATFORMS = {"instagram": COMMON, "tiktok": ("Title", *COMMON), "youtube": ("Title", *COMMON)}
+LIMITS = {("instagram", "Caption"): 2200, ("tiktok", "Caption"): 2000, ("tiktok", "Title"): 90,
+          ("youtube", "Caption"): 5000, ("youtube", "Title"): 100}
 MAX_TAGS = 5
 
 
@@ -44,21 +46,23 @@ def problems(folder):
                              if not re.search(rf"^{key}:[ \t]*\S", text, re.M))
             elif re.search(r"https?:|www\.", text):
                 found.append(f"{where} has a link")
+            if platform == "youtube" and name in ("Title", "Caption") and re.search("[<>]", text):
+                found.append(f"{where} has < or >, which YouTube rejects")
         tags = sum(len(re.findall(r"#\w", post.get(name, ""))) for name in ("Caption", "First comment"))
         if tags > MAX_TAGS:
             found.append(f"{platform}.txt has more than {MAX_TAGS} hashtags")
         if "#" in post.get("Title", ""):
             found.append(f"{platform}.txt Title has a hashtag")
     for name in ("Caption", "First comment"):
-        first, second = (posts[p].get(name) for p in PLATFORMS)
-        if first and first == second:
-            found.append(f"{name} is the same on both platforms")
+        for a, b in combinations(PLATFORMS, 2):
+            if posts[a].get(name) and posts[a].get(name) == posts[b].get(name):
+                found.append(f"{name} is the same in {a}.txt and {b}.txt")
     return found
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("folder", type=Path, help="Version folder with instagram.txt and tiktok.txt")
+    parser.add_argument("folder", type=Path, help="Version folder with the posting text")
     found = problems(parser.parse_args().folder)
     print("\n".join(found) or "Posting text passed")
     return int(bool(found))
