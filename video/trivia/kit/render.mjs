@@ -40,7 +40,10 @@ try {
   });
   await page.goto(new URL("index.html", import.meta.url).href);
   if (!errors.length)
-    await page.waitForFunction("typeof window.draw === 'function'");
+    for (let k = 0; !(await page.evaluate("typeof window.draw === 'function'")); k++) {
+      if (errors.length || k > 600) throw Error(errors.join("\n") || "The film did not load");
+      await new Promise((r) => setTimeout(r, 100));
+    }
   async function draw(i, cover = false) {
     if (errors.length) throw Error(errors.join("\n"));
     const { data, lines } = await page.evaluate(
@@ -103,5 +106,7 @@ try {
     }
   }
 } finally {
-  await browser.close();
+  // Chrome sometimes never confirms that it closed.
+  await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 4000))]);
 }
+process.exit(0);

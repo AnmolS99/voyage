@@ -12,6 +12,7 @@ from zipfile import BadZipFile, ZipFile
 import trivia_post
 import trivia_video_cleanup as cleaner
 
+from history_video_brief import start_history
 from trivia_video_brief import KIT, ROOT, start_episode
 
 spec = importlib.util.spec_from_file_location("trivia_check", KIT / "check.py")
@@ -48,6 +49,19 @@ class EpisodeTest(unittest.TestCase):
         self.assertNotEqual(run.returncode, 0)
         self.assertFalse(run.stdout)
         self.assertIn(b"past puzzle", run.stderr)
+
+
+class HistoryTest(unittest.TestCase):
+    def test_new_version_has_both_kits(self):
+        with tempfile.TemporaryDirectory() as folder:
+            first = start_history("alaska", "Alaska", Path(folder))
+            second = start_history("alaska", "Alaska", Path(folder))
+            self.assertEqual([first.name, second.name], ["v1", "v2"])
+            for asset in ("stage.js", "render.mjs", "figure.js", "detail.js", "encode.sh", "font.ttf", "instagram.txt"):
+                self.assertTrue((second / asset).is_file(), asset)
+            self.assertEqual(json.loads((second / "episode.json").read_text()),
+                             {"story": "alaska", "frames": None, "coverFrame": None})
+            self.assertTrue((second / "brief.md").read_text().startswith("# Alaska"))
 
 
 class PostTest(unittest.TestCase):

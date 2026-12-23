@@ -15,26 +15,31 @@ DATA = ROOT / "shared/data"
 KIT = ROOT / "video/trivia/kit"
 
 
-def start_episode(day, brief, base=ROOT / "trivia-videos"):
-    folder = base / day.isoformat()
+def start_version(folder, settings, brief, kits=(KIT,)):
+    """Create the next unused vN in folder with the kit files, font and wordmark."""
     folder.mkdir(parents=True, exist_ok=True)
     versions = [int(p.name[1:]) for p in folder.glob("v*") if p.name[1:].isdigit()]
     target = folder / f"v{max(versions, default=0) + 1}"
     target.mkdir()
-    for item in KIT.iterdir():
-        if item.is_file() and not item.name.startswith("."):
-            shutil.copyfile(item, target / item.name)
+    for kit in kits:
+        for item in kit.iterdir():
+            if item.is_file() and not item.name.startswith("."):
+                shutil.copyfile(item, target / item.name)
     shutil.copyfile(DATA / "fonts/SchibstedGrotesk-Bold.ttf", target / "font.ttf")
     for asset in ("fonts/SchibstedGrotesk-OFL.txt", "voyage-wordmark.png"):
         shutil.copy(DATA / asset, target)
     review = target / "review"
     review.mkdir()
     shutil.copyfile(KIT.parent / "bolivia-v6/Cover.jpg", review / "reference.jpg")
-    settings = {"date": day.isoformat(), "frames": None, "coverFrame": None}
+    settings = {**settings, "frames": None, "coverFrame": None}
     (target / "episode.json").write_text(json.dumps(settings, indent=2) + "\n")
     (target / "brief.md").write_text(brief, encoding="utf-8")
     start_post(target)
     return target
+
+
+def start_episode(day, brief, base=ROOT / "trivia-videos"):
+    return start_version(base / day.isoformat(), {"date": day.isoformat()}, brief)
 
 
 def main():
