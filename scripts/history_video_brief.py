@@ -4,11 +4,10 @@ import argparse
 import re
 from pathlib import Path
 
-from trivia_video_brief import KIT, ROOT, start_version
+from trivia_video_brief import ROOT, SOUND_REVIEW, start_version
 
-KITS = (KIT, ROOT / "video/history/kit")
 
-BRIEF = """# {title}
+BRIEF = f"""# {{title}}
 
 ## Facts
 
@@ -27,6 +26,7 @@ Invented for the film:
 | Seconds | Spoken line | Action | Camera and focus | Visible text and layer, sound |
 | --- | --- | --- | --- | --- |
 
+{SOUND_REVIEW}
 ## Proof
 
 - Scene, frames, defects and fixes:
@@ -44,7 +44,7 @@ def slug(text):
 
 
 def start_history(story, title, base=ROOT / "history-videos"):
-    return start_version(base / story, {"story": story}, BRIEF.format(title=title), KITS)
+    return start_version(base / story, {"story": story}, BRIEF.format(title=title))
 
 
 def main():

@@ -1,5 +1,7 @@
 # Voyage history videos
 
+Use [Japan V4](../video/history/japan-v4/storyboard.jpg) for visuals and [Japan V6 sound and timing](../video/trivia/kit/SOUND.md) for both series.
+
 One true story, told in 45 to 70 seconds by small 3D characters. Rendering, voice, captions, covers, checks and posting follow [the trivia guide](TRIVIA_VIDEO.md). This page covers only what is different.
 
 ## Script
@@ -10,6 +12,7 @@ A trivia Reel is held together by a question. A history video needs a reason to 
 - **Question:** within ten seconds, ask what the hook makes people wonder. The story answers it.
 - **Scene:** tell one moment as it happened, with a time, a place, people and a line of dialogue. This is the part people retell.
 - **Payoff:** end on a second number that changes how the first one feels.
+- **Follow invitation:** Use the [shared treatment](TRIVIA_VIDEO.md#follow-invitation) on a quiet beat after a reveal. Tie the line to the story and keep the narration moving.
 - **Loop:** the last line runs into the hook.
 
 Say each date once and only if the story needs it. Move background steps to the caption.
@@ -30,6 +33,8 @@ Keep a table in brief.md with each claim, its source and any doubt. Use primary 
 
 `pose()` takes the whole performance for one moment, including gaze, head, body, face and hands. Gaze moves first, the head follows and the body last. Characters speak with `talk` only on quoted lines, since the narrator is off camera.
 
+Use `rightHand` and `leftHand` in `pose()` for the character’s own hands. Legacy `left` and `right` mean screen sides. Both kits share [hand placement and contact checks](TRIVIA_VIDEO.md#hands-and-props). Check the grip from both sides before rendering a scene.
+
 [props.js](../video/history/kit/props.js) holds set pieces: skies with clouds or aurora, water, snow, mountains, flags, coins, clock dials, labels and piles. Use `heap` and `crowd` to show an amount at its true scale, with one object per unit.
 
 ## Detail
@@ -38,11 +43,11 @@ Viewers should find something new in every shot. [detail.js](../video/history/ki
 
 - Fill the foreground, middle and back of each set, and keep something small moving in each.
 - Use `vapour` for smoke and steam. Solid balls look like beads.
-- Tell the renderer when things move fast: `shoot` takes the number of moments per frame, 10 by default and 24 for showers of coins or debris.
+- Mark every cut in the shutter timeline. Check motion blur on the fastest gesture and the last frame before each cut.
 - Shots that run on after the loop point need the same clock as the first frame, or breathing and candles jump.
 - Keep props clear of captions, faces and the object the line is about.
 
-`sh render_all.sh OUT` draws in parallel and encodes. Add a first and last frame to redraw only that part. `sh sheet.sh OUT COLUMNS WIDTH SECONDS...` tiles chosen moments for review. An episode supplies its own mix.py.
+Use `sh export.sh OUT` for the Cycles master. `sh sheet.sh OUT COLUMNS WIDTH SECONDS...` tiles chosen moments for review. An episode supplies its own mix.py.
 
 ## Cover
 
@@ -53,6 +58,8 @@ Every history cover carries a red wax seal pressed with the year of the story. T
 - Compose the cover so that no eye, mouth or key object is under it.
 
 ## Voice
+
+Follow [Japan V6 sound and timing](../video/trivia/kit/SOUND.md) after the proof. Conform the proof and remaining scenes to the chosen read. Leave space for the decisive sound, then time the reaction to its decay.
 
 Default to the Gemini voice Laomedeia. Record a few full reads and compare them blind with the last episode. Transcribe each phrase of the chosen take before timing shots. A voice can add or drop a word that changes a number, such as "2,600 dollars" for "2,600 barrels". Write units in full.
 

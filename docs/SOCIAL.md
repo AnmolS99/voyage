@@ -5,7 +5,7 @@ Claude reads .claude/skills and Codex reads the same directory through .agents/s
 ## Working rhythm
 
 - Instagram Agent Skill leads Reels. Run the [script and release checks](TRIVIA_VIDEO.md#instagram-editorial-review) before generation and handoff respectively.
-- Use `$trivia-video for 2026-12-20` for an episode or request only hooks, a script or a posting kit. See [production guide](TRIVIA_VIDEO.md) and [Philippines V2 visual standard](../video/trivia/philippines-v2/storyboard.jpg).
+- Use `$trivia-video for 2026-12-20` for an episode or request only hooks, a script or a posting kit. See [production guide](TRIVIA_VIDEO.md), [Japan V4 visual standard](../video/history/japan-v4/storyboard.jpg) and [Japan V6 sound and timing](../video/trivia/kit/SOUND.md).
 - Use `$trivia-carousel` for a “Can you name this country?” carousel. The [first one](../video/trivia/carousel/name-this-country-1/overview.jpg) sets the standard.
 - Use `$voyage-growth to review this week’s Instagram Insights and store reports` with available aggregate data. Compare the same snapshot ages. No automated schedule is enabled.
 - For an app listing, consult aso and follow the project's store-listing workflow. Use customer-research for audience evidence, social for channel adaptations, cro for the landing page, and analytics for metric definitions. Test search demand with seo-audit before programmatic-seo.

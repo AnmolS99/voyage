@@ -34,7 +34,8 @@ class EpisodeTest(unittest.TestCase):
             self.assertEqual((target / "brief.md").read_text(), "new brief")
             self.assertEqual(json.loads((target / "episode.json").read_text()),
                              {"date": str(day), "frames": None, "coverFrame": None})
-            for asset in ("stage.js", "render.mjs", "text-review.mjs", "check.py", "export.sh", "font.ttf",
+            for asset in ("SOUND.md", "audio_edit.py", "cycles.py", "iris.py", "production.sh", "transfer.js", "transfer.mjs", "present.mjs",
+                          "review/storyboard.jpg", "stage.js", "hand.js", "follow.js", "render.mjs", "text-review.mjs", "check.py", "export.sh", "font.ttf",
                           "voyage-wordmark.png", "index.html", "package-lock.json", "instagram.txt", "tiktok.txt", "youtube.txt"):
                 self.assertTrue((target / asset).is_file(), asset)
             self.assertEqual((target / "review/reference.jpg").read_bytes(),
@@ -57,11 +58,13 @@ class HistoryTest(unittest.TestCase):
             first = start_history("alaska", "Alaska", Path(folder))
             second = start_history("alaska", "Alaska", Path(folder))
             self.assertEqual([first.name, second.name], ["v1", "v2"])
-            for asset in ("stage.js", "render.mjs", "figure.js", "detail.js", "encode.sh", "font.ttf", "instagram.txt", "youtube.txt"):
+            for asset in ("SOUND.md", "audio_edit.py", "cycles.py", "iris.py", "production.sh", "transfer.js", "transfer.mjs", "present.mjs",
+                          "review/storyboard.jpg", "stage.js", "hand.js", "follow.js", "render.mjs", "figure.js", "detail.js", "encode.sh", "font.ttf", "instagram.txt", "youtube.txt"):
                 self.assertTrue((second / asset).is_file(), asset)
             self.assertEqual(json.loads((second / "episode.json").read_text()),
                              {"story": "alaska", "frames": None, "coverFrame": None})
             self.assertTrue((second / "brief.md").read_text().startswith("# Alaska"))
+            self.assertIn("Japan V6 sound and timing", (second / "brief.md").read_text())
 
 
 class PostTest(unittest.TestCase):
