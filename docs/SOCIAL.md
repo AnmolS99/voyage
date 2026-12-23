@@ -26,7 +26,7 @@ Keep upstream notices with optional installs. Check [Remotion's own terms](https
 
 ## Posting text
 
-Every video and carousel ships with `instagram.txt`, `tiktok.txt` and `youtube.txt`, created blank by the starter scripts. Write each one for its platform. Never paste the same caption or comment into two of them. Check them with `python3 scripts/trivia_post.py <version folder>`.
+Every video and carousel ships with `instagram.txt`, `tiktok.txt` and `youtube.txt`, created blank by the starter scripts. Videos also get `snapchat.txt`. Write each one for its platform. Never paste the same caption or comment into two of them. Check them with `python3 scripts/trivia_post.py <version folder>`.
 
 | Section | Instagram | TikTok | YouTube |
 | --- | --- | --- | --- |
@@ -39,5 +39,10 @@ Every video and carousel ships with `instagram.txt`, `tiktok.txt` and `youtube.t
 - **Reels** already carry a voice and sound mix. Keep the original audio, and add music only if it stays well under the voice. The Pick can be "Original audio, no added track", with a quiet track as the Backup.
 - **Carousels** have no sound of their own, so always choose a track. It should suit the mood without hinting at the country.
 - **YouTube videos** go up as Shorts from the same master. Upload `Cover.jpg` as the thumbnail where Studio offers it. Otherwise choose the frame closest to the cover. YouTube also asks whether the video is made for kids. The user decides that.
+- **Snapchat** gets every video, from the same master, through [profile.snapchat.com](https://profile.snapchat.com). It has its own sections:
+  - Caption goes in the Description field: one line and an invitation to guess, up to 160 characters including hashtags.
+  - Headline shows over the profile thumbnail: up to 40 characters, no hashtags and no answer. Reuse the cover line, unless the uploaded cover already carries it.
+  - Link sticker: drag it to just below the captions, clear of the bottom edge.
+  - Tick Spotlight, Public Story and both Public Profile options. Pick the cover frame closest to `Cover.jpg`. Leave paid partnership off for Voyage's own posts. There is no first comment or soundtrack to add.
 - **YouTube carousels** go up as image posts of up to 10 images. Those have no title field, so start the text with the title.
 - Leave the answer out of every section for a post that keeps it secret.

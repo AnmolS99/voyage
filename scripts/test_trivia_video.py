@@ -35,7 +35,7 @@ class EpisodeTest(unittest.TestCase):
             self.assertEqual(json.loads((target / "episode.json").read_text()),
                              {"date": str(day), "frames": None, "coverFrame": None})
             for asset in ("stage.js", "render.mjs", "text-review.mjs", "check.py", "export.sh", "font.ttf",
-                          "voyage-wordmark.png", "index.html", "package-lock.json", "instagram.txt", "tiktok.txt", "youtube.txt"):
+                          "voyage-wordmark.png", "index.html", "package-lock.json", "instagram.txt", "tiktok.txt", "youtube.txt", "snapchat.txt"):
                 self.assertTrue((target / asset).is_file(), asset)
             self.assertEqual((target / "review/reference.jpg").read_bytes(),
                              (KIT.parent / "bolivia-v6/Cover.jpg").read_bytes())
@@ -57,7 +57,7 @@ class HistoryTest(unittest.TestCase):
             first = start_history("alaska", "Alaska", Path(folder))
             second = start_history("alaska", "Alaska", Path(folder))
             self.assertEqual([first.name, second.name], ["v1", "v2"])
-            for asset in ("stage.js", "render.mjs", "figure.js", "detail.js", "encode.sh", "font.ttf", "instagram.txt", "youtube.txt"):
+            for asset in ("stage.js", "render.mjs", "figure.js", "detail.js", "encode.sh", "font.ttf", "instagram.txt", "youtube.txt", "snapchat.txt"):
                 self.assertTrue((second / asset).is_file(), asset)
             self.assertEqual(json.loads((second / "episode.json").read_text()),
                              {"story": "alaska", "frames": None, "coverFrame": None})
@@ -84,6 +84,20 @@ class PostTest(unittest.TestCase):
         self.assertIn("youtube.txt Title is missing", found)
         self.assertIn("instagram.txt Caption is missing", found)
         self.assertIn("instagram.txt Soundtrack needs a Pick", found)
+
+    def snapchat(self, caption="Guess", headline="A goat", link="Text: Daily trivia\nLink: https://myvoyage.app/"):
+        with tempfile.TemporaryDirectory() as folder:
+            Path(folder, "episode.json").touch()
+            Path(folder, "snapchat.txt").write_text(
+                f"== Caption ==\n{caption}\n== Headline ==\n{headline}\n== Link sticker ==\n{link}\n")
+            return [p for p in trivia_post.problems(folder) if "snapchat" in p]
+
+    def test_snapchat_is_for_videos(self):
+        self.assertEqual(self.snapchat(), [])
+        for change in ({"caption": "x" * 161}, {"caption": "https://example.com"}, {"headline": "x" * 41},
+                       {"headline": "#goat"}, {"headline": ""}, {"link": ""}):
+            with self.subTest(change=change):
+                self.assertTrue(self.snapchat(**change))
 
     def test_rejects_bad_text(self):
         for change in ({"title": ""}, {"title": "x" * 91}, {"title": "#quiz"}, {"tiktok": "Guess"},

@@ -108,7 +108,7 @@ Compare to video/trivia/philippines-v2/storyboard.jpg. Record frame numbers, iss
 
 ## Handoff
 
-- Fill in instagram.txt, tiktok.txt and youtube.txt per docs/SOCIAL.md#posting-text. Note which soundtracks were found in each library.
+- Fill in instagram.txt, tiktok.txt, youtube.txt and snapchat.txt per docs/SOCIAL.md#posting-text. Note which soundtracks were found in each library.
 - Reused assets, rights, generation settings, attempts and spend
 - Final paths, remaining caveats and one measure for the next episode
 - After approval, follow docs/TRIVIA_VIDEO.md#clean-up-each-episode. Record protected versions, files removed and space reclaimed.
