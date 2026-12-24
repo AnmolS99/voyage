@@ -1,7 +1,7 @@
 import { shadeGlobe } from "./globe-light";
 import { GAME_GRID, GAME_LAND, GAME_OCEAN, ROUTE_ENDS } from "./daily/colors";
 import { geoDistance, geoGraticule, geoInterpolate, geoOrthographic, geoPath } from "d3-geo";
-import { countryAt, type World } from "./world";
+import { countryAt, dotRadius, type Country, type World } from "./world";
 
 type Options = {
   fill: (id: string) => string | null;
@@ -16,6 +16,7 @@ type Options = {
 };
 
 export const MIN_ZOOM = 1, MAX_ZOOM = 8;
+const MIN_DOT = 2.6, MIN_DOT_REACH = 10;
 
 export type MiniGlobe = {
   redraw(): void;
@@ -31,7 +32,7 @@ export type MiniGlobe = {
 export function miniGlobe(cv: HTMLCanvasElement, world: World, { fill, outline, borders, blank = false, onTap, zoom = 1, zoomable = false }: Options): MiniGlobe {
   const c = cv.getContext("2d")!;
   const pr = geoOrthographic().clipAngle(90).precision(0);
-  const pa = geoPath(pr, c).pointRadius(2.6);
+  const pa = geoPath(pr, c);
   let r = [0, 0], sz = 0, w = 0, h = 0, dp = 1, want: number[] | null = null, dirty = true;
   let down: { x: number; y: number; m: number } | null = null;
   const fit = () => {
@@ -67,6 +68,7 @@ export function miniGlobe(cv: HTMLCanvasElement, world: World, { fill, outline, 
     pa.context(c);
     c.beginPath(); pa({ type: "Sphere" });
     const radius = pr.scale();
+    pa.pointRadius(dotRadius(radius, MIN_DOT));
     c.fillStyle = GAME_OCEAN;
     c.fill();
     // Resample the long meridians without adding points to country boundaries.
@@ -77,15 +79,37 @@ export function miniGlobe(cv: HTMLCanvasElement, world: World, { fill, outline, 
     c.lineWidth = .9;
     c.stroke();
     const vis = world.features.filter((f) => geoDistance(f._c, ctr) < Math.PI / 2 + f._r);
-    if (!blank || borders()) {
-      const land = new Path2D();
-      pa.context(land as any);
-      for (const f of vis) pa(f);
-      if (!blank) { c.fillStyle = GAME_LAND; c.fill(land); }
-      if (borders()) { c.strokeStyle = blank ? "#A9C4CB" : "rgba(51,38,26,.65)"; c.lineWidth = 0.6; c.stroke(land); }
-    }
+    const dots = vis.filter((f) => f.geometry.type === "Point");
+    const shapes = vis.filter((f) => f.geometry.type !== "Point");
+    paintLand(shapes);
     shadeGlobe(c, pr.translate(), radius);
-    for (const f of vis) {
+    paintMarked(shapes);
+    // Dots go on top, so a coloured neighbour never hides one that can be tapped.
+    for (const dot of dots) {
+      const land = paintLand([dot]);
+      if (!land) break;
+      c.save();
+      c.clip(land);
+      shadeGlobe(c, pr.translate(), radius);
+      c.restore();
+    }
+    paintMarked(dots);
+    pa.context(c);
+    c.beginPath(); pa({ type: "Sphere" }); c.lineWidth = 2.5; c.strokeStyle = "#1A1A1F"; c.stroke();
+  }
+
+  function paintLand(countries: Country[]) {
+    if (blank && !borders()) return null;
+    const land = new Path2D();
+    pa.context(land as any);
+    for (const f of countries) pa(f);
+    if (!blank) { c.fillStyle = GAME_LAND; c.fill(land); }
+    if (borders()) { c.strokeStyle = blank ? "#A9C4CB" : "rgba(51,38,26,.65)"; c.lineWidth = 0.6; c.stroke(land); }
+    return land;
+  }
+
+  function paintMarked(countries: Country[]) {
+    for (const f of countries) {
       const col = fill(f.id);
       if (!col) continue;
       const p = shape(f);
@@ -93,12 +117,10 @@ export function miniGlobe(cv: HTMLCanvasElement, world: World, { fill, outline, 
       c.fill(p);
       if (outline(f.id)) { c.strokeStyle = blank ? "#14323C" : "#1A1A1F"; c.lineWidth = 1.1; c.stroke(p); }
     }
-    for (const f of vis) {
+    for (const f of countries) {
       if (fill(f.id) || !outline(f.id)) continue;
       c.strokeStyle = ROUTE_ENDS; c.lineWidth = 2; c.stroke(shape(f));
     }
-    pa.context(c);
-    c.beginPath(); pa({ type: "Sphere" }); c.lineWidth = 2.5; c.strokeStyle = "#1A1A1F"; c.stroke();
   }
 
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -154,7 +176,7 @@ export function miniGlobe(cv: HTMLCanvasElement, world: World, { fill, outline, 
     if (pinch) { if (!touches.size) pinch = null; return; }
     if (down && down.m < 6 && onTap) {
       const b = cv.getBoundingClientRect();
-      const f = countryAt(world, pr, e.clientX - b.left, e.clientY - b.top, [-r[0], -r[1]], 10);
+      const f = countryAt(world, pr, e.clientX - b.left, e.clientY - b.top, [-r[0], -r[1]], dotRadius(pr.scale(), MIN_DOT_REACH));
       if (f) onTap(f.id);
     }
     down = null;
