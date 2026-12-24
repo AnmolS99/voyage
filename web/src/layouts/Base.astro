@@ -2,7 +2,6 @@
 import "../styles/global.css";
 import { getImage } from "astro:assets";
 import icon from "../../../ios/voyage/Assets.xcassets/AppIcon.appiconset/voyage_icon.png";
-import iconDark from "../../../ios/voyage/Assets.xcassets/AppIcon.appiconset/voyage_icon_dark.png";
 import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
 import locations from "../../../shared/data/timezone_locations.json";
@@ -16,8 +15,6 @@ interface Props {
 const { title, description, noindex = false } = Astro.props;
 const url = new URL(Astro.url.pathname.replace(/(index)?\.html$/, ""), Astro.site).href;
 const preview = new URL("/preview.jpg", Astro.site).href;
-const favicon = await getImage({ src: icon, width: 64, format: "png" });
-const faviconDark = await getImage({ src: iconDark, width: 64, format: "png" });
 const touch = await getImage({ src: icon, width: 180, format: "png" });
 const themeColors = { light: "#FAF5ED", dark: "#1A1A1F" };
 ---
@@ -45,8 +42,8 @@ const themeColors = { light: "#FAF5ED", dark: "#1A1A1F" };
 <meta name="twitter:image:alt" content="The voyage globe">
 <meta name="theme-color" content={themeColors.light}>
 <script is:inline set:html={`(${followDaylight})(${isNight},${JSON.stringify(locations)},${JSON.stringify(themeColors)})`} />
-<link rel="icon" href={favicon.src} media="(prefers-color-scheme: light)">
-<link rel="icon" href={faviconDark.src} media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon.png" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-dark.png" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href={touch.src}>
 </head>
 <body>

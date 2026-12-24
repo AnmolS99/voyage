@@ -15,6 +15,7 @@ from the repo at build time and is never copied into `web/`:
 | Phone screens               | `src/assets/screens/`: the raw 1.14.0 captures from the store screenshots in Figma (section 1.14.0, `screen:*`) |
 | Fonts                       | `shared/data/fonts/`                                          |
 | Icon                        | `ios/voyage/Assets.xcassets/AppIcon.appiconset/`              |
+| `/favicon.*`                | Drawn from the icon at build time, at fixed addresses because Google Search needs a stable favicon URL |
 | Link preview `/preview.jpg` | Drawn at build time from the same globe data and textures     |
 | Colors                      | Mirrored by hand from `ios/voyage/ColorPalette.swift` in `src/styles/global.css` |
 
