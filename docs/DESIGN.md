@@ -61,8 +61,8 @@ Skip confetti with reduced motion. Leave losses and reopened results quiet.
 
 Pending live artifact update for the next Components editor. The postcard
 preview is a stiff, matte card hovering above the page. It leans with the
-phone or mouse, dips where it is tapped, and can be picked up, swung and
-flicked before it springs home. With reduced motion it only follows a finger.
+phone or mouse and dips where it is tapped, but can't be dragged, so swiping
+over it scrolls the page. With reduced motion it stays still.
 Shared and saved images stay flat.
 
 The motion and light are one model with three ports (`PostcardMotion`,

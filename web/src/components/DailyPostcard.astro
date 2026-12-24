@@ -21,10 +21,13 @@
   </div>
   <p role="status"></p>
   <div class="card-actions">
-    <button type="button" class="pill terra" id="share-card" hidden>Share</button>
-    <a class="pill" id="save-card" hidden>Download PNG</a>
-    <button type="button" class="linky" id="copy-card">Copy text</button>
+    <button type="button" class="pill terra icon" id="share-card" aria-label="Share" hidden>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4M8 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2"/></svg>
+    </button>
+    <a class="pill icon" id="save-card" aria-label="Download PNG" hidden>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>
+    </a>
+    <button type="button" class="pill quiet" id="copy-card">Copy text</button>
   </div>
   <textarea readonly aria-label="Postcard text" hidden></textarea>
-  <p class="card-note">Only the destination, date, scores and streaks are shared.</p>
 </dialog>

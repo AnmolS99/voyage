@@ -50,8 +50,7 @@ final class PostcardMotionTests: XCTestCase {
                 for event in example.events where event.frame == frame {
                     switch event.type {
                     case "lean": motion.lean(event.point)
-                    case "grab": motion.grab(event.point)
-                    case "drag": motion.drag(event.point)
+                    case "press": motion.press(event.point)
                     default: motion.release()
                     }
                 }
@@ -100,7 +99,7 @@ final class PostcardMotionTests: XCTestCase {
     }
 
     private func numbers(_ pose: PostcardPose) -> [Double] {
-        [pose.x, pose.y, pose.z, pose.pitch, pose.yaw, pose.roll]
+        [pose.z, pose.pitch, pose.yaw]
     }
 
     private func numbers(_ light: PostcardLight) -> [Double] {

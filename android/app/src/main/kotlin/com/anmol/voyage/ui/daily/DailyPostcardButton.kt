@@ -24,15 +24,17 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -54,7 +56,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.core.content.FileProvider
@@ -154,12 +155,12 @@ private fun PostcardSheet(card: DailyPostcard, art: ImageBitmap?, dismiss: () ->
             val image = bitmap
             if (image != null) {
                 val page = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
-                FloatingPostcard(image, card.text, Modifier.zIndex(1f).padding(vertical = 8.dp).heightIn(max = page * 0.55f))
+                FloatingPostcard(image, card.imageDescription, Modifier.zIndex(1f).padding(vertical = 8.dp).heightIn(max = page * 0.55f))
             } else {
                 Text(card.text)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Button(onClick = {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                FilledIconButton(onClick = {
                     scope.launch {
                         try {
                             val intent = if (image != null) imageIntent(context, image, filename)
@@ -171,16 +172,17 @@ private fun PostcardSheet(card: DailyPostcard, art: ImageBitmap?, dismiss: () ->
                             failure()
                         }
                     }
-                }) { Text(stringResource(R.string.daily_share)) }
+                }) { Icon(Icons.Rounded.Share, stringResource(R.string.daily_share)) }
                 if (image != null) {
-                    Button(onClick = { save.launch(filename) }) { Text(stringResource(R.string.postcard_save)) }
+                    FilledIconButton(onClick = { save.launch(filename) }) {
+                        Icon(Icons.Rounded.Download, stringResource(R.string.postcard_save))
+                    }
                 }
+                FilledTonalButton(onClick = {
+                    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Voyage Daily", card.text))
+                    copied = true
+                }) { Text(stringResource(if (copied) R.string.postcard_copied else R.string.postcard_copy)) }
             }
-            TextButton(onClick = {
-                context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Voyage Daily", card.text))
-                copied = true
-            }) { Text(stringResource(if (copied) R.string.postcard_copied else R.string.postcard_copy)) }
-            Text(stringResource(R.string.postcard_privacy), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
         }
     }
 }

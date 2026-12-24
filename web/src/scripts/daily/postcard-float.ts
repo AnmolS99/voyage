@@ -29,12 +29,7 @@ export function floatPostcard(stage: HTMLElement) {
     sheet.setPointerCapture(held);
     const { x, y } = locate(event);
     motion.lean(0, 0);
-    motion.grab(x, y);
-  }, { signal });
-  sheet.addEventListener("pointermove", event => {
-    if (event.pointerId !== held) return;
-    const { x, y } = locate(event);
-    motion.drag(x, y);
+    motion.press(x, y);
   }, { signal });
   sheet.addEventListener("lostpointercapture", event => {
     if (event.pointerId !== held) return;
@@ -54,10 +49,10 @@ export function floatPostcard(stage: HTMLElement) {
     const { contact, cast, sheen: glow, shade: dim } = postcardLight(pose);
     const move = (x: number, y: number) => `translate(${px(x * width)},${px(y * width)})`;
 
-    sheet.style.transform = `${move(pose.x, pose.y)} perspective(${px(PERSPECTIVE * width)}) `
-      + `translateZ(${px(pose.z * width)}) rotateX(${pose.pitch}rad) rotateY(${pose.yaw}rad) rotateZ(${pose.roll}rad)`;
+    sheet.style.transform = `perspective(${px(PERSPECTIVE * width)}) translateZ(${px(pose.z * width)}) `
+      + `rotateX(${pose.pitch}rad) rotateY(${pose.yaw}rad)`;
     for (const [element, shadow] of [[contactShadow, contact], [castShadow, cast]] as const) {
-      element.style.transform = `${move(shadow.x, shadow.y)} rotate(${pose.roll}rad) scale(${shadow.scaleX},${shadow.scaleY})`;
+      element.style.transform = `${move(shadow.x, shadow.y)} scale(${shadow.scaleX},${shadow.scaleY})`;
       element.style.opacity = `calc(var(--shadow) * ${shadow.opacity})`;
     }
     sheen.style.transform = move(glow.x, glow.y);

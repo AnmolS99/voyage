@@ -35,8 +35,8 @@ private struct FloatingSheet: View {
         let light = PostcardLight(pose)
         let card = RoundedRectangle(cornerRadius: 12)
         ZStack {
-            shadow(light.cast, blur: 26, roll: pose.roll)
-            shadow(light.contact, blur: 6, roll: pose.roll)
+            shadow(light.cast, blur: 26)
+            shadow(light.contact, blur: 6)
             Image(uiImage: image).resizable()
                 .overlay { AppColors.textPrimaryLight.opacity(light.shade) }
                 .overlay { sheen(light.sheen) }
@@ -45,13 +45,12 @@ private struct FloatingSheet: View {
         }
     }
 
-    private func shadow(_ shadow: PostcardLight.Shadow, blur: CGFloat, roll: Double) -> some View {
+    private func shadow(_ shadow: PostcardLight.Shadow, blur: CGFloat) -> some View {
         RoundedRectangle(cornerRadius: 12)
             .fill(isDarkMode ? .black : AppColors.textPrimaryLight)
             .blur(radius: blur)
             .opacity(shadow.opacity * (isDarkMode ? 0.5 : 0.2))
             .scaleEffect(x: shadow.scaleX, y: shadow.scaleY)
-            .rotationEffect(.radians(roll))
             .offset(x: shadow.x * size.width, y: shadow.y * size.width)
     }
 
@@ -70,12 +69,11 @@ extension PostcardPose {
         perspective.m34 = -1 / (3 * size.width)
         return [
             CATransform3DMakeTranslation(-size.width / 2, -size.height / 2, 0),
-            CATransform3DMakeRotation(roll, 0, 0, 1),
             CATransform3DMakeRotation(yaw, 0, 1, 0),
             CATransform3DMakeRotation(pitch, 1, 0, 0),
             CATransform3DMakeTranslation(0, 0, z * size.width),
             perspective,
-            CATransform3DMakeTranslation(size.width / 2 + x * size.width, size.height / 2 + y * size.width, 0),
+            CATransform3DMakeTranslation(size.width / 2, size.height / 2, 0),
         ].reduce(CATransform3DIdentity, CATransform3DConcat)
     }
 }
@@ -114,8 +112,7 @@ final class PostcardFloat {
         sensors.stopDeviceMotionUpdates()
     }
 
-    func grab(_ point: PostcardPoint) { motion.grab(point) }
-    func drag(_ point: PostcardPoint) { motion.drag(point) }
+    func press(_ point: PostcardPoint) { motion.press(point) }
     func release() { motion.release() }
 
     fileprivate func advance(to now: CFTimeInterval) {
@@ -157,7 +154,7 @@ final class PostcardFloat {
     }
 }
 
-/// A SwiftUI drag loses to the scroll view and the sheet's swipe to close. This press makes both wait.
+/// Dips the card under a finger while the page and the sheet keep their own gestures.
 private struct PostcardTouch: UIViewRepresentable {
     let size: CGSize
     let float: PostcardFloat
@@ -179,21 +176,28 @@ private struct PostcardTouch: UIViewRepresentable {
 
     @MainActor final class Coordinator: NSObject, UIGestureRecognizerDelegate {
         var touch: PostcardTouch
+        private var start = CGPoint.zero
 
         init(_ touch: PostcardTouch) { self.touch = touch }
 
         @objc func pressed(_ press: UILongPressGestureRecognizer) {
-            guard press.state == .began || press.state == .changed, press.numberOfTouches > 0 else {
-                return touch.float.release()
+            let location = press.location(in: press.view)
+            switch press.state {
+            case .began:
+                start = location
+                touch.float.press(PostcardPoint(x: (location.x - touch.size.width / 2) / touch.size.width,
+                                                y: (location.y - touch.size.height / 2) / touch.size.width))
+            case .changed:
+                guard hypot(location.x - start.x, location.y - start.y) > press.allowableMovement else { return }
+                press.isEnabled = false
+                press.isEnabled = true
+            default:
+                touch.float.release()
             }
-            let location = press.location(ofTouch: 0, in: press.view)
-            let point = PostcardPoint(x: (location.x - touch.size.width / 2) / touch.size.width,
-                                      y: (location.y - touch.size.height / 2) / touch.size.width)
-            if press.state == .began { touch.float.grab(point) } else { touch.float.drag(point) }
         }
 
-        func gestureRecognizer(_ press: UIGestureRecognizer, shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool {
-            other is UIPanGestureRecognizer
+        func gestureRecognizer(_ press: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
+            true
         }
     }
 }

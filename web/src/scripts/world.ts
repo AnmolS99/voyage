@@ -36,12 +36,17 @@ export function loadWorld(): Promise<World> {
   return loading;
 }
 
-/** The country under a point of a globe: microstate dots first (within 9 px), then shapes. */
-export function countryAt(world: World, projection: any, x: number, y: number, centre: [number, number], dotRadius = 9): Country | null {
+const DOT_DEGREES = 0.8;
+
+/** A microstate dot's radius on screen: fixed on the globe as in the apps, but never below `min`. */
+export const dotRadius = (globeRadius: number, min: number) => Math.max(min, (globeRadius * DOT_DEGREES * Math.PI) / 180);
+
+/** The country under a point of a globe: microstate dots first (within `reach` px), then shapes. */
+export function countryAt(world: World, projection: any, x: number, y: number, centre: [number, number], reach = 9): Country | null {
   const ll = projection.invert([x, y]);
   if (!ll || geoDistance(ll, centre) > Math.PI / 2) return null;
   let best: Country | null = null;
-  let bd = dotRadius;
+  let bd = reach;
   for (const f of world.features) {
     if (f.geometry.type !== "Point" || geoDistance(f.geometry.coordinates, centre) >= Math.PI / 2) continue;
     const p = projection(f.geometry.coordinates);

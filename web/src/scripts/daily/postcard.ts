@@ -1,7 +1,6 @@
 import { SITE_URL } from "../../links.js";
 import type { dailySummary } from "./home.ts";
 import { GAMES, S } from "./strings.ts";
-import type { Destination } from "../journey.ts";
 
 type Summary = ReturnType<typeof dailySummary>;
 
@@ -9,7 +8,7 @@ type Summary = ReturnType<typeof dailySummary>;
 export function earnedPostcard(day: string, { entries }: Summary) {
   if (entries.length !== GAMES.length || !entries.every(entry => entry.finished)) return null;
   const rows = entries.map(({ game, detail, streak }) => ({
-    name: S.name(game), score: detail, streak: streak ? `${streak}-day streak` : "No streak",
+    name: S.name(game), score: detail, streak: streak ? `${streak} 🔥` : "No streak",
   }));
   const date = new Date(day + "T12:00:00").toLocaleDateString("en-GB", {
     day: "numeric", month: "long", year: "numeric",
@@ -20,10 +19,9 @@ export function earnedPostcard(day: string, { entries }: Summary) {
 export type Postcard = NonNullable<ReturnType<typeof earnedPostcard>>;
 export const playURL = SITE_URL + "/daily";
 
-export function postcardText(card: Postcard, destination?: Destination) {
+export function postcardText(card: Postcard) {
   return [
     `Voyage Daily · ${card.date}`,
-    ...(destination ? [`${destination.place}, ${destination.name}`] : []),
     ...card.rows.map(row => `${row.name} · ${row.score} · ${row.streak}`),
     playURL,
   ].join("\n");

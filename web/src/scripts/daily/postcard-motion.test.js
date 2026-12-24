@@ -28,9 +28,8 @@ for (const { name, calm, events, poses } of fixture.cases) {
 
 test("the postcard settles the same at any frame rate", () => {
   const settle = rate => {
-    const motion = new PostcardMotion(true);
-    motion.grab(0.4, -0.5);
-    motion.drag(0.8, -0.2);
+    const motion = new PostcardMotion();
+    motion.press(0.4, -0.5);
     for (let i = 0; i < rate; i++) motion.advance(1 / rate);
     return motion.pose;
   };
