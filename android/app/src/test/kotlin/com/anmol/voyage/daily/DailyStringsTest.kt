@@ -81,8 +81,8 @@ class DailyStringsTest {
         DailyGame.entries.forEach { game ->
             val name = games.text(game.serialName)
             assertEquals(
-                fill(fixture.text("shareText"), "game" to name, "gameId" to game.serialName, "day" to "2026-11-30", "summary" to "Solved in 2"),
-                format("daily_share_text", name, "2026-11-30", "Solved in 2", game.serialName),
+                fill(fixture.text("shareText"), "game" to name, "slug" to game.slug, "day" to "2026-11-30", "summary" to "Solved in 2"),
+                format("daily_share_text", name, "2026-11-30", "Solved in 2", game.slug),
             )
         }
         assertEquals(fill(fixture.text("countdown"), "hours" to 5, "minutes" to 12), format("daily_countdown", 5, 12))

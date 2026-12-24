@@ -114,7 +114,7 @@ final class DailyStringsTests: XCTestCase {
         for game in DailyGame.allCases {
             XCTAssertEqual(
                 DailyStrings.shareText(game: game, day: "2026-11-30", summary: "Solved in 2"),
-                fill(fixture.shareText, ["game": DailyStrings.name(of: game), "gameId": game.rawValue, "day": "2026-11-30", "summary": "Solved in 2"])
+                fill(fixture.shareText, ["game": DailyStrings.name(of: game), "slug": game.rawValue.replacingOccurrences(of: "_", with: "-"), "day": "2026-11-30", "summary": "Solved in 2"])
             )
         }
         XCTAssertEqual(DailyStrings.countdown(secondsLeft: 18_720), fill(fixture.countdown, ["hours": 5, "minutes": 12]))

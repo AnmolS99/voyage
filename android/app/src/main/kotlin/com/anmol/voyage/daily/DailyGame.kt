@@ -22,6 +22,9 @@ enum class DailyGame {
 
     /** The server's name for it, as iOS's raw value. */
     val serialName: String get() = serializer().descriptor.getElementName(ordinal)
+
+    /** Its page under myvoyage.app/daily. */
+    val slug: String get() = serialName.replace('_', '-')
 }
 
 /** One day's puzzle for one game. Each game parses its own payload. */

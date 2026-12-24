@@ -90,7 +90,7 @@ class DailyHubTest {
         assertFalse(card.text.contains("SECRET"))
         assertFalse(card.text.contains(card.country))
         assertFalse(card.text.contains(card.place))
-        assertFalse(card.text.contains("?game="))
+        assertFalse(card.text.contains("/daily/"))
         assertTrue(card.text.endsWith("https://myvoyage.app/daily"))
     }
 

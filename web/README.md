@@ -27,10 +27,9 @@ constants in `src/links.js`. Light and dark follow the sun, like the
 apps' Daylight theme: `src/scripts/daylight.ts` ports `Daylight.swift` and reads the
 city of the visitor's time zone from `shared/data/timezone_locations.json`.
 
-The homepage links to each real puzzle with `/daily?game=<game>` using the
-same game IDs as the API. Plain `/daily` opens the game list. Unknown game IDs
-fall back to Shortest Route. Players can switch games in place, even when
-storage is disabled. In that case progress only lasts for the current page.
+The homepage links to each real puzzle at `/daily/<game>`: `shortest-route`,
+`trivia` and `hot-or-cold`. `/daily` is the overview. Players can switch games in
+place, even when storage is disabled. In that case progress only lasts for the current page.
 The date, scores, streaks and next game use browser storage and local time.
 The homepage makes no puzzle API request. The globe loads independently when
 Explore enters the viewport. Practice lives at `/practice` and does
@@ -62,13 +61,13 @@ The Worker (`src/worker.js`) fetches puzzles for the site, so visitors never tal
 
 The first two are cached at the edge. The day is the visitor's local date, as in the apps.
 
-Shared results end with `/daily?game=<game>`. Only the game ID goes in the URL.
-Even an older share opens the recipient’s local puzzle for today, including any
-saved progress or result. The apps wait for account setup before opening a game.
-Legacy links without a selector open the list.
+Shared results end with `/daily/<game>` and open the recipient’s local puzzle for
+today, including any saved progress or result. The apps wait for account setup
+before opening a game. Each address is listed in `apple-app-site-association` and
+the Android manifest, so a new game goes there too.
 
-The Worker renders the selected game’s title, description, canonical URL and
-social tags in the HTML before it reaches the browser or link crawler.
+Each game's page has its own title, description, rules and social tags
+(`src/pages/daily/[game].astro`, `src/components/GameRules.astro`).
 The 1200 × 630 JPEGs at `/preview/<game>.jpg` use fixed Journey illustrations,
 the app icon and shared fonts. They never read the puzzle or player data.
 With `npm run preview` running, use `node --test tests/daily-previews.test.js`
@@ -84,8 +83,8 @@ there.
 
 ## Search engines
 
-`/sitemap.xml` lists every page in `src/pages/` except `/404`, plus the three
-`/daily?game=<game>` links. New pages join it by themselves. `/robots.txt`
+`/sitemap.xml` lists every page in `src/pages/` except `/404`, with the three
+`/daily/<game>` pages. New pages join it by themselves. `/robots.txt`
 allows all crawlers and points to the sitemap. With `npm run preview` running,
 `node --test tests/search.test.js` checks that every listed address loads
 without a redirect, names itself as canonical, and has its own title,
@@ -117,7 +116,7 @@ set `PRIVACY_MD=/path/to/file.md`.
 ## Deploy (one-time setup)
 
 The site is a Cloudflare Worker: `wrangler.jsonc` serves `dist/` as Astro builds it, with
-`dist/404.html` for unknown paths, and runs `src/worker.js` for `/api/*` and `/daily`. Workers
+`dist/404.html` for unknown paths, and runs `src/worker.js` for `/api/*`. Workers
 Builds deploys it from Git.
 
 1. Cloudflare dashboard → **Workers & Pages** → **Create application** →

@@ -12,6 +12,9 @@ enum DailyStrings {
     static let share = "Share"
     /// Opens the app where it's installed, and otherwise the site's daily games (web/README.md).
     static let shareLink = "https://myvoyage.app/daily"
+    static func shareLink(for game: DailyGame) -> String {
+        "\(shareLink)/\(game.rawValue.replacingOccurrences(of: "_", with: "-"))"
+    }
     static let readMore = "Read more"
     static let outOfGuesses = "Out of guesses"
 
@@ -44,7 +47,7 @@ enum DailyStrings {
     }
 
     static func shareText(game: DailyGame, day: String, summary: String) -> String {
-        "\(name(of: game)) · \(day)\n\(summary)\n\(shareLink)?game=\(game.rawValue)"
+        "\(name(of: game)) · \(day)\n\(summary)\n\(shareLink(for: game))"
     }
 
     static func guessesLeft(_ count: Int) -> String {

@@ -1,0 +1,14 @@
+---
+import Base from "../../layouts/Base.astro";
+import DailyPlay from "../../components/DailyPlay.astro";
+import { dailyPreview } from "../../lib/daily-preview";
+import { GAMES, slug } from "../../scripts/daily/strings";
+
+export const getStaticPaths = () => GAMES.map((game) => ({ params: { game: slug(game) }, props: { game } }));
+
+const { game } = Astro.props;
+const { title, description, image, alt } = dailyPreview(game);
+---
+<Base title={title} description={description} preview={{ image, alt }}>
+  <DailyPlay game={game} />
+</Base>

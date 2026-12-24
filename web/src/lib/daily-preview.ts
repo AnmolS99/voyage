@@ -1,4 +1,4 @@
-import { dailyLink, dailyTitle, S, type DailyGame } from "../scripts/daily/strings.ts";
+import { dailyTitle, S, type DailyGame } from "../scripts/daily/strings.ts";
 import { SITE_URL } from "../links.js";
 
 const games = {
@@ -26,7 +26,6 @@ export function dailyPreview(game: DailyGame) {
     ...details,
     title: dailyTitle(game),
     alt: `${name} — ${alt}`,
-    url: SITE_URL + dailyLink(game),
     image: `${SITE_URL}/preview/${game}.jpg`,
   };
 }

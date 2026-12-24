@@ -1,5 +1,5 @@
 // The site is dist/ as `astro build` writes it, plus a script (src/worker.js)
-// for shared Daily previews and /api/daily/*. The name must match the Worker's name in the
+// for /api/daily/*. The name must match the Worker's name in the
 // dashboard. SUPABASE_PUBLISHABLE_KEY and SUPABASE_CLOUDFLARE_WORKER_SECRET_KEY are secrets set there (README.md).
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
@@ -14,7 +14,7 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*", "/daily"],
+    "run_worker_first": ["/api/*"],
     // /privacy serves privacy.html; unknown paths get dist/404.html with a 404.
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"

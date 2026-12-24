@@ -14,7 +14,7 @@ const next = (finished, started = [], missing = []) => followUp(dailySummary("20
 
 test("results prioritize a started puzzle and skip finished or unavailable games", () => {
   assert.deepEqual(next(["trivia"], ["hot_or_cold"]), {
-    href: "/daily?game=hot_or_cold", label: "Resume Hot or Cold", progress: "1 of 3 played",
+    href: "/daily/hot-or-cold", label: "Resume Hot or Cold", progress: "1 of 3 played",
   });
   assert.equal(next(["trivia"], ["hot_or_cold"], ["hot_or_cold"]).label, "Play Shortest Route");
   assert.equal(next(["shortest_route"], [], ["trivia"]).label, "Play Hot or Cold");

@@ -67,15 +67,6 @@ test("the API refuses other days and games, and says when it isn't set up", asyn
   assert.equal((await call(`/api/daily?day=${today}`, { ...env, SUPABASE_PUBLISHABLE_KEY: "" })).status, 503);
 });
 
-test("browser fallback forwards Daily links with their game selector intact", async () => {
-  const assets = { fetch: (request) => new Response(request.url) };
-  for (const game of [null, "trivia", "shortest_route", "hot_or_cold", "unknown"]) {
-    const path = game ? `/daily?game=${game}` : "/daily";
-    const page = await call(path, { ...env, ASSETS: assets });
-    assert.equal(await page.text(), `https://myvoyage.app${path}`);
-  }
-});
-
 const id = "3f1c0a52-7c1e-4b7a-9d55-0c2f4c1d9e10";
 const finished = { id, day: today, game: "trivia", guesses: ["DE", "FR"], hintsUsed: 0, graphVersion: "abc" };
 const allow = { limit: async () => ({ success: true }) };

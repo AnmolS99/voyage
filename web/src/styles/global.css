@@ -388,6 +388,11 @@ footer a{color:var(--nightInk);text-decoration:none;margin-left:18px}
 .loadmsg{margin-top:16px;color:var(--nightInk2)}
 .loadmsg[hidden]{display:none}
 .linky{min-height:44px;border:0;background:none;padding:0;color:var(--hi);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.rules:not([hidden]){display:grid;gap:14px;max-width:640px;margin:clamp(40px,6vw,72px) auto 0;color:var(--ink2);text-wrap:pretty}
+.rules h2{font-size:clamp(24px,3vw,32px);color:var(--ink)}
+.rules ul{display:grid;gap:8px;margin:0;padding-left:1.2em}
+.rules b{font-weight:600;color:var(--ink)}
+.rules a{color:var(--hi);font-weight:600;text-underline-offset:3px}
 .stage.one{grid-template-columns:minmax(0,640px);justify-content:center}
 .play[hidden],.done[hidden],.confirm[hidden]{display:none}
 .suggest{position:relative;flex:1;display:flex}

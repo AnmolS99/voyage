@@ -3,23 +3,23 @@
     "https://myvoyage.app/daily",
     "https://MyVoyage.app/daily",
     "https://myvoyage.app/daily?fbclid=abc123",
+    "https://myvoyage.app/daily?game=trivia",
     "https://myvoyage.app/daily#top"
   ],
   "games": {
-    "https://myvoyage.app/daily?game=shortest_route": "shortest_route",
-    "https://myvoyage.app/daily?game=trivia": "trivia",
-    "https://myvoyage.app/daily?game=hot_or_cold": "hot_or_cold",
-    "https://myvoyage.app/daily?day=2020-01-01&game=trivia#top": "trivia",
-    "https://myvoyage.app/daily?game=hot%5For%5Fcold&game=trivia": "hot_or_cold",
-    "https://myvoyage.app/daily?game=": "shortest_route",
-    "https://myvoyage.app/daily?game=unknown": "shortest_route"
+    "https://myvoyage.app/daily/shortest-route": "shortest_route",
+    "https://myvoyage.app/daily/trivia": "trivia",
+    "https://myvoyage.app/daily/hot-or-cold": "hot_or_cold",
+    "https://MyVoyage.app/daily/trivia?fbclid=abc123#top": "trivia"
   },
   "ignored": [
     "https://myvoyage.app/",
     "https://myvoyage.app/privacy",
-    "https://myvoyage.app/daily/trivia",
+    "https://myvoyage.app/daily/chess",
+    "https://myvoyage.app/daily/hot_or_cold",
+    "https://myvoyage.app/daily/trivia/more",
     "https://myvoyage.app/dailyish",
-    "http://myvoyage.app/daily",
+    "http://myvoyage.app/daily/trivia",
     "https://example.com/daily",
     "https://myvoyage.app.example.com/daily"
   ]

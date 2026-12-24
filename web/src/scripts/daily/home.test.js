@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { dailySummary } from "./home.ts";
-import { dailyLink, GAMES, S, selectedGame } from "./strings.ts";
+import { dailyLink, gameAt, GAMES, S } from "./strings.ts";
 
 const day = "2026-12-15";
 const solved = { solved: true, score: 2 };
@@ -11,17 +11,10 @@ const summary = (results = {}, started = [], date = day) => dailySummary(date, {
   days: (game) => results[game] ? { [day]: results[game].solved } : {},
 });
 
-test("plain Daily opens the list, homepage links open games and unknown game IDs fall back to Shortest Route", () => {
-  for (const game of GAMES) {
-    const url = new URL(dailyLink(game), "https://myvoyage.app");
-    assert.equal(url.pathname, "/daily");
-    assert.equal(selectedGame(url.search), game);
-  }
-  assert.equal(selectedGame(""), null);
-  assert.equal(selectedGame("?source=share"), null);
-  for (const query of ["?game=", "?game=other", "?game=constructor"]) {
-    assert.equal(selectedGame(query), "shortest_route");
-  }
+test("each game has its own address, and any other opens no game", () => {
+  assert.deepEqual(GAMES.map(dailyLink), ["/daily/shortest-route", "/daily/trivia", "/daily/hot-or-cold"]);
+  for (const game of GAMES) assert.equal(gameAt(dailyLink(game)), game);
+  for (const path of ["/daily", "/daily/", "/daily/hot_or_cold", "/daily/constructor", "/"]) assert.equal(gameAt(path), null, path);
 });
 
 test("the primary action resumes progress ahead of a fresh game", () => {
