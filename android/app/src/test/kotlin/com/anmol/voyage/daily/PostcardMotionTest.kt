@@ -37,8 +37,7 @@ class PostcardMotionTest {
                 val point = PostcardPoint(it.x, it.y)
                 when (it.type) {
                     "lean" -> motion.lean(point)
-                    "grab" -> motion.grab(point)
-                    "drag" -> motion.drag(point)
+                    "press" -> motion.press(point)
                     else -> motion.release()
                 }
             }
@@ -68,7 +67,7 @@ class PostcardMotionTest {
         assertTrue(turned.project(PostcardPoint(0.5, 0.625)).y < turned.project(PostcardPoint(-0.5, 0.625)).y)
     }
 
-    private fun numbers(pose: PostcardPose) = with(pose) { listOf(x, y, z, pitch, yaw, roll) }
+    private fun numbers(pose: PostcardPose) = with(pose) { listOf(z, pitch, yaw) }
 
     private fun numbers(light: PostcardLight) =
         listOf(light.contact, light.cast).flatMap { listOf(it.x, it.y, it.scaleX, it.scaleY, it.opacity) } +

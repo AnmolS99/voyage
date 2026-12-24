@@ -20,20 +20,20 @@ test("a postcard requires all three finishes on one date, including unsuccessful
   for (const game of GAMES) assert.equal(award({ ...results, [game]: null }), null);
   const card = award(results);
   assert.equal(card.day, day);
-  assert.deepEqual(card.rows.map(row => row.streak), ["2-day streak", "2-day streak", "No streak"]);
+  assert.deepEqual(card.rows.map(row => row.streak), ["2 🔥", "2 🔥", "No streak"]);
   assert.deepEqual(award(structuredClone(results)), card);
   assert.equal(award(results, "2026-12-18"), null);
   assert.ok(award(Object.fromEntries(GAMES.map(game => [game, { solved: false, score: 0 }]))));
 });
 
-test("exports contain only the public destination, date, summaries, streaks and play link", () => {
+test("copied text contains only the date, summaries, streaks and play link", () => {
   const card = award(results);
-  const text = postcardText(card, { name: "Panama", place: "Coclé", visited: ["PRIVATE_TRAVEL"] });
-  assert.match(text, /17 December 2026\nCoclé, Panama/);
+  const text = postcardText(card);
+  assert.match(text, /17 December 2026\nShortest Route/);
   assert.match(text, /Hot or Cold · Gave up after 207 guesses · No streak/);
   assert.ok(text.endsWith("https://myvoyage.app/daily"));
   assert.doesNotMatch(JSON.stringify(card) + text, /SECRET|PRIVATE|guesses":|revealed|game=/);
-  assert.match(postcardText(card), /Trivia · Solved in 1 guess/);
+  assert.match(text, /Trivia · Solved in 1 guess/);
 });
 
 test("portrait crops preserve proportions and centre the painting", () => {

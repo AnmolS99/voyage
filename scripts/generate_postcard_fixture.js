@@ -4,16 +4,14 @@ import { writeFileSync } from "node:fs";
 import { POSTCARD_TUNING, postcardLight, PostcardMotion } from "../web/src/scripts/daily/postcard-motion.ts";
 
 const at = (frame, type, x, y) => ({ frame, type, ...(type === "release" ? {} : { x, y }) });
-const swing = [at(0, "grab", 0.4, -0.5), ...Array.from({ length: 12 }, (_, i) => at(i + 1, "drag", 0.4 + i * 0.05, -0.5 + i * 0.02))];
 const scripts = [
   { name: "hovers when left alone", calm: false, events: [] },
   { name: "leans toward a point", calm: false, events: [at(0, "lean", 1, -0.5)] },
   { name: "limits how far it leans", calm: false, events: [at(0, "lean", 9, 9)] },
-  { name: "dips where it is tapped", calm: false, events: [at(0, "grab", 0.45, 0.55), at(8, "release")] },
-  { name: "sinks when its centre is held", calm: false, events: [at(0, "grab", 0, 0)] },
-  { name: "swings, flies and is caught", calm: false, events: [...swing, at(13, "release"), at(20, "grab", 0.1, 0.1), at(24, "drag", -0.3, 0.2), at(50, "release")] },
-  { name: "rests in reduced motion", calm: true, events: [at(0, "lean", 1, 1), at(4, "grab", 0.4, 0.4)] },
-  { name: "follows a finger in reduced motion", calm: true, events: [...swing, at(30, "release")] },
+  { name: "dips where it is tapped", calm: false, events: [at(0, "press", 0.45, 0.55), at(8, "release")] },
+  { name: "sinks when its centre is held", calm: false, events: [at(0, "press", 0, 0)] },
+  { name: "dips while it leans", calm: false, events: [at(0, "lean", 1, 1), at(12, "press", -0.4, 0.2), at(30, "release")] },
+  { name: "rests in reduced motion", calm: true, events: [at(0, "lean", 1, 1), at(4, "press", 0.4, 0.4)] },
 ];
 const samples = [1, 6, 12, 18, 30, 60, 120, 240];
 

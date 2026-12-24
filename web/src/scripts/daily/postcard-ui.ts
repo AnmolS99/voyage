@@ -41,11 +41,12 @@ async function openPostcard(card: Postcard) {
   const copy = dialog.querySelector<HTMLButtonElement>("#copy-card")!;
   const fallback = dialog.querySelector("textarea")!;
   const status = dialog.querySelector<HTMLElement>("[role=status]")!;
-  let text = postcardText(card);
+  const text = postcardText(card);
   let file: File | undefined;
   let closed = false;
   let settle: (() => void) | undefined;
-  stage.hidden = fallback.hidden = save.hidden = share.hidden = copy.disabled = true;
+  stage.hidden = fallback.hidden = save.hidden = share.hidden = true;
+  copy.textContent = "Copy text";
   status.textContent = "Preparing your postcard…";
   dialog.onclose = () => {
     closed = true;
@@ -57,15 +58,22 @@ async function openPostcard(card: Postcard) {
   dialog.querySelector<HTMLButtonElement>(".close-card")!.onclick = () => dialog.close();
   dialog.showModal();
 
+  const showText = (message: string) => {
+    fallback.value = text;
+    fallback.hidden = false;
+    status.textContent = message;
+  };
+  const imageUnavailable = () => {
+    showText("Image unavailable. You can still share your results.");
+    share.hidden = !navigator.share;
+  };
   copy.onclick = async () => {
     try {
       await navigator.clipboard.writeText(text);
-      status.textContent = "Copied to clipboard.";
+      copy.textContent = "Copied";
     } catch {
-      fallback.hidden = false;
-      fallback.value = text;
+      showText("Select and copy your results.");
       fallback.select();
-      status.textContent = "Select and copy your results.";
     }
   };
   share.onclick = async () => {
@@ -78,7 +86,6 @@ async function openPostcard(card: Postcard) {
   try {
     const scene = await destination(card.day);
     if (closed) return;
-    text = postcardText(card, scene);
     const art = new Image();
     const painting = await loadPainting(scene, "day", async src => {
       art.src = src;
@@ -89,35 +96,25 @@ async function openPostcard(card: Postcard) {
     const { floatPostcard } = await import("./postcard-float");
     await postcardFonts();
     if (closed) return;
-    canvas.setAttribute("aria-label", text);
+    canvas.setAttribute("aria-label", `${scene.place}, ${scene.name}\n${text}`);
     drawPostcard(canvas, card, scene, art);
     stage.hidden = false;
     settle = floatPostcard(stage);
     status.textContent = "";
     canvas.toBlob(blob => {
       if (closed) return;
-      if (!blob) {
-        status.textContent = "Image unavailable. Copy the text instead.";
-        return;
-      }
+      if (!blob) return imageUnavailable();
       save.download = `voyage-${card.day}-portrait.png`;
       save.href = URL.createObjectURL(blob);
       save.hidden = false;
       const png = new File([blob], save.download, { type: blob.type });
       if (navigator.canShare?.({ files: [png] })) file = png;
       share.hidden = !navigator.share;
-      share.textContent = file ? "Share" : "Share text";
     }, "image/png");
   } catch {
     if (closed) return;
     settle?.();
     stage.hidden = true;
-    fallback.value = text;
-    fallback.hidden = false;
-    status.textContent = "Image unavailable. You can still share your results.";
-    share.hidden = !navigator.share;
-    share.textContent = "Share text";
-  } finally {
-    if (!closed) copy.disabled = false;
+    imageUnavailable();
   }
 }

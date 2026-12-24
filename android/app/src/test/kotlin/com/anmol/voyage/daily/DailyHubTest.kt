@@ -88,6 +88,8 @@ class DailyHubTest {
         })
         assertEquals("17 December 2026", card.date)
         assertFalse(card.text.contains("SECRET"))
+        assertFalse(card.text.contains(card.country))
+        assertFalse(card.text.contains(card.place))
         assertFalse(card.text.contains("?game="))
         assertTrue(card.text.endsWith("https://myvoyage.app/daily"))
     }

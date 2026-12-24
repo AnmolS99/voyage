@@ -17,10 +17,11 @@ internal data class DailyPostcard(
 
     val text: String get() = buildString {
         appendLine("Voyage Daily · $date")
-        appendLine("$place, $country")
         rows.forEach { appendLine("${it.name} · ${it.score} · ${it.streak}") }
         append("https://myvoyage.app/daily")
     }
+
+    val imageDescription: String get() = "$place, $country\n$text"
 
     companion object {
         // Same ISO order and calendar stride as web/src/scripts/journey.ts.

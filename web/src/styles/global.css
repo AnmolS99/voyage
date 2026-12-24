@@ -503,8 +503,7 @@ html:has(#postcard-preview[open]){overflow:hidden}
 .floating-card>span{border-radius:10px;background:var(--shadowInk);will-change:transform,opacity}
 .contact-shadow{filter:blur(6px)}
 .cast-shadow{filter:blur(26px)}
-.sheet{z-index:1;border-radius:10px;overflow:hidden;will-change:transform;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.sheet:active{cursor:grabbing}
+.sheet{z-index:1;border-radius:10px;overflow:hidden;will-change:transform;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .sheet canvas{width:100%;height:100%}
 .shade{background:#33261a;opacity:0}
 .sheen{background:radial-gradient(closest-side,#fff,transparent);opacity:0}
@@ -512,6 +511,8 @@ html:has(#postcard-preview[open]){overflow:hidden}
 .card-actions{position:relative;margin-top:16px;flex-wrap:wrap;justify-content:center;gap:4px 12px}
 .card-actions [hidden]{display:none}
 .card-actions .pill{font-size:15px;padding-inline:16px;min-height:44px}
+.card-actions .icon{width:44px;padding:0;justify-content:center}
+.card-actions .quiet{background:var(--paper2);color:var(--ink)}
 #postcard-preview p{font-size:14px;color:var(--ink2);line-height:1.4}
 #postcard-preview p:not(:empty){margin-top:8px}
 #postcard-preview textarea{width:100%;min-height:170px;font:400 16px/1.4 var(--b)}

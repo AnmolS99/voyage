@@ -17,6 +17,7 @@ import android.hardware.SensorManager
 import android.view.Surface
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.material3.MaterialTheme
@@ -29,7 +30,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
@@ -90,7 +90,7 @@ internal fun FloatingPostcard(image: Bitmap, description: String, modifier: Modi
                 contentDescription = description
                 role = Role.Image
             }
-            .pointerInput(motion) { hold(motion) }
+            .pointerInput(motion) { dip(motion) }
             .drawWithCache {
                 val painter = PostcardPainter(image, size, corner = 12.dp.toPx(), density, isDark)
                 onDrawBehind { drawIntoCanvas { painter.draw(it.nativeCanvas, pose) } }
@@ -98,22 +98,12 @@ internal fun FloatingPostcard(image: Bitmap, description: String, modifier: Modi
     )
 }
 
-/** Consumes every touch on the card, so neither the scrolling page nor the sheet moves with it. */
-private suspend fun PointerInputScope.hold(motion: PostcardMotion) = awaitEachGesture {
-    fun place(position: Offset) = PostcardPoint(
-        (position.x - size.width / 2.0) / size.width,
-        (position.y - size.height / 2.0) / size.width,
-    )
-    val finger = awaitFirstDown()
-    finger.consume()
-    motion.grab(place(finger.position))
+/** Dips the card under a finger, letting go when the page or the sheet takes the touch to scroll. */
+private suspend fun PointerInputScope.dip(motion: PostcardMotion) = awaitEachGesture {
+    val finger = awaitFirstDown().position
+    motion.press(PostcardPoint((finger.x - size.width / 2.0) / size.width, (finger.y - size.height / 2.0) / size.width))
     try {
-        do {
-            val event = awaitPointerEvent()
-            event.changes.forEach { it.consume() }
-            val held = event.changes.firstOrNull { it.id == finger.id && it.pressed }
-            held?.let { motion.drag(place(it.position)) }
-        } while (held != null)
+        waitForUpOrCancellation()
     } finally {
         motion.release()
     }
@@ -141,8 +131,8 @@ private class PostcardPainter(image: Bitmap, size: Size, private val corner: Flo
 
     fun draw(canvas: Canvas, pose: PostcardPose) {
         val light = PostcardLight.of(pose)
-        cast.draw(canvas, light.cast, pose.roll)
-        contact.draw(canvas, light.contact, pose.roll)
+        cast.draw(canvas, light.cast)
+        contact.draw(canvas, light.contact)
 
         for (i in corners.indices step 2) {
             val seen = pose.project(
@@ -184,11 +174,10 @@ private class PostcardPainter(image: Bitmap, size: Size, private val corner: Flo
             }
         }
 
-        fun draw(canvas: Canvas, place: PostcardLight.Shadow, roll: Double) {
+        fun draw(canvas: Canvas, place: PostcardLight.Shadow) {
             paint.color = shadowInk.toArgb()
             paint.alpha = opacity(place.opacity * shadowStrength)
             canvas.withTranslation(card.centerX() + place.x.toFloat() * width, card.centerY() + place.y.toFloat() * width) {
-                rotate(Math.toDegrees(roll).toFloat())
                 scale(place.scaleX.toFloat(), place.scaleY.toFloat())
                 drawBitmap(image, null, area, paint)
             }

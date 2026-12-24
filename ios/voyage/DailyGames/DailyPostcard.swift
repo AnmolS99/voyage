@@ -16,10 +16,12 @@ struct DailyPostcard: Equatable {
     let rows: [Row]
 
     var text: String {
-        (["Voyage Daily · \(date)", "\(place), \(country)"]
+        (["Voyage Daily · \(date)"]
             + rows.map { "\($0.name) · \($0.score) · \($0.streak)" }
             + [DailyStrings.shareLink]).joined(separator: "\n")
     }
+
+    var imageDescription: String { "\(place), \(country)\n\(text)" }
 
     // Same ISO order and calendar stride as web/src/scripts/journey.ts.
     static func destination(day: String, codes: [String]) -> String? {
@@ -36,7 +38,7 @@ struct DailyPostcard: Equatable {
                   let score = hub.scoreText(for: outcome, of: game) else { return nil }
             let count = hub.store.streak(of: game, today: day).current
             rows.append(Row(name: DailyStrings.name(of: game), score: score,
-                            streak: count > 0 ? "\(count)-day streak" : "No streak"))
+                            streak: count > 0 ? "\(count) 🔥" : "No streak"))
         }
         guard let code = destination(day: day, codes: JourneyArt.codes),
               let place = JourneyArt.place(for: code),
@@ -120,39 +122,19 @@ private struct PostcardPreview: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
-                    if let image, let png {
+                    if let image, png != nil {
                         FloatingPostcard(image: image, isDarkMode: isDarkMode)
                             .containerRelativeFrame(.vertical) { height, _ in min(height * 0.6, 500) }
                             .accessibilityElement()
                             .accessibilityAddTraits(.isImage)
-                            .accessibilityLabel(card.text)
+                            .accessibilityLabel(card.imageDescription)
                             .zIndex(1)
-                        HStack(spacing: 10) {
-                            ShareLink(item: png, preview: SharePreview("Voyage Daily", image: Image(uiImage: image))) {
-                                Label("Share", systemImage: "square.and.arrow.up")
-                            }
-                            Button { exporting = true } label: { Label("Save PNG", systemImage: "arrow.down.to.line") }
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .tint(AppColors.buttonColor)
-                        .controlSize(.regular)
-                        .frame(minHeight: 44)
-                        .font(.voyageText(15, weight: .semibold))
                     } else if art != nil && rendering {
                         ProgressView()
                     } else {
                         Text(card.text).font(.voyageText(16)).textSelection(.enabled)
-                        ShareLink(item: card.text) { Text("Share text") }
                     }
-                    Button(copied ? "Copied" : "Copy text") {
-                        UIPasteboard.general.string = card.text
-                        copied = true
-                    }
-                    .font(.voyageText(16, weight: .semibold))
-                    .frame(minHeight: 44)
-                    Text("Only the destination, date, scores and streaks are shared.")
-                        .font(.voyageText(14)).multilineTextAlignment(.center)
-                        .foregroundStyle(AppColors.textSecondary(isDarkMode: isDarkMode))
+                    actions
                 }
                 .frame(maxWidth: 440)
                 .padding(20)
@@ -179,6 +161,33 @@ private struct PostcardPreview: View {
             .alert("Couldn’t save postcard", isPresented: $failed) { Button("OK") {} }
         }
     }
+
+    private var actions: some View {
+        HStack(spacing: 10) {
+            Group {
+                if let image, let png {
+                    ShareLink(item: png, preview: SharePreview("Voyage Daily", image: Image(uiImage: image))) { shareLabel }
+                    Button { exporting = true } label: { Label("Save PNG", systemImage: "arrow.down.to.line") }
+                } else if art == nil || !rendering {
+                    ShareLink(item: card.text) { shareLabel }
+                }
+            }
+            .labelStyle(.iconOnly)
+            .buttonStyle(.borderedProminent)
+            .buttonBorderShape(.circle)
+            Button(copied ? "Copied" : "Copy text") {
+                UIPasteboard.general.string = card.text
+                copied = true
+            }
+            .buttonStyle(.bordered)
+            .buttonBorderShape(.capsule)
+        }
+        .tint(AppColors.buttonColor)
+        .controlSize(.large)
+        .font(.voyageText(15, weight: .semibold))
+    }
+
+    private var shareLabel: some View { Label("Share", systemImage: "square.and.arrow.up") }
 }
 
 struct PostcardArtwork: View {
