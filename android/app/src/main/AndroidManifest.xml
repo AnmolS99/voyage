@@ -48,6 +48,9 @@
                     android:host="myvoyage.app"
                     android:path="/daily"
                     android:scheme="https" />
+                <data android:path="/daily/shortest-route" />
+                <data android:path="/daily/trivia" />
+                <data android:path="/daily/hot-or-cold" />
             </intent-filter>
         </activity>
 

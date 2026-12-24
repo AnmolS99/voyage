@@ -17,7 +17,7 @@ import { winFeedback, comparison, followUp, type Stats } from "./results";
 import { bucketLabels, FAILURE_LABEL, HISTOGRAM_MOTION } from "./stats";
 import { store, type Finished, type Moves } from "./store";
 import { submitResult } from "./submit";
-import { dailyTitle, flag, GAMES, S, selectedGame, type DailyGame } from "./strings";
+import { dailyTitle, flag, gameAt, GAMES, S, type DailyGame } from "./strings";
 
 type Daily = { day: string; puzzles: Partial<Record<DailyGame, Record<string, unknown>>>; floors: Partial<Record<DailyGame, number[]>> };
 type Ctx = { day: string; data: GameData; graph: Graph; world: World; floors: Daily["floors"]; byCode: Map<string, GameData["countries"][number]>; byName: Map<string, string> };
@@ -98,12 +98,12 @@ const redraws: (() => void)[] = [];
 function navigateGames() {
   function show(focus = true) {
     if (!$("d-new").hidden) return;
-    const active = selectedGame(location.search);
+    const active = gameAt(location.pathname);
     document.title = dailyTitle(active);
     $("d-hub").hidden = !!active;
     $("d-header").hidden = !active;
     $("d-title").textContent = active ? S.name(active) : "";
-    for (const game of GAMES) $(`ds-${TAB[game]}`).hidden = active !== game;
+    for (const game of GAMES) $(`ds-${TAB[game]}`).hidden = $(`rules-${game}`).hidden = active !== game;
     redraws.forEach((redraw) => redraw());
     if (focus) {
       (active ? $("d-title") : $("d-hub").querySelector("h1")!).focus({ preventScroll: true });
@@ -111,11 +111,11 @@ function navigateGames() {
     }
   }
   $("daily").addEventListener("click", (event) => {
-    const link = (event.target as Element).closest<HTMLAnchorElement>("#d-hub a[href], #d-back, .next-game");
+    const link = (event.target as Element).closest<HTMLAnchorElement>("#d-hub a[href], #d-back, .next-game, .rules a");
     if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     if (link.closest("#d-hub")) history.pushState({ fromHub: true }, "", link.href);
-    else if (!link.search && history.state?.fromHub) return history.back();
+    else if (link.pathname === "/daily" && history.state?.fromHub) return history.back();
     else history.replaceState(history.state, "", link.href);
     show();
   });

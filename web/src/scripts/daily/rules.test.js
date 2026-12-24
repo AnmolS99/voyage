@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { makeGraph } from "./graph.ts";
 import { HotOrCold, ShortestRoute, Trivia, triviaPuzzle } from "./games.ts";
 import { betterThan, bucketFor, bucketLabels, HISTOGRAM_MOTION, solveRate, streakOf } from "./stats.ts";
-import { flag, selectedGame, S } from "./strings.ts";
+import { flag, gameAt, slug, S } from "./strings.ts";
 import { SearchIndex } from "./search.ts";
 
 const repo = new URL("../../../../", import.meta.url);
@@ -19,8 +19,8 @@ const graph = makeGraph({ version: neighbors.version, neighbors: neighbors.neigh
 
 test("shared links select the same game in the browser and apps", () => {
   const { opensDaily, games } = fixture("links");
-  for (const url of opensDaily) assert.equal(selectedGame(new URL(url).search), null);
-  for (const [url, game] of Object.entries(games)) assert.equal(selectedGame(new URL(url).search), game);
+  for (const url of opensDaily) assert.equal(gameAt(new URL(url).pathname), null);
+  for (const [url, game] of Object.entries(games)) assert.equal(gameAt(new URL(url).pathname), game);
 });
 
 test("graph", () => {
@@ -147,8 +147,8 @@ test("strings", () => {
   for (const [gameId, game] of Object.entries(f.games)) {
     const day = "2026-12-15", summary = "Solved in 1 guess\n🟩";
     const text = S.shareText(gameId, day, summary);
-    assert.equal(text, fill(f.shareText, { game, gameId, day, summary }));
-    assert.equal(selectedGame(new URL(text.split("\n").at(-1)).search), gameId);
+    assert.equal(text, fill(f.shareText, { game, slug: slug(gameId), day, summary }));
+    assert.equal(gameAt(new URL(text.split("\n").at(-1)).pathname), gameId);
   }
   assert.equal(S.alreadyGuessed("Peru"), fill(f.alreadyGuessed, { country: "Peru" }));
   assert.equal(S.unknownCountry("Narnia"), fill(f.unknownCountry, { name: "Narnia" }));

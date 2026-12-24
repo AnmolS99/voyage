@@ -1,0 +1,45 @@
+---
+import { dailyLink, GAMES, S, type DailyGame } from "../scripts/daily/strings";
+interface Props { game?: DailyGame }
+const { game: active } = Astro.props;
+
+const rules: Record<DailyGame, { intro: string; steps: string[]; example: string }> = {
+  shortest_route: {
+    intro: "Travel from one country to another by naming the neighbours in between.",
+    steps: [
+      "You get a start and an end. Type the countries that connect them, border to border.",
+      "Green means a country is on a shortest route. Yellow, orange and red take you further out of the way.",
+      "You have five more guesses than the shortest route needs. Bridges and tunnels count as borders.",
+      "Stuck? There are three hints, but you need to finish without them for a Perfect.",
+    ],
+    example: "From Portugal to Poland, the shortest route is Spain, France and Germany.",
+  },
+  trivia: {
+    intro: "One question about the world every day. The answer is always a country or a capital.",
+    steps: [
+      "Type your answer and pick it from the list. You have five guesses.",
+      "After two wrong guesses you can open a hint. It doesn’t change your score.",
+      "When you finish, read more about the story behind the answer.",
+    ],
+    example: "Which country’s calendar has 13 months and runs about 7 years behind the one most of the world uses? Ethiopia.",
+  },
+  hot_or_cold: {
+    intro: "A country is hiding somewhere on the globe. Every guess tells you how close you are.",
+    steps: [
+      "Spin the globe, tap a country, then tap it again to guess.",
+      "Dark red is a neighbour. The colours cool to blue as you get further away, measured from border to border.",
+      "Guess as many times as you like. Fewer guesses make a better score.",
+    ],
+    example: "If the answer is Peru, Brazil shows up as a neighbour and Japan is ice cold.",
+  },
+};
+---
+{GAMES.map((game) => (
+  <section class="rules" id={`rules-${game}`} aria-labelledby={`rules-title-${game}`} hidden={game !== active}>
+    <h2 id={`rules-title-${game}`}>How to play {S.name(game)}</h2>
+    <p>{rules[game].intro}</p>
+    <ul>{rules[game].steps.map((step) => <li>{step}</li>)}</ul>
+    <p><b>Example:</b> {rules[game].example}</p>
+    <p>There’s a new puzzle every day, the same for everyone. Next, try {GAMES.filter((other) => other !== game).map((other, index) => <>{index > 0 && " or "}<a href={dailyLink(other)}>{S.name(other)}</a></>)}.</p>
+  </section>
+))}

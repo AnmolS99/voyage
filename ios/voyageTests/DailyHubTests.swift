@@ -72,7 +72,7 @@ final class DailyHubTests: XCTestCase {
         store.record(win, of: .hotOrCold, on: day)
         XCTAssertEqual(DailyPostcard.earned(on: day, hub: hub), card)
         XCTAssertNil(DailyPostcard.earned(on: "2026-12-18", hub: hub))
-        XCTAssertFalse(card.text.contains("?game="))
+        XCTAssertFalse(card.text.contains("/daily/"))
         XCTAssertTrue(card.text.hasSuffix(DailyStrings.shareLink))
         XCTAssertNil(DailyPostcard.destination(day: day, codes: []))
         XCTAssertNotNil(UIImage(named: "voyage-wordmark"))
@@ -275,11 +275,11 @@ final class DailyHubTests: XCTestCase {
         await waitUntil { session.stats != .loading }
         XCTAssertEqual(backend.submitted, [DailyResult(day: today, game: .trivia, guesses: ["DE", "FR"])])
         XCTAssertEqual(session.stats, .loaded(world))
-        XCTAssertEqual(hub.shareText(for: session), "Trivia · \(today)\nSolved in 2 DE FR\nhttps://myvoyage.app/daily?game=trivia")
+        XCTAssertEqual(hub.shareText(for: session), "Trivia · \(today)\nSolved in 2 DE FR\nhttps://myvoyage.app/daily/trivia")
 
         hub.presented = nil
         hub.open(.trivia)
-        XCTAssertEqual(hub.presented.flatMap(hub.shareText), "Trivia · \(today)\nSolved in 2 DE FR\nhttps://myvoyage.app/daily?game=trivia", "the day's moves stay for sharing")
+        XCTAssertEqual(hub.presented.flatMap(hub.shareText), "Trivia · \(today)\nSolved in 2 DE FR\nhttps://myvoyage.app/daily/trivia", "the day's moves stay for sharing")
     }
 
     func testTheResultStandsAloneWhenTheWorldIsOutOfReach() async throws {

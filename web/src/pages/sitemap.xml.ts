@@ -4,7 +4,7 @@ import { dailyLink, GAMES } from "../scripts/daily/strings";
 
 const pages = Object.keys(import.meta.glob("./**/*.astro"))
   .map((file) => file.replace(/^\.\/|\.astro$/g, "").replace(/(^|\/)index$/, ""))
-  .filter((page) => page !== "404")
+  .filter((page) => page !== "404" && !page.includes("["))
   .map((page) => `/${page}`);
 
 export const GET: APIRoute = () => {

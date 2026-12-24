@@ -3,7 +3,12 @@
     "details": [
       {
         "appIDs": ["LP4YVQGGQL.com.anmol.voyage"],
-        "components": [{ "/": "/daily" }]
+        "components": [
+          { "/": "/daily" },
+          { "/": "/daily/shortest-route" },
+          { "/": "/daily/trivia" },
+          { "/": "/daily/hot-or-cold" }
+        ]
       }
     ]
   }

@@ -11,10 +11,13 @@ interface Props {
   title: string;
   description: string;
   noindex?: boolean;
+  preview?: { image: string; alt: string };
 }
-const { title, description, noindex = false } = Astro.props;
+const {
+  title, description, noindex = false,
+  preview = { image: new URL("/preview.jpg", Astro.site).href, alt: "The voyage globe" },
+} = Astro.props;
 const url = new URL(Astro.url.pathname.replace(/(index)?\.html$/, ""), Astro.site).href;
-const preview = new URL("/preview.jpg", Astro.site).href;
 const touch = await getImage({ src: icon, width: 180, format: "png" });
 const themeColors = { light: "#FAF5ED", dark: "#1A1A1F" };
 ---
@@ -31,15 +34,15 @@ const themeColors = { light: "#FAF5ED", dark: "#1A1A1F" };
 <meta property="og:description" content={description}>
 <meta property="og:type" content="website">
 <meta property="og:url" content={url}>
-<meta property="og:image" content={preview}>
+<meta property="og:image" content={preview.image}>
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The voyage globe">
+<meta property="og:image:alt" content={preview.alt}>
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content={title}>
 <meta name="twitter:description" content={description}>
-<meta name="twitter:image" content={preview}>
-<meta name="twitter:image:alt" content="The voyage globe">
+<meta name="twitter:image" content={preview.image}>
+<meta name="twitter:image:alt" content={preview.alt}>
 <meta name="theme-color" content={themeColors.light}>
 <script is:inline set:html={`(${followDaylight})(${isNight},${JSON.stringify(locations)},${JSON.stringify(themeColors)})`} />
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png" media="(prefers-color-scheme: light)">

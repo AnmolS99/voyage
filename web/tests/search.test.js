@@ -42,6 +42,7 @@ test("every sitemap address is a distinct canonical page", async () => {
 });
 
 test("missing pages stay out of search", async () => {
+  assert.equal((await get("/daily/chess")).status, 404);
   const page = await get("/nope");
   assert.equal(page.status, 404);
   const html = await page.text();

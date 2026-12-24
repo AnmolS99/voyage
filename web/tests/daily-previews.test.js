@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import sharp from "sharp";
 import { SITE_URL } from "../src/links.js";
-import { dailyLink, GAMES, S, selectedGame } from "../src/scripts/daily/strings.ts";
+import { dailyLink, gameAt, GAMES, S } from "../src/scripts/daily/strings.ts";
 
 const origin = process.env.PREVIEW_ORIGIN ?? "http://127.0.0.1:4321";
 
@@ -21,11 +21,11 @@ test("each shared result leads to its own illustrated preview before scripts run
   const descriptions = new Set();
   for (const game of GAMES) {
     const path = dailyLink(game);
-    const { html, tags } = await crawl(path + "&player=PRIVATE&answer=SPOILER");
+    const { html, tags } = await crawl(path + "?player=PRIVATE&answer=SPOILER");
     assert.doesNotMatch(html, /PRIVATE|SPOILER/);
     assert.ok(html.includes(`<link rel="canonical" href="${SITE_URL + path}">`));
     assert.equal(tags.get("og:url"), SITE_URL + path);
-    assert.equal(selectedGame(new URL(tags.get("og:url")).search), game);
+    assert.equal(gameAt(new URL(tags.get("og:url")).pathname), game);
     assert.ok(tags.get("og:title").includes(S.name(game)));
     assert.ok(tags.get("og:image:alt").includes(S.name(game)));
     assert.equal(tags.get("og:image"), `${SITE_URL}/preview/${game}.jpg`);
@@ -45,10 +45,8 @@ test("each shared result leads to its own illustrated preview before scripts run
   assert.equal(descriptions.size, GAMES.length);
 });
 
-test("older shares keep the hub and unknown selectors match the game fallback", async () => {
-  const hub = await crawl("/daily?source=chat", "WhatsApp");
-  assert.equal(hub.tags.get("og:url"), SITE_URL + "/daily");
-  assert.equal(hub.tags.get("og:image"), SITE_URL + "/preview.jpg");
-  const fallback = await crawl("/daily?game=unknown", "Slackbot");
-  assert.equal(fallback.tags.get("og:url"), SITE_URL + dailyLink("shortest_route"));
+test("the overview keeps its own preview, whatever the query says", async () => {
+  const { tags } = await crawl("/daily?game=trivia", "WhatsApp");
+  assert.equal(tags.get("og:url"), SITE_URL + "/daily");
+  assert.equal(tags.get("og:image"), SITE_URL + "/preview.jpg");
 });

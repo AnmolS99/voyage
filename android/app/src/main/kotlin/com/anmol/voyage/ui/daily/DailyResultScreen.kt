@@ -142,7 +142,7 @@ private fun DailyResultScreen(hub: DailyHub, session: DailyGameSession, outcome:
         stringResource(session.id.nameRes),
         session.day,
         session.game.shareSummary(outcome, session.puzzle, session.progress),
-        session.id.serialName,
+        session.id.slug,
     )
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {

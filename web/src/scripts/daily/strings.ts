@@ -11,7 +11,8 @@ const num = (n: number) => n.toLocaleString("en");
 
 export const flag = (code: string) => (/^[A-Z]{2}$/.test(code) ? String.fromCodePoint(...[...code].map((c) => 0x1f1a5 + c.charCodeAt(0))) : "");
 
-export const dailyLink = (game: DailyGame) => `/daily?game=${game}`;
+export const slug = (game: DailyGame) => game.replaceAll("_", "-");
+export const dailyLink = (game: DailyGame) => `/daily/${slug(game)}`;
 
 const pitch: Record<DailyGame, string> = {
   shortest_route: "daily country border game",
@@ -20,11 +21,8 @@ const pitch: Record<DailyGame, string> = {
 };
 export const dailyTitle = (game: DailyGame | null) => game ? `${S.name(game)}: ${pitch[game]} · voyage` : "Daily geography games: play today's puzzles · voyage";
 
-export function selectedGame(search: string): DailyGame | null {
-  const requested = new URLSearchParams(search).get("game");
-  if (requested === null) return null;
-  return GAMES.find((game) => game === requested) ?? "shortest_route";
-}
+/** The game a /daily address names, or null for the overview. */
+export const gameAt = (path: string): DailyGame | null => GAMES.find((game) => path === dailyLink(game)) ?? null;
 
 export const S = {
   name: (game: DailyGame) => ({ shortest_route: "Shortest Route", trivia: "Trivia", hot_or_cold: "Hot or Cold" })[game],

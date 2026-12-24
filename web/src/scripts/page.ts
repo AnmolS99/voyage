@@ -3,7 +3,7 @@ import { APP_STORE_URL, PLAY_URL, PLAY_SHARE_URL, storeFor } from "../links.js";
 const $ = (id: string) => document.getElementById(id)!;
 
 export function startPage() {
-  const store = storeFor(navigator.userAgent, location.pathname === "/daily" ? PLAY_SHARE_URL : PLAY_URL);
+  const store = storeFor(navigator.userAgent, /^\/daily(\/|$)/.test(location.pathname) ? PLAY_SHARE_URL : PLAY_URL);
   if (store) {
     const ios = store === APP_STORE_URL;
     document.documentElement.dataset.platform = ios ? "ios" : "android";
