@@ -18,7 +18,7 @@ const pitch: Record<DailyGame, string> = {
   trivia: "daily geography question",
   hot_or_cold: "daily guess the country game",
 };
-export const dailyTitle = (game: DailyGame | null) => game ? `${S.name(game)}: ${pitch[game]} · Voyage` : "Daily geography games: play today's puzzles · Voyage";
+export const dailyTitle = (game: DailyGame | null) => game ? `${S.name(game)}: ${pitch[game]} · voyage` : "Daily geography games: play today's puzzles · voyage";
 
 export function selectedGame(search: string): DailyGame | null {
   const requested = new URLSearchParams(search).get("game");

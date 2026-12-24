@@ -1,6 +1,6 @@
 # Japan V6 sound and timing
 
-Use this standard for Voyage history and trivia. The local reference is `history-videos/japan/v6/Voyage-Japan-v6.mp4`. Its `timing.py` and `mix.py` show the edit. Choose each episode’s voice, music, effects and pace for its story.
+Use this standard for voyage history and trivia. The local reference is `history-videos/japan/v6/Voyage-Japan-v6.mp4`. Its `timing.py` and `mix.py` show the edit. Choose each episode’s voice, music, effects and pace for its story.
 
 ## Cut to the read
 

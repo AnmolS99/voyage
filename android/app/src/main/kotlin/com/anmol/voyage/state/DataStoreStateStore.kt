@@ -78,7 +78,7 @@ private object PersistedStateSerializer : Serializer<PersistedState> {
         PersistedStateCodec.decode(input)
     } catch (cause: SerializationException) {
         // Signals the corruption handler above; anything else propagates.
-        throw CorruptionException("Cannot read saved Voyage state", cause)
+        throw CorruptionException("Cannot read saved voyage state", cause)
     }
 
     override suspend fun writeTo(t: PersistedState, output: OutputStream) {

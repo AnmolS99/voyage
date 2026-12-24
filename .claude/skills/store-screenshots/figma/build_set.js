@@ -6,7 +6,7 @@
 //   const CONFIG = { version, set, scenes, shotAspect };
 // It is self-contained Plugin API code: top-level await, returns node IDs.
 
-// Voyage design-system tokens (https://claude.ai/artifact/3jrQLK8zhLqB26NEFQUFYm,
+// voyage design-system tokens (https://claude.ai/artifact/3jrQLK8zhLqB26NEFQUFYm,
 // project/tokens.json). Restated here only because Figma can't read the system;
 // keep in step with it.
 const T = {
@@ -212,7 +212,7 @@ scenes.forEach((scene, i) => {
   f.clipsContent = true;
   section.appendChild(f);
   f.x = i * (W + GAP); f.y = 0;
-  // A globe rising from the bottom edge: ocean is Voyage's identity colour #1.
+  // A globe rising from the bottom edge: ocean is voyage's identity colour #1.
   backdrop(f, scene.frame, i + 1, H * 0.70);
 
   // Copy block: accent pill eyebrow, Newsreader headline, Grotesk subline.

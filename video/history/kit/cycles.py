@@ -52,7 +52,7 @@ lamp('Softbox','AREA',(1,-2,5),(1,.83,.67),275,5)
 lamp('Rim','AREA',(-1,4,3),(.75,.79,1),275,3)
 fill=lamp("Bounce","AREA",(0,0,0),(1,.95,.89),77,3)
 flash=lamp('Impact','POINT',(.17,0,.28),(1,.73,.29),0,.06)
-camera=link('Voyage',b.data.cameras.new('Voyage'))
+camera=link('voyage',b.data.cameras.new('voyage'))
 s.camera=camera
 camera.data.sensor_fit='VERTICAL'
 camera.data.sensor_height=32

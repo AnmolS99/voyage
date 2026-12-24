@@ -18,11 +18,11 @@ def plan(master, superseded):
     master = master.absolute()
     folder = master.parent
     day = folder.parent
-    match = re.fullmatch(r"(Voyage-[\w-]+)-(v[1-9]\d*)\.mp4", master.name)
+    match = re.fullmatch(r"([Vv]oyage-[\w-]+)-(v[1-9]\d*)\.mp4", master.name)
     if (day.parent != EPISODES or master.resolve() != master or not match
             or match[2] != folder.name or dt.date.fromisoformat(day.name).isoformat() != day.name
             or not master.is_file() or not master.stat().st_size):
-        raise ValueError("Expected an approved trivia-videos/YYYY-MM-DD/vN/Voyage-COUNTRY-vN.mp4")
+        raise ValueError("Expected an approved trivia-videos/YYYY-MM-DD/vN/voyage-COUNTRY-vN.mp4")
     if folder.name in superseded:
         raise ValueError("The approved master cannot be superseded")
     files = []

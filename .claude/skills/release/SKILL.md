@@ -1,9 +1,9 @@
 ---
 name: release
-description: Plan, prepare, resume or ship a Voyage mobile release across iOS and Android. Use for “release 1.17.0”, “ship the next version” or coordinating builds with store listings. For a single build, artwork or listing request use its dedicated skill.
+description: Plan, prepare, resume or ship a voyage mobile release across iOS and Android. Use for “release 1.17.0”, “ship the next version” or coordinating builds with store listings. For a single build, artwork or listing request use its dedicated skill.
 ---
 
-# Release Voyage
+# Release voyage
 
 Work from the repository root. Use the sibling skills in this directory for their
 respective steps. A request for a plan, preview or preparation ends at that stage.

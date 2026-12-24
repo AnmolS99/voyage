@@ -1,4 +1,4 @@
-"""Print a Markdown production brief for an earlier Voyage Trivia puzzle."""
+"""Print a Markdown production brief for an earlier voyage Trivia puzzle."""
 
 import argparse
 import datetime as dt

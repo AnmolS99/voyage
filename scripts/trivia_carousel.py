@@ -1,4 +1,4 @@
-"""Start a Voyage country-guessing carousel, or a new version of one, in trivia-videos/carousels/."""
+"""Start a voyage country-guessing carousel, or a new version of one, in trivia-videos/carousels/."""
 
 import argparse
 import re

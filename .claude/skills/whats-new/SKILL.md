@@ -1,6 +1,6 @@
 ---
 name: whats-new
-description: Create or revise the native Voyage What’s new sheet, release copy and bundled illustration or clip shared by iOS and Android. Use store-listing for store-only release notes.
+description: Create or revise the native voyage What’s new sheet, release copy and bundled illustration or clip shared by iOS and Android. Use store-listing for store-only release notes.
 ---
 
 # In-app What’s new
@@ -16,7 +16,7 @@ the version. A patch can carry an older sheet. Never relabel it or copy its
 old highlights into the new store changelog.
 
 For create, edit `shared/data/whats-new/release.json` before building.
-Use short, positive, specific language in the Voyage voice. Aim for 60–100 words.
+Use short, positive, specific language in the voyage voice. Aim for 60–100 words.
 Lead with what someone can do, then one or two smaller improvements and brief
 fixes. Omit implementation details, decorative emoji and generic praise.
 
@@ -28,7 +28,7 @@ fixes. Omit implementation details, decorative emoji and generic praise.
   A fixes-only sheet uses an empty features array and no media.
 - Optional `media` has `poster` (PNG, WebP or JPG filename), descriptive `alt`
   and optional `video` (MP4 filename). Use simple filenames in the same folder.
-  Create one 16:9 illustration using Voyage art or a clean capture with sample
+  Create one 16:9 illustration using voyage art or a clean capture with sample
   data. When motion explains a feature better, capture a short silent H.264
   demonstration with a matching poster for reduced motion. No personal data,
   spoilers, remote URLs or previous unused media. Check both themes.

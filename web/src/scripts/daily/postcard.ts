@@ -21,7 +21,7 @@ export const playURL = SITE_URL + "/daily";
 
 export function postcardText(card: Postcard) {
   return [
-    `Voyage Daily · ${card.date}`,
+    `voyage Daily · ${card.date}`,
     ...card.rows.map(row => `${row.name} · ${row.score} · ${row.streak}`),
     playURL,
   ].join("\n");

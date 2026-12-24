@@ -119,8 +119,8 @@ class CleanupTest(unittest.TestCase):
         patch.start()
         self.addCleanup(patch.stop)
         day = self.root / "2026-12-14"
-        self.old = day / "v1/Voyage-Tuvalu-v1.mp4"
-        self.final = day / "v2/Voyage-Tuvalu-v2.mp4"
+        self.old = day / "v1/voyage-Tuvalu-v1.mp4"
+        self.final = day / "v2/voyage-Tuvalu-v2.mp4"
         for movie in (self.old, self.final):
             movie.parent.mkdir(parents=True)
             movie.write_bytes(b"movie")

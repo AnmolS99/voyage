@@ -16,7 +16,7 @@ internal data class DailyPostcard(
     val date: String = LocalDate.parse(day).format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.UK))
 
     val text: String get() = buildString {
-        appendLine("Voyage Daily · $date")
+        appendLine("voyage Daily · $date")
         rows.forEach { appendLine("${it.name} · ${it.score} · ${it.streak}") }
         append("https://myvoyage.app/daily")
     }

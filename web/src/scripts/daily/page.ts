@@ -301,7 +301,7 @@ async function result(ctx: Ctx, game: DailyGame, el: HTMLElement, r: Outcome, fr
     <code class="share-text" hidden>${esc(text)}</code>
     <div class="card-slot"></div>
     <div class="world" aria-live="polite"></div>
-    <button type="button" class="see-app">Explore the free Voyage app ↓</button>`;
+    <button type="button" class="see-app">Explore the free voyage app ↓</button>`;
   el.querySelectorAll<HTMLButtonElement>(".route-stops button").forEach((button, i) => {
     button.onclick = () => parts.route?.focus(i);
   });

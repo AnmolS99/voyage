@@ -13,6 +13,6 @@ const markdown = readFileSync(file, "utf8");
 const title = markdown.match(/^#\s+(.+)$/m)?.[1].trim() ?? "Privacy Policy";
 const html = await marked.parse(markdown);
 ---
-<Base title={`${title} · Voyage`} description="How the voyage app handles your data.">
+<Base title={`${title} · voyage`} description="How the voyage app handles your data.">
   <section class="band"><article class="wrap prose" set:html={html} /></section>
 </Base>

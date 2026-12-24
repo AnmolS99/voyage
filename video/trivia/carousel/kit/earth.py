@@ -1,4 +1,4 @@
-"""Voyage's Earth as a detailed toy: raised land, mountains, snow, forests and borders from shared/data."""
+"""voyage's Earth as a detailed toy: raised land, mountains, snow, forests and borders from shared/data."""
 import json
 
 from world import *

@@ -1,10 +1,10 @@
 {
-  "_comment": "The storyboard for every store screenshot set. Copy follows the Voyage design system's voice: a well-travelled friend, short and warm, Title-free sentence case, exclamation marks only for achievements. Change copy HERE, then rerun the skill: every platform and size reads it. `platforms` limits a scene to the apps that have that screen; an empty list means the scene is captured only for the creative sets' `shots` and has no frame of its own. `theme` is the app's theme for that capture (seeded on Android, switched in Settings on iOS); `frame` is the screenshot frame's own theme. Scenes alternate dark and light, starting dark.",
+  "_comment": "The storyboard for every store screenshot set. Copy follows the voyage design system's voice: a well-travelled friend, short and warm, Title-free sentence case, exclamation marks only for achievements. Change copy HERE, then rerun the skill: every platform and size reads it. `platforms` limits a scene to the apps that have that screen; an empty list means the scene is captured only for the creative sets' `shots` and has no frame of its own. `theme` is the app's theme for that capture (seeded on Android, switched in Settings on iOS); `frame` is the screenshot frame's own theme. Scenes alternate dark and light, starting dark.",
   "scenes": [
     {
       "id": "globe",
       "platforms": ["ios", "android"],
-      "eyebrow": "Voyage",
+      "eyebrow": "voyage",
       "headline": "Your travels, on a globe",
       "subline": "Tap a country to mark it visited or save it for a future trip.",
       "theme": "dark",
@@ -87,7 +87,7 @@
     { "id": "ios-iphone-duo-outer", "platform": "ios", "label": "App Store · iPhone Duo outer", "width": 1398, "height": 2034, "device": "Voyage Shots iPhone Duo", "chrome": "iphone", "pending": "needs Xcode with the iOS 27.1 SDK and an iPhone Duo simulator, and an upload deliver can't do yet (APP_IPHONE_DUO via the asc CLI)" },
     { "id": "ios-iphone-duo-inner", "platform": "ios", "label": "App Store · iPhone Duo inner", "width": 2007, "height": 2853, "device": "Voyage Shots iPhone Duo", "chrome": "ipad", "pending": "needs Xcode with the iOS 27.1 SDK and an iPhone Duo simulator, and an upload deliver can't do yet (APP_IPHONE_DUO via the asc CLI)" },
     { "id": "ios-header", "platform": "ios", "kind": "creative", "label": "App Store · Product page header", "width": 3840, "height": 1646, "from": "ios-iphone-6.9", "shots": ["shortest-route", "norway", "medal"], "frame": "dark" },
-    { "id": "ios-search", "platform": "ios", "kind": "creative", "label": "App Store · Search results", "width": 3840, "height": 2560, "from": "ios-iphone-6.9", "shots": ["country", "globe", "daily"], "frame": "dark", "eyebrow": "Voyage", "headline": "Track your journey" },
+    { "id": "ios-search", "platform": "ios", "kind": "creative", "label": "App Store · Search results", "width": 3840, "height": 2560, "from": "ios-iphone-6.9", "shots": ["country", "globe", "daily"], "frame": "dark", "eyebrow": "voyage", "headline": "Track your journey" },
     { "id": "ios-ipad-13", "platform": "ios", "label": "App Store · iPad 13\"", "width": 2064, "height": 2752, "device": "Voyage Shots iPad", "chrome": "ipad" },
     { "id": "android-phone", "platform": "android", "label": "Google Play · Phone", "width": 1080, "height": 1920, "device": "voyage_shots_phone", "chrome": "android" },
     { "id": "android-tablet-7", "platform": "android", "label": "Google Play · 7\" tablet", "width": 1440, "height": 2560, "device": "voyage_shots_tablet7", "chrome": "android" },

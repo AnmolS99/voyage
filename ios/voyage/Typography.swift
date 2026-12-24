@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// Voyage's two typefaces, bundled from `shared/data/fonts/` (SIL OFL) and
+/// voyage's two typefaces, bundled from `shared/data/fonts/` (SIL OFL) and
 /// mirrored by Android's `VoyageFonts`:
 /// - **Newsreader** (display) — country names, titles, prompts, celebrations.
 /// - **Schibsted Grotesk** (text) — buttons, labels, numbers and body copy.

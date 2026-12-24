@@ -1,6 +1,6 @@
-# Voyage design
+# voyage design
 
-Claude and Codex use the same [Voyage design system](https://claude.ai/artifact/3jrQLK8zhLqB26NEFQUFYm).
+Claude and Codex use the same [voyage design system](https://claude.ai/artifact/3jrQLK8zhLqB26NEFQUFYm).
 The live artifact contains the design reference, components and tokens.
 The project rules in [CLAUDE.md](../CLAUDE.md) take precedence for implementation.
 
