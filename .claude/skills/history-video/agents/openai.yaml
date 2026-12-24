@@ -1,4 +1,4 @@
 interface:
-  display_name: "Voyage History Video"
+  display_name: "voyage History Video"
   short_description: "Tell one true story from history in the Japan V4 cinematic style"
-  default_prompt: "Use $history-video to turn my draft into a Voyage history short, starting with the script."
+  default_prompt: "Use $history-video to turn my draft into a voyage history short, starting with the script."

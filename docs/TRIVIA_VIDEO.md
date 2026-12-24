@@ -1,4 +1,4 @@
-# Voyage Daily Trivia shorts
+# voyage Daily Trivia shorts
 
 Both series use **Japan V4 for visuals** and **[Japan V6 sound and timing](../video/trivia/kit/SOUND.md)**. Start with an original 3D story, let the viewer solve a mystery, explain the answer and carry the action back into the opening. Instagram Agent Skill leads editorial work. Use the same standard for Reels, Shorts, TikTok and Snapchat Spotlight unless the user requests a different treatment.
 
@@ -15,7 +15,7 @@ Run `npm ci` in `video/trivia/kit` and `node --test video/trivia/*.test.mjs` fro
 
 ## Follow invitation
 
-Use [follow.js](../video/trivia/kit/follow.js) once over moving footage after a reveal or moment of relief. Allow about two seconds while the action continues. Write the second line for the place or fact in this episode. For Japan’s driving story the two lines are “Follow Voyage” and “for more stories from the road”. Keep this out of the narration and clear of the opening question, faces, subtitles and loop. Check readability in the phone preview. Skip a separate logo fade when the invitation is visible.
+Use [follow.js](../video/trivia/kit/follow.js) once over moving footage after a reveal or moment of relief. Allow about two seconds while the action continues. Write the second line for the place or fact in this episode. For Japan’s driving story the two lines are “Follow voyage” and “for more stories from the road”. Keep this out of the narration and clear of the opening question, faces, subtitles and loop. Check readability in the phone preview. Skip a separate logo fade when the invitation is visible.
 
 ## Start an episode
 
@@ -50,7 +50,7 @@ Change the setting, gestures, camera path, timing and reveal to fit the fact. A 
 
 ## Instagram editorial review
 
-1. Read [Voyage’s voice](../.agents/product-marketing.md), ig-reel and ig-human. Write three distinct hooks, one per line in hooks.txt. Choose the most accurate, visual, speakable one. Write script.txt and read the final line directly into the opening. Aim for about 30–35 seconds as a starting point.
+1. Read [voyage’s voice](../.agents/product-marketing.md), ig-reel and ig-human. Write three distinct hooks, one per line in hooks.txt. Choose the most accurate, visual, speakable one. Write script.txt and read the final line directly into the opening. Aim for about 30–35 seconds as a starting point.
 2. Run the first command below before recording. Read the hook, pacing and voice reports. Record the selected line, rejected alternatives and any exceptions in brief.md. Hookscore returns 1 when no candidate reaches 70. V6 used a lower-scoring hook to qualify the navy estimate and complete the loop. Fix tool errors and review weak drafts. Scores cannot predict reach.
 3. Use a conversational continuous voice take. Aoede is the series reference. Check place names, breaths and emphasis. Follow [Japan V6 sound and timing](../video/trivia/kit/SOUND.md). Lock the edit to the recorded phrases before final animation. Preserve a clean take. For paid work check current availability, pricing, authorisation and upload scope. Record settings, attempts, reported usage and cost. Stop duplicate retries on billing failures.
 4. Before handoff read ig-caption and ig-human. Fill in instagram.txt, tiktok.txt, youtube.txt and snapchat.txt following [posting text](SOCIAL.md#posting-text), with one invitation and relevant tags in each caption. Use ig-story for a companion poll. Run the full check with the actual target and topic keywords. Verify the bio destination, spoiler-free cover and caption preview.
@@ -84,7 +84,7 @@ Use the kit’s `text()` helper for visible copy. The [render check](../video/tr
 
 ## Choose a Reel cover
 
-Use the [approved Bolivia V6 close-up](../video/trivia/bolivia-v6/Cover.jpg) as the default for Voyage Reels. Frame 48 (1.60 s) catches the sailor's eyes wide and mouth open, with the wheel still visible below the question. Match that composition with the new episode’s character, setting and clue.
+Use the [approved Bolivia V6 close-up](../video/trivia/bolivia-v6/Cover.jpg) as the default for voyage Reels. Frame 48 (1.60 s) catches the sailor's eyes wide and mouth open, with the wheel still visible below the question. Match that composition with the new episode’s character, setting and clue.
 
 - **Reaction** — Fill most of the width with a single surprised face. Keep both eyes sharp in the upper middle, with raised brows and a readable mouth. Use warm cinematic light, a quieter background and one recognizable prop. For a genuinely character-free story, frame the surprising detail equally tightly.
 - **Hook** — Write a short white setup and a gold question (`#ffda38`) just below the face. Use bold outlined Schibsted Grotesk and the kit’s `text()` helper. In the cover branch replace subtitles and promo. Keep the answer, flags and revealing labels out. Check that both lines and the expression survive the centered square crop.
@@ -115,7 +115,7 @@ npm ci --ignore-scripts
 sh production.sh 30 89
 node present.mjs $(seq 30 89)
 node render.mjs --check-loop
-sh export.sh Voyage-COUNTRY-vN.mp4
+sh export.sh voyage-COUNTRY-vN.mp4
 ```
 
 Use the [shared bridge](../video/history/kit/transfer.js) to transfer the Three.js rig to Cycles. Register `bridge(scene, shot, cuts)`, mark moving scene roots with `userData.layer = "cast"` and set focus through `expose`. Keep static meshes separate. The optional shops layer switches as a unit. The bridge transfers vertex colours, material classes and eye parameters. Check custom shaders, labels and lights in Cycles. Add support for them before relying on them in a shot.
@@ -125,7 +125,7 @@ Run Blender 5.3 with Metal. Choose valid indices for the two-second proof. Inspe
 For an existing video, run it separately with the intended frame count.
 
 ```sh
-python3 check.py Voyage-COUNTRY-vN.mp4 --frames 960 --out review
+python3 check.py voyage-COUNTRY-vN.mp4 --frames 960 --out review
 ```
 
 The checker verifies fast start, H.264 yuv420p, dimensions, frame rate, stereo AAC, complete decode and exact frame and sample counts. It creates review/storyboard.jpg and review/loop.mp4. These are inspection aids. A matching boundary alone cannot certify fluid motion or a good story.
@@ -140,7 +140,7 @@ Publish only on explicit request. Use [voyage-growth](../.claude/skills/voyage-g
 
 ## Clean up each episode
 
-**After each export** the current kit removes only the numbered Cycles and composited PNGs it rendered after the encoded master and review previews pass validation. A failed export leaves frames for diagnosis. Use `KEEP_FRAMES=1 sh export.sh Voyage-COUNTRY-vN.mp4` when further work requires individual frames. Standalone proof renders and older local copies of the kit retain their frames. Use the current kit for new versions.
+**After each export** the current kit removes only the numbered Cycles and composited PNGs it rendered after the encoded master and review previews pass validation. A failed export leaves frames for diagnosis. Use `KEEP_FRAMES=1 sh export.sh voyage-COUNTRY-vN.mp4` when further work requires individual frames. Standalone proof renders and older local copies of the kit retain their frames. Use the current kit for new versions.
 
 **During review** keep drafts and comparisons available. When the user identifies a published version, create an empty `PUBLISHED` file in that version directory. Use `KEEP` for any earlier cut the user wants preserved. Protect known published or requested cuts even if the marker is missing. A version number alone never indicates approval.
 

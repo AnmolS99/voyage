@@ -1,4 +1,4 @@
-// A configurable Voyage character. The hip is at the origin, facing +z, with the head centre 1.27 above it.
+// A configurable voyage character. The hip is at the origin, facing +z, with the head centre 1.27 above it.
 import { makeHand, placeHand } from "./hand.js";
 export { makeHand } from "./hand.js";
 import { clock, T, V, sin, cos, PI, clamp, ease, group, mesh, ball, tube, strip } from "./stage.js";

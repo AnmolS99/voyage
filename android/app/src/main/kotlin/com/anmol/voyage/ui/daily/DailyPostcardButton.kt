@@ -194,7 +194,7 @@ private fun PostcardSheet(card: DailyPostcard, code: String, dismiss: () -> Unit
                     }
                 }
                 FilledTonalButton(onClick = {
-                    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Voyage Daily", card.text))
+                    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("voyage Daily", card.text))
                     copied = true
                 }) { Text(stringResource(if (copied) R.string.postcard_copied else R.string.postcard_copy)) }
             }

@@ -17,7 +17,7 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
- * Voyage's two typefaces — the Android counterpart of iOS's `AppFonts`
+ * voyage's two typefaces — the Android counterpart of iOS's `AppFonts`
  * (`ios/voyage/Typography.swift`):
  * - **Newsreader** ([display]) — country names, titles, prompts, celebrations.
  * - **Schibsted Grotesk** ([text]) — buttons, labels, numbers and body copy.
@@ -79,7 +79,7 @@ val LocalVoyageFonts = staticCompositionLocalOf<VoyageFonts> {
 }
 
 /**
- * Material's type scale in Voyage's families: display, headline and
+ * Material's type scale in voyage's families: display, headline and
  * `titleLarge` (screen and app-bar titles) are Newsreader; everything smaller
  * is Schibsted Grotesk. Sizes and line heights stay Material's.
  */

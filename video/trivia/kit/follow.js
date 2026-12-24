@@ -2,7 +2,7 @@ import { ctx, ease, hold } from "./stage.js";
 export function follow(t, start, line) {
   const alpha = hold(t, start, start + 2.02, 0.18);
   if (!alpha) return;
-  window.frameText?.push("Follow Voyage", line);
+  window.frameText?.push("Follow voyage", line);
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.translate(540, 266 + (1 - alpha) * 10);
@@ -14,7 +14,7 @@ export function follow(t, start, line) {
   ctx.textBaseline = "middle";
   ctx.font = "700 46px v";
   ctx.fillStyle = "#ffda38";
-  ctx.fillText("Follow Voyage", 0, -22);
+  ctx.fillText("Follow voyage", 0, -22);
   ctx.fillStyle = "#fffaf1";
   ctx.font = "700 37px v";
   ctx.fillText(line, 0, 26, 622);

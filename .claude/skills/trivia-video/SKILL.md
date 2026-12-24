@@ -1,6 +1,6 @@
 ---
 name: trivia-video
-description: Create, revise or review a Voyage Daily Trivia Reel, cover, Short, script or posting kit from a past puzzle using the Japan V4 cinematic 3D standard. For new in-game questions use docs/TRIVIA_QUESTIONS.md.
+description: Create, revise or review a voyage Daily Trivia Reel, cover, Short, script or posting kit from a past puzzle using the Japan V4 cinematic 3D standard. For new in-game questions use docs/TRIVIA_QUESTIONS.md.
 ---
 Read [the production guide](../../../docs/TRIVIA_VIDEO.md) and .agents/product-marketing.md. Apply the requested scope. Use Japan V4 for visuals and [Japan V6 sound and timing](../../../video/trivia/kit/SOUND.md). Respect explicit style changes.
 

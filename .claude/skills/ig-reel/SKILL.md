@@ -22,7 +22,7 @@ python3 hookscore.py --hook "one line"      # score a single one
 python3 beats.py script.txt --target 30     # timed beat sheet before you shoot
 ```
 
-## Voyage Reels
+## voyage Reels
 
 Plan the [cover](../../../docs/TRIVIA_VIDEO.md#choose-a-reel-cover) alongside the spoken hook. Mark the peak surprised close-up in the beat sheet. Pair it with a short white setup and gold question that leave the answer hidden. Follow the [Bolivia V6 example](../../../video/trivia/bolivia-v6/Cover.jpg) for framing.
 

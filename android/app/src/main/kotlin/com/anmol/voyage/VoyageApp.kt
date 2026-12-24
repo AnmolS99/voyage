@@ -414,7 +414,7 @@ private fun PaddingValues.withoutStart(): PaddingValues {
  * The phone's navigation: a Material 3 [NavigationBar] along the bottom.
  *
  * Its colors are spelled out rather than left to the defaults, which colour the
- * selected label with the scheme's `secondary` — Voyage's success green, not a
+ * selected label with the scheme's `secondary` — voyage's success green, not a
  * chrome accent. The rail below shares them.
  */
 @Composable

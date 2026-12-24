@@ -16,7 +16,7 @@ struct DailyPostcard: Equatable {
     let rows: [Row]
 
     var text: String {
-        (["Voyage Daily · \(date)"]
+        (["voyage Daily · \(date)"]
             + rows.map { "\($0.name) · \($0.score) · \($0.streak)" }
             + [DailyStrings.shareLink]).joined(separator: "\n")
     }
@@ -198,7 +198,7 @@ private struct PostcardPreview: View {
             }
             Group {
                 if let render {
-                    ShareLink(item: render.png, preview: SharePreview("Voyage Daily", image: Image(uiImage: render.image))) { shareLabel }
+                    ShareLink(item: render.png, preview: SharePreview("voyage Daily", image: Image(uiImage: render.image))) { shareLabel }
                     Button { exporting = true } label: { Label("Save PNG", systemImage: "arrow.down.to.line") }
                 } else if !rendering {
                     ShareLink(item: card.text) { shareLabel }

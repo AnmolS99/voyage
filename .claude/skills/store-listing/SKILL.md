@@ -121,7 +121,7 @@ finds that commit.) Keep `feat`, `fix` and untyped squash-merge titles; drop
 chore/docs/test/refactor/ci/build. Note which platform each change touched —
 an Android-only change doesn't belong in the iOS notes, and vice versa.
 
-Write in the Voyage voice (the design system's: a well-travelled friend,
+Write in the voyage voice (the design system's: a well-travelled friend,
 short and warm, sentence case, exclamation marks only for achievements, no
 decorative emoji): lead with the headline change in one sentence, then a short
 list of what users will notice. Leave out internals (refactors, CI, tests, perf

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Voyage</string>
+    <string name="app_name">voyage</string>
 
     <!-- Bottom navigation labels (mirror the iOS tab titles) -->
     <string name="destination_home">Home</string>

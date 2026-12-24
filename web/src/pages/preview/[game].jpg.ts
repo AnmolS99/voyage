@@ -23,7 +23,7 @@ export const GET: APIRoute = async ({ params }) => {
     </linearGradient></defs>
     <rect width="1200" height="630" fill="url(#wash)"/>
     <g fill="#33261A">
-      <path d="${body.getPath("Voyage Daily", 162, 187, 34).toPathData(2)}"/>
+      <path d="${body.getPath("voyage Daily", 162, 187, 34).toPathData(2)}"/>
       <path d="${title.getPath(S.name(game), 72, 347, game === "shortest_route" ? 94 : 112).toPathData(2)}"/>
       <path d="${body.getPath(invitations[game], 76, 429, 38).toPathData(2)}"/>
     </g>

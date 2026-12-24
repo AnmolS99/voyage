@@ -1,4 +1,4 @@
-"""Print a Markdown production brief for a Voyage history video."""
+"""Print a Markdown production brief for a voyage history video."""
 
 import argparse
 import re

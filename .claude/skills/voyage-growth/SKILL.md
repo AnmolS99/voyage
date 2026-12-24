@@ -1,6 +1,6 @@
 ---
 name: voyage-growth
-description: Review Voyage social results and mobile acquisition weekly, or plan the next experiment from Reel, website and app store reports. Use trivia-video to produce an episode.
+description: Review voyage social results and mobile acquisition weekly, or plan the next experiment from Reel, website and app store reports. Use trivia-video to produce an episode.
 ---
 Read .agents/product-marketing.md. For a weekly review, use available reports or screenshots. When installed, use ig-audit for Instagram, analytics for metric definitions, aso for store conversion and cro for the path from site to store. Do not connect accounts or add tracking by default.
 

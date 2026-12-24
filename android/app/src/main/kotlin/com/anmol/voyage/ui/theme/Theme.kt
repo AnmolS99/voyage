@@ -26,7 +26,7 @@ import java.time.ZoneId
 import kotlinx.coroutines.delay
 
 /**
- * Material 3 scheme built from Voyage's own palette. Only *chrome* colors live
+ * Material 3 scheme built from voyage's own palette. Only *chrome* colors live
  * here — country-status colors are read straight from [VoyagePalette] so they
  * stay identical to iOS regardless of theme or dynamic color.
  */

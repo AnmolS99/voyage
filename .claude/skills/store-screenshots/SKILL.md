@@ -5,7 +5,7 @@ description: >-
   team's Figma file, in a section named for the app version (confirming or bumping
   that version on both apps first): capture fresh app screens from the iOS simulator and the
   Android emulator with a seeded demo traveller, then lay them out in Figma
-  following the Voyage design system (Newsreader/Schibsted Grotesk, warm and
+  following the voyage design system (Newsreader/Schibsted Grotesk, warm and
   night backgrounds, terracotta accent). Use whenever the user asks to update,
   refresh, redo or make store screenshots, App Store previews, Play Store
   listing images or marketing screenshots — for iPhone, iPad, Android phone or

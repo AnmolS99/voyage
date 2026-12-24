@@ -1,4 +1,4 @@
-# Voyage history videos
+# voyage history videos
 
 Use [Japan V4](../video/history/japan-v4/storyboard.jpg) for visuals and [Japan V6 sound and timing](../video/trivia/kit/SOUND.md) for both series.
 

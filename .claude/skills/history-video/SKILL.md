@@ -1,6 +1,6 @@
 ---
 name: history-video
-description: Create, revise or review a Voyage history video, a 45 to 70 second animated 3D short that tells one true story about a country, border or place with real dates and numbers. Use whenever the user wants a history video, a history Reel or Short, or an animated story such as how the US bought Alaska, even if they only bring a rough script. For a past Daily Trivia question use trivia-video.
+description: Create, revise or review a voyage history video, a 45 to 70 second animated 3D short that tells one true story about a country, border or place with real dates and numbers. Use whenever the user wants a history video, a history Reel or Short, or an animated story such as how the US bought Alaska, even if they only bring a rough script. For a past Daily Trivia question use trivia-video.
 ---
 Read [the history guide](../../../docs/HISTORY_VIDEO.md) and `.agents/product-marketing.md`. The look, tools and quality bar come from [the trivia guide](../../../docs/TRIVIA_VIDEO.md). Use the [Japan V4 reference](../../../video/history/japan-v4/storyboard.jpg) and shared Cycles pipeline. Apply the requested scope and keep to it.
 

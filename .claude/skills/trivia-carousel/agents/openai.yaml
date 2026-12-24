@@ -1,4 +1,4 @@
 interface:
-  display_name: "Voyage Trivia Carousel"
+  display_name: "voyage Trivia Carousel"
   short_description: "Make a country-guessing Instagram carousel with detailed 3D models"
   default_prompt: "Use $trivia-carousel to make a new Can you name this country carousel."
