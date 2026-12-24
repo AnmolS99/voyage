@@ -76,7 +76,7 @@ struct WhatsNewSheet: View {
     let dark: Bool
     @Environment(\.dismiss) private var dismiss
 
-    private var accent: Color { dark ? AppColors.buttonColor : AppColors.postcardAccent }
+    private var accent: Color { AppColors.postcardAccent(isDarkMode: dark) }
     private var secondary: Color { AppColors.textSecondary(isDarkMode: dark) }
 
     var body: some View {

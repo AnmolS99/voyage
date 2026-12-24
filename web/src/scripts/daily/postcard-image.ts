@@ -1,7 +1,10 @@
 import { cover, fitSize, playURL, type Postcard } from "./postcard";
 import type { Destination } from "../journey";
 
-const paper = "#FAF5ED", ink = "#33261A", muted = "#66594C", accent = "#88401F";
+const LOOKS = {
+  light: { paper: "#FAF5ED", footer: "#F2E8DE", line: "#E6DAD0", ink: "#33261A", muted: "#66594C", accent: "#88401F" },
+  dark: { paper: "#333340", footer: "#40404C", line: "#40404C", ink: "#FFFFFF", muted: "#B2B2BF", accent: "#D98C59" },
+};
 
 export async function postcardFonts() {
   await Promise.all([
@@ -11,7 +14,8 @@ export async function postcardFonts() {
   ]);
 }
 
-export function drawPostcard(canvas: HTMLCanvasElement, card: Postcard, scene: Destination, art: HTMLImageElement) {
+export function drawPostcard(canvas: HTMLCanvasElement, card: Postcard, scene: Destination, art: HTMLImageElement, dark: boolean) {
+  const { paper, footer, line, ink, muted, accent } = LOOKS[dark ? "dark" : "light"];
   const ctx = canvas.getContext("2d")!;
   const { width, height } = canvas;
   const edge = 58, horizon = height - 580;
@@ -41,14 +45,14 @@ export function drawPostcard(canvas: HTMLCanvasElement, card: Postcard, scene: D
   text(card.date, width - edge, horizon + 68, 520, 32, muted, "right");
   for (const [index, row] of card.rows.entries()) {
     const top = horizon + 104 + index * 119;
-    ctx.fillStyle = "#E6DAD0";
+    ctx.fillStyle = line;
     ctx.fillRect(edge, top, width - edge * 2, 2);
     text(row.name, edge, top + 51, 635, 38);
     text(row.score, edge, top + 94, 635, 33, muted, "left", '400 SIZEpx "Schibsted Grotesk"');
     text(row.streak, width - edge, top + 72, 300, 30, row.streak === "No streak" ? muted : accent, "right");
   }
 
-  ctx.fillStyle = "#F2E8DE";
+  ctx.fillStyle = footer;
   ctx.fillRect(0, height - 112, width, 112);
   const mark = document.querySelector<SVGPathElement>(".voyage-wordmark path")!;
   const box = mark.ownerSVGElement!.viewBox.baseVal;

@@ -37,7 +37,7 @@ private struct FloatingSheet: View {
         ZStack {
             shadow(light.cast, blur: 26)
             shadow(light.contact, blur: 6)
-            Image(uiImage: image).resizable()
+            ZStack { Image(uiImage: image).resizable().id(ObjectIdentifier(image)).transition(.opacity) }
                 .overlay { AppColors.textPrimaryLight.opacity(light.shade) }
                 .overlay { sheen(light.sheen) }
                 .clipShape(card)

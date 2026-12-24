@@ -19,15 +19,15 @@ import com.anmol.voyage.daily.DailyPostcard
 import com.anmol.voyage.ui.theme.VoyagePalette
 import kotlin.math.max
 
-internal fun drawPostcard(assets: AssetManager, card: DailyPostcard, art: Bitmap): Bitmap {
+internal fun drawPostcard(assets: AssetManager, card: DailyPostcard, art: Bitmap, isDark: Boolean): Bitmap {
     val width = 1080f
     val height = 1350f
     val horizon = height - 580
     val image = createBitmap(width.toInt(), height.toInt())
     val canvas = Canvas(image)
-    val ink = VoyagePalette.textPrimaryLight
-    val muted = VoyagePalette.textSecondaryLight
-    val accent = VoyagePalette.postcardAccent
+    val ink = VoyagePalette.textPrimary(isDark)
+    val muted = VoyagePalette.textSecondary(isDark)
+    val accent = VoyagePalette.postcardAccent(isDark)
     val display = Typeface.createFromAsset(assets, "fonts/Newsreader-Medium.ttf")
     val regular = Typeface.createFromAsset(assets, "fonts/SchibstedGrotesk-Regular.ttf")
     val bold = Typeface.createFromAsset(assets, "fonts/SchibstedGrotesk-SemiBold.ttf")
@@ -42,7 +42,7 @@ internal fun drawPostcard(assets: AssetManager, card: DailyPostcard, art: Bitmap
         canvas.drawText(value, if (right) width - 58 else 58f, y, paint)
     }
 
-    canvas.drawColor(VoyagePalette.backgroundLightTop.toArgb())
+    canvas.drawColor(VoyagePalette.postcardPaper(isDark).toArgb())
     val scale = max(width / art.width, horizon / art.height)
     val left = (width - art.width * scale) / 2
     val top = (horizon - art.height * scale) / 2
@@ -60,13 +60,13 @@ internal fun drawPostcard(assets: AssetManager, card: DailyPostcard, art: Bitmap
     text(card.date, horizon + 68, 520f, 32f, muted, right = true)
     card.rows.forEachIndexed { index, row ->
         val y = horizon + 104 + index * 119
-        paint.color = VoyagePalette.trackLight.toArgb()
+        paint.color = VoyagePalette.track(isDark).toArgb()
         canvas.drawRect(58f, y, width - 58, y + 2, paint)
         text(row.name, y + 51, 635f, 38f, ink)
         text(row.score, y + 94, 635f, 33f, muted, font = regular)
         text(row.streak, y + 72, 300f, 30f, if (row.streak == "No streak") muted else accent, right = true)
     }
-    paint.color = VoyagePalette.backgroundLightBottom.toArgb()
+    paint.color = VoyagePalette.postcardFooter(isDark).toArgb()
     canvas.drawRect(0f, height - 112, width, height, paint)
     val mark = assets.open("voyage-wordmark.png").use { BitmapFactory.decodeStream(it) }
     paint.colorFilter = PorterDuffColorFilter(ink.toArgb(), PorterDuff.Mode.SRC_IN)

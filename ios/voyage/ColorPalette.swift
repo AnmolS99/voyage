@@ -328,6 +328,18 @@ enum AppColors {
         isDarkMode ? trackDark : trackLight
     }
 
+    static func postcardAccent(isDarkMode: Bool) -> Color {
+        isDarkMode ? buttonColor : postcardAccent
+    }
+
+    static func postcardPaper(isDarkMode: Bool) -> Color {
+        isDarkMode ? cardDark : backgroundLightTop
+    }
+
+    static func postcardFooter(isDarkMode: Bool) -> Color {
+        isDarkMode ? trackDark : backgroundLightBottom
+    }
+
     /// Returns the appropriate card background based on dark mode
     static func cardBackground(isDarkMode: Bool) -> Color {
         isDarkMode ? cardDark : .white

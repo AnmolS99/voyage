@@ -24,12 +24,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconToggleButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -48,8 +51,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -64,7 +67,6 @@ import com.anmol.voyage.daily.DailyHub
 import com.anmol.voyage.daily.DailyPostcard
 import com.anmol.voyage.data.CountryDataCache
 import com.anmol.voyage.ui.country.JourneyArt
-import com.anmol.voyage.ui.country.rememberJourneyArt
 import com.anmol.voyage.ui.theme.VoyagePalette
 import java.io.File
 import kotlinx.coroutines.CancellationException
@@ -79,7 +81,7 @@ internal fun DailyPostcardButton(hub: DailyHub, day: String) {
     val code = remember(day, assets) { DailyPostcard.destination(day, JourneyArt.codes(assets)) } ?: return
     val country = CountryDataCache.shared.countryWithIsoCode(code)?.name ?: return
     val place = JourneyArt.place(assets, code) ?: return
-    val art = rememberJourneyArt(code, false) ?: rememberJourneyArt(code, true)
+    val art = remember(assets, code) { JourneyArt.loadEither(assets, code, isDark = false) }
     var showing by rememberSaveable(day) { mutableStateOf(false) }
     Surface(
         onClick = { showing = true },
@@ -107,30 +109,35 @@ internal fun DailyPostcardButton(hub: DailyHub, day: String) {
                 if (result.streak > 0) stringResource(R.string.postcard_streak, result.streak) else stringResource(R.string.postcard_no_streak),
             )
         }
-        PostcardSheet(DailyPostcard(day, country, place, rows), art) { showing = false }
+        PostcardSheet(DailyPostcard(day, country, place, rows), code) { showing = false }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PostcardSheet(card: DailyPostcard, art: ImageBitmap?, dismiss: () -> Unit) {
+private fun PostcardSheet(card: DailyPostcard, code: String, dismiss: () -> Unit) {
     val context = LocalContext.current
     var copied by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    val filename = "voyage-${card.day}-portrait.png"
-    var bitmap by remember(card, art) { mutableStateOf<Bitmap?>(null) }
-    var preparing by remember(card, art) { mutableStateOf(art != null) }
-    LaunchedEffect(card, art) {
-        if (art != null) {
-            bitmap = withContext(Dispatchers.Default) {
-                runCatching { drawPostcard(context.assets, card, art.asAndroidBitmap()) }.getOrNull()
-            }
-            preparing = false
+    val isDarkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    var isDarkCard by rememberSaveable { mutableStateOf(isDarkTheme) }
+    var render by remember(card) { mutableStateOf<PostcardRender?>(null) }
+    var preparing by remember(card) { mutableStateOf(true) }
+    LaunchedEffect(card, isDarkCard) {
+        val next = withContext(Dispatchers.Default) {
+            runCatching {
+                JourneyArt.loadEither(context.assets, code, isDarkCard)?.let {
+                    PostcardRender(drawPostcard(context.assets, card, it.asAndroidBitmap(), isDarkCard), isDarkCard)
+                }
+            }.getOrNull()
         }
+        render = next ?: render
+        preparing = false
     }
+    val filename = "voyage-${card.day}-portrait${if (render?.isDark == true) "-dark" else ""}.png"
     fun failure() = Toast.makeText(context, R.string.postcard_failed, Toast.LENGTH_SHORT).show()
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri ->
-        val image = bitmap
+        val image = render?.image
         if (uri != null && image != null) scope.launch {
             val saved = withContext(Dispatchers.IO) {
                 runCatching {
@@ -152,7 +159,7 @@ private fun PostcardSheet(card: DailyPostcard, art: ImageBitmap?, dismiss: () ->
                 CircularProgressIndicator()
                 return@Column
             }
-            val image = bitmap
+            val image = render?.image
             if (image != null) {
                 val page = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
                 FloatingPostcard(image, card.imageDescription, Modifier.zIndex(1f).padding(vertical = 8.dp).heightIn(max = page * 0.55f))
@@ -160,6 +167,14 @@ private fun PostcardSheet(card: DailyPostcard, art: ImageBitmap?, dismiss: () ->
                 Text(card.text)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (image != null) {
+                    FilledTonalIconToggleButton(checked = isDarkCard, onCheckedChange = { isDarkCard = it }) {
+                        Icon(
+                            if (isDarkCard) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
+                            stringResource(R.string.postcard_dark),
+                        )
+                    }
+                }
                 FilledIconButton(onClick = {
                     scope.launch {
                         try {
@@ -186,6 +201,8 @@ private fun PostcardSheet(card: DailyPostcard, art: ImageBitmap?, dismiss: () ->
         }
     }
 }
+
+private class PostcardRender(val image: Bitmap, val isDark: Boolean)
 
 private suspend fun imageIntent(context: Context, image: Bitmap, filename: String): Intent = withContext(Dispatchers.IO) {
     val directory = File(context.cacheDir, "postcards").apply { mkdirs() }

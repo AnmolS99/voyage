@@ -39,7 +39,7 @@ import kotlinx.coroutines.withContext
 internal fun WhatsNewSheet(news: WhatsNew, dark: Boolean, dismiss: () -> Unit) {
     val context = LocalContext.current
     val colors = MaterialTheme.colorScheme
-    val accent = if (dark) VoyagePalette.buttonColor else VoyagePalette.postcardAccent
+    val accent = VoyagePalette.postcardAccent(dark)
     ModalBottomSheet(
         onDismissRequest = dismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
