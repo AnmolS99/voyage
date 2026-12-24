@@ -65,6 +65,10 @@ phone or mouse and dips where it is tapped, but can't be dragged, so swiping
 over it scrolls the page. With reduced motion it stays still.
 Shared and saved images stay flat.
 
+The card has a light look with the day painting and a dark look with the night
+painting. It opens in the look of the current theme, a sun or moon button
+switches it, and share and download use the look on show.
+
 The motion and light are one model with three ports (`PostcardMotion`,
 `postcard-motion.ts`). To retune it, edit the website's port, run
 `node scripts/generate_postcard_fixture.js` and copy the values to the apps.

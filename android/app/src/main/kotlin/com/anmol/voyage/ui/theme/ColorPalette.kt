@@ -336,6 +336,12 @@ object VoyagePalette {
 
     fun track(isDark: Boolean): Color = if (isDark) trackDark else trackLight
 
+    fun postcardAccent(isDark: Boolean): Color = if (isDark) buttonColor else postcardAccent
+
+    fun postcardPaper(isDark: Boolean): Color = if (isDark) cardDark else backgroundLightTop
+
+    fun postcardFooter(isDark: Boolean): Color = if (isDark) trackDark else backgroundLightBottom
+
     fun cardBackground(isDark: Boolean): Color = if (isDark) cardDark else Color.White
 
     fun pageBackground(isDark: Boolean): Color = if (isDark) pageBgDark else pageBgLight

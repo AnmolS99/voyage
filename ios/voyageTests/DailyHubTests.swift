@@ -75,23 +75,26 @@ final class DailyHubTests: XCTestCase {
         XCTAssertFalse(card.text.contains("?game="))
         XCTAssertTrue(card.text.hasSuffix(DailyStrings.shareLink))
         XCTAssertNil(DailyPostcard.destination(day: day, codes: []))
-        let art = try XCTUnwrap(JourneyArt.image(for: card.code, isDarkMode: false))
         XCTAssertNotNil(UIImage(named: "voyage-wordmark"))
-        let renderer = ImageRenderer(content: PostcardArtwork(card: card, art: art))
-        let image = try XCTUnwrap(renderer.uiImage)
-        XCTAssertEqual(image.cgImage?.width, 1080)
-        XCTAssertEqual(image.cgImage?.height, 1350)
-        XCTAssertNotNil(image.pngData())
-        let cg = try XCTUnwrap(image.cgImage)
-        let logo = try XCTUnwrap(cg.cropping(to: CGRect(x: 58, y: cg.height - 89, width: 204, height: 66)))
-        let gray = try XCTUnwrap(CGContext(data: nil, width: 204, height: 66, bitsPerComponent: 8,
-                                           bytesPerRow: 204, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: 0))
-        gray.draw(logo, in: CGRect(x: 0, y: 0, width: 204, height: 66))
-        let pixels = try XCTUnwrap(gray.data).assumingMemoryBound(to: UInt8.self)
-        XCTAssertTrue(UnsafeBufferPointer(start: pixels, count: 204 * 66).contains { $0 < 100 })
-        let attachment = XCTAttachment(image: image)
-        attachment.lifetime = .keepAlways
-        add(attachment)
+        for isDark in [false, true] {
+            let art = try XCTUnwrap(card.art(isDarkMode: isDark))
+            let renderer = ImageRenderer(content: PostcardArtwork(card: card, art: art, isDark: isDark))
+            let image = try XCTUnwrap(renderer.uiImage)
+            XCTAssertEqual(image.cgImage?.width, 1080)
+            XCTAssertEqual(image.cgImage?.height, 1350)
+            XCTAssertNotNil(image.pngData())
+            let cg = try XCTUnwrap(image.cgImage)
+            let logo = try XCTUnwrap(cg.cropping(to: CGRect(x: 58, y: cg.height - 89, width: 204, height: 66)))
+            let gray = try XCTUnwrap(CGContext(data: nil, width: 204, height: 66, bitsPerComponent: 8,
+                                               bytesPerRow: 204, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: 0))
+            gray.draw(logo, in: CGRect(x: 0, y: 0, width: 204, height: 66))
+            let pixels = try XCTUnwrap(gray.data).assumingMemoryBound(to: UInt8.self)
+            let logoPixels = UnsafeBufferPointer(start: pixels, count: 204 * 66)
+            XCTAssertTrue(logoPixels.contains { isDark ? $0 > 200 : $0 < 100 })
+            let attachment = XCTAttachment(image: image)
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
     }
 
     func testStaysOnTheOldDailyUntilTheFirstPuzzle() async {

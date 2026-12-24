@@ -23,6 +23,11 @@ struct DailyPostcard: Equatable {
 
     var imageDescription: String { "\(place), \(country)\n\(text)" }
 
+    @MainActor
+    func art(isDarkMode: Bool) -> UIImage? {
+        JourneyArt.image(for: code, isDarkMode: isDarkMode) ?? JourneyArt.image(for: code, isDarkMode: !isDarkMode)
+    }
+
     // Same ISO order and calendar stride as web/src/scripts/journey.ts.
     static func destination(day: String, codes: [String]) -> String? {
         guard let number = DailyDate.dayNumber(day), !codes.isEmpty else { return nil }
@@ -61,8 +66,7 @@ struct DailyPostcardButton: View {
 
     var body: some View {
         if let card = DailyPostcard.earned(on: day, hub: hub) {
-            let art = JourneyArt.image(for: card.code, isDarkMode: false)
-                ?? JourneyArt.image(for: card.code, isDarkMode: true)
+            let art = card.art(isDarkMode: false)
             Button { showing = true } label: {
                 HStack(spacing: 14) {
                     if let art {
@@ -84,7 +88,7 @@ struct DailyPostcardButton: View {
             }
             .buttonStyle(.pressable)
             .sheet(isPresented: $showing) {
-                PostcardPreview(card: card, art: art, isDarkMode: isDarkMode)
+                PostcardPreview(card: card, isDarkMode: isDarkMode)
             }
         }
     }
@@ -106,30 +110,53 @@ private struct PostcardPNG: FileDocument, Transferable {
     }
 }
 
+private struct PostcardRender {
+    let image: UIImage
+    let png: PostcardPNG
+    let isDark: Bool
+
+    @MainActor
+    init?(card: DailyPostcard, isDark: Bool) {
+        guard let art = card.art(isDarkMode: isDark) else { return nil }
+        let renderer = ImageRenderer(content: PostcardArtwork(card: card, art: art, isDark: isDark)
+            .environment(\.layoutDirection, .leftToRight))
+        renderer.scale = 1
+        guard let image = renderer.uiImage, let data = image.pngData() else { return nil }
+        self.image = image
+        png = PostcardPNG(data: data)
+        self.isDark = isDark
+    }
+}
+
 private struct PostcardPreview: View {
     let card: DailyPostcard
-    let art: UIImage?
     let isDarkMode: Bool
     @Environment(\.dismiss) private var dismiss
-    @State private var image: UIImage?
-    @State private var png: PostcardPNG?
+    @State private var isDarkCard: Bool
+    @State private var render: PostcardRender?
     @State private var exporting = false
     @State private var failed = false
     @State private var copied = false
     @State private var rendering = true
 
+    init(card: DailyPostcard, isDarkMode: Bool) {
+        self.card = card
+        self.isDarkMode = isDarkMode
+        _isDarkCard = State(initialValue: isDarkMode)
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
-                    if let image, png != nil {
-                        FloatingPostcard(image: image, isDarkMode: isDarkMode)
+                    if let render {
+                        FloatingPostcard(image: render.image, isDarkMode: isDarkMode)
                             .containerRelativeFrame(.vertical) { height, _ in min(height * 0.6, 500) }
                             .accessibilityElement()
                             .accessibilityAddTraits(.isImage)
                             .accessibilityLabel(card.imageDescription)
                             .zIndex(1)
-                    } else if art != nil && rendering {
+                    } else if rendering {
                         ProgressView()
                     } else {
                         Text(card.text).font(.voyageText(16)).textSelection(.enabled)
@@ -142,20 +169,16 @@ private struct PostcardPreview: View {
             }
             .scrollClipDisabled()
             .background(AppColors.pageBackground(isDarkMode: isDarkMode))
-            .task(id: card) {
-                guard let art else { return }
-                let renderer = ImageRenderer(content: PostcardArtwork(card: card, art: art)
-                    .environment(\.layoutDirection, .leftToRight))
-                renderer.scale = 1
-                image = renderer.uiImage
-                png = image?.pngData().map(PostcardPNG.init(data:))
+            .task(id: isDarkCard) {
+                let next = PostcardRender(card: card, isDark: isDarkCard)
+                withAnimation(render == nil ? nil : .easeOut(duration: 0.2)) { render = next ?? render }
                 rendering = false
             }
             .navigationTitle("Your daily postcard")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { CloseToolbarItem(isDarkMode: isDarkMode, placement: .topBarTrailing) { dismiss() } }
-            .fileExporter(isPresented: $exporting, document: png, contentType: .png,
-                          defaultFilename: "voyage-\(card.day)-portrait") { result in
+            .fileExporter(isPresented: $exporting, document: render?.png, contentType: .png,
+                          defaultFilename: "voyage-\(card.day)-portrait\(render?.isDark == true ? "-dark" : "")") { result in
                 if case .failure = result { failed = true }
             }
             .alert("Couldn’t save postcard", isPresented: $failed) { Button("OK") {} }
@@ -164,11 +187,20 @@ private struct PostcardPreview: View {
 
     private var actions: some View {
         HStack(spacing: 10) {
+            if render != nil {
+                Button { isDarkCard.toggle() } label: {
+                    Label("Dark postcard", systemImage: isDarkCard ? "sun.max" : "moon.fill")
+                }
+                .accessibilityAddTraits(isDarkCard ? .isSelected : [])
+                .labelStyle(.iconOnly)
+                .buttonStyle(.bordered)
+                .buttonBorderShape(.circle)
+            }
             Group {
-                if let image, let png {
-                    ShareLink(item: png, preview: SharePreview("Voyage Daily", image: Image(uiImage: image))) { shareLabel }
+                if let render {
+                    ShareLink(item: render.png, preview: SharePreview("Voyage Daily", image: Image(uiImage: render.image))) { shareLabel }
                     Button { exporting = true } label: { Label("Save PNG", systemImage: "arrow.down.to.line") }
-                } else if art == nil || !rendering {
+                } else if !rendering {
                     ShareLink(item: card.text) { shareLabel }
                 }
             }
@@ -193,6 +225,7 @@ private struct PostcardPreview: View {
 struct PostcardArtwork: View {
     let card: DailyPostcard
     let art: UIImage
+    let isDark: Bool
 
     var body: some View {
         let height: CGFloat = 1350
@@ -211,7 +244,7 @@ struct PostcardArtwork: View {
                                                startPoint: .top, endPoint: .bottom))
                 }
             HStack {
-                Text("DAILY  /  3 OF 3").foregroundStyle(AppColors.postcardAccent)
+                Text("DAILY  /  3 OF 3").foregroundStyle(AppColors.postcardAccent(isDarkMode: isDark))
                 Spacer()
                 Text(card.date)
             }
@@ -220,30 +253,31 @@ struct PostcardArtwork: View {
             ForEach(card.rows, id: \.name) { row in
                 HStack {
                     VStack(alignment: .leading, spacing: 5) {
-                        Text(row.name).font(.voyageText(38, weight: .semibold)).foregroundStyle(AppColors.textPrimaryLight)
+                        Text(row.name).font(.voyageText(38, weight: .semibold)).foregroundStyle(AppColors.textPrimary(isDarkMode: isDark))
                         Text(row.score).font(.voyageText(33))
                     }
                     Spacer(minLength: 20)
                     Text(row.streak).font(.voyageText(30, weight: .semibold))
-                        .foregroundStyle(row.streak == "No streak" ? AppColors.textSecondaryLight : AppColors.postcardAccent)
+                        .foregroundStyle(row.streak == "No streak" ? AppColors.textSecondary(isDarkMode: isDark) : AppColors.postcardAccent(isDarkMode: isDark))
                 }
                 .frame(height: 120)
-                .overlay(alignment: .top) { AppColors.trackLight.frame(height: 2) }
+                .overlay(alignment: .top) { AppColors.track(isDarkMode: isDark).frame(height: 2) }
                 .padding(.horizontal, 58)
             }
             HStack {
                 if let mark = UIImage(named: "voyage-wordmark") {
-                    Image(uiImage: mark.withTintColor(UIColor(AppColors.textPrimaryLight), renderingMode: .alwaysOriginal))
-                        .resizable().frame(width: 204, height: 66)
+                    Image(uiImage: mark).renderingMode(.template).resizable()
+                        .frame(width: 204, height: 66)
+                        .foregroundStyle(AppColors.textPrimary(isDarkMode: isDark))
                 }
                 Spacer()
                 Text("myvoyage.app/daily").font(.voyageText(32, weight: .semibold))
             }
-            .padding(.horizontal, 58).frame(height: 112).background(AppColors.backgroundLightBottom)
+            .padding(.horizontal, 58).frame(height: 112).background(AppColors.postcardFooter(isDarkMode: isDark))
         }
         .lineLimit(1).minimumScaleFactor(0.25)
-        .foregroundStyle(AppColors.textSecondaryLight)
+        .foregroundStyle(AppColors.textSecondary(isDarkMode: isDark))
         .frame(width: 1080, height: height)
-        .background(AppColors.backgroundLightTop)
+        .background(AppColors.postcardPaper(isDarkMode: isDark))
     }
 }

@@ -512,6 +512,7 @@ html:has(#postcard-preview[open]){overflow:hidden}
 .card-actions [hidden]{display:none}
 .card-actions .pill{font-size:15px;padding-inline:16px;min-height:44px}
 .card-actions .icon{width:44px;padding:0;justify-content:center}
+#look-card[aria-pressed=true] .moon,#look-card[aria-pressed=false] .sun{display:none}
 .card-actions .quiet{background:var(--paper2);color:var(--ink)}
 #postcard-preview p{font-size:14px;color:var(--ink2);line-height:1.4}
 #postcard-preview p:not(:empty){margin-top:8px}

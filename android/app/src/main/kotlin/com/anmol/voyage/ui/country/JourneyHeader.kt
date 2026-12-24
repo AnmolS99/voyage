@@ -103,6 +103,10 @@ internal object JourneyArt {
         null
     }
 
+    /** The painting for the asked-for time of day, or the other one when that is missing. */
+    fun loadEither(assets: AssetManager, isoCode: String, isDark: Boolean): ImageBitmap? =
+        load(assets, isoCode, isDark) ?: load(assets, isoCode, !isDark)
+
     /** What each painting shows, keyed by ISO code — written by `journey_art.py export`. */
     const val PLACES = "journey/places.json"
 
