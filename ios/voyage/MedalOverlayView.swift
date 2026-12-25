@@ -31,7 +31,15 @@ struct MedalOverlayView: View {
 
     /// With no small medal to grow out of, the coin springs up in place from
     /// Android's `ENTRY_SCALE`, never from nothing.
-    private var springUpScale: CGFloat { sourceFrame == nil && !isExpanded ? 0.7 : 1 }
+    private var springUpScale: CGFloat { isHiddenInPlace ? 0.7 : 1 }
+
+    /// Whether the coin is off screen with no small medal to stand in for it,
+    /// so it has to fade along with everything around it.
+    private var isHiddenInPlace: Bool { sourceFrame == nil && !isExpanded }
+
+    private var dismissAnimation: Animation {
+        sourceFrame == nil ? .easeOut(duration: 0.35) : .spring(response: 0.4, dampingFraction: 0.85)
+    }
 
     var body: some View {
         GeometryReader { geo in
@@ -100,13 +108,14 @@ struct MedalOverlayView: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
 
-                MedalSceneView(achievement: achievement, isSettling: !isExpanded)
+                MedalSceneView(achievement: achievement, isSettling: sourceFrame != nil && !isExpanded)
                     .frame(width: medalFrame.width, height: medalFrame.height)
                     .position(
                         x: medalFrame.midX - overlayOrigin.x,
                         y: medalFrame.midY - overlayOrigin.y
                     )
                     .scaleEffect(springUpScale)
+                    .opacity(isHiddenInPlace ? 0 : 1)
 
                 if celebrating && isExpanded {
                     ConfettiView()
@@ -181,8 +190,10 @@ struct MedalOverlayView: View {
     }
 
     private func dismiss() {
+        // A second tap mid-fade would dismiss the next medal in line too.
+        guard isExpanded else { return }
         isSettled = false
-        withAnimation(.spring(response: 0.4, dampingFraction: 0.85), completionCriteria: .logicallyComplete) {
+        withAnimation(dismissAnimation, completionCriteria: .logicallyComplete) {
             isExpanded = false
         } completion: {
             onDismissed()
