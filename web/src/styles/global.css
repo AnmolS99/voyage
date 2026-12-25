@@ -457,7 +457,7 @@ footer a{color:var(--nightInk);text-decoration:none;margin-left:18px}
 .prose p,.prose ul,.prose ol{margin:0 0 14px;color:var(--ink2)}
 .prose li{margin-bottom:6px}
 .prose strong{color:var(--ink)}
-.prose a{color:var(--hi);font-weight:600}
+.prose a:not(.store){color:var(--hi);font-weight:600}
 .prose code{font-size:.92em;background:var(--paper2);border-radius:6px;padding:1px 5px}
 .prose table{border-collapse:collapse;width:100%;margin:0 0 18px;font-size:15px}
 .prose th,.prose td{border-bottom:1px solid var(--line);padding:8px 10px 8px 0;text-align:left;vertical-align:top}
