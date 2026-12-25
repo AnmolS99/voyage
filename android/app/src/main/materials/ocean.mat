@@ -23,6 +23,7 @@ vertex {
 fragment {
     #include "../../../../../shared/shaders/globe.glsl"
     #include "relief.glsl"
+    #include "globe_normal.glsl"
 
     void material(inout MaterialInputs material) {
         prepareMaterial(material);

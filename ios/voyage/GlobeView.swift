@@ -56,7 +56,8 @@ struct GlobeView: UIViewRepresentable {
         _ = (globeState.selectedCountry, globeState.targetCountryCenter,
              globeState.pendingCameraTarget, globeState.homeRequest,
              globeState.isAutoRotating, globeState.visitedCountries,
-             globeState.wishlistCountries, globeState.countryHighlightColors,
+             globeState.wishlistCountries, globeState.countryMark,
+             globeState.countryHighlightColors,
              globeState.outlinedCountries, globeState.hidesEarth, globeState.gameLandColor,
              globeState.globeStyle, globeState.showsTerrain, globeState.viewMode)
     }
@@ -69,6 +70,7 @@ struct GlobeView: UIViewRepresentable {
         context.coordinator.updateGlobeStyle()
         context.coordinator.updateTerrain()
         context.coordinator.updateHighlights()
+        context.coordinator.updateMark()
         context.coordinator.updateAutoRotation()
         context.coordinator.centerOnSelectedCountry()
         context.coordinator.applyPendingCameraTarget()
@@ -1051,6 +1053,132 @@ struct GlobeView: UIViewRepresentable {
             }
         }
 
+        // MARK: - Marking
+
+        private var shownMark: CountryMark?
+        private var markNodes: [SCNNode] = []
+        private var markLink: CADisplayLink?
+
+        /// Plays `GlobeState.countryMark` over the selected country.
+        func updateMark() {
+            guard isShown, let mark = globeState.countryMark, mark.country == globeState.selectedCountry,
+                  !mark.isFinished(at: CACurrentMediaTime()) else {
+                endMark()
+                return
+            }
+            if mark != shownMark {
+                endMark()
+                shownMark = mark
+                markNodes = makeMarkNodes(for: mark)
+                let link = CADisplayLink(target: self, selector: #selector(stepMark))
+                link.add(to: .main, forMode: .common)
+                markLink = link
+            }
+            stepMark()
+        }
+
+        @objc private func stepMark() {
+            guard let mark = shownMark else { return }
+            let now = CACurrentMediaTime()
+            if mark.isFinished(at: now) {
+                endMark()
+                return
+            }
+            let frame = mark.frame(at: now, calm: UIAccessibility.isReduceMotionEnabled)
+
+            SCNTransaction.begin()
+            SCNTransaction.disableActions = true
+            paintSelectedBorder(frame.border, of: mark.country)
+            if let outlineNode = dotOutlineNodes[mark.country] {
+                let ring = Float(frame.dotScale)
+                outlineNode.scale = SCNVector3(ring, ring, ring)
+                if let node = markNodes.last, let flood = frame.floods.last {
+                    let radius = max(ring * Float(flood.dotRadius), 0.001)
+                    node.scale = SCNVector3(radius, radius, radius)
+                }
+            } else {
+                // Newest last in both: a residual that has faded leaves its node empty.
+                let missing = markNodes.count - frame.floods.count
+                for (index, node) in markNodes.enumerated() {
+                    guard index >= missing else {
+                        node.isHidden = true
+                        continue
+                    }
+                    let flood = frame.floods[index - missing]
+                    node.geometry?.firstMaterial?.setValue(Float(flood.reach), forKey: "markReach")
+                    node.geometry?.firstMaterial?.setValue(Float(flood.opacity), forKey: "markOpacity")
+                }
+            }
+            SCNTransaction.commit()
+        }
+
+        private func endMark() {
+            markLink?.invalidate()
+            markLink = nil
+            markNodes.forEach { $0.removeFromParentNode() }
+            markNodes = []
+            guard let mark = shownMark else { return }
+            shownMark = nil
+            dotOutlineNodes[mark.country]?.scale = SCNVector3(1, 1, 1)
+            // Another selection has already painted its own border.
+            if globeState.selectedCountry == mark.country {
+                paintSelectedBorder(mark.toBorder, of: mark.country)
+            }
+        }
+
+        private func paintSelectedBorder(_ paint: CountryStyle.Paint, of name: String) {
+            let geometry = dotOutlineNodes[name] != nil ? selectedDotRingGeometry : selectedOutlineGeometries[name]
+            geometry?.materials.forEach { $0.diffuse.contents = borderContents(paint) }
+        }
+
+        /// One node per flood, sharing the country's mesh, as its own fill is hidden while selected.
+        private func makeMarkNodes(for mark: CountryMark) -> [SCNNode] {
+            guard let globeNode, let fillNode = countryNodes[mark.country],
+                  let country = CountryDataCache.shared.countryNamed(mark.country) else { return [] }
+            let isDot = dotOutlineNodes[mark.country] != nil
+            let shape = isDot ? nil : CountryMarkShape(country: country)
+            guard isDot || shape != nil else { return [] }
+
+            let paints = [mark.residual?.paint, mark.paint].compactMap { $0 }
+            return (isDot ? paints.suffix(1) : paints[...]).enumerated().compactMap { index, paint in
+                guard let geometry = fillNode.geometry?.copy() as? SCNGeometry,
+                      let material = fillNode.geometry?.firstMaterial?.copy() as? SCNMaterial else { return nil }
+                geometry.materials = [material]
+                let node = SCNNode(geometry: geometry)
+                node.transform = fillNode.transform
+                applyFill(paint, to: node)
+                if let shape {
+                    material.shaderModifiers = [.fragment: Self.markShaderModifier]
+                    material.writesToDepthBuffer = false
+                    let origin = PolygonTriangulator.latLonToSphere(lat: shape.origin.lat, lon: shape.origin.lon, radius: 1)
+                    material.setValue(origin, forKey: "markOrigin")
+                    material.setValue(Float(shape.extentChord), forKey: "markExtent")
+                    material.setValue(Float(CountryMark.edge), forKey: "markEdge")
+                    material.setValue(Float(0), forKey: "markReach")
+                    material.setValue(Float(0), forKey: "markOpacity")
+                    node.renderingOrder = index + 1
+                }
+                globeNode.addChildNode(node)
+                return node
+            }
+        }
+
+        /// `CountryMark.Flood.alpha(at:)` per fragment.
+        private static let markShaderModifier = """
+        #pragma transparent
+        #pragma arguments
+        float3 markOrigin;
+        float markExtent;
+        float markEdge;
+        float markReach;
+        float markOpacity;
+
+        #pragma body
+        float3 markPosition = normalize((scn_node.inverseModelViewTransform * float4(_surface.position, 1.0)).xyz);
+        float markDistance = min(length(markPosition - markOrigin) / markExtent, 1.0);
+        _output.color *= clamp((markReach - markDistance) / markEdge, 0.0, 1.0) * markOpacity;
+        """
+
         /// Rebuilds the seals only when the country they mark changes.
         func updateCapitalStar() {
             guard let globeNode else { return }
@@ -1112,6 +1240,8 @@ struct GlobeView: UIViewRepresentable {
             // front face is ever seen.
             let starNode = SCNNode(geometry: capitalMarkerGeometry)
             starNode.name = "capitalMarker"
+            // Over the floods of a mark, which are transparent too.
+            starNode.renderingOrder = 3
             let radius = Self.capitalMarkerRadius
             starNode.scale = SCNVector3(radius, radius, radius)
 

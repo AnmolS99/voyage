@@ -1,0 +1,44 @@
+// A country lighting up as it is marked: CountryMark.Flood.alpha per fragment,
+// for the new color over what is left of the last one. Alpha is the opacity.
+material {
+    name : mark,
+    shadingModel : unlit,
+    blending : transparent,
+    requires : [ uv0 ],
+    variables : [ spherePosition ],
+    parameters : [
+        { type : float3, name : origin },
+        { type : float, name : extent },
+        { type : float, name : edge },
+        { type : float4, name : residual },
+        { type : float, name : residualReach },
+        { type : float4, name : flood },
+        { type : float, name : floodReach }
+    ]
+}
+
+vertex {
+    void materialVertex(inout MaterialVertexInputs material) {
+        material.spherePosition = getPosition();
+    }
+}
+
+fragment {
+    #include "../../../../../shared/shaders/globe.glsl"
+    #include "globe_normal.glsl"
+
+    // Premultiplied, as transparent blending expects.
+    vec4 floodAt(highp float away, vec4 color, float reach) {
+        float alpha = clamp((reach - away) / materialParams.edge, 0.0, 1.0) * color.a;
+        return vec4(globeLight(color.rgb, globeNormal(variable_spherePosition.xyz)) * alpha, alpha);
+    }
+
+    void material(inout MaterialInputs material) {
+        prepareMaterial(material);
+        highp vec3 direction = normalize(variable_spherePosition.xyz);
+        highp float away = min(length(direction - materialParams.origin) / materialParams.extent, 1.0);
+        vec4 under = floodAt(away, materialParams.residual, materialParams.residualReach);
+        vec4 over = floodAt(away, materialParams.flood, materialParams.floodReach);
+        material.baseColor = over + under * (1.0 - over.a);
+    }
+}

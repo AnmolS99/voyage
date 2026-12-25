@@ -41,6 +41,9 @@ interface WorldScene {
     val outlinedCountries: Set<String>? get() = null
     val hidesEarth: Boolean get() = false
 
+    /** The selected country being marked, to play over it. */
+    val mark: CountryMark? get() = null
+
     /** How [name] is painted right now. */
     fun styleFor(name: String, hasTexture: Boolean): CountryStyle
 

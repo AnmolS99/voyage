@@ -10,7 +10,11 @@ import com.anmol.voyage.globe.MarkerMesh
 import com.anmol.voyage.globe.MicrostateDot
 import com.anmol.voyage.globe.NamedCountryMesh
 import com.anmol.voyage.globe.OutlineMesh
+import com.anmol.voyage.globe.PolygonTriangulator
 import com.anmol.voyage.globe.SphereMesh
+import com.anmol.voyage.ui.globe.GlobeCountryFills.toGlobeFill
+import com.anmol.voyage.ui.map.CountryMark
+import com.anmol.voyage.ui.map.CountryMarkShape
 import com.google.android.filament.Box
 import com.google.android.filament.Camera
 import com.google.android.filament.Engine
@@ -154,6 +158,10 @@ internal class GlobeRenderer(assets: AssetManager) {
 
         /** Selection widens the ring outward, as iOS's does. */
         var isSelected = false
+
+        /** A mark's pulse of the whole dot, and how much of it the fill covers. */
+        var scale = 1f
+        var fillShare = 1f
     }
 
     private val dots = mutableMapOf<String, Dot>()
@@ -243,13 +251,13 @@ internal class GlobeRenderer(assets: AssetManager) {
         markerScale = scale
 
         for (dot in dots.values) {
-            val radius = globeCamera.dotRadiusInWorld(dot.minRadiusPx, viewportHeight.toFloat())
+            val radius = globeCamera.dotRadiusInWorld(dot.minRadiusPx, viewportHeight.toFloat()) * dot.scale
             val ring = maxOf(radius * GlobeCamera.DOT_RING_RATIO, dot.minRingPx * scale)
             // The fill stops a ring's width inside the radius; the ring runs from
             // there to the radius, or past it when selected.
             val inner = radius - ring
             val band = if (dot.isSelected) ring * GlobeCamera.DOT_SELECTED_RING_GROWTH else ring
-            dot.fill.setParameter("thickness", inner)
+            dot.fill.setParameter("thickness", inner * dot.fillShare)
             dot.ring.setParameter("thickness", inner)
             dot.ring.setParameter("band", band)
         }
@@ -351,6 +359,11 @@ internal class GlobeRenderer(assets: AssetManager) {
             )
             track(renderable)
             countryEntities[country.name] = renderable.entity
+        }
+
+        markMaterial = materials.mark.createInstance().also {
+            materialInstances += it
+            it.setParameter("edge", CountryMark.EDGE)
         }
 
         // One material instance shared by every sector — see `outlineMaterial`.
@@ -470,6 +483,7 @@ internal class GlobeRenderer(assets: AssetManager) {
         border?.let { dot.ring.setFill(it) }
         setShown(dot.fillEntity, fill != null)
         fill?.let { dot.fill.setFill(it) }
+        restingFills[name] = fill
         dot.minRadiusPx = radiusPx
         dot.minRingPx = ringPx
         dot.isSelected = isSelected
@@ -576,8 +590,82 @@ internal class GlobeRenderer(assets: AssetManager) {
     /** Paints one country, or takes it out of the scene when [fill] is null. */
     fun setCountryColor(name: String, fill: GlobeFill?) {
         val entity = countryEntities[name] ?: return
-        setShown(entity, fill != null)
+        setShown(entity, fill != null || name == markedCountry)
+        restingFills[name] = fill
         if (fill != null) countryMaterials[name]?.setFill(fill)
+    }
+
+    /** What each country is painted with once a mark over it ends. */
+    private val restingFills = mutableMapOf<String, GlobeFill?>()
+    private var markMaterial: MaterialInstance? = null
+    private var markedCountry: String? = null
+
+    /** Lights the selected country up: a dot when [shape] is null. */
+    fun beginMark(name: String, shape: CountryMarkShape?) {
+        endMark()
+        val material = markMaterial ?: return
+        if (shape != null) {
+            val entity = countryEntities[name] ?: return
+            val origin = PolygonTriangulator.latLonToSphere(shape.origin.lat, shape.origin.lon, 1f)
+            material.setParameter("origin", origin.x, origin.y, origin.z)
+            material.setParameter("extent", shape.extentChord)
+            // The country's own fill is not drawn while it is selected, so its mesh is free.
+            setMaterial(entity, material)
+            setShown(entity, true)
+        } else if (name !in dots) {
+            return
+        }
+        markedCountry = name
+    }
+
+    fun setMarkFrame(frame: CountryMark.Frame) {
+        val name = markedCountry ?: return
+        val border = frame.border.toGlobeFill()
+        val dot = dots[name]
+        if (dot == null) {
+            selectedOutlineMaterial?.setFill(border)
+            markMaterial?.setFlood("flood", frame.floods.lastOrNull())
+            markMaterial?.setFlood("residual", frame.floods.dropLast(1).lastOrNull())
+            return
+        }
+        dot.ring.setFill(border)
+        dot.scale = frame.dotScale
+        val flood = frame.floods.lastOrNull()
+        setShown(dot.fillEntity, flood != null)
+        if (flood != null) {
+            dot.fill.setFill(GlobeFill(flood.color, flood.color, gradient = false))
+            dot.fillShare = flood.dotRadius
+        }
+        markerScale = Float.NaN
+    }
+
+    fun endMark() {
+        val name = markedCountry ?: return
+        markedCountry = null
+        val resting = restingFills[name]
+        val dot = dots[name]
+        if (dot != null) {
+            dot.scale = 1f
+            dot.fillShare = 1f
+            resting?.let { dot.fill.setFill(it) }
+            setShown(dot.fillEntity, resting != null)
+            markerScale = Float.NaN
+            return
+        }
+        val entity = countryEntities[name] ?: return
+        countryMaterials[name]?.let { setMaterial(entity, it) }
+        setShown(entity, resting != null)
+    }
+
+    private fun setMaterial(entity: Int, material: MaterialInstance) {
+        val manager = engine.renderableManager
+        manager.setMaterialInstanceAt(manager.getInstance(entity), 0, material)
+    }
+
+    private fun MaterialInstance.setFlood(name: String, flood: CountryMark.Flood?) {
+        val color = (flood?.color ?: Color.Black).toFilamentColor()
+        setParameter(name, color[0], color[1], color[2], flood?.opacity ?: 0f)
+        setParameter("${name}Reach", flood?.reach ?: 0f)
     }
 
     /** A scene is a set, so adding a present entity or removing an absent one does nothing. */
@@ -767,6 +855,9 @@ internal class GlobeRenderer(assets: AssetManager) {
         countryEntities.clear()
         outlineSectors.clear()
         dots.clear()
+        restingFills.clear()
+        markedCountry = null
+        markMaterial = null
         oceanMaterial = null
         outlineMaterial = null
         markerScale = Float.NaN

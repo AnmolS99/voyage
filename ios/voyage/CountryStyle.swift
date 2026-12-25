@@ -52,3 +52,38 @@ struct CountryStyle: Equatable {
         self.isSelected = isSelected
     }
 }
+
+extension CountryStyle.Paint {
+    /// The one color a border in this paint is drawn in, or nil for the gradient and no border.
+    private var solidBorderColor: UIColor? {
+        switch self {
+        case .plain: return .black
+        case .visited: return AppColors.visitedUI
+        case .wishlist: return AppColors.wishlistUI
+        case .custom(let color): return color
+        case .visitedAndWishlist, .none: return nil
+        }
+    }
+
+    /// This border paint on its way to `other`. The gradient swaps halfway.
+    func blended(to other: CountryStyle.Paint, by progress: Double) -> CountryStyle.Paint {
+        if progress <= 0 { return self }
+        if progress >= 1 { return other }
+        guard let from = solidBorderColor, let to = other.solidBorderColor else {
+            return progress < 0.5 ? self : other
+        }
+        return .custom(from.mixed(with: to, by: progress))
+    }
+}
+
+private extension UIColor {
+    func mixed(with other: UIColor, by progress: Double) -> UIColor {
+        var (r1, g1, b1, a1): (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0)
+        var (r2, g2, b2, a2): (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0)
+        getRed(&r1, green: &g1, blue: &b1, alpha: &a1)
+        other.getRed(&r2, green: &g2, blue: &b2, alpha: &a2)
+        let t = CGFloat(progress)
+        return UIColor(red: r1 + (r2 - r1) * t, green: g1 + (g2 - g1) * t,
+                       blue: b1 + (b2 - b1) * t, alpha: a1 + (a2 - a1) * t)
+    }
+}

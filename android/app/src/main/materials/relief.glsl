@@ -36,8 +36,3 @@ vec3 hardLight(vec3 base, float shade) {
         ? 2.0 * shade * base
         : 1.0 - 2.0 * (1.0 - shade) * (1.0 - base);
 }
-
-// Mesh positions are radial directions in world space. Ignore camera translation.
-vec3 globeNormal(vec3 position) {
-    return normalize(mat3(getViewFromWorldMatrix()) * position);
-}

@@ -6,15 +6,19 @@ import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
@@ -23,11 +27,24 @@ import androidx.compose.ui.unit.IntSize
 import com.anmol.voyage.data.CountryHitTester
 import com.anmol.voyage.data.GeoJsonCountry
 import com.anmol.voyage.ui.theme.VoyagePalette
+import com.anmol.voyage.ui.theme.rememberReduceMotion
 import kotlin.math.roundToInt
 
 private const val HAIRLINE_MAX_PX = 2f
 
 private val HAIRLINE = Stroke(width = 0f)
+
+/** [mark]'s current frame, read while drawing; null when there is nothing to play. */
+@Composable
+private fun rememberMarkFrame(mark: CountryMark?): State<CountryMark.Frame?> {
+    val calm = rememberReduceMotion()
+    fun frameAt(nanos: Long) = mark?.takeUnless { it.isFinished(nanos) }?.frame(nanos, calm)
+    val frame = remember(mark) { mutableStateOf(frameAt(System.nanoTime())) }
+    LaunchedEffect(mark) {
+        while (frame.value != null) withFrameNanos { frame.value = frameAt(System.nanoTime()) }
+    }
+    return frame
+}
 
 /**
  * The flat world map: an equirectangular Compose `Canvas` port of iOS `MapView`.
@@ -73,6 +90,11 @@ fun WorldMap(
     val hasTexture = texture != null
     val sizes = rememberMarkerSizes()
     val starPath = rememberCapitalStarPath()
+    val mark = scene.mark
+    val markFrame by rememberMarkFrame(mark)
+    val markShape = remember(mark?.country, countries) {
+        countries.firstOrNull { it.name == mark?.country }?.let(CountryMarkShape::of)
+    }
 
     Canvas(
         modifier = modifier
@@ -145,6 +167,12 @@ fun WorldMap(
             },
     ) {
         drawRect(oceanColor)
+        val marking = markFrame
+
+        fun styleOf(name: String): CountryStyle {
+            val style = scene.styleFor(name, hasTexture)
+            return if (marking != null && name == mark?.country) style.copy(border = marking.border) else style
+        }
 
         // Country shapes go through the pan/zoom matrix so their paths stay as
         // built — the same transform iOS applies to its canvas.
@@ -163,7 +191,7 @@ fun WorldMap(
                 )
             }
 
-            val styles = paths.map { scene.styleFor(it.name, hasTexture) }
+            val styles = paths.map { styleOf(it.name) }
             for ((country, style) in paths.zip(styles)) {
                 drawPath(country.fill, style.fill.brush(country.bounds))
             }
@@ -178,6 +206,16 @@ fun WorldMap(
                     dstSize = IntSize(projection.mapWidth.roundToInt(), projection.mapHeight.roundToInt()),
                     blendMode = BlendMode.Hardlight,
                 )
+            }
+
+            val marked = paths.firstOrNull { it.name == mark?.country }
+            if (marking != null && marked != null && markShape != null) {
+                val center = Offset(projection.mapX(markShape.origin.lon), projection.mapY(markShape.origin.lat))
+                val radius = markShape.extentDegrees / 360f * projection.mapWidth
+                for (flood in marking.floods) {
+                    val stops = flood.stops.map { (at, alpha) -> at to flood.color.copy(alpha = alpha) }
+                    drawPath(marked.fill, Brush.radialGradient(*stops.toTypedArray(), center = center, radius = radius))
+                }
             }
 
             for ((country, style) in paths.zip(styles)) {
@@ -207,7 +245,13 @@ fun WorldMap(
                 offsetX = offset.x,
                 offsetY = offset.y,
             )
-            drawMicrostateDot(Offset(x, y), scene.styleFor(country.name, hasTexture), dotRadius)
+            val frame = marking?.takeIf { country.name == mark?.country }
+            drawMicrostateDot(
+                center = Offset(x, y),
+                style = styleOf(country.name),
+                radius = dotRadius * (frame?.dotScale ?: 1f),
+                flood = frame?.floods?.lastOrNull(),
+            )
         }
 
         // The capital seals mark the selected country only — each of its

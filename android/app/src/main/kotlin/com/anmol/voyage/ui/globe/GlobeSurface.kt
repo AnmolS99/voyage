@@ -42,9 +42,12 @@ import com.anmol.voyage.globe.SphereMesh
 import com.anmol.voyage.state.Daylight
 import com.anmol.voyage.ui.map.CameraFocus
 import com.anmol.voyage.ui.map.CapitalMarker
+import com.anmol.voyage.ui.map.CountryMark
+import com.anmol.voyage.ui.map.CountryMarkShape
 import com.anmol.voyage.ui.map.MarkerSizes
 import com.anmol.voyage.ui.map.detectZoomDrags
 import com.anmol.voyage.ui.map.rememberMarkerSizes
+import com.anmol.voyage.ui.theme.rememberReduceMotion
 import com.google.android.filament.android.UiHelper
 import java.time.ZoneId
 import kotlin.math.exp
@@ -85,6 +88,8 @@ internal class GlobeDotStyle(
  *   themselves are meshes in the scene, uploaded with the rest of the geometry.
  * @param capitals the selected country's capitals, each marked with a star —
  *   two for Bolivia, three for South Africa.
+ * @param mark the selected country being marked, lit up over [markShape], or as a
+ *   dot when that is null.
  * @param focus a place to fly the camera to, once, when it changes. On Home the
  *   selected country's center, so picking a country brings it into view; in a
  *   challenge, the region being played or the country being asked about.
@@ -120,6 +125,8 @@ internal fun GlobeSurface(
     selectedOutline: OutlineMesh? = null,
     selectedOutlineColor: GlobeFill? = null,
     countryOutlines: Map<String, OutlineMesh>? = null,
+    mark: CountryMark? = null,
+    markShape: CountryMarkShape? = null,
     focus: CameraFocus? = null,
     homeRequest: Int = 0,
     autoRotating: Boolean = false,
@@ -184,6 +191,13 @@ internal fun GlobeSurface(
     // whose border material they share.
     DisposableEffect(host, countryOutlines, outlineSectors) {
         host.setCountryOutlines(countryOutlines)
+        onDispose { }
+    }
+
+    // After the colors and the border, which it paints over until it ends.
+    val calm = rememberReduceMotion()
+    DisposableEffect(host, mark) {
+        host.setMark(mark, markShape, calm)
         onDispose { }
     }
 
@@ -434,6 +448,7 @@ internal class GlobeSurfaceHost(assets: AssetManager) {
                 // a step: start the clock again rather than jump the globe.
                 if (afterPause) lastFrameNanos = 0L
                 advance(frameTimeNanos)
+                stepMark(frameTimeNanos)
                 renderer.setCamera(camera)
                 // A frame Filament skipped is still owed.
                 if (!renderer.render(frameTimeNanos)) frames.request()
@@ -454,9 +469,9 @@ internal class GlobeSurfaceHost(assets: AssetManager) {
         cancel = { choreographer.removeFrameCallback(frameCallback) },
     )
 
-    /** Whether [advance] will move the camera next frame. */
+    /** Whether the next frame will differ: [advance] moves the camera, or a mark is playing. */
     private val isAnimating: Boolean
-        get() = flight != null || inertia.isActive || autoRotating
+        get() = flight != null || inertia.isActive || autoRotating || mark != null
 
     /**
      * Moves the globe by everything that is not a finger: one frame of coasting
@@ -721,6 +736,27 @@ internal class GlobeSurfaceHost(assets: AssetManager) {
         if (destroyed) return
         renderer.setSelectedOutline(outline, color)
         frames.request()
+    }
+
+    private var mark: CountryMark? = null
+    private var isMarkCalm = false
+
+    fun setMark(mark: CountryMark?, shape: CountryMarkShape?, calm: Boolean) {
+        if (destroyed) return
+        renderer.endMark()
+        this.mark = mark?.takeUnless { it.isFinished(System.nanoTime()) }
+        isMarkCalm = calm
+        this.mark?.let { renderer.beginMark(it.country, shape) }
+        frames.request()
+    }
+
+    private fun stepMark(nanos: Long) {
+        val playing = mark ?: return
+        renderer.setMarkFrame(playing.frame(nanos, isMarkCalm))
+        if (playing.isFinished(nanos)) {
+            renderer.endMark()
+            mark = null
+        }
     }
 
     fun setCountryOutlines(outlines: Map<String, OutlineMesh>?) {

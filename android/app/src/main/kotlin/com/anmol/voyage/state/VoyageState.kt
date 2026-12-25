@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -14,7 +15,14 @@ import com.anmol.voyage.challenges.ChallengeGameMode
 import com.anmol.voyage.challenges.ChallengeRegion
 import com.anmol.voyage.challenges.ChallengeStatsBook
 import com.anmol.voyage.challenges.ChallengeStatsRecorder
+import com.anmol.voyage.data.CountryDataCache
+import com.anmol.voyage.data.GeoJsonCountry
 import com.anmol.voyage.data.LatLon
+import com.anmol.voyage.ui.map.CountryMark
+import com.anmol.voyage.ui.map.CountryMarkShape
+import com.anmol.voyage.ui.map.CountryStyles
+import com.anmol.voyage.ui.map.MapShading
+import com.anmol.voyage.ui.theme.VoyagePalette
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
@@ -44,6 +52,7 @@ import kotlinx.coroutines.launch
 class VoyageState(
     private val store: StateStore = InMemoryStateStore(),
     coroutineScope: CoroutineScope? = null,
+    private val countryNamed: (String) -> GeoJsonCountry? = { null },
 ) : ViewModel(), ChallengeStatsRecorder {
 
     /** [viewModelScope] in the app; JVM tests pass an unconfined scope instead. */
@@ -181,9 +190,30 @@ class VoyageState(
 
     fun isVisited(name: String): Boolean = name in persisted.visitedCountries
 
-    fun addVisit(name: String) = mutate { it.copy(visitedCountries = it.visitedCountries + name) }
+    /** The selected country's last change of status, for the globe and the map to play. */
+    var countryMark: CountryMark? by mutableStateOf(null)
+        private set
 
-    fun removeVisit(name: String) = mutate {
+    private fun mark(name: String, color: Color?, transform: (PersistedState) -> PersistedState) {
+        val before = selectedBorder(name)
+        mutate(transform)
+        val after = selectedBorder(name)
+        if (name != selectedCountry || before == after) return
+        val extent = countryNamed(name)?.let(CountryMarkShape::of)?.extentChord
+        countryMark = CountryMark(
+            name, extent, color, before, after,
+            interrupting = countryMark, startNanos = System.nanoTime(),
+        )
+    }
+
+    private fun selectedBorder(name: String): MapShading =
+        CountryStyles.of(isVisited(name), isInWishlist(name), isSelected = true, hasTexture = true).border
+
+    fun addVisit(name: String) = mark(name, VoyagePalette.visited) {
+        it.copy(visitedCountries = it.visitedCountries + name)
+    }
+
+    fun removeVisit(name: String) = mark(name, color = null) {
         it.copy(visitedCountries = it.visitedCountries - name)
     }
 
@@ -195,11 +225,11 @@ class VoyageState(
 
     fun isInWishlist(name: String): Boolean = name in persisted.wishlistCountries
 
-    fun addToWishlist(name: String) = mutate {
+    fun addToWishlist(name: String) = mark(name, VoyagePalette.wishlist) {
         it.copy(wishlistCountries = it.wishlistCountries + name)
     }
 
-    fun removeFromWishlist(name: String) = mutate {
+    fun removeFromWishlist(name: String) = mark(name, color = null) {
         it.copy(wishlistCountries = it.wishlistCountries - name)
     }
 
@@ -301,7 +331,7 @@ class VoyageState(
 
         /** Builds the activity-scoped instance over the real, process-wide store. */
         val Factory: ViewModelProvider.Factory = viewModelFactory {
-            initializer { VoyageState(DataStoreStateStore.shared) }
+            initializer { VoyageState(DataStoreStateStore.shared, countryNamed = CountryDataCache.shared::countryNamed) }
         }
     }
 }
