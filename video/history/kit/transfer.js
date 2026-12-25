@@ -1,7 +1,8 @@
 import { T, cam, clock } from "./stage.js";
 const v = new T.Vector3(),
   tmp = new T.Matrix4(),
-  col = new T.Color();
+  col = new T.Color(),
+  base = new T.Color();
 const layers = ["town", "shops", "cast"];
 export function bridge(s, shot, cuts) {
   const catalog = new Map(),
@@ -67,6 +68,7 @@ export function bridge(s, shot, cuts) {
         } else tmp.copy(m.matrixWorld);
         col.copy(mat.color ?? new T.Color());
         if (m.instanceColor) m.getColorAt(k, col);
+        base.copy(col);
         for (let j = 0; j < count; j++) {
           v.fromBufferAttribute(p, j).applyMatrix4(tmp);
           const l = 2 + (offset + j) * 6;
@@ -95,7 +97,7 @@ export function bridge(s, shot, cuts) {
                   T.MathUtils.smoothstep(Math.min(1 - q, q + 0.083), 0, 0.18),
             );
           } else if (g.attributes.color)
-            col.fromBufferAttribute(g.attributes.color, j);
+            col.fromBufferAttribute(g.attributes.color, j).multiply(base);
           floats[l + 3] = col.r;
           floats[l + 4] = col.g;
           floats[l + 5] = col.b;
