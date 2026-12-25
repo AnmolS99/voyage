@@ -111,9 +111,10 @@ fun DrawScope.drawCapitalSeal(center: Offset, starPath: Path, sizes: MarkerSizes
  * The dot carries the same fill and border a shaped country would, so a visited
  * microstate reads as visited and a selected one shows its status on the border.
  */
-fun DrawScope.drawMicrostateDot(center: Offset, style: CountryStyle, radius: Float) {
+fun DrawScope.drawMicrostateDot(center: Offset, style: CountryStyle, radius: Float, flood: CountryMark.Flood? = null) {
     val bounds = Rect(center = center, radius = radius)
     drawCircle(style.fill.brush(bounds), radius = radius, center = center)
+    flood?.let { drawCircle(it.color, radius = radius * it.dotRadius, center = center) }
     drawCircle(
         brush = style.border.brush(bounds),
         radius = radius,

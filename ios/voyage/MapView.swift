@@ -161,6 +161,18 @@ struct MapView: View {
                     y: (90 - lat) / 180 * mapHeight + verticalOffset)
         }
 
+        /// View space at scale 1 to the zoomed and panned view.
+        func transform(scale: CGFloat, offset: CGSize) -> CGAffineTransform {
+            CGAffineTransform(translationX: viewSize.width / 2 + offset.width, y: viewSize.height / 2 + offset.height)
+                .scaledBy(x: scale, y: scale)
+                .translatedBy(x: -viewSize.width / 2, y: -viewSize.height / 2)
+        }
+
+        /// The base map space `PathCache` builds its paths in to the view.
+        func pathTransform(scale: CGFloat, offset: CGSize) -> CGAffineTransform {
+            transform(scale: scale, offset: offset).translatedBy(x: horizontalOffset, y: verticalOffset)
+        }
+
         /// The lat/lon under view point `location` once the map is zoomed by
         /// `scale` and panned by `offset`. Android `MapProjection.viewToLatLon`.
         func latLon(at location: CGPoint, scale: CGFloat, offset: CGSize) -> (lat: Double, lon: Double) {
@@ -253,6 +265,7 @@ struct MapView: View {
         let visited: Set<String>
         let wishlist: Set<String>
         let selected: String?
+        let mark: CountryMark?
 
         init(_ globeState: GlobeState) {
             isDarkMode = globeState.isDarkMode
@@ -261,6 +274,7 @@ struct MapView: View {
             visited = globeState.visitedCountries
             wishlist = globeState.wishlistCountries
             selected = globeState.selectedCountry
+            mark = globeState.countryMark
         }
     }
 
@@ -309,9 +323,9 @@ struct MapView: View {
         /// colors for the same `CountryStyle`. `plain` is what an unpainted fill
         /// or border takes; the visited-and-wishlist gradient runs from the
         /// bottom-left of `rect` to its top-right.
-        private static func shading(_ paint: CountryStyle.Paint,
-                                    plain: GraphicsContext.Shading,
-                                    gradientAcross rect: CGRect) -> GraphicsContext.Shading {
+        static func shading(_ paint: CountryStyle.Paint,
+                            plain: GraphicsContext.Shading,
+                            gradientAcross rect: CGRect) -> GraphicsContext.Shading {
             switch paint {
             case .plain:
                 return plain
@@ -331,6 +345,16 @@ struct MapView: View {
             }
         }
 
+        /// Star seals, drawn by the same routine as the globe's capital marker.
+        static func drawCapitals(of name: String, in context: GraphicsContext, fit: MapFit, transform: CGAffineTransform) {
+            for capital in CountryDataCache.shared.countryNamed(name)?.capitals ?? [] {
+                let center = fit.point(lat: capital.lat, lon: capital.lon).applying(transform)
+                context.withCGContext { cgContext in
+                    CapitalMarker.draw(in: cgContext, center: center, radius: 6)
+                }
+            }
+        }
+
         var body: some View {
             Canvas(rendersAsynchronously: true) { context, size in
                 guard isDrawn else { return }
@@ -343,10 +367,7 @@ struct MapView: View {
                 )
 
                 // Apply transformations with proper aspect ratio
-                var transform = CGAffineTransform.identity
-                transform = transform.translatedBy(x: size.width / 2 + offset.width, y: size.height / 2 + offset.height)
-                transform = transform.scaledBy(x: scale, y: scale)
-                transform = transform.translatedBy(x: -size.width / 2, y: -size.height / 2)
+                let transform = fit.transform(scale: scale, offset: offset)
 
                 // The whole map on screen, which the texture and the relief fill
                 let topLeft = CGPoint(x: fit.horizontalOffset, y: fit.verticalOffset).applying(transform)
@@ -373,10 +394,7 @@ struct MapView: View {
                 // transform (pan/zoom), so paths are built once instead of per frame.
 
                 var mapContext = context
-                mapContext.translateBy(x: size.width / 2 + offset.width, y: size.height / 2 + offset.height)
-                mapContext.scaleBy(x: scale, y: scale)
-                mapContext.translateBy(x: -size.width / 2, y: -size.height / 2)
-                mapContext.translateBy(x: fit.horizontalOffset, y: fit.verticalOffset)
+                mapContext.concatenate(fit.pathTransform(scale: scale, offset: offset))
 
                 // Only what is in view: zoomed in on Europe, most of the world's
                 // 171k points would be tessellated just to be clipped away. The
@@ -445,20 +463,89 @@ struct MapView: View {
                     context.stroke(dotPath, with: borderShading, lineWidth: borderWidth)
                 }
 
-                // Draw a seal at each capital of the selected country
-                if let selectedCountry = selected,
-                   let country = CountryDataCache.shared.countryNamed(selectedCountry) {
-                    for capital in country.capitals {
-                        let center = fit.point(lat: capital.lat, lon: capital.lon).applying(transform)
-
-                        // Star seal, drawn by the same routine as the globe's capital marker
-                        context.withCGContext { cgContext in
-                            CapitalMarker.draw(in: cgContext, center: center, radius: 6)
-                        }
-                    }
+                if let selected {
+                    Self.drawCapitals(of: selected, in: context, fit: fit, transform: transform)
                 }
             }
         }
+    }
+
+    /// Plays a mark over the still map, which would be too slow to redraw every frame.
+    /// It repaints the border and the seals on top of its flood.
+    private struct MarkCanvas: View {
+        let mark: CountryMark
+        let fit: MapFit
+        let scale: CGFloat
+        let offset: CGSize
+        let entry: PathCache.Entry?
+        @State private var isFinished = false
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+        var body: some View {
+            if !isFinished {
+                TimelineView(.animation) { _ in
+                    Canvas { context, _ in
+                        let frame = mark.frame(at: CACurrentMediaTime(), calm: reduceMotion)
+                        if let entry {
+                            draw(frame, entry: entry, in: context)
+                        } else {
+                            drawDot(frame, in: context)
+                        }
+                        MapCanvas.drawCapitals(of: mark.country, in: context, fit: fit,
+                                               transform: fit.transform(scale: scale, offset: offset))
+                    }
+                }
+                .allowsHitTesting(false)
+                .task {
+                    try? await Task.sleep(for: .seconds(mark.start + mark.duration - CACurrentMediaTime()))
+                    if !Task.isCancelled { isFinished = true }
+                }
+            }
+        }
+
+        private func draw(_ frame: CountryMark.Frame, entry: PathCache.Entry, in context: GraphicsContext) {
+            var mapContext = context
+            mapContext.concatenate(fit.pathTransform(scale: scale, offset: offset))
+            if let shape = CountryDataCache.shared.countryNamed(mark.country).flatMap(CountryMarkShape.init) {
+                let origin = fit.point(lat: shape.origin.lat, lon: shape.origin.lon)
+                for flood in frame.floods {
+                    let color = MapView.color(of: flood.paint)
+                    let gradient = Gradient(stops: flood.stops.map {
+                        .init(color: color.opacity($0.alpha), location: $0.location)
+                    })
+                    mapContext.fill(entry.fillPath, with: .radialGradient(
+                        gradient,
+                        center: CGPoint(x: origin.x - fit.horizontalOffset, y: origin.y - fit.verticalOffset),
+                        startRadius: 0,
+                        endRadius: shape.extentDegrees / 360 * fit.mapWidth
+                    ), style: FillStyle(eoFill: true))
+                }
+            }
+            let border = MapCanvas.shading(frame.border, plain: .color(.black), gradientAcross: entry.bounds)
+            mapContext.stroke(entry.borderPath, with: border, lineWidth: 1.5 / scale)
+        }
+
+        private func drawDot(_ frame: CountryMark.Frame, in context: GraphicsContext) {
+            guard let coord = CountryDataCache.shared.countryNamed(mark.country)?.pointCoordinate else { return }
+            let center = fit.point(lat: coord.lat, lon: coord.lon)
+                .applying(fit.transform(scale: scale, offset: offset))
+            let radius = fit.dotRadius(scale: scale) * frame.dotScale
+
+            func disc(_ radius: CGFloat) -> CGRect {
+                CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2)
+            }
+            if let flood = frame.floods.last {
+                context.fill(Path(ellipseIn: disc(radius * flood.dotRadius)), with: .color(MapView.color(of: flood.paint)))
+            }
+            let ring = disc(radius)
+            context.stroke(Path(ellipseIn: ring),
+                           with: MapCanvas.shading(frame.border, plain: .color(.black), gradientAcross: ring),
+                           lineWidth: 1.5)
+        }
+    }
+
+    private static func color(of paint: CountryStyle.Paint) -> Color {
+        paint == .wishlist ? AppColors.wishlist : AppColors.visited
     }
 
     var body: some View {
@@ -479,6 +566,14 @@ struct MapView: View {
                       wishlist: look.wishlist,
                       selected: look.selected,
                       isDrawn: isDrawn)
+            .overlay {
+                if isDrawn, let mark = look.mark, mark.country == look.selected,
+                   !mark.isFinished(at: CACurrentMediaTime()) {
+                    MarkCanvas(mark: mark, fit: fit, scale: scale, offset: offset,
+                               entry: pathCache.entries.first { $0.name == mark.country })
+                        .id(mark.start)
+                }
+            }
             .gesture(
                 MagnifyGesture()
                     .onChanged { value in

@@ -1,6 +1,8 @@
 package com.anmol.voyage.state
 
 import com.anmol.voyage.data.LatLon
+import com.anmol.voyage.ui.map.MapShading
+import com.anmol.voyage.ui.theme.VoyagePalette
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
@@ -350,5 +352,22 @@ class VoyageStateTest {
         assertEquals(ThemeMode.Dark, state.themeMode)
         assertEquals(GlobeStyle.Stylized, state.globeStyle)
         assertEquals(PersistedState(themeMode = ThemeMode.Dark, globeStyle = GlobeStyle.Stylized), store.state)
+    }
+
+    @Test
+    fun `only the selected country is marked`() {
+        val state = state()
+        state.selectCountry("Norway")
+        state.addVisit("Sweden")
+        assertNull(state.countryMark)
+
+        state.addVisit("Norway")
+        assertEquals(VoyagePalette.visited, state.countryMark?.color)
+        state.addToWishlist("Norway")
+        assertEquals(VoyagePalette.wishlist, state.countryMark?.color)
+        assertEquals(MapShading.VisitedWishlist, state.countryMark?.toBorder)
+        state.removeVisit("Norway")
+        assertNull(state.countryMark?.color)
+        assertEquals(MapShading.Solid(VoyagePalette.wishlist), state.countryMark?.toBorder)
     }
 }

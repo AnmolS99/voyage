@@ -68,6 +68,7 @@ import com.anmol.voyage.ui.globe.GlobeSurface
 import com.anmol.voyage.ui.globe.GlobeSurfaceHost
 import com.anmol.voyage.ui.globe.rememberGlobeGeometry
 import com.anmol.voyage.ui.globe.rememberGlobeSurfaceHost
+import com.anmol.voyage.ui.map.CountryMarkShape
 import com.anmol.voyage.ui.map.CountryPaths
 import com.anmol.voyage.ui.map.MapProjection
 import com.anmol.voyage.ui.map.WorldMap
@@ -395,6 +396,11 @@ private fun BoxScope.GlobeBody(
         )
     }
 
+    val markedName = scene.mark?.country
+    val markShape = remember(markedName, data) {
+        data.countries.firstOrNull { it.name == markedName }?.let(CountryMarkShape::of)
+    }
+
     GlobeSurface(
         ocean = geometry.ocean,
         countries = geometry.countries,
@@ -424,6 +430,8 @@ private fun BoxScope.GlobeBody(
             .orEmpty(),
         selectedOutline = selectedOutline,
         countryOutlines = countryOutlines,
+        mark = scene.mark,
+        markShape = markShape,
         // A texture only ever changes fills, so it does not come into the border.
         selectedOutlineColor = selectedName?.let { scene.styleFor(it, hasTexture = true).border.toGlobeFill() },
     )

@@ -15,12 +15,14 @@ internal class GlobeMaterials private constructor(
     val country: Material,
     val ocean: Material,
     val outline: Material,
+    val mark: Material,
 ) {
 
     fun destroy(engine: Engine) {
         engine.destroyMaterial(country)
         engine.destroyMaterial(ocean)
         engine.destroyMaterial(outline)
+        engine.destroyMaterial(mark)
     }
 
     companion object {
@@ -34,6 +36,7 @@ internal class GlobeMaterials private constructor(
             val country: ByteBuffer,
             val ocean: ByteBuffer,
             val outline: ByteBuffer,
+            val mark: ByteBuffer,
         )
 
         /** Must run on the thread that owns [engine]. */
@@ -42,6 +45,7 @@ internal class GlobeMaterials private constructor(
                 country = assets.material("country"),
                 ocean = assets.material("ocean"),
                 outline = assets.material("outline"),
+                mark = assets.material("mark"),
             ).also { payloads = it }
             return GlobeMaterials(
                 // duplicate() so each build reads from position 0 — Filament
@@ -49,6 +53,7 @@ internal class GlobeMaterials private constructor(
                 country = engine.material(compiled.country.duplicate()),
                 ocean = engine.material(compiled.ocean.duplicate()),
                 outline = engine.material(compiled.outline.duplicate()),
+                mark = engine.material(compiled.mark.duplicate()),
             )
         }
 

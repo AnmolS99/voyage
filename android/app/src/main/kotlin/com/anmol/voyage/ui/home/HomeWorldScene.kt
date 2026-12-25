@@ -3,6 +3,7 @@ package com.anmol.voyage.ui.home
 import com.anmol.voyage.data.CountryHitTester
 import com.anmol.voyage.state.VoyageState
 import com.anmol.voyage.ui.map.CameraFocus
+import com.anmol.voyage.ui.map.CountryMark
 import com.anmol.voyage.ui.map.CountryStyle
 import com.anmol.voyage.ui.map.CountryStyles
 import com.anmol.voyage.ui.map.WorldScene
@@ -28,6 +29,8 @@ class HomeWorldScene(
         }
 
     override val isAutoRotating: Boolean get() = state.isAutoRotating
+
+    override val mark: CountryMark? get() = state.countryMark?.takeIf { it.country == state.selectedCountry }
 
     override fun styleFor(name: String, hasTexture: Boolean): CountryStyle = CountryStyles.of(
         isVisited = state.isVisited(name),

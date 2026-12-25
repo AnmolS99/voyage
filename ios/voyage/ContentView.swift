@@ -578,13 +578,30 @@ final class GlobeState {
         targetCountryCenter = center
     }
 
+    /// The selected country's last change of status, for the globe and the map to play.
+    private(set) var countryMark: CountryMark?
+
+    private func animatingMark(of name: String, in paint: CountryStyle.Paint?, _ change: () -> Void) {
+        let before = selectedBorder(of: name)
+        change()
+        let after = selectedBorder(of: name)
+        guard name == selectedCountry, before != after else { return }
+        let extent = CountryDataCache.shared.countryNamed(name).flatMap(CountryMarkShape.init)?.extentChord
+        countryMark = CountryMark(country: name, extent: extent, paint: paint, fromBorder: before, toBorder: after,
+                                  interrupting: countryMark, at: CACurrentMediaTime())
+    }
+
+    private func selectedBorder(of name: String) -> CountryStyle.Paint {
+        CountryStyle(isVisited: isVisited(name), isWishlist: isInWishlist(name), isSelected: true).border
+    }
+
     func addVisit(_ name: String) {
-        visitedCountries.insert(name)
+        animatingMark(of: name, in: .visited) { _ = visitedCountries.insert(name) }
         saveVisited()
     }
 
     func removeVisit(_ name: String) {
-        visitedCountries.remove(name)
+        animatingMark(of: name, in: nil) { _ = visitedCountries.remove(name) }
         saveVisited()
     }
 
@@ -593,12 +610,12 @@ final class GlobeState {
     }
 
     func addToWishlist(_ name: String) {
-        wishlistCountries.insert(name)
+        animatingMark(of: name, in: .wishlist) { _ = wishlistCountries.insert(name) }
         saveWishlist()
     }
 
     func removeFromWishlist(_ name: String) {
-        wishlistCountries.remove(name)
+        animatingMark(of: name, in: nil) { _ = wishlistCountries.remove(name) }
         saveWishlist()
     }
 
