@@ -1,5 +1,7 @@
 package com.anmol.voyage.ui.achievements
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.EaseOut
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -44,6 +46,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
 import androidx.compose.ui.window.Dialog
 import com.anmol.voyage.R
 import com.anmol.voyage.data.Achievement
@@ -78,7 +81,17 @@ fun MedalOverlay(
     modifier: Modifier = Modifier,
     celebrating: Boolean = false,
 ) {
-    SpotlightDialog(onDismiss = onDismiss, modifier = modifier) {
+    var closing by remember { mutableStateOf(false) }
+    val visibility = remember { Animatable(1f) }
+    val dismiss = { closing = true }
+    LaunchedEffect(closing) {
+        if (closing) {
+            visibility.animateTo(0f, tween(EXIT_MILLIS, easing = EaseOut))
+            onDismiss()
+        }
+    }
+
+    SpotlightDialog(onDismiss = dismiss, modifier = modifier, visibility = visibility::value) {
         // The scrim runs under the system bars; the medal and its text
         // stay clear of them.
         BoxWithConstraints(
@@ -101,11 +114,12 @@ fun MedalOverlay(
                         tier = achievement.tier,
                         size = COIN_SIZE,
                         shineAtOnce = celebrating,
+                        visibility = visibility::value,
                     )
                     MedalDetails(
                         achievement = achievement,
                         celebrating = celebrating,
-                        onDismiss = onDismiss,
+                        onDismiss = dismiss,
                         beside = true,
                         modifier = Modifier
                             .weight(1f)
@@ -126,12 +140,13 @@ fun MedalOverlay(
                             tier = achievement.tier,
                             size = COIN_SIZE,
                             shineAtOnce = celebrating,
+                            visibility = visibility::value,
                         )
                         Box { if (celebrating) UnlockedHeading(achievement, TextAlign.Center) }
                         MedalDetails(
                             achievement = achievement,
                             celebrating = celebrating,
-                            onDismiss = onDismiss,
+                            onDismiss = dismiss,
                             beside = false,
                             modifier = Modifier.padding(top = 20.dp),
                         )
@@ -242,7 +257,13 @@ private fun MedalDetails(
  * face is drawn, counter-rotated so it is not a mirror image of the front.
  */
 @Composable
-private fun SpinningMedal(medal: String, tier: MedalTier?, size: Dp, shineAtOnce: Boolean) {
+private fun SpinningMedal(
+    medal: String,
+    tier: MedalTier?,
+    size: Dp,
+    shineAtOnce: Boolean,
+    visibility: () -> Float,
+) {
     val reduceMotion = rememberReduceMotion()
     val spin = remember(reduceMotion) { MedalSpin(idles = !reduceMotion) }
 
@@ -286,8 +307,9 @@ private fun SpinningMedal(medal: String, tier: MedalTier?, size: Dp, shineAtOnce
             .size(size)
             .pointerInput(spin) { trackSpin(spin) }
             .graphicsLayer {
-                scaleX = entry
-                scaleY = entry
+                val scale = entry * lerp(ENTRY_SCALE, 1f, visibility())
+                scaleX = scale
+                scaleY = scale
             },
         contentAlignment = Alignment.Center,
     ) {
@@ -359,6 +381,9 @@ private const val NANOS_PER_SECOND = 1_000_000_000f
 private const val MAX_FRAME_STEP = 0.1f
 
 private const val ENTRY_SCALE = 0.7f
+
+/** How long a closed medal takes to fade out, as on iOS. */
+private const val EXIT_MILLIS = 350
 
 /** How long a medal opened from its card takes to fade its beams in. iOS's 0.35 s. */
 private const val RAYS_FADE_MILLIS = 350

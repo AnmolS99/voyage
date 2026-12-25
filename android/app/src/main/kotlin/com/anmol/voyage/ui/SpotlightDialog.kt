@@ -22,13 +22,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -40,15 +43,20 @@ import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
 import com.anmol.voyage.R
 import java.util.function.Consumer
+import kotlin.math.roundToInt
 
 /**
  * A full-window dialog that floats [content] on a dark scrim, blurred where the
  * device allows it. Tapping the scrim dismisses, as does the system back gesture.
+ *
+ * @param visibility how much of the dialog shows, from 0 to 1, so a caller can
+ *   fade it out: the window itself closes without an animation.
  */
 @Composable
 fun SpotlightDialog(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    visibility: () -> Float = { 1f },
     content: @Composable BoxScope.() -> Unit,
 ) {
     Dialog(
@@ -59,12 +67,13 @@ fun SpotlightDialog(
     ) {
         EdgeToEdgeDialogWindow()
 
-        val blurred = dialogBackgroundBlur(BLUR_RADIUS)
+        val blurred = dialogBackgroundBlur(BLUR_RADIUS, visibility)
 
         // The scrim is dark whatever the theme, so the text on it is light in both.
         CompositionLocalProvider(LocalContentColor provides ON_SCRIM) {
             Box(
                 modifier = modifier
+                    .graphicsLayer { alpha = visibility() }
                     .fillMaxSize()
                     .background(
                         MaterialTheme.colorScheme.scrim.copy(
@@ -116,17 +125,21 @@ fun DragToSpinHint(modifier: Modifier = Modifier) {
  * moment it does.
  */
 @Composable
-private fun dialogBackgroundBlur(radius: Dp): Boolean {
+private fun dialogBackgroundBlur(radius: Dp, visibility: () -> Float): Boolean {
     val view = LocalView.current
     val radiusPx = with(LocalDensity.current) { radius.roundToPx() }
     var blurring by remember { mutableStateOf(false) }
 
-    DisposableEffect(view, radiusPx) {
+    LaunchedEffect(view, radiusPx) {
         val window = (view.parent as? DialogWindowProvider)?.window
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || window == null) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || window == null) return@LaunchedEffect
+        snapshotFlow { (radiusPx * visibility()).roundToInt() }.collect { window.blurBehind(it) }
+    }
+
+    DisposableEffect(view) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || view.parent !is DialogWindowProvider) {
             return@DisposableEffect onDispose { }
         }
-        window.blurBehind(radiusPx)
 
         // Called immediately with the current state, and again on every change.
         val windowManager = view.context.getSystemService(WindowManager::class.java)
