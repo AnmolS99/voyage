@@ -93,6 +93,11 @@ allows all crawlers and points to the sitemap. With `npm run preview` running,
 without a redirect, names itself as canonical, and has its own title,
 description and visible heading.
 
+After a deploy from `main` that changes the website, `.github/workflows/indexnow.yml`
+runs `indexnow.js`, which sends the sitemap's pages to Bing and the other
+[IndexNow](https://www.indexnow.org) search engines. The key it uses is public: the site
+serves it at `/<key>.txt` from `public/`. Google doesn't use IndexNow.
+
 Search Console measures impressions and clicks without a script on the site.
 Verify `myvoyage.app` there as a domain property (a DNS record in Cloudflare),
 then submit `https://myvoyage.app/sitemap.xml`.

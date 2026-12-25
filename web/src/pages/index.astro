@@ -4,15 +4,33 @@ import Hero from "../components/Hero.astro";
 import Journey from "../components/Journey.astro";
 import Phones from "../components/Phones.astro";
 import Privacy from "../components/Privacy.astro";
-import { SITE_URL } from "../links.js";
+import { APP_STORE_URL, PLAY_URL, SITE_URL } from "../links.js";
 
-const site = { "@context": "https://schema.org", "@type": "WebSite", name: "voyage", url: `${SITE_URL}/` };
+const description = "Play free daily geography games and colour in the countries you've visited on a 3D globe. In your browser, on iPhone and Android. No ads, no tracking.";
+const url = `${SITE_URL}/`;
+const structured = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebSite", name: "voyage", url },
+    {
+      "@type": "MobileApplication",
+      name: "voyage",
+      description,
+      url,
+      image: `${SITE_URL}/preview.jpg`,
+      applicationCategory: "TravelApplication",
+      operatingSystem: "iOS, Android",
+      downloadUrl: [APP_STORE_URL, PLAY_URL],
+      offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
+    },
+  ],
+};
 ---
 <Base
-  title="voyage · Daily geography games and a globe for your travels"
-  description="A free 3D globe for iPhone and Android. Colour in every country you've been to, save the ones you dream of and play new geography puzzles every day. No ads, no tracking."
+  title="Daily geography games and a 3D travel globe · voyage"
+  description={description}
 >
-  <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(site)} />
+  <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(structured)} />
   <Hero />
   <Journey />
   <Phones />

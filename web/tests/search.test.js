@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { KEY, sitemapUrls, submission } from "../indexnow.js";
 import { SITE_URL } from "../src/links.js";
 import { dailyLink, GAMES } from "../src/scripts/daily/strings.ts";
 
@@ -19,7 +20,7 @@ test("robots.txt allows crawling and points to the sitemap", async () => {
 test("every sitemap address is a distinct canonical page", async () => {
   const response = await get("/sitemap.xml");
   assert.match(response.headers.get("content-type"), /xml/);
-  const urls = [...(await response.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url);
+  const urls = sitemapUrls(await response.text());
   for (const path of ["/", "/daily", "/practice", ...GAMES.map(dailyLink)]) assert.ok(urls.includes(SITE_URL + path), path);
   assert.ok(!urls.includes(`${SITE_URL}/404`));
 
@@ -33,7 +34,9 @@ test("every sitemap address is a distinct canonical page", async () => {
     assert.ok(html.includes(`<link rel="canonical" href="${url}">`), url);
     assert.doesNotMatch(html, /name="robots"/, url);
     titles.add(html.match(/<title>([^<]+)/)[1]);
-    descriptions.add(html.match(/<meta name="description" content="([^"]+)/)[1]);
+    const description = html.match(/<meta name="description" content="([^"]+)/)[1];
+    assert.ok(description.length >= 25 && description.length <= 160, `${url}: Bing wants 25 to 160 characters, not ${description.length}`);
+    descriptions.add(description);
     const visible = visibleHeadings(html);
     assert.equal(visible.length, 1, `${url}: ${visible}`);
     headings.add(visible[0]);
@@ -48,4 +51,18 @@ test("missing pages stay out of search", async () => {
   const html = await page.text();
   assert.match(html, /<meta name="robots" content="noindex">/);
   assert.doesNotMatch(html, /rel="canonical"/);
+});
+
+test("the home page describes the free app for search engines", async () => {
+  const html = await (await get("/")).text();
+  const { "@graph": items } = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  assert.deepEqual(items.map((item) => item["@type"]), ["WebSite", "MobileApplication"]);
+  assert.equal(items[1].offers.price, 0);
+});
+
+test("the site serves the key that IndexNow checks", async () => {
+  const { keyLocation, host, urlList } = submission([`${SITE_URL}/`]);
+  assert.equal(host, new URL(SITE_URL).host);
+  assert.deepEqual(urlList, [`${SITE_URL}/`]);
+  assert.equal((await (await get(new URL(keyLocation).pathname)).text()).trim(), KEY);
 });

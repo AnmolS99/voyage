@@ -57,7 +57,7 @@ nav.top .links a{transition:color 150ms var(--ease-out)}
 .postcard{display:none}
 .home-games{width:100%;max-width:520px;justify-self:center}
 .date-line{display:flex;align-items:center;justify-content:space-between;gap:8px;font:600 14px/1.4 var(--b);color:var(--ink2);font-variant-numeric:tabular-nums}
-.hero h1{font-size:clamp(44px,5.05vw,74px);line-height:1;letter-spacing:-.035em;margin:20px 0 10px}
+.hero h1{font-size:clamp(38px,3.9vw,56px);line-height:1.04;text-wrap:balance;letter-spacing:-.035em;margin:20px 0 10px}
 .home-games p,.explore-copy{color:var(--ink2);font-size:clamp(16px,1.45vw,19px);line-height:1.45;text-wrap:pretty}
 .game-list{display:grid;gap:12px;margin:26px 0 20px}
 .game-link{display:flex;align-items:center;gap:14px;text-decoration:none;background:var(--card);padding:16px 18px;border-radius:20px;box-shadow:0 1px 2px #33261a08,0 5px 18px #33261a08;transition:transform 160ms var(--ease-out),box-shadow 160ms var(--ease-out)}
@@ -202,7 +202,7 @@ html:has(#explore-sheet[open]){overflow:hidden}
   .postcard::after{content:"";background:linear-gradient(transparent 25%,#10111a70 65%,#10111acc)}
   .postcard b{display:block;font:500 32px/1 var(--d);margin-bottom:5px;text-wrap:balance}
   .postcard svg{flex:none;margin-bottom:3px}
-  .hero h1{font-size:clamp(37px,11vw,56px);margin:14px 0 8px}
+  .hero h1{font-size:clamp(33px,9vw,48px);margin:14px 0 8px}
   .game-list{gap:10px;margin:18px 0}
   .game-link{gap:10px;padding:11px 14px;border-radius:17px}
   .game-link b{font-size:22px}
@@ -450,9 +450,9 @@ footer a{color:var(--nightInk);text-decoration:none;margin-left:18px}
 .today .wrap{max-width:960px}
 .today .wrap:has(#d-hub:not([hidden])){max-width:620px}
 #d-hub h1{margin-top:16px;letter-spacing:-.03em}
-#d-header:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:8px}
-#d-title{font-size:clamp(26px,4vw,42px)}
-#d-back{display:inline-flex;gap:4px;align-items:center;min-height:44px;font:600 15px var(--b);text-decoration:none}
+#d-header:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:16px}
+#d-title{font-size:clamp(23px,4vw,42px);text-align:right;text-wrap:balance}
+#d-back{flex:none;display:inline-flex;gap:4px;align-items:center;min-height:44px;font:600 15px var(--b);text-decoration:none}
 #d-back:hover{text-decoration:underline}
 .today .game-link small{font:500 clamp(17px,2vw,20px)/1.2 var(--d);margin-top:6px;text-wrap:pretty}
 .game-status{display:block;margin-top:6px;font:600 14px var(--b);color:var(--hi)}

@@ -6,7 +6,7 @@ import GameList from "./GameList.astro";
 // browser (src/scripts/daily/store.ts).
 import GameRules from "./GameRules.astro";
 import Phones from "./Phones.astro";
-import { S, type DailyGame } from "../scripts/daily/strings";
+import { dailyHeading, type DailyGame } from "../scripts/daily/strings";
 interface Props { game?: DailyGame }
 const { game } = Astro.props;
 ---
@@ -14,13 +14,13 @@ const { game } = Astro.props;
   <div class="wrap">
     <div id="d-hub" hidden={!!game}>
       <div class="date-line"><span id="d-date"></span><span id="d-count"></span></div>
-      <h1 class="h2" tabindex="-1">Today’s games</h1>
+      <h1 class="h2" tabindex="-1">Today’s geography games</h1>
       <div class="card-slot"></div>
       <GameList daily />
     </div>
     <div id="d-header" hidden={!game}>
       <a href="/daily" id="d-back"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m13 4-6 6 6 6"/></svg>All games</a>
-      <h1 id="d-title" tabindex="-1">{game && S.name(game)}</h1>
+      <h1 id="d-title" tabindex="-1">{game && dailyHeading(game)}</h1>
     </div>
     <p class="clock"><span id="d-clock"></span><button type="button" id="d-new" hidden>Play today’s new puzzles</button></p>
     <p id="d-storage" role="status" hidden>Storage is off. Progress lasts until you leave or reload this page.</p>
