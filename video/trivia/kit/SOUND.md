@@ -16,7 +16,7 @@ Use this standard for voyage history and trivia. The local reference is `history
 
 ## Mix and verify
 
-Use `audio_edit.py` from the episode’s `mix.py`. Work in floating point at 48 kHz. For a stereo music bus use `cue(music, phrase, start, gain, fade_in, fade_out)` with seconds. Overlap the next phrase before the tail ends. For a trimmed impact use `cue(effects, hit, frame / 30, fade_in=0, fade_out=0.06)`. Adjust fades for each sound. Use `duck_music(music, voice)` on equal-length buses. V6’s starting depth is 26% in amplitude. Balance by ear.
+Use `audio_edit.py` from the episode’s `mix.py`. Work in floating point at 48 kHz. Gemini reads are 24 kHz, so resample them first or they play at double speed. For a stereo music bus use `cue(music, phrase, start, gain, fade_in, fade_out)` with seconds. Overlap the next phrase before the tail ends. For a trimmed impact use `cue(effects, hit, frame / 30, fade_in=0, fade_out=0.06)`. Adjust fades for each sound. Use `duck_music(music, voice)` on equal-length buses. V6’s starting depth is 26% in amplitude. Balance by ear.
 
 Keep the dry take, edited voice, source stems, cue timings and mix code reproducible. Export `sound.wav` in stereo with exactly `at_frame(frames)` samples per channel. The encoder targets −15 LUFS integrated and −1.5 dBTP. Avoid clipping in the mix before encoding.
 

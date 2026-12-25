@@ -11,7 +11,7 @@ p=b.context.preferences.addons['cycles'].preferences
 p.compute_device_type='METAL'
 p.refresh_devices()
 for d in p.devices:d.use=d.type=='METAL'
-s.cycles.device='GPU'
+s.cycles.device=os.getenv('DEVICE','GPU')
 s.cycles.samples=int(os.getenv('SPP',10))
 s.cycles.use_denoising=True
 s.cycles.max_bounces=3

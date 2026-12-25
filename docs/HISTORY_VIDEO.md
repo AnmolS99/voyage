@@ -35,6 +35,8 @@ Keep a table in brief.md with each claim, its source and any doubt. Use primary 
 
 Use `rightHand` and `leftHand` in `pose()` for the character’s own hands. Legacy `left` and `right` mean screen sides. Both kits share [hand placement and contact checks](TRIVIA_VIDEO.md#hands-and-props). Check the grip from both sides before rendering a scene.
 
+[acting.js](../video/history/kit/acting.js) moves a hand between poses with `toward`, closes a fist round a shaft in the world with `fistOn` and puts a prop in a fist with `carry`.
+
 [props.js](../video/history/kit/props.js) holds set pieces: skies with clouds or aurora, water, snow, mountains, flags, coins, clock dials, labels and piles. Use `heap` and `crowd` to show an amount at its true scale, with one object per unit.
 
 ## Detail
@@ -47,7 +49,7 @@ Viewers should find something new in every shot. [detail.js](../video/history/ki
 - Shots that run on after the loop point need the same clock as the first frame, or breathing and candles jump.
 - Keep props clear of captions, faces and the object the line is about.
 
-Use `sh export.sh OUT` for the Cycles master. `sh sheet.sh OUT COLUMNS WIDTH SECONDS...` tiles chosen moments for review. An episode supplies its own mix.py.
+Use `sh export.sh OUT` for the Cycles master. If a heavy set stalls the graphics chip, render its frames with `DEVICE=CPU`. `sh sheet.sh OUT COLUMNS WIDTH SECONDS...` tiles chosen moments for review. An episode supplies its own mix.py.
 
 ## Cover
 
