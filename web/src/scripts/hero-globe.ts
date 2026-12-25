@@ -1,39 +1,35 @@
-// The hero globe: drag to spin, tap to colour a country in (visited, then
-// wishlist, then off). It looks like the apps with Terrain on: WebGL draws the
-// Earth texture with the status fills and hard-lights the relief over both, and
-// a 2D canvas on top draws the borders. Without WebGL it falls back to flat
-// colours.
-import { geoDistance, geoEquirectangular, geoOrthographic, geoPath } from "d3-geo";
+// The homepage globe: drag to spin, tap a country to open its card. It looks
+// like the apps with Terrain on: WebGL draws the Earth texture with the status
+// fills and hard-lights the relief over both, and a 2D canvas on top draws the
+// borders and the gradient. Without WebGL or its textures it falls back to flat colours.
+import { geoDistance, geoOrthographic, geoPath } from "d3-geo";
 import globeLight from "../../../shared/shaders/globe.glsl?raw";
+import { startCountryCard } from "./country-card";
+import { countryStyle, type Paint } from "./country-style";
 import { shadeGlobe } from "./globe-light";
-import { countryAt, loadWorld, type World } from "./world";
+import { travels } from "./travels";
+import { countryAt, loadWorld, MAX_ZOOM, MIN_ZOOM, zoomToFit, type Country, type World } from "./world";
 
 const $ = (id: string) => document.getElementById(id)!;
-const COL = { v: "#F2F013", w: "#9966CC", land: "#34BE82", ocean: "#2F86A6" } as const;
-const SAMPLE = {
-  visited: ["NO", "SE", "DK", "GB", "FR", "ES", "IT", "DE", "NL", "GR", "PT", "CH", "AT", "IE", "BE", "CZ", "TR", "IN", "JP", "AE", "US"],
-  wishlist: ["IS", "MA", "PE", "KE", "NZ"],
-};
+const COL = { visited: "#F2F013", wishlist: "#9966CC", land: "#34BE82", ocean: "#2F86A6", ink: "#1A1A1F", dot: "#FFFDF9" } as const;
+const SEAL = { fill: "#D98C59", rim: "#33261A", star: "#FFF7EC", radius: 7 } as const;
+const FLIGHT_MS = 800;
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
 
-type Status = "v" | "w";
+type Rotation = [number, number, number];
+type Fill = { colour: string; shape: Path2D };
 
 export async function startHeroGlobe() {
   const cv = $("globe") as HTMLCanvasElement;
   const ctx = cv.getContext("2d")!;
   const tip = $("tip");
-  const status = new Map<string, Status>();
-  const seed = () => {
-    status.clear();
-    SAMPLE.visited.forEach((c) => status.set(c, "v"));
-    SAMPLE.wishlist.forEach((c) => status.set(c, "w"));
-  };
-  seed();
+  let selected: Country | null = null;
+  const styleOf = (f: Country) => countryStyle(travels.isVisited(f.id), travels.isWished(f.id), f === selected);
 
   let world: World | null = null;
-  let size = 0, dpr = 1, rot: [number, number, number] = [-10, -32, 0], vel = [0.12, 0], dragging = false, last = 0, idleAt = 0;
-  // Zoom, so the small countries drawn as dots are easy to tap. 1 is the whole globe.
-  const ZOOM_MIN = 1, ZOOM_MAX = 4;
+  let size = 0, dpr = 1, rot: Rotation = [-10, -32, 0], vel = [0.12, 0], dragging = false, last = 0, idleAt = 0;
   let zoom = 1, zoomTo = 1;
+  let flight: { from: Rotation; to: Rotation; zoom: number; start: number } | null = null;
   const radius = () => (size / 2 - 6) * zoom;
   let needs = true;
   const draw = () => { needs = true; };
@@ -41,7 +37,7 @@ export async function startHeroGlobe() {
   const path = geoPath(proj, ctx).pointRadius(3.2);
   const sphere = { type: "Sphere" } as const;
 
-  const gl = earth($("gl") as HTMLCanvasElement, status, () => world, draw);
+  const gl = earth($("gl") as HTMLCanvasElement);
 
   function resize() {
     const r = cv.getBoundingClientRect();
@@ -53,6 +49,28 @@ export async function startHeroGlobe() {
     draw();
   }
 
+  /** The apps' visited-and-wishlist gradient runs from the bottom left of the country to its top right. */
+  function colour(paint: Paint, f: Country) {
+    if (paint !== "both") return paint === "plain" ? COL.ink : COL[paint];
+    const [[x0, y0], [x1, y1]] = f.geometry.type === "Point"
+      ? [proj(f.geometry.coordinates)!.map((v) => v - 4), proj(f.geometry.coordinates)!.map((v) => v + 4)]
+      : path.bounds(f);
+    // Entirely on the far side, where nothing is drawn.
+    if (!Number.isFinite(x0)) return COL.visited;
+    const gradient = ctx.createLinearGradient(x0, y1, x1, y0);
+    gradient.addColorStop(0, COL.visited);
+    gradient.addColorStop(1, COL.wishlist);
+    return gradient;
+  }
+
+  const trace = (countries: Country[]) => {
+    const shape = new Path2D();
+    path.context(shape as any);
+    for (const f of countries) path(f);
+    path.context(ctx);
+    return shape;
+  };
+
   function render() {
     needs = false;
     if (!size) return;
@@ -60,64 +78,82 @@ export async function startHeroGlobe() {
     ctx.clearRect(0, 0, size, size);
     proj.rotate(rot);
     const centre: [number, number] = [-rot[0], -rot[1]];
-    const real = gl?.ok;
-    if (real) gl!.draw(rot, size, dpr, radius());
-    path.context(ctx);
-    if (!real) { ctx.beginPath(); path(sphere); ctx.fillStyle = COL.ocean; ctx.fill(); }
-    if (world) {
-      const vis = world.features.filter((f) => geoDistance(f._c, centre) < Math.PI / 2 + f._r);
-      const all = new Path2D();
-      path.context(all as any);
-      for (const f of vis) if (f.geometry.type !== "Point") path(f);
-      if (!real) {
-        ctx.fillStyle = COL.land;
-        ctx.fill(all);
-        for (const k of ["v", "w"] as const) {
-          const p = new Path2D();
-          path.context(p as any);
-          let any = false;
-          for (const f of vis) if (status.get(f.id) === k) { path(f); any = true; }
-          if (any) { ctx.fillStyle = COL[k]; ctx.fill(p); }
-        }
+    if (!world) return;
+    const visible = world.features.filter((f) => geoDistance(f._c, centre) < Math.PI / 2 + f._r);
+    const shapes = visible.filter((f) => f.geometry.type !== "Point");
+    const all = trace(shapes);
+    const fills = (["visited", "wishlist"] as const).flatMap((paint) => {
+      const marked = shapes.filter((f) => styleOf(f).fill === paint);
+      return marked.length ? [{ colour: COL[paint], shape: trace(marked) }] : [];
+    });
+    if (gl?.ok) {
+      gl.draw(rot, size, dpr, radius(), fills);
+    } else {
+      ctx.beginPath();
+      path(sphere);
+      ctx.fillStyle = COL.ocean;
+      ctx.fill();
+      for (const { colour, shape } of [{ colour: COL.land, shape: all }, ...fills]) {
+        ctx.fillStyle = colour;
+        ctx.fill(shape);
       }
-      if (!real) shadeGlobe(ctx, proj.translate(), radius());
-      ctx.strokeStyle = "rgba(26,26,31,.7)";
-      ctx.lineWidth = 0.6;
-      ctx.lineJoin = "round";
-      ctx.stroke(all);
-      path.context(ctx);
+      shadeGlobe(ctx, proj.translate(), radius());
     }
-    // Countries too small to draw get a dot on top, a little bigger as you zoom in.
-    if (world) {
-      const r = 3 + (zoom - 1) * 0.8;
-      for (const f of world.features) {
-        if (f.geometry.type !== "Point" || geoDistance(f.geometry.coordinates, centre) > Math.PI / 2 - 0.02) continue;
-        const [x, y] = proj(f.geometry.coordinates)!;
-        const s = status.get(f.id);
-        ctx.beginPath();
-        ctx.arc(x, y, r, 0, 2 * Math.PI);
-        ctx.fillStyle = s ? COL[s] : "#FFFDF9";
-        ctx.fill();
-        ctx.lineWidth = 1.2;
-        ctx.strokeStyle = "#1A1A1F";
-        ctx.stroke();
-      }
+    for (const f of shapes.filter((f) => styleOf(f).fill === "both")) {
+      ctx.fillStyle = colour("both", f);
+      ctx.fill(trace([f]));
+    }
+    ctx.strokeStyle = "rgba(26,26,31,.7)";
+    ctx.lineWidth = 0.6;
+    ctx.lineJoin = "round";
+    ctx.stroke(all);
+    if (selected && shapes.includes(selected)) {
+      ctx.strokeStyle = colour(styleOf(selected).border, selected);
+      ctx.lineWidth = 2.4;
+      ctx.stroke(trace([selected]));
+    }
+
+    for (const f of visible) {
+      if (f.geometry.type !== "Point" || !facesUs(f.geometry.coordinates, centre)) continue;
+      const [x, y] = proj(f.geometry.coordinates)!;
+      const { fill, border } = styleOf(f);
+      ctx.beginPath();
+      ctx.arc(x, y, dotSize(), 0, 2 * Math.PI);
+      ctx.fillStyle = fill === "plain" ? COL.dot : colour(fill, f);
+      ctx.fill();
+      ctx.lineWidth = f === selected ? 2.4 : 1.2;
+      ctx.strokeStyle = colour(border, f);
+      ctx.stroke();
+    }
+    for (const [, lon, lat] of selected?.properties.k ?? []) {
+      if (facesUs([lon, lat], centre)) drawSeal(ctx, proj([lon, lat])!);
     }
   }
+  const facesUs = (point: [number, number], centre: [number, number]) => geoDistance(point, centre) < Math.PI / 2 - 0.02;
+  /** Countries too small to draw get a dot, a little bigger as you zoom in. */
+  const dotSize = () => 3 + (zoom - 1) * 0.8;
 
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   function tick(t: number) {
     const dt = Math.min(50, t - (last || t));
     last = t;
-    if (Math.abs(zoomTo - zoom) > 1e-3) {
+    if (flight) {
+      const { from, to, zoom: start } = flight;
+      const p = motion.matches ? 1 : Math.min(1, (t - flight.start) / FLIGHT_MS), k = easeInOut(p);
+      rot = [from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k, 0];
+      zoom = start * (zoomTo / start) ** k;
+      proj.scale(radius());
+      if (p === 1) flight = null;
+      draw();
+    } else if (Math.abs(zoomTo - zoom) > 1e-3) {
       zoom = motion.matches ? zoomTo : zoom + (zoomTo - zoom) * 0.25;
       proj.scale(radius());
       draw();
     }
     if (motion.matches) {
       vel[0] = vel[1] = 0;
-    } else if (!dragging) {
-      const idle = t - idleAt > 2500;
+    } else if (!dragging && !flight) {
+      const idle = !selected && t - idleAt > 2500;
       // The idle spin slows as you zoom in, so the view doesn't race past.
       vel[0] = idle ? vel[0] + (0.012 / zoom - vel[0]) * 0.02 : vel[0] * 0.94;
       vel[1] *= 0.94;
@@ -131,20 +167,25 @@ export async function startHeroGlobe() {
     requestAnimationFrame(tick);
   }
 
-  const hit = (x: number, y: number) => (world ? countryAt(world, proj, x, y, [-rot[0], -rot[1]]) : null);
+  const hit = (x: number, y: number) => (world ? countryAt(world, proj, x, y, [-rot[0], -rot[1]], Math.max(9, dotSize())) : null);
   let down: { x: number; y: number; moved: number } | null = null;
   // Fingers on the globe, for pinch zoom.
   const touches = new Map<number, { x: number; y: number }>();
   let pinch: { dist: number; zoom: number } | null = null;
   const spread = () => { const [a, b] = [...touches.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
   const setZoom = (z: number, now = false) => {
-    zoomTo = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, z));
+    flight = null;
+    zoomTo = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, z));
     if (now) { zoom = zoomTo; proj.scale(radius()); draw(); }
-    ($("zoom-out") as HTMLButtonElement).disabled = zoomTo <= ZOOM_MIN;
-    ($("zoom-in") as HTMLButtonElement).disabled = zoomTo >= ZOOM_MAX;
+    limitZoom();
+  };
+  const limitZoom = () => {
+    ($("zoom-out") as HTMLButtonElement).disabled = zoomTo <= MIN_ZOOM;
+    ($("zoom-in") as HTMLButtonElement).disabled = zoomTo >= MAX_ZOOM;
   };
   cv.addEventListener("pointerdown", (e) => {
     touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (flight) { flight = null; zoomTo = zoom; }
     cv.setPointerCapture(e.pointerId);
     if (touches.size === 2) {
       pinch = { dist: spread(), zoom: zoomTo };
@@ -198,18 +239,9 @@ export async function startHeroGlobe() {
     if (touches.size < 2) pinch = null;
     if (!down || touches.size) return;
     const r = cv.getBoundingClientRect();
-    if (down.moved < 6) {
-      const f = hit(e.clientX - r.left, e.clientY - r.top);
-      if (f) {
-        const s = status.get(f.id);
-        if (!s) status.set(f.id, "v");
-        else if (s === "v") status.set(f.id, "w");
-        else status.delete(f.id);
-        update();
-        draw();
-        const now = status.get(f.id);
-        showTip(f.properties.n + (now === "v" ? " · visited" : now === "w" ? " · wishlist" : ""), e.clientX - r.left, e.clientY - r.top);
-      }
+    if (e.type === "pointerup" && down.moved < 6) {
+      tip.style.opacity = "0";
+      select(hit(e.clientX - r.left, e.clientY - r.top));
     }
     down = null;
     dragging = false;
@@ -219,37 +251,64 @@ export async function startHeroGlobe() {
   cv.addEventListener("pointerup", end);
   cv.addEventListener("pointercancel", end);
   cv.addEventListener("pointerleave", () => { if (!dragging) tip.style.opacity = "0"; });
-  $("reset").onclick = () => {
-    if (status.size) { status.clear(); $("reset").textContent = "Show the sample"; }
-    else { seed(); $("reset").textContent = "Start from zero"; }
-    update();
-    draw();
-  };
 
-  function update() {
-    gl?.dirty();
-    const v = [...status.values()].filter((s) => s === "v").length;
-    $("cnt").textContent = String(v);
-    $("pct").textContent = Math.round((v / 207) * 100) + "%";
+  function select(country: Country | null) {
+    if (country === selected) return;
+    selected = country;
+    idleAt = performance.now();
+    if (country) flyTo(country);
+    card.show(country);
+    draw();
   }
 
-  world = await loadWorld();
-  update();
+  function flyTo({ _c: [lon, lat], _r }: Country) {
+    const turn = ((-lon - rot[0] + 540) % 360 + 360) % 360 - 180;
+    zoomTo = zoomToFit(_r);
+    vel = [0, 0];
+    flight = { from: rot, to: [rot[0] + turn, Math.max(-80, Math.min(80, -lat)), 0], zoom, start: performance.now() };
+    limitZoom();
+    draw();
+  }
+
+  [world] = await Promise.all([loadWorld(), gl?.loaded]);
+  const card = startCountryCard(world, select);
+  travels.onChange = () => { card.refresh(); draw(); };
   new ResizeObserver(resize).observe(cv);
   requestAnimationFrame(tick);
 }
 
+/** The apps' `CapitalMarker`: a terracotta seal with an ink rim and a cream star. */
+function drawSeal(ctx: CanvasRenderingContext2D, [x, y]: [number, number]) {
+  const { radius } = SEAL, rim = radius / 6;
+  ctx.beginPath();
+  ctx.arc(x, y, radius - rim / 2, 0, 2 * Math.PI);
+  ctx.fillStyle = SEAL.fill;
+  ctx.fill();
+  ctx.lineWidth = rim;
+  ctx.strokeStyle = SEAL.rim;
+  ctx.stroke();
+  ctx.beginPath();
+  for (let corner = 0; corner < 10; corner++) {
+    const angle = (corner * Math.PI) / 5, reach = radius * 0.6 * (corner % 2 ? 0.45 : 1);
+    ctx.lineTo(x + Math.sin(angle) * reach, y - Math.cos(angle) * reach);
+  }
+  ctx.closePath();
+  ctx.fillStyle = SEAL.star;
+  ctx.fill();
+}
+
 /**
  * The realistic Earth: a full-screen quad whose shader inverts d3's
- * orthographic rotation per pixel, samples the Earth texture and an
- * equirectangular mask of the status fills, and hard-lights the relief over
- * both (as iOS's TerrainRelief does). Null without WebGL.
+ * orthographic rotation per pixel, samples the Earth texture, covers it with
+ * the status fills and hard-lights the relief over both (as iOS's
+ * TerrainRelief does). The fills arrive in screen space, traced like the
+ * borders, so the two always meet. Null without WebGL.
  */
-function earth(c: HTMLCanvasElement, status: Map<string, Status>, world: () => World | null, redraw: () => void) {
+function earth(c: HTMLCanvasElement) {
   const g = c.getContext("webgl", { premultipliedAlpha: true, antialias: true });
   if (!g) return null;
   const vs = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
-  const fs = `precision highp float;uniform sampler2D E,R,M;uniform vec2 rot,ctr;uniform float rad;
+  const fs = `precision highp float;uniform sampler2D E,R,M;uniform vec2 rot,ctr,res;uniform float rad;
   ${globeLight}
   float hl(float b,float r){return r<.5?2.*b*r:1.-2.*(1.-b)*(1.-r);}
   void main(){ vec2 q=(gl_FragCoord.xy-ctr)/rad; float d=dot(q,q); if(d>1.){gl_FragColor=vec4(0.);return;}
@@ -257,7 +316,7 @@ function earth(c: HTMLCanvasElement, status: Map<string, Status>, world: () => W
     float x=cos(ph)*cos(la), y=cos(ph)*sin(la), zz=sin(ph);
     float l=atan(y,x*cos(rot.y)+zz*sin(rot.y))-rot.x, f=asin(clamp(zz*cos(rot.y)-x*sin(rot.y),-1.,1.));
     vec2 uv=vec2(fract(l/6.2831853+.5),.5-f/3.1415927);
-    vec4 m=texture2D(M,uv); vec3 b=mix(texture2D(E,uv).rgb,m.rgb,m.a); float r=texture2D(R,uv).r;
+    vec4 m=texture2D(M,vec2(gl_FragCoord.x,res.y-gl_FragCoord.y)/res); vec3 b=mix(texture2D(E,uv).rgb,m.rgb,m.a); float r=texture2D(R,uv).r;
     // Match the native perspective for lighting while keeping d3 geography orthographic.
     float depth = 15.0 / (4.0 + z);
     b = globeLight(b, vec3(q * depth / sqrt(15.0), 4.0 - depth));
@@ -294,42 +353,31 @@ function earth(c: HTMLCanvasElement, status: Map<string, Status>, world: () => W
     return t;
   };
   const tE = texture(0, "E"), tR = texture(1, "R"), tM = texture(2, "M");
-  let ready = 0;
-  const load = (t: WebGLTexture | null, unit: number, src: string | undefined) => {
-    if (!src) return;
+  let ready = false;
+  const load = async (t: WebGLTexture | null, unit: number, src: string) => {
     const im = new Image();
-    im.onload = () => {
-      g.activeTexture(g.TEXTURE0 + unit);
-      g.bindTexture(g.TEXTURE_2D, t);
-      g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, im);
-      ready++;
-      redraw();
-    };
     im.src = src;
+    await im.decode();
+    g.activeTexture(g.TEXTURE0 + unit);
+    g.bindTexture(g.TEXTURE_2D, t);
+    g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, im);
   };
-  load(tE, 0, c.dataset.earth);
-  load(tR, 1, c.dataset.relief);
+  const loaded = Promise.all([load(tE, 0, c.dataset.earth!), load(tR, 1, c.dataset.relief!)])
+    .then(() => { ready = true; }, () => { /* Flat colours instead. */ });
   const mask = document.createElement("canvas");
-  mask.width = 2048;
-  mask.height = 1024;
   const mc = mask.getContext("2d")!;
-  const mp = geoPath(geoEquirectangular().scale(1024 / Math.PI).translate([1024, 512]).precision(0), mc).pointRadius(2.5);
-  let maskDirty = true;
+  let masked = true;
   return {
-    get ok() { return ready === 2; },
-    dirty() { maskDirty = true; },
-    draw(rot: number[], size: number, dpr: number, scale: number) {
-      if (c.width !== Math.round(size * dpr)) c.width = c.height = Math.round(size * dpr);
-      const w = world();
-      if (maskDirty && w) {
-        maskDirty = false;
-        mc.clearRect(0, 0, 2048, 1024);
-        for (const k of ["v", "w"] as const) {
-          mc.beginPath();
-          for (const f of w.features) if (status.get(f.id) === k && f.geometry.type !== "Point") mp(f);
-          mc.fillStyle = COL[k];
-          mc.fill();
-        }
+    loaded,
+    get ok() { return ready; },
+    draw(rot: number[], size: number, dpr: number, scale: number, fills: Fill[]) {
+      const px = Math.round(size * dpr);
+      if (c.width !== px) c.width = c.height = px;
+      if (fills.length || masked) {
+        masked = fills.length > 0;
+        mask.width = mask.height = px;
+        mc.scale(dpr, dpr);
+        for (const { colour, shape } of fills) { mc.fillStyle = colour; mc.fill(shape); }
         g.activeTexture(g.TEXTURE2);
         g.bindTexture(g.TEXTURE_2D, tM);
         g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, mask);
@@ -339,6 +387,7 @@ function earth(c: HTMLCanvasElement, status: Map<string, Status>, world: () => W
       g.clear(g.COLOR_BUFFER_BIT);
       g.uniform2f(U("rot"), (rot[0] * Math.PI) / 180, (rot[1] * Math.PI) / 180);
       g.uniform2f(U("ctr"), c.width / 2, c.height / 2);
+      g.uniform2f(U("res"), c.width, c.height);
       g.uniform1f(U("rad"), scale * dpr);
       g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
     },

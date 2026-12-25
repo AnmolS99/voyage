@@ -27,7 +27,7 @@ const area = (rings: number[][][]) => {
 /**
  * world.geojson, light enough for a browser to spin: simplified as one
  * topology so neighbours keep shared borders (snapping coordinates to a grid
- * instead breaks d3's clipping), with each country's name and continent.
+ * instead breaks d3's clipping), with each country's name, continent and capitals.
  */
 export function worldForWeb() {
   const source = read("world.geojson");
@@ -40,7 +40,10 @@ export function worldForWeb() {
   const shapes = new Map<string, any>(simple.features.map((f: any) => [f.id, f.geometry]));
 
   const features = source.features.map((f: any) => {
-    const properties = { n: f.properties.name, c: f.properties.continent };
+    const { name, continent, capital, capitalLon, capitalLat, otherCapitals = [] } = f.properties;
+    const capitals = [...(capital ? [{ name: capital, lon: capitalLon, lat: capitalLat }] : []), ...otherCapitals]
+      .map((c: any) => [c.name, round(c.lon), round(c.lat)]);
+    const properties = { n: name, c: continent, k: capitals };
     // topojson-client leaves Points quantized, so microstates come from the source.
     if (f.geometry.type === "Point") {
       return { type: "Feature", id: f.id, properties, geometry: { type: "Point", coordinates: f.geometry.coordinates.map(round) } };
@@ -56,6 +59,8 @@ export function worldForWeb() {
   });
   return { type: "FeatureCollection", features };
 }
+
+export const highlights = (): Record<string, { cities: string[]; attractions: string[] }> => read("country_highlights.json");
 
 /** Possible Hot or Cold answers on the site's practice round. */
 const HOT_OR_COLD = ["KE", "PE", "MN", "VN", "PL", "MA", "CA", "AU", "AR", "EG", "FI", "TH", "CO", "IR", "NG", "NO"];

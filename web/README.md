@@ -9,6 +9,7 @@ from the repo at build time and is never copied into `web/`:
 | --------------------------- | ------------------------------------------------------------- |
 | `/privacy`                  | `PRIVACY.md` at the repo root (the only copy of the policy)   |
 | Hero globe                  | `/world.json`, made from `shared/data/world.geojson` (simplified as one topology), and `shared/data/textures/` (`earth_texture.jpg` with `relief.png` hard-lit over it, as in the apps with Terrain on) |
+| Country card and Explore sheet | Names and capitals in `/world.json`; cities, attractions and Journey places in `/explore.json`, made from `shared/data/country_highlights.json` and `journey/`, fetched the first time Explore opens |
 | Practice rounds on `/practice` | `/daily.json`, made from `shared/data/neighbors.json` and `border_distances.json` |
 | Today's puzzles on `/daily` | The puzzles from Supabase at run time (`/api/daily`, below); the graph, names, capitals and aliases from `/daily-data.json`, made from `shared/data/` |
 | Today’s Journey             | `shared/data/journey/places.json`, paired WebPs and country details from `shared/data/world.geojson`. The local puzzle date selects the scene independently of game answers.        |
@@ -32,7 +33,9 @@ The homepage links to each real puzzle at `/daily/<game>`: `shortest-route`,
 place, even when storage is disabled. In that case progress only lasts for the current page.
 The date, scores, streaks and next game use browser storage and local time.
 The homepage makes no puzzle API request. The globe loads independently when
-Explore enters the viewport. Practice lives at `/practice` and does
+Explore enters the viewport. Tapping a country opens the apps' dock card (Visit,
+Wish, Explore). Marks and checked places are kept in local storage only
+(`src/scripts/travels.ts`, key `voyage.travels`), so they cost no requests. Practice lives at `/practice` and does
 not affect daily progress.
 
 ## Today's puzzles: `/daily`
