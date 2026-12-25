@@ -16,9 +16,9 @@ object EarthTextureFiles {
         return PACKAGED_DIRECTORY + sharedPath.removePrefix(SHARED_DIRECTORY)
     }
 
-    fun sampleSizeFor(width: Int): Int {
+    fun sampleSizeFor(width: Int, maxWidth: Int = MAX_WIDTH): Int {
         var sample = 1
-        while (width / sample > MAX_WIDTH) sample *= 2
+        while (width / sample > maxWidth) sample *= 2
         return sample
     }
 }

@@ -196,6 +196,9 @@ enum GlobeStyle: String, CaseIterable {
         }
     }
 
+    /// Bundled from `shared/data/globe-previews/`.
+    var previewName: String { "\(rawValue).webp" }
+
     var displayName: String {
         switch self {
         case .stylized: return "Stylized"
@@ -280,8 +283,8 @@ final class GlobeState {
     var isAutoRotating: Bool = true
     var targetCountryCenter: (lat: Double, lon: Double)?
     var viewMode: ViewMode = .globe
-    var globeStyle: GlobeStyle = .realistic
-    var mapStyle: GlobeStyle = .realistic
+    /// The Earth texture of both the globe and the map.
+    private(set) var globeStyle: GlobeStyle = .realistic
     /// Whether the globe and the map shade terrain (`TerrainRelief`). One switch
     /// for both, so they never disagree; on unless turned off, as on Android.
     var showsTerrain: Bool = true
@@ -336,7 +339,6 @@ final class GlobeState {
     private let visitedCountriesKey = "visitedCountries"
     private let wishlistCountriesKey = "wishlistCountries"
     private let globeStyleKey = "globeStyle"
-    private let mapStyleKey = "mapStyle"
     private let showsTerrainKey = "showsTerrain"
     private let themeModeKey = "themeMode"
     /// Pre-`themeMode` boolean, read once to migrate an explicit light/dark choice.
@@ -476,12 +478,6 @@ final class GlobeState {
             globeStyle = style
         }
 
-        // Load map style (prefer iCloud, fall back to local)
-        if let raw = iCloudStore.string(forKey: mapStyleKey) ?? userDefaults.string(forKey: mapStyleKey),
-           let style = GlobeStyle(rawValue: raw) {
-            mapStyle = style
-        }
-
         // Load the Terrain setting (prefer iCloud, fall back to local); absent
         // before the setting existed, which reads as on
         if let shows = (iCloudStore.object(forKey: showsTerrainKey) ?? userDefaults.object(forKey: showsTerrainKey)) as? Bool {
@@ -519,11 +515,6 @@ final class GlobeState {
     func setGlobeStyle(_ style: GlobeStyle) {
         globeStyle = style
         persist(style.rawValue, forKey: globeStyleKey)
-    }
-
-    func setMapStyle(_ style: GlobeStyle) {
-        mapStyle = style
-        persist(style.rawValue, forKey: mapStyleKey)
     }
 
     func setShowsTerrain(_ shows: Bool) {

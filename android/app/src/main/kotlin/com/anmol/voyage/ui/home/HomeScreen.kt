@@ -442,7 +442,7 @@ private fun BoxScope.MapBody(data: HomeData?, scene: WorldScene?, state: VoyageS
         value = withContext(Dispatchers.Default) { buildCountryPaths(countries, projection) }
     }
 
-    val texture = rememberEarthTexture(state.mapStyle)
+    val texture = rememberEarthTexture(state.globeStyle)
     val relief = rememberReliefTexture(state.showsTerrain)
 
     if (data == null || scene == null || paths.isEmpty() || texture == null) {

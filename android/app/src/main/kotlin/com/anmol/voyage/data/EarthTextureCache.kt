@@ -16,8 +16,8 @@ import java.io.InputStream
  * The build packages them no wider than [EarthTextureFiles.MAX_WIDTH].
  *
  * Decoding costs hundreds of milliseconds, so callers must be off the main
- * thread the first time. At most [RETAINED_STYLES] are held — the globe's style
- * and the map's — so switching styles back and forth never grows the cache.
+ * thread the first time. Only the last style asked for is held: the globe and the
+ * map share it, so switching styles back and forth never grows the cache.
  */
 class EarthTextureCache(private val openAsset: (String) -> InputStream) {
 
@@ -66,15 +66,18 @@ class EarthTextureCache(private val openAsset: (String) -> InputStream) {
     /** [relief] if it is already decoded, without decoding it. */
     fun cachedRelief(): Bitmap? = relief
 
+    /** A smaller, uncached copy for the large globe in Settings, which recycles it once uploaded. */
+    fun decodeForPreview(style: GlobeStyle): Bitmap? = decodeAsset(style.textureAsset, PREVIEW_WIDTH)
+
     private fun decode(style: GlobeStyle): Bitmap? = decodeAsset(style.textureAsset)
 
-    private fun decodeAsset(asset: String): Bitmap? {
+    private fun decodeAsset(asset: String, maxWidth: Int = EarthTextureFiles.MAX_WIDTH): Bitmap? {
         val started = SystemClock.elapsedRealtime()
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         openAsset(asset).use { BitmapFactory.decodeStream(it, null, bounds) }
 
         val options = BitmapFactory.Options().apply {
-            inSampleSize = EarthTextureFiles.sampleSizeFor(bounds.outWidth)
+            inSampleSize = EarthTextureFiles.sampleSizeFor(bounds.outWidth, maxWidth)
             // Not HARDWARE, the platform's default choice for large images: the
             // globe copies these pixels into a Filament texture, and a hardware
             // bitmap's pixels cannot be read back.
@@ -97,7 +100,8 @@ class EarthTextureCache(private val openAsset: (String) -> InputStream) {
     }
 
     companion object {
-        private const val RETAINED_STYLES = 2
+        private const val RETAINED_STYLES = 1
+        private const val PREVIEW_WIDTH = 2048
 
         /**
          * Neutral (128) on flat ground and the ocean, darker on slopes facing

@@ -19,6 +19,7 @@
 		E812345600F7 /* TerrainRelief.swift in Sources */ = {isa = PBXBuildFile; fileRef = E812345500F7 /* TerrainRelief.swift */; };
 		E81234560153 /* EarthTexture.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550153 /* EarthTexture.swift */; };
 		E81234560154 /* EarthTextureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550154 /* EarthTextureTests.swift */; };
+		E81234560289 /* GlobePreviewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550289 /* GlobePreviewTests.swift */; };
 		E81234560162 /* CountryStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550162 /* CountryStyle.swift */; };
 		E81234560268 /* Motion.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550268 /* Motion.swift */; };
 		E81234560280 /* CloseToolbarItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550280 /* CloseToolbarItem.swift */; };
@@ -44,6 +45,7 @@
 		E81234560010 /* world.geojson in Resources */ = {isa = PBXBuildFile; fileRef = E81234550010 /* world.geojson */; };
 		E81234560011 /* MapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550011 /* MapView.swift */; };
 		E81234560014 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550014 /* SettingsView.swift */; };
+		E81234560288 /* GlobePreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550288 /* GlobePreview.swift */; };
 		C0DE00000000000000060910 /* WhatsNew.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000050910 /* WhatsNew.swift */; };
 		E81234560018 /* GlobeCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550018 /* GlobeCache.swift */; };
 		E81234560046 /* GlobeInertia.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550051 /* GlobeInertia.swift */; };
@@ -77,6 +79,9 @@
 		E81234560090 /* earth_texture.jpg in Resources */ = {isa = PBXBuildFile; fileRef = E81234550090 /* earth_texture.jpg */; };
 		E81234560091 /* natural_earth_texture.jpg in Resources */ = {isa = PBXBuildFile; fileRef = E81234550091 /* natural_earth_texture.jpg */; };
 		E81234560092 /* stylized_earth_texture.jpg in Resources */ = {isa = PBXBuildFile; fileRef = E81234550092 /* stylized_earth_texture.jpg */; };
+		E81234560292 /* realistic.webp in Resources */ = {isa = PBXBuildFile; fileRef = E81234550292 /* realistic.webp */; };
+		E81234560291 /* natural.webp in Resources */ = {isa = PBXBuildFile; fileRef = E81234550291 /* natural.webp */; };
+		E81234560290 /* stylized.webp in Resources */ = {isa = PBXBuildFile; fileRef = E81234550290 /* stylized.webp */; };
 		E812345600F8 /* relief.png in Resources */ = {isa = PBXBuildFile; fileRef = E812345500F8 /* relief.png */; };
 		E81234560036 /* DailyChallenge.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550036 /* DailyChallenge.swift */; };
 		E81234560037 /* SupabaseClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550037 /* SupabaseClient.swift */; };
@@ -186,6 +191,7 @@
 		E812345500F7 /* TerrainRelief.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerrainRelief.swift; sourceTree = "<group>"; };
 		E81234550153 /* EarthTexture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarthTexture.swift; sourceTree = "<group>"; };
 		E81234550154 /* EarthTextureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarthTextureTests.swift; sourceTree = "<group>"; };
+		E81234550289 /* GlobePreviewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlobePreviewTests.swift; sourceTree = "<group>"; };
 		E81234550162 /* CountryStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountryStyle.swift; sourceTree = "<group>"; };
 		E81234550268 /* Motion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Motion.swift; sourceTree = "<group>"; };
 		E81234550280 /* CloseToolbarItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloseToolbarItem.swift; sourceTree = "<group>"; };
@@ -214,6 +220,7 @@
 		E81234550010 /* world.geojson */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = world.geojson; path = "../../shared/data/world.geojson"; sourceTree = "<group>"; };
 		E81234550011 /* MapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapView.swift; sourceTree = "<group>"; };
 		E81234550014 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		E81234550288 /* GlobePreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlobePreview.swift; sourceTree = "<group>"; };
 		C0DE00000000000000050910 /* WhatsNew.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhatsNew.swift; sourceTree = "<group>"; };
 		E81234550016 /* voyage.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = voyage.entitlements; sourceTree = "<group>"; };
 		E81234550018 /* GlobeCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlobeCache.swift; sourceTree = "<group>"; };
@@ -247,6 +254,9 @@
 		E81234550090 /* earth_texture.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; name = earth_texture.jpg; path = "../../shared/data/textures/earth_texture.jpg"; sourceTree = "<group>"; };
 		E81234550091 /* natural_earth_texture.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; name = natural_earth_texture.jpg; path = "../../shared/data/textures/natural_earth_texture.jpg"; sourceTree = "<group>"; };
 		E81234550092 /* stylized_earth_texture.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; name = stylized_earth_texture.jpg; path = "../../shared/data/textures/stylized_earth_texture.jpg"; sourceTree = "<group>"; };
+		E81234550292 /* realistic.webp */ = {isa = PBXFileReference; lastKnownFileType = file; name = realistic.webp; path = "../../shared/data/globe-previews/realistic.webp"; sourceTree = "<group>"; };
+		E81234550291 /* natural.webp */ = {isa = PBXFileReference; lastKnownFileType = file; name = natural.webp; path = "../../shared/data/globe-previews/natural.webp"; sourceTree = "<group>"; };
+		E81234550290 /* stylized.webp */ = {isa = PBXFileReference; lastKnownFileType = file; name = stylized.webp; path = "../../shared/data/globe-previews/stylized.webp"; sourceTree = "<group>"; };
 		E812345500F8 /* relief.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = relief.png; path = "../../shared/data/textures/relief.png"; sourceTree = "<group>"; };
 		E81234550036 /* DailyChallenge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyChallenge.swift; sourceTree = "<group>"; };
 		E81234550037 /* SupabaseClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseClient.swift; sourceTree = "<group>"; };
@@ -378,6 +388,7 @@
 				E81234550032 /* HomeView.swift */,
 				E81234550104 /* CountriesDock.swift */,
 				E81234550014 /* SettingsView.swift */,
+				E81234550288 /* GlobePreview.swift */,
 				C0DE00000000000000050910 /* WhatsNew.swift */,
 				E81234550031 /* CountryListView.swift */,
 				E81234550106 /* CountrySearchIndex.swift */,
@@ -427,6 +438,9 @@
 				E81234550090 /* earth_texture.jpg */,
 				E81234550091 /* natural_earth_texture.jpg */,
 				E81234550092 /* stylized_earth_texture.jpg */,
+				E81234550292 /* realistic.webp */,
+				E81234550291 /* natural.webp */,
+				E81234550290 /* stylized.webp */,
 				E812345500F8 /* relief.png */,
 				E812345500F0 /* Newsreader-Medium.ttf */,
 				E812345500F1 /* Newsreader-SemiBold.ttf */,
@@ -463,6 +477,7 @@
 				E81234550107 /* CountrySearchIndexTests.swift */,
 				E81234550152 /* DaylightTests.swift */,
 				E81234550154 /* EarthTextureTests.swift */,
+				E81234550289 /* GlobePreviewTests.swift */,
 				E81234550163 /* CountryStyleTests.swift */,
 				E81234550200 /* CountryListFilterTests.swift */,
 				E81234550211 /* CountryGraphTests.swift */,
@@ -708,6 +723,9 @@
 				E81234560090 /* earth_texture.jpg in Resources */,
 				E81234560091 /* natural_earth_texture.jpg in Resources */,
 				E81234560092 /* stylized_earth_texture.jpg in Resources */,
+				E81234560292 /* realistic.webp in Resources */,
+				E81234560291 /* natural.webp in Resources */,
+				E81234560290 /* stylized.webp in Resources */,
 				E812345600F8 /* relief.png in Resources */,
 				E812345600F0 /* Newsreader-Medium.ttf in Resources */,
 				E812345600F1 /* Newsreader-SemiBold.ttf in Resources */,
@@ -747,6 +765,7 @@
 				E81234560001 /* voyageApp.swift in Sources */,
 				E81234560002 /* ContentView.swift in Sources */,
 				E81234560014 /* SettingsView.swift in Sources */,
+				E81234560288 /* GlobePreview.swift in Sources */,
 				C0DE00000000000000060910 /* WhatsNew.swift in Sources */,
 				E81234560003 /* GlobeView.swift in Sources */,
 				E81234560011 /* MapView.swift in Sources */,
@@ -844,6 +863,7 @@
 				E81234560107 /* CountrySearchIndexTests.swift in Sources */,
 				E81234560152 /* DaylightTests.swift in Sources */,
 				E81234560154 /* EarthTextureTests.swift in Sources */,
+				E81234560289 /* GlobePreviewTests.swift in Sources */,
 				E81234560163 /* CountryStyleTests.swift in Sources */,
 				E81234560200 /* CountryListFilterTests.swift in Sources */,
 				E81234560211 /* CountryGraphTests.swift in Sources */,

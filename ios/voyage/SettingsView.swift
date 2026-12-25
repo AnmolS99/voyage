@@ -2,7 +2,7 @@ import SwiftUI
 import StoreKit
 
 struct SettingsView: View {
-    @Bindable var globeState: GlobeState
+    let globeState: GlobeState
     @Binding var showingNews: Bool
     @Environment(UserAccount.self) private var account
     @State private var showingResetConfirmation = false
@@ -13,6 +13,8 @@ struct SettingsView: View {
     /// The icon on the Home Screen. iOS remembers it, so it is read back from
     /// the system rather than kept in `GlobeState`.
     @State private var appIcon = ThemeMode.currentAppIcon
+    @State private var previewedStyle: GlobeStyle?
+    @State private var previewFrames: [GlobeStyle: CGRect] = [:]
 
     private func setAppIcon(_ mode: ThemeMode) {
         appIcon = mode
@@ -153,38 +155,29 @@ struct SettingsView: View {
                         .listRowBackground(AppColors.cardBackground(isDarkMode: globeState.isDarkMode))
                     }
 
-                    HStack {
-                        Image(systemName: "globe.americas")
-                            .foregroundColor(AppColors.buttonColor)
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack {
+                            Image(systemName: "globe.americas")
+                                .foregroundColor(AppColors.buttonColor)
 
-                        Text("Globe Style")
+                            Text("Globe and Map Style")
+                        }
 
-                        Spacer()
-
-                        Picker("", selection: $globeState.globeStyle) {
+                        HStack(spacing: 0) {
                             ForEach(GlobeStyle.allCases, id: \.self) { style in
-                                Text(style.displayName).tag(style)
+                                GlobeStyleOption(
+                                    style: style,
+                                    isSelected: globeState.globeStyle == style,
+                                    isPresented: previewedStyle == style,
+                                    onFrameChange: { previewFrames[style] = $0 }
+                                ) {
+                                    previewedStyle = style
+                                }
+                                .frame(maxWidth: .infinity)
                             }
                         }
-                        .pickerStyle(.menu)
                     }
-                    .listRowBackground(AppColors.cardBackground(isDarkMode: globeState.isDarkMode))
-
-                    HStack {
-                        Image(systemName: "map")
-                            .foregroundColor(AppColors.buttonColor)
-
-                        Text("Map Style")
-
-                        Spacer()
-
-                        Picker("", selection: $globeState.mapStyle) {
-                            ForEach(GlobeStyle.allCases, id: \.self) { style in
-                                Text(style.displayName).tag(style)
-                            }
-                        }
-                        .pickerStyle(.menu)
-                    }
+                    .padding(.vertical, 4)
                     .listRowBackground(AppColors.cardBackground(isDarkMode: globeState.isDarkMode))
 
                     // One switch for the globe and the map: shading one and not the
@@ -317,12 +310,6 @@ struct SettingsView: View {
                         .padding(.top, 16)
                 }
             }
-            .onChange(of: globeState.globeStyle) { _, newStyle in
-                globeState.setGlobeStyle(newStyle)
-            }
-            .onChange(of: globeState.mapStyle) { _, newStyle in
-                globeState.setMapStyle(newStyle)
-            }
             .scrollContentBackground(.hidden)
             .background(AppColors.pageBackground(isDarkMode: globeState.isDarkMode))
             .font(.voyageText(17))
@@ -374,6 +361,18 @@ struct SettingsView: View {
                 }
             } message: {
                 Text(thankYouMessage)
+            }
+        }
+        .overlay {
+            if let style = previewedStyle {
+                GlobePreviewOverlay(
+                    style: style,
+                    isCurrent: globeState.globeStyle == style,
+                    isDarkMode: globeState.isDarkMode,
+                    sourceFrame: previewFrames[style] ?? .zero,
+                    onUse: { globeState.setGlobeStyle(style) },
+                    onDismissed: { previewedStyle = nil }
+                )
             }
         }
     }

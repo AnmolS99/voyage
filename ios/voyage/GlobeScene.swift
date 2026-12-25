@@ -74,6 +74,12 @@ class GlobeScene {
         scene.rootNode.addChildNode(cameraNode)
         coordinator.cameraNode = cameraNode
 
+        addLights(to: scene, camera: cameraNode)
+
+        return scene
+    }
+
+    static func addLights(to scene: SCNScene, camera cameraNode: SCNNode) {
         // Main light (sun-like). A child of the camera, so it keeps shining from the
         // viewer's upper right as the camera orbits in latitude — fixed in world space,
         // it lit only the northern hemisphere and left the south pole in shadow.
@@ -98,8 +104,18 @@ class GlobeScene {
         ambientLightNode.light?.color = UIColor(white: 0.4, alpha: 1.0)
         ambientLightNode.light?.intensity = 600
         scene.rootNode.addChildNode(ambientLightNode)
+    }
 
-        return scene
+    static func setEarthTexture(_ contents: Any, on material: SCNMaterial) {
+        material.diffuse.contents = contents
+        // Shift texture to align with country polygon coordinate system
+        // latLonToSphere maps lon=0 to +X axis, but SCNSphere UV has U=0.5 offset
+        material.diffuse.contentsTransform = SCNMatrix4MakeTranslation(-0.25, 0, 0)
+        material.diffuse.wrapS = .repeat
+        // Blend between mipmap levels, and keep the texture sharp where the
+        // sphere turns away from the camera toward its edge
+        material.diffuse.mipFilter = .linear
+        material.diffuse.maxAnisotropy = 16
     }
 
     private static func createGlobeNode(coordinator: GlobeView.Coordinator) -> SCNNode {

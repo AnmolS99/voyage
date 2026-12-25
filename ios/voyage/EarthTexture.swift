@@ -160,6 +160,11 @@ enum EarthTexture {
         uncompressed(named: name, maxPixelSize: 1024)
     }
 
+    /// The texture for the large globe in Settings, about 8 MB while it is open.
+    static func spinPreview(named name: String) -> CGImage? {
+        uncompressed(named: name, maxPixelSize: 2048)
+    }
+
     /// The texture where it can't be compressed: uncompressed, so held to
     /// 4096 px — 32 MB rather than 134 MB — as Android's `EarthTextureCache` does.
     static func fallbackImage(named name: String) -> CGImage? {

@@ -6,7 +6,6 @@ import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -23,13 +22,9 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * The Settings tab driven as a user would: the theme's segments, the texture
- * pickers through their menus, the reset behind its dialog, and the rate and
+ * The Settings tab driven as a user would: the theme's segments, the globe
+ * style through its preview, the reset behind its dialog, and the rate and
  * privacy policy links.
- *
- * The two menus list the same styles, so every item is found by a tag scoped to
- * its picker — the thing most likely to go wrong here is picking from the map's
- * menu and changing the globe.
  */
 class SettingsScreenTest {
 
@@ -38,8 +33,8 @@ class SettingsScreenTest {
 
     private val state = VoyageState()
 
-    private fun label(style: GlobeStyle): String =
-        InstrumentationRegistry.getInstrumentation().targetContext.getString(style.labelRes)
+    private fun string(id: Int): String =
+        InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
 
     private fun showSettings() {
         composeTestRule.setContent { SettingsScreen(state = state) }
@@ -48,35 +43,46 @@ class SettingsScreenTest {
         composeTestRule.waitUntil { state.isLoaded }
     }
 
-    private fun open(pickerTag: String) {
-        composeTestRule.onNodeWithTag(pickerTag).performClick()
-        composeTestRule.waitForIdle()
-    }
-
-    private fun choose(pickerTag: String, style: GlobeStyle) {
-        open(pickerTag)
-        composeTestRule.onNodeWithTag(styleOptionTag(pickerTag, style)).performClick()
+    private fun open(style: GlobeStyle) {
+        composeTestRule.onNodeWithTag(styleOptionTag(style)).performScrollTo().performClick()
         composeTestRule.waitForIdle()
     }
 
     @Test
-    fun choosingAGlobeStyleChangesOnlyTheGlobe() {
+    fun usingAPreviewedStyleSelectsItAndClosesThePreview() {
         showSettings()
 
-        choose(GLOBE_STYLE_TAG, GlobeStyle.Natural)
+        open(GlobeStyle.Natural)
+        assertEquals(GlobeStyle.Realistic, state.globeStyle)
+        composeTestRule.onNodeWithTag(USE_STYLE_TAG).performClick()
+        composeTestRule.waitForIdle()
 
         assertEquals(GlobeStyle.Natural, state.globeStyle)
-        assertEquals(GlobeStyle.Realistic, state.mapStyle)
+        composeTestRule.onNodeWithTag(USE_STYLE_TAG).assertDoesNotExist()
+        composeTestRule.onNodeWithTag(styleOptionTag(GlobeStyle.Natural)).assertIsSelected()
+        composeTestRule.onNodeWithTag(styleOptionTag(GlobeStyle.Realistic)).assertIsNotSelected()
     }
 
     @Test
-    fun choosingAMapStyleChangesOnlyTheMap() {
+    fun closingAPreviewKeepsTheStyle() {
         showSettings()
 
-        choose(MAP_STYLE_TAG, GlobeStyle.Stylized)
+        open(GlobeStyle.Stylized)
+        composeTestRule.onNodeWithText(string(R.string.close)).performClick()
+        composeTestRule.waitForIdle()
 
-        assertEquals(GlobeStyle.Stylized, state.mapStyle)
         assertEquals(GlobeStyle.Realistic, state.globeStyle)
+        composeTestRule.onNodeWithTag(USE_STYLE_TAG).assertDoesNotExist()
+    }
+
+    @Test
+    fun previewingTheCurrentStyleOffersNothingToUse() {
+        showSettings()
+
+        open(GlobeStyle.Realistic)
+
+        composeTestRule.onNodeWithText(string(R.string.style_current)).assertIsDisplayed()
+        composeTestRule.onNodeWithTag(USE_STYLE_TAG).assertDoesNotExist()
     }
 
     @Test
@@ -89,28 +95,6 @@ class SettingsScreenTest {
 
         composeTestRule.onNodeWithTag(TERRAIN_TAG).performClick()
         composeTestRule.runOnIdle { assertTrue(state.showsTerrain) }
-    }
-
-    @Test
-    fun eachFieldShowsItsCurrentStyle() {
-        showSettings()
-        composeTestRule.runOnIdle { state.setMapStyle(GlobeStyle.Stylized) }
-
-        composeTestRule.onNodeWithTag(GLOBE_STYLE_TAG).assertTextContains(label(GlobeStyle.Realistic))
-        composeTestRule.onNodeWithTag(MAP_STYLE_TAG).assertTextContains(label(GlobeStyle.Stylized))
-    }
-
-    @Test
-    fun theMenuListsEveryStyleAndMarksTheCurrentOne() {
-        showSettings()
-
-        open(GLOBE_STYLE_TAG)
-
-        for (style in GlobeStyle.entries) {
-            composeTestRule.onNodeWithTag(styleOptionTag(GLOBE_STYLE_TAG, style)).assertIsDisplayed()
-        }
-        composeTestRule.onNodeWithTag(styleOptionTag(GLOBE_STYLE_TAG, GlobeStyle.Realistic)).assertIsSelected()
-        composeTestRule.onNodeWithTag(styleOptionTag(GLOBE_STYLE_TAG, GlobeStyle.Natural)).assertIsNotSelected()
     }
 
     @Test
@@ -152,21 +136,12 @@ class SettingsScreenTest {
 
         composeTestRule.onNodeWithTag(RESET_TAG).performScrollTo().performClick()
         composeTestRule.onNodeWithText(
-            InstrumentationRegistry.getInstrumentation().targetContext.getString(R.string.settings_cancel),
+            string(R.string.settings_cancel),
         ).performClick()
         composeTestRule.waitForIdle()
 
         assertEquals(setOf("France"), state.visitedCountries)
         composeTestRule.onNodeWithTag(RESET_CONFIRM_TAG).assertDoesNotExist()
-    }
-
-    @Test
-    fun choosingAStyleClosesTheMenu() {
-        showSettings()
-
-        choose(GLOBE_STYLE_TAG, GlobeStyle.Stylized)
-
-        composeTestRule.onNodeWithTag(styleOptionTag(GLOBE_STYLE_TAG, GlobeStyle.Natural)).assertDoesNotExist()
     }
 
     @Test

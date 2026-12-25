@@ -23,7 +23,6 @@ class PersistedStateTest {
         checkedAttractions = mapOf("Peru" to setOf("Machu Picchu")),
         viewMode = ViewMode.Globe,
         globeStyle = GlobeStyle.Stylized,
-        mapStyle = GlobeStyle.Natural,
         showsTerrain = false,
         themeMode = ThemeMode.Dark,
     )
@@ -38,7 +37,6 @@ class PersistedStateTest {
         val encoded = PersistedStateCodec.encode(fullState)
         assertTrue(encoded, """"viewMode":"globe"""" in encoded)
         assertTrue(encoded, """"globeStyle":"stylized"""" in encoded)
-        assertTrue(encoded, """"mapStyle":"natural"""" in encoded)
         assertTrue(encoded, """"themeMode":"dark"""" in encoded)
     }
 
@@ -58,6 +56,12 @@ class PersistedStateTest {
     @Test
     fun `a document from before the terrain setting shows terrain`() {
         assertTrue(PersistedStateCodec.decode("""{"version":1,"mapStyle":"natural"}""").showsTerrain)
+    }
+
+    @Test
+    fun `a document with separate styles keeps the globe's for both`() {
+        val decoded = PersistedStateCodec.decode("""{"version":1,"globeStyle":"stylized","mapStyle":"natural"}""")
+        assertEquals(PersistedState(globeStyle = GlobeStyle.Stylized), decoded)
     }
 
     @Test

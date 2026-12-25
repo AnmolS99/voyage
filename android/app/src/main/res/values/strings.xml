@@ -86,7 +86,7 @@
     <string name="achievement_show_details">Show details</string>
     <string name="achievement_hide_details">Hide details</string>
     <string name="achievement_show_medal">Show the %1$s medal</string>
-    <string name="medal_drag_to_spin">Drag to spin</string>
+    <string name="drag_to_spin">Drag to spin</string>
     <string name="achievement_unlocked_title_bronze">Bronze medal unlocked!</string>
     <string name="achievement_unlocked_title_silver">Silver medal unlocked!</string>
     <string name="achievement_unlocked_title_gold">Gold medal unlocked!</string>
@@ -101,10 +101,13 @@
 
     <!-- Settings (wording mirrors iOS SettingsView) -->
     <string name="settings_appearance">Appearance</string>
-    <string name="settings_globe_style">Globe style</string>
-    <string name="settings_map_style">Map style</string>
-    <string name="settings_appearance_footer">Choose the app icon, texture styles for the globe and map views, and whether they shade mountains and valleys.</string>
+    <string name="settings_globe_style">Globe and map style</string>
+    <string name="settings_appearance_footer">Choose the app icon, the style of the globe and map, and whether they shade mountains and valleys.</string>
     <string name="settings_terrain">Terrain</string>
+    <string name="style_open_preview">Show a larger globe</string>
+    <string name="style_globe">%1$s globe</string>
+    <string name="style_use">Use this style</string>
+    <string name="style_current">Current style</string>
     <string name="style_stylized">Stylized</string>
     <string name="style_natural">Natural</string>
     <string name="style_realistic">Realistic</string>

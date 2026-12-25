@@ -41,4 +41,13 @@ class PreferencesTest {
             }
         }
     }
+
+    @Test
+    fun `every globe style has a still for Settings`() {
+        for (style in GlobeStyle.entries) {
+            SharedFiles.open("shared/data/${style.previewAsset}").use { image ->
+                assertEquals("RIFF", String(image.readNBytes(4)))
+            }
+        }
+    }
 }

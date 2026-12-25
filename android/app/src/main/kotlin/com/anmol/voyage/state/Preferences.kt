@@ -29,17 +29,18 @@ enum class ViewMode {
  *
  * @property textureAsset the style's image under `shared/data/` — the same file
  *   iOS bundles as `GlobeStyle.textureName`.
+ * @property previewAsset its still in Settings, iOS's `GlobeStyle.previewName`.
  */
 @Serializable
-enum class GlobeStyle(val textureAsset: String) {
+enum class GlobeStyle(val textureAsset: String, val previewAsset: String) {
     @SerialName("stylized")
-    Stylized("textures/stylized_earth_texture.jpg"),
+    Stylized("textures/stylized_earth_texture.jpg", "globe-previews/stylized.webp"),
 
     @SerialName("natural")
-    Natural("textures/natural_earth_texture.jpg"),
+    Natural("textures/natural_earth_texture.jpg", "globe-previews/natural.webp"),
 
     @SerialName("realistic")
-    Realistic("textures/earth_texture.jpg"),
+    Realistic("textures/earth_texture.jpg", "globe-previews/realistic.webp"),
 }
 
 /**
