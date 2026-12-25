@@ -1,0 +1,67 @@
+<div class="dock-slot">
+  <div class="dock" id="dock">
+    <div class="dock-card" inert>
+      <div>
+        <div class="dock-country">
+          <span class="dock-flag" aria-hidden="true"></span>
+          <p aria-live="polite"><b class="dock-name"></b> <span class="dock-capital"></span></p>
+          <button class="dock-close" type="button" aria-label="Close">×</button>
+        </div>
+        <div class="dock-actions">
+          <button class="visit" type="button">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path class="off-mark" d="M12 8v8M8 12h8"/><path class="on-mark" d="m7.8 12.3 2.9 2.9 5.5-6"/></svg>
+            <span>Visit</span>
+          </button>
+          <button class="wish" type="button">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 20.5C5.5 16 2.8 12.6 2.8 8.9A4.9 4.9 0 0 1 12 6.6a4.9 4.9 0 0 1 9.2 2.3c0 3.7-2.7 7.1-9.2 11.6Z"/></svg>
+            <span>Wish</span>
+          </button>
+          <button class="explore" type="button" aria-haspopup="dialog">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><circle cx="6.5" cy="16" r="4"/><circle cx="17.5" cy="16" r="4"/><path d="M10.5 15.5h3M2.8 14.5 5.5 5h3.2l1.6 9M21.2 14.5 18.5 5h-3.2l-1.6 9"/></svg>
+            <span>Explore</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="dock-progress">
+      <span class="dock-count"><b id="cnt">0</b>/195<span class="sr-only"> countries visited</span></span>
+      <span class="dock-bar" aria-hidden="true"><i></i></span>
+      <b id="pct">0%</b>
+      <span class="dock-add">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        <select aria-label="Choose a country"><option value="">Choose a country</option></select>
+      </span>
+    </div>
+  </div>
+</div>
+
+<dialog id="explore-sheet" aria-labelledby="explore-country">
+  <div class="journey-header">
+    <img alt="" width="1170" height="720" />
+    <div class="journey-title"><span class="flag" aria-hidden="true"></span><h2 id="explore-country"></h2></div>
+    <button class="place-pin" type="button" aria-label="About this place" aria-expanded="false" hidden>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="7" r="4" fill="currentColor"/><path d="M12 11v10"/></svg>
+      <span><span></span></span>
+    </button>
+  </div>
+  <button class="close-card" type="button" aria-label="Close" autofocus>×</button>
+  <p role="status"></p>
+  <div class="sheet-body" hidden>
+    <section data-list="cities">
+      <h3><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M3 4a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v18H3V4Zm3 2v2h2V6H6Zm4 0v2h2V6h-2Zm-4 5v2h2v-2H6Zm4 0v2h2v-2h-2Zm-4 5v2h2v-2H6Zm4 0v2h2v-2h-2Zm6-8h3a2 2 0 0 1 2 2v12h-5V8Z"/></svg>Top Cities</h3>
+      <ul></ul>
+    </section>
+    <section data-list="attractions">
+      <h3><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.600l-6.200 3.500 1.400-7L2 9.300l7-.800z"/></svg>Top Attractions</h3>
+      <ul></ul>
+    </section>
+  </div>
+</dialog>
+
+<template id="checklist-row">
+  <li><label>
+    <input type="checkbox" />
+    <span></span>
+    <svg class="capital-mark" hidden role="img" aria-label="Capital" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 2 7.500V9h20V7.500L12 2ZM4 11v7h2.500v-7H4Zm5 0v7h2.500v-7H9Zm4.500 0v7H16v-7h-2.500Zm4.500 0v7h2.500v-7H18ZM2 20v2h20v-2H2Z"/></svg>
+  </label></li>
+</template>

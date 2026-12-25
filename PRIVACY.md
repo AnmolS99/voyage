@@ -1,6 +1,6 @@
 # Privacy Policy
 
-_Last updated: 22 December 2026_
+_Last updated: 24 December 2026_
 
 voyage is an app for exploring a 3D globe and keeping track of the countries
 you have visited and want to visit. It is made by Anmol Singh, an independent
@@ -81,7 +81,7 @@ hard each day's puzzles were and how many people play each game, to make the
 games better. Your name and results are never shown to other
 players today, and are never sold or used for advertising.
 
-### Playing on the website
+### Using the website
 
 You can play the daily games at <https://myvoyage.app/daily> without an account.
 Your guesses, results and streaks are saved in your browser. When you finish a
@@ -92,6 +92,10 @@ that one game, so it isn't counted twice. It does not keep your guesses, and
 nothing it keeps says who you are or links one of your games to another. That
 also means the developer can't find your results to show or delete them. You can
 clear what is saved in your browser in its settings.
+
+The countries, cities and attractions you mark on the website's globe are saved
+only in your browser and never sent to a server. They aren't connected to the
+app, and clearing your browser's data for the site deletes them.
 
 The website is hosted by [Cloudflare](https://www.cloudflare.com/privacypolicy/).
 Your IP address is used briefly to limit how many results can be sent at once,

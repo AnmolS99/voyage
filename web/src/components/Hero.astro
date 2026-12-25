@@ -1,5 +1,6 @@
 ---
 import { getImage } from "astro:assets";
+import CountryDock from "./CountryDock.astro";
 import Today from "./Today.astro";
 import earthTexture from "../../../shared/data/textures/earth_texture.jpg";
 import reliefTexture from "../../../shared/data/textures/relief.png";
@@ -19,24 +20,20 @@ const relief = await getImage({ src: reliefTexture, width: 4096, format: "webp",
       <h2>Colour in your world.</h2>
       <p class="explore-copy">Spin the globe to mark where you’ve been and save the places you dream of.</p>
       <div class="globebox">
-        <img class="globe-preview" src="/preview.jpg" alt="Sample globe with visited countries in yellow and wishlist countries in purple" width="1200" height="630" loading="lazy">
+        <img class="globe-preview" src="/globe.webp" alt="A globe showing Europe, Africa and the Atlantic" width="1200" height="1200">
+        <p class="globe-loading" role="status"></p>
         <canvas id="gl" aria-hidden="true" data-earth={earth.src} data-relief={relief.src}></canvas>
-        <canvas id="globe" role="img" aria-label="Sample travel globe. Drag to spin. Tap to mark visited, again for wishlist, and again to clear."></canvas>
+        <canvas id="globe" role="img" aria-label="Your travel globe. Drag to spin, tap a country to open its card. The country picker below does the same."></canvas>
         <div class="tip" id="tip"></div>
+        <p class="globe-hint" id="globe-hint"><span class="by-mouse">Click</span><span class="by-touch">Tap</span> a country to start your map</p>
         <span class="zoom">
           <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
           <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
         </span>
       </div>
-      <div class="globe-info">
-        <div class="counter">
-          <span class="key"><i style="background:var(--visited)"></i><b id="cnt"></b> visited · <span id="pct"></span></span>
-          <span class="key"><i style="background:var(--wish)"></i>Wishlist</span>
-          <button id="reset" type="button">Start from zero</button>
-        </div>
-        <p>Drag to spin. Tap once for visited, twice for wishlist.</p>
-      </div>
-      <p class="globe-fallback">Sample travel globe. <a href="#app">Explore voyage on your phone</a>.</p>
+      <CountryDock />
+      <p class="globe-note" id="unsaved" hidden>Your browser is blocking storage, so your marks only last until you leave this page.</p>
+      <p class="globe-fallback"><a href="#app">Explore voyage on your phone</a>.</p>
     </section>
   </div>
 </header>
@@ -46,10 +43,18 @@ const relief = await getImage({ src: reliefTexture, width: 4096, format: "webp",
   const observer = new IntersectionObserver((entries) => {
     if (!entries.some((entry) => entry.isIntersecting)) return;
     observer.disconnect();
+    explore.classList.add("loading");
+    const loading = explore.querySelector(".globe-loading")!;
+    const slow = setTimeout(() => { loading.textContent = "Loading the globe…"; }, 600);
     import("../scripts/hero-globe")
       .then(({ startHeroGlobe }) => startHeroGlobe())
       .then(() => explore.classList.add("ready"))
-      .catch(() => { /* Keep the static globe and app link. */ });
+      .catch(() => { /* Keep the static globe and app link. */ })
+      .finally(() => {
+        clearTimeout(slow);
+        loading.textContent = "";
+        explore.classList.remove("loading");
+      });
   });
   observer.observe(explore);
 </script>

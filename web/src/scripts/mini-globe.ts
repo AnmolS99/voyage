@@ -1,7 +1,7 @@
 import { shadeGlobe } from "./globe-light";
 import { GAME_GRID, GAME_LAND, GAME_OCEAN, ROUTE_ENDS } from "./daily/colors";
 import { geoDistance, geoGraticule, geoInterpolate, geoOrthographic, geoPath } from "d3-geo";
-import { countryAt, dotRadius, type Country, type World } from "./world";
+import { countryAt, dotRadius, MAX_ZOOM, MIN_ZOOM, type Country, type World } from "./world";
 
 type Options = {
   fill: (id: string) => string | null;
@@ -15,7 +15,6 @@ type Options = {
   zoomable?: boolean;
 };
 
-export const MIN_ZOOM = 1, MAX_ZOOM = 8;
 const MIN_DOT = 2.6, MIN_DOT_REACH = 10;
 
 export type MiniGlobe = {

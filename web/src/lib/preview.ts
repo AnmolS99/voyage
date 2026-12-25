@@ -17,8 +17,8 @@ const PAPER = "#FAF5ED", VISITED_FILL = "#F2F013", WISHLIST_FILL = "#9966CC";
 const orthographic = (s: number) => geoOrthographic().rotate(ROTATE).translate([s / 2, s / 2]).scale(s / 2).clipAngle(90);
 
 /** A texture from shared/data/textures projected onto the globe, as raw pixels. */
-async function project(file: string, channels: 1 | 3, px: number) {
-  const width = 2048, height = 1024;
+async function project(file: string, channels: 1 | 3, px: number, width: number) {
+  const height = width / 2;
   const src = await sharp(join(REPO, "shared/data/textures", file))
     .resize(width, height, { fit: "fill" })
     .toColourspace(channels === 1 ? "b-w" : "srgb")
@@ -46,24 +46,37 @@ async function project(file: string, channels: 1 | 3, px: number) {
   return (await sharp(out, { raw: { width: px, height: px, channels } }).png().toBuffer()).toString("base64");
 }
 
-export async function previewJpeg(): Promise<Buffer> {
-  const path = geoPath(orthographic(SIZE)).digits(1).pointRadius(2.2);
-  const px = SIZE * 2;
-  const [earth, relief] = await Promise.all([project("earth_texture.jpg", 3, px), project("relief.png", 1, px)]);
+/** The globe as an SVG `size` px wide, with the sample countries marked or, like the live globe's first frame, none. */
+async function globeSvg(size: number, { marked, textureWidth }: { marked: boolean; textureWidth: number }) {
+  const path = geoPath(orthographic(SIZE)).digits(1).pointRadius(marked ? 2.2 : 3);
+  const px = Math.max(size, SIZE * 2);
+  const [earth, relief] = await Promise.all([project("earth_texture.jpg", 3, px, textureWidth), project("relief.png", 1, px, textureWidth)]);
   const shadow = (await sharp(shadowPixels(px), { raw: { width: px, height: px, channels: 4 } })
     .png().toBuffer()).toString("base64");
-  const countries = worldForWeb().features.map((f: any) => ({ id: f.id, d: path(f.geometry) })).filter((c: any) => c.d);
-  const fillOf = (id: string) => (VISITED.includes(id) ? VISITED_FILL : WISHLIST.includes(id) ? WISHLIST_FILL : null);
+  const countries = worldForWeb().features.map((f: any) => ({ id: f.id, dot: f.geometry.type === "Point", d: path(f.geometry) })).filter((c: any) => c.d);
+  const dots = marked ? [] : countries.filter((c: any) => c.dot);
+  const outlined = countries.filter((c: any) => !dots.includes(c));
+  const fillOf = (id: string) => (!marked ? null : VISITED.includes(id) ? VISITED_FILL : WISHLIST.includes(id) ? WISHLIST_FILL : null);
   const fills = countries.filter((c: any) => fillOf(c.id)).map((c: any) => `<path fill="${fillOf(c.id)}" d="${c.d}"/>`).join("");
   const sphere = path({ type: "Sphere" });
   const image = (data: string, extra = "") => `<image href="data:image/png;base64,${data}" width="${SIZE}" height="${SIZE}"${extra}/>`;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 ${SIZE} ${SIZE}">
+  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${SIZE} ${SIZE}">
 <defs><clipPath id="sphere"><path d="${sphere}"/></clipPath></defs>
 <g clip-path="url(#sphere)">${image(earth)}${fills}${image(shadow)}${image(relief, ' style="mix-blend-mode:hard-light"')}</g>
-<path fill="none" stroke="rgba(26,26,31,.7)" stroke-width=".6" d="${countries.map((c: any) => c.d).join("")}"/>
-</svg>`;
+<path fill="none" stroke="rgba(26,26,31,.7)" stroke-width=".6" d="${outlined.map((c: any) => c.d).join("")}"/>
+<path fill="#FFFDF9" stroke="#1A1A1F" stroke-width="1.2" d="${dots.map((c: any) => c.d).join("")}"/>
+</svg>`);
+}
+
+export async function previewJpeg(): Promise<Buffer> {
+  const svg = await globeSvg(SIZE, { marked: true, textureWidth: 2048 });
   return sharp({ create: { width: 1200, height: 630, channels: 3, background: PAPER } })
-    .composite([{ input: Buffer.from(svg), gravity: "centre" }])
+    .composite([{ input: svg, gravity: "centre" }])
     .jpeg({ quality: 85 })
     .toBuffer();
+}
+
+/** What the homepage shows until the live globe has loaded: the same view, sharp on high-density screens. */
+export async function globeStill(): Promise<Buffer> {
+  return sharp(await globeSvg(1200, { marked: false, textureWidth: 4096 })).webp({ quality: 82 }).toBuffer();
 }
