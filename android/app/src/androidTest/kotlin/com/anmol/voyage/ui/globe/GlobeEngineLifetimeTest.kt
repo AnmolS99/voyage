@@ -13,7 +13,7 @@ import com.anmol.voyage.navigation.VoyageDestination
 import com.anmol.voyage.state.GlobeStyle
 import com.anmol.voyage.state.ViewMode
 import com.anmol.voyage.state.VoyageState
-import com.anmol.voyage.ui.settings.GLOBE_STYLE_TAG
+import com.anmol.voyage.ui.settings.USE_STYLE_TAG
 import com.anmol.voyage.ui.settings.styleOptionTag
 import com.anmol.voyage.ui.theme.VoyageTheme
 import org.junit.Assert.assertEquals
@@ -100,11 +100,11 @@ class GlobeEngineLifetimeTest {
 
         // Home is still composed, still full-screen and still holding a surface
         // while this screen is up. Layered over it — as this screen was first
-        // written — its `AndroidView` takes this tap and the menu never opens,
+        // written — its `AndroidView` takes this tap and the preview never opens,
         // because Compose stops at the first sibling it hits, handler or not.
-        composeTestRule.onNodeWithTag(GLOBE_STYLE_TAG).performClick()
+        composeTestRule.onNodeWithTag(styleOptionTag(GlobeStyle.Natural)).performClick()
         composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithTag(styleOptionTag(GLOBE_STYLE_TAG, GlobeStyle.Natural))
+        composeTestRule.onNodeWithTag(USE_STYLE_TAG)
             .assertIsDisplayed()
             .performClick()
         composeTestRule.waitForIdle()

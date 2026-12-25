@@ -35,7 +35,6 @@ data class PersistedState(
     val checkedAttractions: Map<String, Set<String>> = emptyMap(),
     val viewMode: ViewMode = ViewMode.Globe,
     val globeStyle: GlobeStyle = GlobeStyle.Realistic,
-    val mapStyle: GlobeStyle = GlobeStyle.Realistic,
     /**
      * Whether the globe and the map shade terrain (the relief layer). One
      * switch for both, so they never disagree; on unless turned off, and a

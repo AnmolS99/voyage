@@ -170,23 +170,11 @@ struct MedalOverlayView: View {
                         ?? MedalArtwork.accent(nil)
                 )
 
-            Label("Drag to spin", systemImage: "hand.draw")
-                .font(.voyageText(13, weight: .medium))
-                .foregroundColor(AppColors.textTertiary(isDarkMode: isDarkMode))
+            DragToSpinLabel(isDarkMode: isDarkMode)
                 .padding(.top, 4)
 
-            Button(action: dismiss) {
-                Text(celebrating ? "Awesome!" : "Close")
-                    .font(.voyageText(15, weight: .semibold))
-                    .foregroundColor(isDarkMode ? .white : AppColors.closeButtonText)
-                    .padding(.horizontal, 28)
-                    .padding(.vertical, 10)
-                    .background(
-                        Capsule()
-                            .fill(isDarkMode ? AppColors.closeButtonDark : AppColors.closeButtonLight)
-                    )
-            }
-            .padding(.top, 12)
+            OverlayCloseButton(title: celebrating ? "Awesome!" : "Close", isDarkMode: isDarkMode, action: dismiss)
+                .padding(.top, 12)
         }
         .multilineTextAlignment(alignment == .leading ? .leading : .center)
         .opacity(isExpanded ? 1 : 0)
@@ -198,6 +186,36 @@ struct MedalOverlayView: View {
             isExpanded = false
         } completion: {
             onDismissed()
+        }
+    }
+}
+
+struct DragToSpinLabel: View {
+    let isDarkMode: Bool
+
+    var body: some View {
+        Label("Drag to spin", systemImage: "hand.draw")
+            .font(.voyageText(13, weight: .medium))
+            .foregroundColor(AppColors.textTertiary(isDarkMode: isDarkMode))
+    }
+}
+
+struct OverlayCloseButton: View {
+    let title: String
+    let isDarkMode: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .font(.voyageText(15, weight: .semibold))
+                .foregroundColor(isDarkMode ? .white : AppColors.closeButtonText)
+                .padding(.horizontal, 28)
+                .padding(.vertical, 10)
+                .background(
+                    Capsule()
+                        .fill(isDarkMode ? AppColors.closeButtonDark : AppColors.closeButtonLight)
+                )
         }
     }
 }

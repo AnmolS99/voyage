@@ -98,7 +98,8 @@ android {
     sourceSets {
         // country_highlights.json, the fonts and the journey art are shared with
         // iOS and are read from shared/data in place — never copied into android/.
-        getByName("main").assets.srcDirs("../../shared/data")
+        // The Settings globe compiles shared/shaders/globe.glsl on the device.
+        getByName("main").assets.srcDirs("../../shared/data", "../../shared/shaders")
     }
 
     androidResources {

@@ -99,7 +99,6 @@ class VoyageState(
 
     val globeStyle: GlobeStyle get() = persisted.globeStyle
 
-    val mapStyle: GlobeStyle get() = persisted.mapStyle
 
     val showsTerrain: Boolean get() = persisted.showsTerrain
 
@@ -249,7 +248,6 @@ class VoyageState(
 
     fun setGlobeStyle(style: GlobeStyle) = mutate { it.copy(globeStyle = style) }
 
-    fun setMapStyle(style: GlobeStyle) = mutate { it.copy(mapStyle = style) }
 
     fun setShowsTerrain(shows: Boolean) = mutate { it.copy(showsTerrain = shows) }
 

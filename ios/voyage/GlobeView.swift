@@ -836,15 +836,7 @@ struct GlobeView: UIViewRepresentable {
 
         private func showEarthTexture(_ contents: Any?, on material: SCNMaterial) {
             guard let contents else { return }
-            material.diffuse.contents = contents
-            // Shift texture to align with country polygon coordinate system
-            // latLonToSphere maps lon=0 to +X axis, but SCNSphere UV has U=0.5 offset
-            material.diffuse.contentsTransform = SCNMatrix4MakeTranslation(-0.25, 0, 0)
-            material.diffuse.wrapS = .repeat
-            // Blend between mipmap levels, and keep the texture sharp where the
-            // sphere turns away from the camera toward its edge
-            material.diffuse.mipFilter = .linear
-            material.diffuse.maxAnisotropy = 16
+            GlobeScene.setEarthTexture(contents, on: material)
         }
 
         /// Hard-lights the relief over the ocean and the polygon fills, as the map

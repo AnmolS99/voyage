@@ -256,7 +256,7 @@ struct MapView: View {
 
         init(_ globeState: GlobeState) {
             isDarkMode = globeState.isDarkMode
-            textureName = globeState.mapStyle.textureName
+            textureName = globeState.globeStyle.textureName
             showsTerrain = globeState.showsTerrain
             visited = globeState.visitedCountries
             wishlist = globeState.wishlistCountries
