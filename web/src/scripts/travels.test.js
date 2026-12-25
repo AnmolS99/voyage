@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { TERRITORIES, TOTAL_COUNTRIES } from "./country-count.ts";
 import { countryStyle } from "./country-style.ts";
 import { fitTitle } from "./journey-title.ts";
 import { zoomToFit } from "./world.ts";
@@ -12,7 +13,7 @@ Object.defineProperty(globalThis, "localStorage", {
   value: { getItem: (key) => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) },
 });
 const open = async (id) => import(`./travels.ts?${id}`);
-const { travels, TERRITORIES, TOTAL_COUNTRIES } = await open("first");
+const { travels } = await open("first");
 
 test("Marks and checked places survive a reload", async () => {
   assert.equal(travels.isEmpty, true);
@@ -41,6 +42,14 @@ test("Territories can be visited but don't count toward the 195", () => {
   assert.equal(travels.visitedCount, before);
   const { features } = JSON.parse(readFileSync(new URL("../../../shared/data/world.geojson", import.meta.url), "utf8"));
   assert.equal(features.filter((f) => !TERRITORIES.has(f.id)).length, TOTAL_COUNTRIES);
+});
+
+test("Every listener hears about a change", () => {
+  const heard = [];
+  travels.onChange(() => heard.push("globe"));
+  travels.onChange(() => heard.push("checklist"));
+  travels.toggleVisited("IS");
+  assert.deepEqual(heard, ["globe", "checklist"]);
 });
 
 test("A selected country shows its status on the border only", () => {

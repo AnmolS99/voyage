@@ -272,7 +272,7 @@ export async function startHeroGlobe() {
 
   [world] = await Promise.all([loadWorld(), gl?.loaded]);
   const card = startCountryCard(world, select);
-  travels.onChange = () => { card.refresh(); draw(); };
+  travels.onChange(() => { card.refresh(); draw(); });
   new ResizeObserver(resize).observe(cv);
   requestAnimationFrame(tick);
 }

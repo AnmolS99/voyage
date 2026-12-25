@@ -21,7 +21,7 @@ test("every sitemap address is a distinct canonical page", async () => {
   const response = await get("/sitemap.xml");
   assert.match(response.headers.get("content-type"), /xml/);
   const urls = sitemapUrls(await response.text());
-  for (const path of ["/", "/daily", "/practice", ...GAMES.map(dailyLink)]) assert.ok(urls.includes(SITE_URL + path), path);
+  for (const path of ["/", "/daily", "/practice", "/countries-visited-map", ...GAMES.map(dailyLink)]) assert.ok(urls.includes(SITE_URL + path), path);
   assert.ok(!urls.includes(`${SITE_URL}/404`));
 
   const titles = new Set();
@@ -42,6 +42,15 @@ test("every sitemap address is a distinct canonical page", async () => {
     headings.add(visible[0]);
   }
   for (const values of [titles, descriptions, headings]) assert.equal(values.size, urls.length);
+});
+
+test("the countries visited map lists every place before scripts run", async () => {
+  const html = await (await get("/countries-visited-map")).text();
+  const places = [...html.matchAll(/<input type="checkbox" value="([A-Z]{2})"/g)].map(([, code]) => code);
+  assert.equal(new Set(places).size, 207);
+  assert.equal(places.length, 207);
+  assert.equal(html.match(/Not in the count/g).length, 12);
+  assert.match(await (await get("/")).text(), /href="\/countries-visited-map"/);
 });
 
 test("missing pages stay out of search", async () => {
