@@ -2,7 +2,7 @@
    Light and dark follow the sun (scripts/daylight.ts). */
 :root,.journey[data-light=day]{--paper:#FAF5ED;--paper2:#F2E8DE;--card:#FFFFFF;--ink:#33261A;--ink2:#66594C;--line:#E6E0D9;--night:#F2E8DE;--night2:#FFFFFF;--nightInk:#33261A;--nightInk2:#66594C;--nightLine:#E2D6C8;--hi:var(--accentText);--progress:linear-gradient(90deg,#D9804C,#F29966);--heroGlow:#FFE9D2;--storeBg:#111;--storeInk:#fff;--phoneGlow:#FFE3C8;--tabOn:#33261A;--tabOnInk:#FAF5ED;--tabOnInk2:#D9CBBB;--footer:#E9DFD3}
 :root{--nightPaper:#1A1A1F;--nightPaper2:#262633;--nightCard:#333340;--nightText:#FFFFFF;--nightMuted:#B2B2BF;--nightBorder:#40404C;--nightHighlight:#F5C4B3}
-:root[data-theme=dark]{color-scheme:dark;--paper:var(--nightPaper);--paper2:var(--nightPaper2);--card:var(--nightCard);--ink:var(--nightText);--ink2:var(--nightMuted);--line:var(--nightBorder);--night:var(--nightPaper);--night2:var(--nightCard);--nightInk:var(--nightText);--nightInk2:var(--nightMuted);--nightLine:var(--nightBorder);--hi:var(--nightHighlight);--progress:linear-gradient(90deg,#8066CC,#9980E6);--heroGlow:#2A2230;--storeBg:var(--nightText);--storeInk:#111;--phoneGlow:#2E2633;--tabOn:#FAF5ED;--tabOnInk:#33261A;--tabOnInk2:#66594C;--footer:#121217}
+:root[data-theme=dark]{color-scheme:dark;--paper:var(--nightPaper);--paper2:var(--nightPaper2);--card:var(--nightCard);--ink:var(--nightText);--ink2:var(--nightMuted);--line:var(--nightBorder);--night:var(--nightPaper);--night2:var(--nightCard);--nightInk:var(--nightText);--nightInk2:var(--nightMuted);--nightLine:var(--nightBorder);--hi:var(--nightHighlight);--heroGlow:#2A2230;--storeBg:var(--nightText);--storeInk:#111;--phoneGlow:#2E2633;--tabOn:#FAF5ED;--tabOnInk:#33261A;--tabOnInk2:#66594C;--footer:#121217}
 @font-face{font-family:"Newsreader";src:url(../../../shared/data/fonts/Newsreader-Medium.ttf) format("truetype");font-weight:500;font-display:swap}
 @font-face{font-family:"Schibsted Grotesk";src:url(../../../shared/data/fonts/SchibstedGrotesk-Regular.ttf) format("truetype");font-weight:400;font-display:swap}
 @font-face{font-family:"Schibsted Grotesk";src:url(../../../shared/data/fonts/SchibstedGrotesk-SemiBold.ttf) format("truetype");font-weight:600;font-display:swap}
@@ -126,7 +126,7 @@ nav.top .links a{transition:color 150ms var(--ease-out)}
 .dock-actions button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 6px;border-radius:999px;font:600 15px var(--b)}
 .dock-actions svg{width:18px;height:18px;flex:none}
 .dock-actions :is(.visit,.wish){background:var(--terra);color:var(--accentInk)}
-:root[data-theme=dark] .dock-actions :is(.visit,.wish):not(.on){color:#fff}
+:root[data-theme=dark] :is(.dock-actions :is(.visit,.wish):not(.on),.dock-add){color:#fff}
 .dock-actions .visit.on{background:var(--visited);color:#000}
 .dock-actions .wish.on{background:var(--wish);color:#fff}
 .wish.on path{fill:currentColor}
