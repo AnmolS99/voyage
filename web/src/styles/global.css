@@ -30,7 +30,7 @@ nav.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:24p
 .brand .voyage-wordmark{height:36px;width:auto;display:block;color:var(--ink);transform:translateY(11%)}
 .brand img{width:34px;height:34px;border-radius:9px;flex-shrink:0}
 nav.top .links{display:flex;gap:22px;margin-left:auto;font-weight:600;font-size:15px}
-nav.top .links a{text-decoration:none;color:var(--ink2)}
+nav.top .links a{text-decoration:none;white-space:nowrap;color:var(--ink2)}
 nav.top .links a{transition:color 150ms var(--ease-out)}
 .pill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--ink);color:var(--paper);font:600 15px var(--b);text-decoration:none}
 .pill.terra{background:var(--terra);color:var(--accentInk)}
@@ -43,8 +43,8 @@ nav.top .links a{transition:color 150ms var(--ease-out)}
   .brand img{width:28px;height:28px}
   .brand .voyage-wordmark{height:26px}
 }
+@media(max-width:430px){nav.top,nav.top .links{gap:12px}}
 @media(max-width:380px){
-  nav.top,nav.top .links{gap:12px}
   .brand img{display:none}
   nav.top .pill{padding-inline:11px;font-size:13px}
   .brand .voyage-wordmark{height:23px}
@@ -176,11 +176,11 @@ html:has(#explore-sheet[open]){overflow:hidden}
 .sheet-body[hidden]{display:none}
 .sheet-body h3{display:flex;align-items:center;gap:8px;font-size:21px;margin-bottom:12px}
 .sheet-body h3 svg{width:20px;height:20px;color:var(--terra)}
-.sheet-body ul{list-style:none;margin:0;padding:0;border-radius:16px;background:var(--card);box-shadow:0 2px 8px #33261a0f}
-.sheet-body li+li label::before{content:"";position:absolute;top:0;left:50px;right:0;border-top:1px solid var(--line)}
-.sheet-body label{position:relative;display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 16px;font-size:16px;line-height:1.3;cursor:pointer}
-.sheet-body input{appearance:none;flex:none;width:22px;height:22px;margin:0;border:2px solid var(--ink2);border-radius:50%;cursor:pointer;transition:background-color 150ms var(--ease-out),border-color 150ms var(--ease-out)}
-.sheet-body input:checked{border-color:#4DB366;background:#4DB366 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.800 9.300 2.900 2.900 5.500-6'/%3E%3C/svg%3E") center/100%}
+.checks{list-style:none;margin:0;padding:0;border-radius:16px;background:var(--card);box-shadow:0 2px 8px #33261a0f}
+.checks li+li label::before{content:"";position:absolute;top:0;left:50px;right:0;border-top:1px solid var(--line)}
+.checks label{position:relative;display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 16px;font-size:16px;line-height:1.3;cursor:pointer}
+.checks input{appearance:none;flex:none;width:22px;height:22px;margin:0;border:2px solid var(--ink2);border-radius:50%;cursor:pointer;transition:background-color 150ms var(--ease-out),border-color 150ms var(--ease-out)}
+.checks input:checked{border-color:#4DB366;background:#4DB366 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.800 9.300 2.900 2.900 5.500-6'/%3E%3C/svg%3E") center/100%}
 .capital-mark{width:16px;height:16px;color:var(--terra);flex:none}
 #explore-sheet [role=status]:not(:empty){padding:20px;color:var(--ink2)}
 @media(max-width:560px){
@@ -193,6 +193,20 @@ html:has(#explore-sheet[open]){overflow:hidden}
   #explore-sheet,#explore-sheet[open]{transform:none;transition-property:opacity,display,overlay}
   @starting-style{#explore-sheet[open]{opacity:0;transform:none}}
 }
+/* Countries visited map */
+.map-link{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;color:var(--ink2);font:600 14px var(--b);text-underline-offset:3px}
+.map-copy .lede{margin-top:0}
+.map-copy .pill{margin-top:24px}
+.continents{display:grid;gap:16px;margin-top:32px}
+.continents details{border:0;padding:0}
+.continents summary{padding:4px 2px}
+.continents summary h3{flex:1;font-size:clamp(24px,2.6vw,30px)}
+.continents summary span:not(.pm){color:var(--ink2);font-size:16px;font-variant-numeric:tabular-nums}
+.continents .checks{columns:4 230px;column-gap:0;padding:6px 0;margin:6px 2px 16px}
+.continents li{break-inside:avoid}
+.continents li+li label::before{content:none}
+.continents label{min-height:44px;padding-block:6px}
+.continents small{display:block;color:var(--ink2);font-size:13px}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--paper);font:600 14px var(--b);padding:6px 10px;border-radius:10px;transform:translate(-50%,-140%);white-space:nowrap;opacity:0;transition:opacity .12s}
 @media(max-width:860px){
   .hero{background:linear-gradient(var(--paper),var(--paper2));padding-block:8px 44px}
@@ -212,6 +226,8 @@ html:has(#explore-sheet[open]){overflow:hidden}
   #explore{border-top:1px solid var(--line);padding-top:38px}
   #explore>h2{display:block;font-size:clamp(32px,8.6vw,44px)}
   .explore-copy{display:block;margin:10px auto 20px;max-width:38ch}
+  .map-hero #explore{border:0;padding:0}
+  .map-hero .pill{display:none}
 }
 @media(max-width:380px){
   .date-line{font-size:13px}
@@ -441,7 +457,7 @@ footer a{color:var(--nightInk);text-decoration:none;margin-left:18px}
 .prose p,.prose ul,.prose ol{margin:0 0 14px;color:var(--ink2)}
 .prose li{margin-bottom:6px}
 .prose strong{color:var(--ink)}
-.prose a{color:var(--hi);font-weight:600}
+.prose a:not(.store){color:var(--hi);font-weight:600}
 .prose code{font-size:.92em;background:var(--paper2);border-radius:6px;padding:1px 5px}
 .prose table{border-collapse:collapse;width:100%;margin:0 0 18px;font-size:15px}
 .prose th,.prose td{border-bottom:1px solid var(--line);padding:8px 10px 8px 0;text-align:left;vertical-align:top}

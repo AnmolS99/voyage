@@ -1,23 +1,23 @@
 import { browserStore } from "./browser-store.ts";
+import { TERRITORIES } from "./country-count.ts";
 
 type Checked = { cities?: string[]; attractions?: string[] };
 export type Checklist = keyof Checked;
 type Travels = { v: 1; visited: string[]; wishlist: string[]; checked: Record<string, Checked> };
-
-/** Not UN member or observer states, so left out of progress as in the apps' `nonUNTerritories`. */
-export const TERRITORIES = new Set(["AQ", "BM", "EH", "FK", "FO", "GF", "GL", "NC", "PR", "TF", "TW", "XK"]);
-export const TOTAL_COUNTRIES = 195;
 
 const saved = browserStore<Travels>("voyage.travels", (s) =>
   s?.v === 1 && Array.isArray(s.visited) && Array.isArray(s.wishlist)
     ? { v: 1, visited: s.visited, wishlist: s.wishlist, checked: s.checked ?? {} }
     : { v: 1, visited: [], wishlist: [], checked: {} });
 
+const listeners: (() => void)[] = [];
+saved.onChange = () => { for (const listener of listeners) listener(); };
+
 const without = (list: string[], item: string) => list.filter((other) => other !== item);
 const toggled = (list: string[], item: string) => (list.includes(item) ? without(list, item) : [...list, item]);
 
 export const travels = {
-  set onChange(listener: (() => void) | null) { saved.onChange = listener; },
+  onChange(listener: () => void) { listeners.push(listener); },
   get persistent() { return saved.persistent; },
   get isEmpty() { return !saved.value.visited.length && !saved.value.wishlist.length; },
   get visitedCount() { return saved.value.visited.filter((code) => !TERRITORIES.has(code)).length; },

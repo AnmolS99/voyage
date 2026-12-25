@@ -1,0 +1,74 @@
+---
+import Base from "../layouts/Base.astro";
+import Globe from "../components/Globe.astro";
+import StoreButtons from "../components/StoreButtons.astro";
+import { countriesByContinent } from "../lib/world";
+import { flag } from "../scripts/daily/strings";
+import { TERRITORIES, TOTAL_COUNTRIES } from "../scripts/country-count";
+
+const continents = countriesByContinent();
+---
+<Base
+  title="Countries visited map: mark where you've been · voyage"
+  description="Make a free countries visited map on a 3D globe. Tick off the countries you've been to and see how much of the world you've visited. No sign-up."
+>
+  <header class="band hero map-hero" id="top">
+    <div class="wrap">
+      <div class="map-copy">
+        <h1>Countries visited map</h1>
+        <p class="lede">Mark the countries you've been to on a 3D globe and see how much of the world you've visited. Save the ones you dream of, too. It's free, with no sign-up.</p>
+        <a class="pill terra" href="#checklist">Use the checklist</a>
+      </div>
+      <Globe />
+    </div>
+  </header>
+
+  <section class="band" id="checklist">
+    <div class="wrap">
+      <h2 class="h2">Which countries have you visited?</h2>
+      <p class="lede">Tick a country and it's coloured in on the globe. You've visited <b><span id="list-count">0</span> of {TOTAL_COUNTRIES}</b> countries, or <b id="list-share">0%</b> of the world.</p>
+      <div class="continents">
+        {continents.map(({ name, places, total }) => (
+          <details open>
+            <summary>
+              <h3>{name}</h3>
+              {total > 0 && <span><span data-count>0</span> of {total}</span>}
+              <span class="pm" aria-hidden="true" />
+            </summary>
+            <ul class="checks">
+              {places.map((place) => (
+                <li><label>
+                  <input type="checkbox" value={place.code} data-counts={place.counts ? "" : undefined} autocomplete="off" />
+                  <span aria-hidden="true">{flag(place.code)}</span>
+                  <span>{place.name}{!place.counts && <small>Not in the count</small>}</span>
+                </label></li>
+              ))}
+            </ul>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap prose">
+      <h2>How are countries counted?</h2>
+      <p>voyage counts {TOTAL_COUNTRIES} countries: the 193 members of the United Nations and its two observer states, Palestine and Vatican City. Your percentage is the share of those {TOTAL_COUNTRIES} you've visited, not of the world's land area.</p>
+      <p>The map also has {TERRITORIES.size} places outside that count, such as Greenland, Puerto Rico and Antarctica. You can mark them as visited, but they don't change your total.</p>
+      <h2>What counts as visiting a country?</h2>
+      <p>That's up to you. Many travellers leave out airport layovers and count a country once they've left the airport. Others want a night there first. Pick one rule and stick to it, so your number means something to you.</p>
+      <h2>Which continent is a country on?</h2>
+      <p>Each country is listed once. Russia, Türkiye, Georgia, Armenia, Azerbaijan and Cyprus are under Asia here, and Egypt is under Africa. Central America and the Caribbean are part of North America.</p>
+      <h2>Is my map saved?</h2>
+      <p>Yes, in this browser, so it's there when you come back on the same device. Clearing your browser data removes it. The website and the apps keep separate maps.</p>
+      <h2>Take your map with you</h2>
+      <p>The free voyage app for iPhone and Android has the same globe, a flat map, medals for your travels and daily geography games.</p>
+      <StoreButtons />
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { startCountryChecklist } from "../scripts/country-checklist";
+  startCountryChecklist();
+</script>

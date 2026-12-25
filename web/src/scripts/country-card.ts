@@ -1,7 +1,8 @@
 import { flag } from "./daily/strings";
 import { fitTitle } from "./journey-title";
 import { loadPainting, type Destination } from "./journey";
-import { TOTAL_COUNTRIES, travels, type Checklist } from "./travels";
+import { TOTAL_COUNTRIES } from "./country-count";
+import { travels, type Checklist } from "./travels";
 import type { Country, World } from "./world";
 
 type Place = Destination & { cities: string[]; attractions: string[] };

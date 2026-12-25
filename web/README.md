@@ -10,6 +10,7 @@ from the repo at build time and is never copied into `web/`:
 | `/privacy`                  | `PRIVACY.md` at the repo root (the only copy of the policy)   |
 | Hero globe                  | `/world.json`, made from `shared/data/world.geojson` (simplified as one topology), and `shared/data/textures/` (`earth_texture.jpg` with `relief.png` hard-lit over it, as in the apps with Terrain on) |
 | Country card and Explore sheet | Names and capitals in `/world.json`; cities, attractions and Journey places in `/explore.json`, made from `shared/data/country_highlights.json` and `journey/`, fetched the first time Explore opens |
+| Checklist on `/countries-visited-map` | Names and continents in `shared/data/world.geojson`, with the same saved marks as the globe |
 | Practice rounds on `/practice` | `/daily.json`, made from `shared/data/neighbors.json` and `border_distances.json` |
 | Today's puzzles on `/daily` | The puzzles from Supabase at run time (`/api/daily`, below); the graph, names, capitals and aliases from `/daily-data.json`, made from `shared/data/` |
 | Today’s Journey             | `shared/data/journey/places.json`, paired WebPs and country details from `shared/data/world.geojson`. The local puzzle date selects the scene independently of game answers.        |

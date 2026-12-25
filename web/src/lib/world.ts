@@ -6,6 +6,7 @@ import { geoArea } from "d3-geo";
 import { topology } from "topojson-server";
 import { presimplify, quantile, simplify } from "topojson-simplify";
 import { feature } from "topojson-client";
+import { TERRITORIES } from "../scripts/country-count";
 import { REPO } from "./repo";
 
 const read = (name: string) => JSON.parse(readFileSync(join(REPO, "shared/data", name), "utf8"));
@@ -58,6 +59,28 @@ export function worldForWeb() {
     return { type: "Feature", id: f.id, properties, geometry: { type: "MultiPolygon", coordinates } };
   });
   return { type: "FeatureCollection", features };
+}
+
+/** In the order of the apps' `Continent.allCases`. */
+const CONTINENTS = ["Africa", "Asia", "Europe", "North America", "South America", "Oceania", "Antarctica"];
+
+/** Every place on the map by continent, by name, with whether it counts toward the 195. */
+export function countriesByContinent() {
+  const countries = read("world.geojson").features.map((f: any) => ({
+    code: f.id as string,
+    name: f.properties.name as string,
+    continent: f.properties.continent as string,
+    counts: !TERRITORIES.has(f.id),
+  }));
+  const stray = countries.find((c: any) => !CONTINENTS.includes(c.continent));
+  if (stray) throw new Error(`${stray.name} is on an unknown continent: ${stray.continent}`);
+  const sortName = (name: string) => name.replace(/^The /, "");
+  return CONTINENTS.map((name) => {
+    const places: { code: string; name: string; counts: boolean }[] = countries
+      .filter((c: any) => c.continent === name)
+      .sort((a: any, b: any) => sortName(a.name).localeCompare(sortName(b.name), "en"));
+    return { name, places, total: places.filter((place) => place.counts).length };
+  });
 }
 
 export const highlights = (): Record<string, { cities: string[]; attractions: string[] }> => read("country_highlights.json");
