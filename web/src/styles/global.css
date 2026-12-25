@@ -153,7 +153,7 @@ nav.top .links a{transition:color 150ms var(--ease-out)}
 @starting-style{#explore-sheet[open]{opacity:0;transform:scale(.97)}}
 #explore-sheet::backdrop{background:#10111a99}
 html:has(#explore-sheet[open]){overflow:hidden}
-.journey-header{position:relative;aspect-ratio:390/240;overflow:hidden;background:var(--paper2)}
+.journey-header{container-type:inline-size;position:relative;aspect-ratio:390/240;overflow:hidden;background:var(--paper2)}
 .journey-header img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
 .journey-header[data-light] img{opacity:1;transition:opacity 240ms var(--ease-out)}
 .journey-header::after{content:"";position:absolute;inset:auto 0 -1px;height:57px;background:linear-gradient(transparent,color-mix(in srgb,var(--paper) 55%,transparent) 55%,var(--paper))}
@@ -168,9 +168,11 @@ html:has(#explore-sheet[open]){overflow:hidden}
 .place-pin[hidden]{display:none}
 .place-pin svg{width:14px;height:14px;flex:none}
 .place-pin>span{display:grid;grid-template-columns:0fr;opacity:0;transition:grid-template-columns 200ms var(--ease-out),opacity 140ms var(--ease-out)}
-.place-pin>span>span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+/* The label keeps its final width and is uncovered, so it never re-wraps while the pin widens. */
+.place-pin>span>span{overflow:hidden}
+.place-pin b{display:block;width:max-content;max-width:calc(100cqw - 64px);font-weight:inherit;white-space:nowrap}
 .place-pin[aria-expanded=true]>span{grid-template-columns:1fr;opacity:1;padding:6px 2px 6px 6px}
-.place-pin[aria-expanded=true]>span>span{white-space:normal}
+.place-pin[aria-expanded=true] b{white-space:normal}
 .sheet-body{padding:12px 20px 24px;display:grid;gap:24px}
 .sheet-body[hidden]{display:none}
 .sheet-body h3{display:flex;align-items:center;gap:8px;font-size:21px;margin-bottom:12px}

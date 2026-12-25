@@ -125,7 +125,7 @@ function startExploreSheet() {
         return row;
       }));
     }
-    $("span span", pin).textContent = name;
+    $("b", pin).textContent = name;
     pin.hidden = false;
   }
 
