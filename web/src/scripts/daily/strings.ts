@@ -14,12 +14,18 @@ export const flag = (code: string) => (/^[A-Z]{2}$/.test(code) ? String.fromCode
 export const slug = (game: DailyGame) => game.replaceAll("_", "-");
 export const dailyLink = (game: DailyGame) => `/daily/${slug(game)}`;
 
+// What people search for: they don't know the games by name.
 const pitch: Record<DailyGame, string> = {
-  shortest_route: "daily country border game",
-  trivia: "daily geography question",
-  hot_or_cold: "daily guess the country game",
+  shortest_route: "connect two countries by their borders",
+  trivia: "geography question of the day",
+  hot_or_cold: "guess the country on a globe",
 };
-export const dailyTitle = (game: DailyGame | null) => game ? `${S.name(game)}: ${pitch[game]} · voyage` : "Daily geography games: play today's puzzles · voyage";
+export const dailyTitle = (game: DailyGame | null) => game ? `${S.name(game)}: ${pitch[game]} · voyage` : "Daily geography games: 3 free puzzles · voyage";
+export const dailyHeading = (game: DailyGame) => ({
+  shortest_route: "Shortest Route: connect two countries",
+  trivia: "Geography question of the day",
+  hot_or_cold: "Hot or Cold: guess the country",
+})[game];
 
 /** The game a /daily address names, or null for the overview. */
 export const gameAt = (path: string): DailyGame | null => GAMES.find((game) => path === dailyLink(game)) ?? null;

@@ -1,0 +1,32 @@
+name: IndexNow
+
+# Cloudflare deploys the website itself and reports it as a check, so this waits
+# for that check on main, then tells Bing and the others which pages to read again.
+on:
+  check_run:
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    if: >-
+      github.event.check_run.app.slug == 'cloudflare-workers-and-pages' &&
+      github.event.check_run.name == 'Workers Builds: voyage' &&
+      github.event.check_run.conclusion == 'success' &&
+      github.event.check_run.check_suite.head_branch == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.check_run.head_sha }}
+          fetch-depth: 2
+      - name: Notify search engines if the website changed
+        run: |
+          if git diff --quiet HEAD^ HEAD -- web PRIVACY.md shared/data shared/store ios/voyage/Assets.xcassets/AppIcon.appiconset; then
+            echo "This commit doesn't change the website."
+          else
+            node web/indexnow.js
+          fi

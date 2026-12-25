@@ -17,7 +17,7 @@ import { winFeedback, comparison, followUp, type Stats } from "./results";
 import { bucketLabels, FAILURE_LABEL, HISTOGRAM_MOTION } from "./stats";
 import { store, type Finished, type Moves } from "./store";
 import { submitResult } from "./submit";
-import { dailyTitle, flag, gameAt, GAMES, S, type DailyGame } from "./strings";
+import { dailyHeading, dailyTitle, flag, gameAt, GAMES, S, type DailyGame } from "./strings";
 
 type Daily = { day: string; puzzles: Partial<Record<DailyGame, Record<string, unknown>>>; floors: Partial<Record<DailyGame, number[]>> };
 type Ctx = { day: string; data: GameData; graph: Graph; world: World; floors: Daily["floors"]; byCode: Map<string, GameData["countries"][number]>; byName: Map<string, string> };
@@ -102,7 +102,7 @@ function navigateGames() {
     document.title = dailyTitle(active);
     $("d-hub").hidden = !!active;
     $("d-header").hidden = !active;
-    $("d-title").textContent = active ? S.name(active) : "";
+    $("d-title").textContent = active ? dailyHeading(active) : "";
     for (const game of GAMES) $(`ds-${TAB[game]}`).hidden = $(`rules-${game}`).hidden = active !== game;
     redraws.forEach((redraw) => redraw());
     if (focus) {
