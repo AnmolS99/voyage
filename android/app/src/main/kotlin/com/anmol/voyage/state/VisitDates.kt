@@ -98,12 +98,12 @@ data class VisitDates(
 
     val current: VisitDate? get() = if (end == End.FROM) from else pickedTo
 
-    /** The last years, newest first; for the end, from the start's year on. */
+    /** Every year since [FIRST_YEAR], newest first; for the end, from the start's year on. */
     val years: List<Int>
         get() = if (end == End.TO && from != null) {
             (from.year..maxOf(from.year, today.year)).toList()
         } else {
-            List(YEAR_COUNT) { today.year - it }
+            (today.year downTo FIRST_YEAR).toList()
         }
 
     val picksMonths: Boolean
@@ -181,7 +181,7 @@ data class VisitDates(
     }
 
     companion object {
-        const val YEAR_COUNT = 77
+        const val FIRST_YEAR = 1900
 
         fun of(from: VisitDate?, to: VisitDate?, today: VisitDate = VisitDate.today()) = VisitDates(
             today = today,

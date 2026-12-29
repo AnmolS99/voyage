@@ -82,7 +82,7 @@ struct VisitDates: Equatable {
     enum Step { case months, days, done }
     enum Mark { case none, selected, between }
 
-    static let yearCount = 77
+    static let firstYear = 1900
 
     let today: VisitDate
     private(set) var from: VisitDate?
@@ -109,10 +109,10 @@ struct VisitDates: Equatable {
 
     var current: VisitDate? { end == .from ? from : pickedTo }
 
-    /// The last years, newest first; for the end, from the start's year on.
+    /// Every year since `firstYear`, newest first; for the end, from the start's year on.
     var years: [Int] {
         if end == .to, let from { return Array(from.year...max(from.year, today.year)) }
-        return (0..<Self.yearCount).map { today.year - $0 }
+        return (Self.firstYear...max(Self.firstYear, today.year)).reversed()
     }
 
     var picksMonths: Bool { step == .months && current != nil && (end == .from || from?.month != nil) }

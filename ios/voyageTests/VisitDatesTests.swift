@@ -23,6 +23,11 @@ final class VisitDatesTests: XCTestCase {
         XCTAssertFalse(VisitDate(2025, 4).isBefore(VisitDate(2025, 4, 12)))
     }
 
+    func testTheYearsGoBackTo1900() {
+        XCTAssertEqual(dates().years.first, 2026)
+        XCTAssertEqual(dates().years.last, 1900)
+    }
+
     func testAVisitCanStartInOneYearAndEndInAnother() {
         var dates = self.dates()
         dates.pickYear(2024)

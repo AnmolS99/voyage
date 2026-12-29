@@ -111,4 +111,10 @@ class VisitDatesTest {
         val ending = dates.focus(End.TO)
         assertEquals(listOf(Mark.BETWEEN, Mark.SELECTED, Mark.NONE), (1..3).map { ending.mark(VisitDate(2025, it)) })
     }
+
+    @Test
+    fun `the years go back to 1900`() {
+        assertEquals(2026, dates().years.first())
+        assertEquals(1900, dates().years.last())
+    }
 }
