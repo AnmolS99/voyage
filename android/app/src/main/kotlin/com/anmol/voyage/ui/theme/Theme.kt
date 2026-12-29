@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import com.anmol.voyage.data.CountryDataCache
 import com.anmol.voyage.state.Daylight
@@ -99,6 +100,10 @@ private val VoyageDarkColorScheme = darkColorScheme(
     error = VoyagePalette.challengeWrong,
     onError = Color.White,
 )
+
+/** Whether the theme around this is a night one. */
+@Composable
+internal fun isDarkSurface(): Boolean = MaterialTheme.colorScheme.surface.luminance() < 0.5f
 
 /**
  * App theme.

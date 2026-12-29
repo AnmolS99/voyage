@@ -13,11 +13,22 @@ struct CountriesDock: View {
     /// Tapping the progress opens the country list on the visited countries.
     let onShowVisited: () -> Void
     let onExplore: () -> Void
+    /// The visit being filled in on the card's strip.
+    @Binding var newVisit: VisitDraft?
+    let availableHeight: CGFloat
 
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @GestureState(resetTransaction: Transaction(animation: .spring(response: 0.3, dampingFraction: 0.8)))
     private var dragOffset: CGFloat = 0
+
+    /// A phone on its side with the keyboard up has room for the field alone.
+    private var isCramped: Bool { ledgeMode == .form && availableHeight < 240 }
+
+    private var maxFormHeight: CGFloat {
+        let aroundForm = 2 * metrics.foldedCardRadius + metrics.bottomGap + (isCramped ? 0 : VisitLedge.headerHeight + 14)
+        return max(0, availableHeight - aroundForm)
+    }
 
     private var country: String? { globeState.selectedCountry }
     /// The last selected country, kept so the card's content is still there
@@ -27,6 +38,8 @@ struct CountriesDock: View {
     /// another country is picked: right after un-visiting, the preview would
     /// fill exactly the gap the shrinking bar left and look like leftover fill.
     @State private var justUnvisited: String?
+    /// The visit just saved from this card.
+    @State private var savedVisit: String?
     private var isOpen: Bool { country != nil }
     private var isLandscape: Bool { verticalSizeClass == .compact }
     private var metrics: Metrics { isLandscape ? .landscape : .portrait }
@@ -37,6 +50,62 @@ struct CountriesDock: View {
 
     var body: some View {
         let m = metrics
+        // The card folds down to its progress row while the strip is a form.
+        let showsCard = isOpen && ledgeMode != .form
+        VStack(spacing: -m.cardRadius) {
+            VisitLedge(
+                mode: ledgeMode,
+                country: country ?? lastCountry ?? "",
+                draft: $newVisit,
+                tuck: m.cardRadius,
+                cardRadius: cornerRadius,
+                showsHeader: !isCramped,
+                maxFormHeight: maxFormHeight,
+                onAdd: { newVisit = country.map { VisitDraft(country: $0) } },
+                onSave: { draft in
+                    globeState.saveVisit(draft)
+                    savedVisit = draft.id
+                    newVisit = nil
+                },
+                onSee: onExplore
+            )
+            .animation(ledgeMode == .hidden ? morphAnimation : morphAnimation.delay(ledgeMode == .ask ? 0.09 : 0),
+                       value: ledgeMode)
+            surface(m, showsCard: showsCard)
+        }
+        .frame(maxWidth: isOpen ? m.cardMaxWidth : m.dockMaxWidth)
+        .offset(y: dragOffset)
+        .padding(.horizontal, 21)
+        .padding(.bottom, m.bottomGap)
+        // Keyed on the country, not just open/closed: switching between
+        // countries whose header takes one line vs two (Chad → Central
+        // African Republic) resizes the card with the same spring.
+        .animation(morphAnimation, value: country)
+        .animation(morphAnimation, value: ledgeMode)
+        .onChange(of: country) { _, new in
+            if let new { lastCountry = new }
+            justUnvisited = nil
+            savedVisit = nil
+            if newVisit?.country != new { newVisit = nil }
+        }
+        .sensoryFeedback(.selection, trigger: country) { _, new in new != nil }
+        // Keyed on every visit, not `visitedCount`: that counts UN states only,
+        // so visiting a territory (Greenland) would never fire it.
+        .sensoryFeedback(.success, trigger: globeState.visitedCountries) { old, new in new.count > old.count }
+        .sensoryFeedback(.success, trigger: savedVisit) { _, new in new != nil }
+        .sensoryFeedback(.impact(weight: .light), trigger: globeState.wishlistCountries)
+    }
+
+    private var ledgeMode: VisitLedge.Mode {
+        guard let country, globeState.isVisited(country) else { return .hidden }
+        if newVisit?.country == country { return .form }
+        if let savedVisit, let visit = globeState.visits(in: country).first(where: { $0.id == savedVisit }) {
+            return .saved(cover: visit.photosHere.first)
+        }
+        return globeState.asksForVisit(country) ? .ask : .hidden
+    }
+
+    private func surface(_ m: Metrics, showsCard: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             // Pinned on top of the progress row: the content stays in place
             // while this container's height animates, so it unfolds upward out
@@ -45,16 +114,9 @@ struct CountriesDock: View {
                 if let shown = country ?? lastCountry {
                     cardContent(shown, m)
                         .padding(.bottom, m.cardRowSpacing)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            // Full width even while empty, so only the height animates.
-            .frame(maxWidth: .infinity)
-            .frame(height: isOpen ? nil : 0, alignment: .bottom)
-            .clipped()
-            .opacity(isOpen ? 1 : 0)
-            .allowsHitTesting(isOpen)
-            .accessibilityHidden(!isOpen)
+            .folded(!showsCard, alignment: .bottom)
 
             HStack(spacing: 12) {
                 progress
@@ -70,37 +132,27 @@ struct CountriesDock: View {
         // The whole surface owns its touches: gaps between rows must neither
         // pan the globe nor select the country beneath, and must start a swipe.
         .contentShape(surfaceShape)
-        .frame(maxWidth: isOpen ? m.cardMaxWidth : m.dockMaxWidth)
-        .offset(y: dragOffset)
-        .gesture(swipeDownToClose, isEnabled: isOpen)
-        .padding(.horizontal, 21)
-        .padding(.bottom, m.bottomGap)
-        // Keyed on the country, not just open/closed: switching between
-        // countries whose header takes one line vs two (Chad → Central
-        // African Republic) resizes the card with the same spring.
-        .animation(morphAnimation, value: country)
-        .onChange(of: country) { _, new in
-            if let new { lastCountry = new }
-            justUnvisited = nil
-        }
-        .sensoryFeedback(.selection, trigger: country) { _, new in new != nil }
-        // Keyed on every visit, not `visitedCount`: that counts UN states only,
-        // so visiting a territory (Greenland) would never fire it.
-        .sensoryFeedback(.success, trigger: globeState.visitedCountries) { old, new in new.count > old.count }
-        .sensoryFeedback(.impact(weight: .light), trigger: globeState.wishlistCountries)
+        .gesture(swipeDownToClose, isEnabled: showsCard)
+    }
+
+    private var cornerRadius: CGFloat {
+        guard isOpen else { return metrics.dockHeight / 2 }
+        return ledgeMode == .form ? metrics.foldedCardRadius : metrics.cardRadius
     }
 
     private var surfaceShape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: isOpen ? metrics.cardRadius : metrics.dockHeight / 2, style: .continuous)
+        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
     }
 
     // MARK: - Animation
 
     private var morphAnimation: Animation {
+        Self.morph(opening: isOpen, reduceMotion: reduceMotion)
+    }
+
+    static func morph(opening: Bool, reduceMotion: Bool) -> Animation {
         if reduceMotion { return .easeInOut(duration: 0.25) }
-        return isOpen
-            ? .spring(response: 0.42, dampingFraction: 0.82)
-            : .spring(response: 0.36, dampingFraction: 0.82)
+        return .spring(response: opening ? 0.42 : 0.36, dampingFraction: 0.82)
     }
 
     private var swipeDownToClose: some Gesture {
@@ -332,6 +384,8 @@ struct CountriesDock: View {
         let dockMaxWidth: CGFloat
         let cardMaxWidth: CGFloat
         let cardRadius: CGFloat
+        /// Half the height of the card's bottom row on its own.
+        let foldedCardRadius: CGFloat
         let cardPadding: EdgeInsets
         let cardRowSpacing: CGFloat
         let buttonHeight: CGFloat
@@ -349,14 +403,14 @@ struct CountriesDock: View {
 
         static let portrait = Metrics(
             dockHeight: 56, plusSize: 42, dockMaxWidth: 480, cardMaxWidth: 480,
-            cardRadius: 26, cardPadding: EdgeInsets(top: 11, leading: 16, bottom: 13, trailing: 11),
+            cardRadius: 26, foldedCardRadius: 19, cardPadding: EdgeInsets(top: 11, leading: 16, bottom: 13, trailing: 11),
             cardRowSpacing: 11, buttonHeight: 36, buttonFontSize: 14, buttonSpacing: 7,
             buttonsFillWidth: true, bottomGap: 10
         )
 
         static let landscape = Metrics(
             dockHeight: 46, plusSize: 36, dockMaxWidth: 514, cardMaxWidth: 640,
-            cardRadius: 24, cardPadding: EdgeInsets(top: 9, leading: 16, bottom: 11, trailing: 9),
+            cardRadius: 24, foldedCardRadius: 17, cardPadding: EdgeInsets(top: 9, leading: 16, bottom: 11, trailing: 9),
             cardRowSpacing: 9, buttonHeight: 34, buttonFontSize: 13.5, buttonSpacing: 6,
             buttonsFillWidth: false, bottomGap: 8
         )

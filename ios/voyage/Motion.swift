@@ -26,6 +26,18 @@ private struct RiseFromBottomTransition: ViewModifier {
 }
 
 extension View {
+    /// Folds a row away by animating its height, while its content stays put.
+    func folded(_ isFolded: Bool, alignment: Alignment = .top) -> some View {
+        fixedSize(horizontal: false, vertical: true)
+            // Full width even while empty, so only the height animates.
+            .frame(maxWidth: .infinity)
+            .frame(height: isFolded ? 0 : nil, alignment: alignment)
+            .clipped()
+            .opacity(isFolded ? 0 : 1)
+            .allowsHitTesting(!isFolded)
+            .accessibilityHidden(isFolded)
+    }
+
     func riseFromBottomTransition() -> some View {
         modifier(RiseFromBottomTransition())
     }

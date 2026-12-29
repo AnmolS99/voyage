@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,24 +35,36 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.anmol.voyage.R
 import com.anmol.voyage.data.CountryDetail
 import com.anmol.voyage.data.capitalsLine
+import com.anmol.voyage.state.VisitDraft
 import com.anmol.voyage.state.VoyageState
 import com.anmol.voyage.ui.theme.DisplayCapitalsCentre
 import com.anmol.voyage.ui.theme.LocalVoyageFonts
 import com.anmol.voyage.ui.theme.VoyagePalette
 import com.anmol.voyage.ui.theme.displayCapitalsCentre
 import com.anmol.voyage.ui.theme.isDarkNow
+import com.anmol.voyage.ui.visits.VisitDetail
+import com.anmol.voyage.ui.visits.VisitsSection
+import com.anmol.voyage.ui.visits.photosHere
 
 /**
  * Country details: flag, name, capital and continent, the visited/wishlist
@@ -66,6 +79,7 @@ import com.anmol.voyage.ui.theme.isDarkNow
 fun CountryDetailSheet(
     detail: CountryDetail,
     state: VoyageState,
+    onEditVisit: (VisitDraft) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -76,6 +90,12 @@ fun CountryDetailSheet(
     val isDark = state.themeMode.isDarkNow()
     val art = rememberJourneyArt(detail.isoCode, isDark)
     val place = rememberJourneyPlace(detail.isoCode)
+    val visits = state.visitsIn(detail.name)
+    // By night when the header above shows the day.
+    val painting = rememberJourneyArt(detail.isoCode.takeIf { visits.any { it.photosHere().isEmpty() } }, !isDark)
+    var openVisit by rememberSaveable { mutableStateOf<String?>(null) }
+    var openPhoto by rememberSaveable { mutableIntStateOf(0) }
+    val visitFrames = remember { HashMap<String, Rect>() }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -111,7 +131,7 @@ fun CountryDetailSheet(
             }
 
             Column(
-                modifier = Modifier.padding(horizontal = 24.dp),
+                modifier = Modifier.padding(horizontal = GUTTER),
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
                 // With art, the name and flag sit on it, and the capitals are badged in
@@ -122,6 +142,20 @@ fun CountryDetailSheet(
                     VisitedChip(state = state, country = detail.name)
                     WishlistChip(state = state, country = detail.name)
                 }
+
+                VisitsSection(
+                    visits = visits,
+                    countryName = detail.name,
+                    painting = painting,
+                    gutter = GUTTER,
+                    frames = visitFrames,
+                    openId = openVisit,
+                    onAdd = { onEditVisit(VisitDraft.new(detail.name)) },
+                    onOpen = { visit, photo ->
+                        openPhoto = photo
+                        openVisit = visit.id
+                    },
+                )
 
                 if (detail.cities.isNotEmpty()) {
                     ChecklistSection(
@@ -156,7 +190,21 @@ fun CountryDetailSheet(
             }
         }
     }
+
+    visits.firstOrNull { it.id == openVisit }?.let { visit ->
+        VisitDetail(
+            visit = visit,
+            photo = openPhoto,
+            countryName = detail.name,
+            painting = painting,
+            card = { visitFrames[visit.id] },
+            onEdit = { onEditVisit(VisitDraft.of(visit)) },
+            onClosed = { openVisit = null },
+        )
+    }
 }
+
+private val GUTTER = 24.dp
 
 @Composable
 private fun Header(detail: CountryDetail) {
@@ -197,6 +245,43 @@ private fun subtitleOf(detail: CountryDetail): String? {
 }
 
 /**
+ * A section's icon and title, with [trailing] at the end. The icon centres on the
+ * title's capitals, not its line box — as on iOS.
+ */
+@Composable
+internal fun ExploreSectionHeader(
+    title: String,
+    icon: ImageVector,
+    trailing: @Composable RowScope.(titleSize: TextUnit) -> Unit = {},
+) {
+    val titleSize = MaterialTheme.typography.titleMedium.fontSize
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier
+                .size(20.dp)
+                .alignBy { it.measuredHeight / 2 },
+        )
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+            fontFamily = LocalVoyageFonts.current.display,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier
+                .weight(1f)
+                .alignBy(DisplayCapitalsCentre)
+                .displayCapitalsCentre(titleSize),
+        )
+        trailing(titleSize)
+    }
+}
+
+/**
  * One highlights list: a header with its progress, then the items as checkable
  * rows on a card.
  */
@@ -210,31 +295,7 @@ private fun ChecklistSection(
     badgedItems: List<String> = emptyList(),
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        // The icon centres on the title's capitals, not its line box, and the
-        // count sits on the title's baseline — as on iOS.
-        val titleSize = MaterialTheme.typography.titleMedium.fontSize
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier
-                    .size(20.dp)
-                    .alignBy { it.measuredHeight / 2 },
-            )
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                fontFamily = LocalVoyageFonts.current.display,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier
-                    .weight(1f)
-                    .alignBy(DisplayCapitalsCentre)
-                    .displayCapitalsCentre(titleSize),
-            )
+        ExploreSectionHeader(title, icon) { titleSize ->
             Text(
                 text = stringResource(
                     R.string.country_checked_count,

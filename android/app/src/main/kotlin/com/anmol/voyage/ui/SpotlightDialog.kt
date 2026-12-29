@@ -65,7 +65,7 @@ fun SpotlightDialog(
         // stops at the status bar, leaving the screen behind undimmed above it.
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
-        EdgeToEdgeDialogWindow()
+        EdgeToEdgeDialogWindow(darkIcons = false)
 
         val blurred = dialogBackgroundBlur(BLUR_RADIUS, visibility)
 
@@ -153,15 +153,15 @@ private fun dialogBackgroundBlur(radius: Dp, visibility: () -> Float): Boolean {
 
 /**
  * Lets this dialog's window reach into the status bar and display cutout, with
- * the bars themselves transparent and their icons light over the dark scrim.
+ * the bars themselves transparent and their icons light unless [darkIcons].
  * `decorFitsSystemWindows = false` alone lays the content out under the bars
  * but leaves the cutout band, and on older releases the bars' own color, to
  * the platform.
  */
 @Composable
-private fun EdgeToEdgeDialogWindow() {
+internal fun EdgeToEdgeDialogWindow(darkIcons: Boolean) {
     val view = LocalView.current
-    DisposableEffect(view) {
+    DisposableEffect(view, darkIcons) {
         val window = (view.parent as? DialogWindowProvider)?.window
         if (window != null) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -181,8 +181,8 @@ private fun EdgeToEdgeDialogWindow() {
                 window.navigationBarColor = android.graphics.Color.TRANSPARENT
             }
             WindowCompat.getInsetsController(window, view).apply {
-                isAppearanceLightStatusBars = false
-                isAppearanceLightNavigationBars = false
+                isAppearanceLightStatusBars = darkIcons
+                isAppearanceLightNavigationBars = darkIcons
             }
         }
         onDispose { }

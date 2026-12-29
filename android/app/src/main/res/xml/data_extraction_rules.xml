@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Auto Backup and device-to-device transfer on API 31+. Same rule as
-  backup_rules.xml: the saved state travels, nothing else does.
+  backup_rules.xml: the saved state travels, nothing else does. Visit photos move
+  only device to device: they could pass Auto Backup's 25 MB limit, and an app over
+  it is not backed up at all.
 -->
 <data-extraction-rules>
     <cloud-backup>
@@ -9,5 +11,6 @@
     </cloud-backup>
     <device-transfer>
         <include domain="file" path="datastore/" />
+        <include domain="file" path="visit-photos/" />
     </device-transfer>
 </data-extraction-rules>
