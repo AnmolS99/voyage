@@ -41,7 +41,7 @@ Reserve celebration for a newly earned result. Respect reduced motion.
 
 Use the native palettes as implementation references. Keep visited yellow,
 wishlist purple and land green for geography. Use the native Daily badge
-colours for games. Give the primary terracotta action a dark, readable label.
+colours for games. Labels on terracotta are white, in semibold.
 Use words or symbols alongside result colours. Check warm daylight and slate
 night surfaces, including text contrast and focus.
 

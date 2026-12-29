@@ -273,7 +273,7 @@ private fun SaveButton(enabled: Boolean, onClick: () -> Unit) {
         Text(
             stringResource(R.string.visit_save),
             style = textStyle(16, FontWeight.SemiBold),
-            color = VoyagePalette.textPrimaryLight,
+            color = Color.White,
         )
     }
 }

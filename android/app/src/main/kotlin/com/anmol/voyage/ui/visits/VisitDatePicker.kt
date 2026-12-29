@@ -5,10 +5,10 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -28,6 +28,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -39,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -88,7 +90,7 @@ internal fun VisitDatePicker(dates: VisitDates, onChange: (VisitDates.() -> Visi
 @Composable
 private fun Ends(dates: VisitDates, onChange: (VisitDates.() -> VisitDates) -> Unit, modifier: Modifier) {
     val slide by animateFloatAsState(if (dates.end == End.TO) 1f else 0f, spring(0.9f, stiffnessFor(0.32f)))
-    val ring by animateFloatAsState(if (dates.step == Step.DONE) 0f else 1f)
+    val pill by animateFloatAsState(if (dates.step == Step.DONE) 0f else 1f)
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(16.dp))
@@ -102,20 +104,22 @@ private fun Ends(dates: VisitDates, onChange: (VisitDates.() -> VisitDates) -> U
                 .fillMaxHeight()
                 .graphicsLayer {
                     translationX = slide * size.width
-                    alpha = ring
+                    alpha = pill
                 }
-                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(13.dp))
-                .border(1.5.dp, VoyagePalette.buttonColor, RoundedCornerShape(13.dp)),
+                .shadow(2.dp, RoundedCornerShape(13.dp))
+                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(13.dp)),
         )
         Row {
-            EndButton(
-                name = stringResource(R.string.visit_from),
-                date = dates.from,
-                placeholder = stringResource(R.string.visit_pick_year),
-                selected = dates.end == End.FROM,
-                onClick = { onChange { focus(End.FROM) } },
-                modifier = Modifier.weight(1f),
-            )
+            Box(modifier = Modifier.weight(1f)) {
+                EndButton(
+                    name = stringResource(R.string.visit_from),
+                    date = dates.from,
+                    placeholder = stringResource(R.string.visit_pick_year),
+                    selected = dates.end == End.FROM,
+                    onClick = { onChange { focus(End.FROM) } },
+                )
+                PickArrow(active = dates.end == End.FROM && dates.step != Step.DONE)
+            }
             Box(modifier = Modifier.weight(1f)) {
                 EndButton(
                     name = stringResource(R.string.visit_to),
@@ -134,10 +138,23 @@ private fun Ends(dates: VisitDates, onChange: (VisitDates.() -> VisitDates) -> U
                         onClick = { onChange { clearEnd() } },
                         modifier = Modifier.align(Alignment.CenterEnd),
                     )
+                } else {
+                    PickArrow(active = dates.end == End.TO && dates.step != Step.DONE)
                 }
             }
         }
     }
+}
+
+/** Points at the choices below: this is a pick, not a text field. */
+@Composable
+private fun BoxScope.PickArrow(active: Boolean) {
+    Icon(
+        Icons.Rounded.KeyboardArrowDown,
+        contentDescription = null,
+        tint = if (active) visitAccent() else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+        modifier = Modifier.align(Alignment.CenterEnd).padding(end = 12.dp).size(20.dp),
+    )
 }
 
 @Composable
@@ -158,7 +175,7 @@ private fun EndButton(
             .clip(RoundedCornerShape(13.dp))
             .clickable(enabled = enabled, role = Role.Tab, onClick = onClick)
             .semantics(mergeDescendants = true) { this.selected = selected }
-            .padding(horizontal = 14.dp),
+            .padding(start = 14.dp, end = 40.dp),
         verticalArrangement = Arrangement.Center,
     ) {
         Text(name, style = textStyle(12), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -264,7 +281,7 @@ private fun Marked(
             .semantics { selected = mark == Mark.SELECTED },
         contentAlignment = Alignment.Center,
     ) {
-        content(if (mark == Mark.SELECTED) VoyagePalette.textPrimaryLight else MaterialTheme.colorScheme.onSurface)
+        content(if (mark == Mark.SELECTED) Color.White else MaterialTheme.colorScheme.onSurface)
     }
 }
 

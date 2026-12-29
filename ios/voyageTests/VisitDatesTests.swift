@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import voyage
 
@@ -21,6 +22,24 @@ final class VisitDatesTests: XCTestCase {
         XCTAssertTrue(VisitDate(2024, 12).isBefore(VisitDate(2025)))
         XCTAssertFalse(VisitDate(2025).isBefore(VisitDate(2025, 4)))
         XCTAssertFalse(VisitDate(2025, 4).isBefore(VisitDate(2025, 4, 12)))
+    }
+
+    @MainActor
+    func testTheYearsStartInLineWithTheForm() throws {
+        let host = UIHostingController(rootView: OpeningLedge())
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = host
+        window.makeKeyAndVisible()
+        RunLoop.main.run(until: Date().addingTimeInterval(1.5))
+        let row = try XCTUnwrap(horizontalScroller(in: host.view))
+        XCTAssertEqual(row.contentOffset.x, -row.adjustedContentInset.left, accuracy: 0.5)
+    }
+
+    @MainActor
+    private func horizontalScroller(in view: UIView) -> UIScrollView? {
+        if let scroller = view as? UIScrollView, scroller.contentSize.width > scroller.bounds.width { return scroller }
+        return view.subviews.lazy.compactMap { self.horizontalScroller(in: $0) }.first
     }
 
     func testTheYearsGoBackTo1900() {
@@ -136,5 +155,20 @@ final class VisitDatesTests: XCTestCase {
             // ICU's thin spaces around the dash differ between versions.
             XCTAssertEqual(period?.replacing(/\s*–\s*/, with: "–"), text)
         }
+    }
+}
+
+/// The strip as the dock opens it: asked first, then grown into the form.
+private struct OpeningLedge: View {
+    @State private var draft: VisitDraft?
+
+    var body: some View {
+        VisitLedge(mode: draft == nil ? .ask : .form, country: "Japan", draft: $draft, tuck: 26, cardRadius: 26,
+                   showsHeader: true, maxFormHeight: 600, onAdd: {}, onSave: { _ in }, onSee: {})
+            .padding(.horizontal, 16)
+            .task {
+                try? await Task.sleep(for: .milliseconds(300))
+                withAnimation(CountriesDock.morph(opening: true, reduceMotion: false)) { draft = VisitDraft(country: "Japan") }
+            }
     }
 }

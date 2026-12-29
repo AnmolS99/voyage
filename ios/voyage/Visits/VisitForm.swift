@@ -142,7 +142,7 @@ struct VisitForm: View {
         return Button(action: onSave) {
             Text(VisitStrings.save)
                 .font(.voyageText(16, weight: .semibold))
-                .foregroundStyle(AppColors.textPrimaryLight)
+                .foregroundStyle(.white)
                 .frame(maxWidth: .infinity, minHeight: 48)
                 .background(AppColors.buttonColor, in: Capsule())
         }

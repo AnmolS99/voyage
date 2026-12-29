@@ -32,19 +32,20 @@ struct VisitDatePicker: View {
     private var ends: some View {
         HStack(spacing: 0) {
             endButton(.from, VisitStrings.from, dates.from, placeholder: VisitStrings.pickYear)
+                .overlay(alignment: .trailing) { pickArrow(.from) }
             endButton(.to, VisitStrings.to, dates.to,
                       placeholder: dates.step == .days && dates.end == .to ? VisitStrings.lastDay : VisitStrings.optional)
                 .disabled(dates.from == nil)
                 .opacity(dates.from == nil ? 0.5 : 1)
                 .overlay(alignment: .trailing) {
-                    if dates.to != nil { clearEndButton.transition(.opacity) }
+                    if dates.to != nil { clearEndButton.transition(.opacity) } else { pickArrow(.to) }
                 }
         }
         .background {
             GeometryReader { proxy in
                 RoundedRectangle(cornerRadius: 13, style: .continuous)
                     .fill(AppColors.cardBackground(isDarkMode: isDark))
-                    .strokeBorder(AppColors.buttonColor, lineWidth: 1.5)
+                    .shadow(color: .black.opacity(isDark ? 0.25 : 0.1), radius: 4, y: 1)
                     .frame(width: proxy.size.width / 2)
                     .offset(x: dates.end == .to ? proxy.size.width / 2 : 0)
             }
@@ -68,13 +69,23 @@ struct VisitDatePicker: View {
                     .minimumScaleFactor(0.8)
             }
             .padding(.leading, 14)
-            .padding(.trailing, end == .to ? 40 : 14)
+            .padding(.trailing, 40)
             .frame(maxWidth: .infinity, minHeight: 58, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.pressable)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(dates.end == end ? .isSelected : [])
+    }
+
+    /// Points at the choices below: this is a pick, not a text field.
+    private func pickArrow(_ end: VisitDates.End) -> some View {
+        Image(systemName: "chevron.down")
+            .font(.system(size: 12, weight: .bold))
+            .foregroundStyle(dates.end == end && dates.step != .done ? AnyShapeStyle(accent) : AnyShapeStyle(.tertiary))
+            .frame(width: 44)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 
     private var clearEndButton: some View {
@@ -100,8 +111,8 @@ struct VisitDatePicker: View {
                             .id(year)
                     }
                 }
-                .padding(.horizontal, VisitForm.inset)
             }
+            .contentMargins(.horizontal, VisitForm.inset, for: .scrollContent)
             .onAppear { showSelectedYear(scroller) }
             .onChange(of: dates.end) { showSelectedYear(scroller) }
             .onChange(of: dates.step) { showSelectedYear(scroller) }
@@ -109,9 +120,11 @@ struct VisitDatePicker: View {
     }
 
     private func showSelectedYear(_ scroller: ScrollViewProxy) {
-        guard let year = dates.current?.year ?? dates.years.first else { return }
-        // After the row has the other end's years.
-        Task { scroller.scrollTo(year, anchor: .center) }
+        guard let first = dates.years.first else { return }
+        let year = dates.current?.year ?? first
+        // After the row has the other end's years. Centered while the form still opens,
+        // the first year would end up past the edge.
+        Task { scroller.scrollTo(year, anchor: year == first ? .leading : .center) }
     }
 
     private var months: some View {
@@ -271,7 +284,7 @@ private extension View {
         case .selected: AppColors.buttonColor
         case .between: AppColors.buttonColor.opacity(0.28)
         }
-        return foregroundStyle(mark == .selected ? AppColors.textPrimaryLight : Color.primary)
+        return foregroundStyle(mark == .selected ? Color.white : Color.primary)
             .background(fill, in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
     }
 }
