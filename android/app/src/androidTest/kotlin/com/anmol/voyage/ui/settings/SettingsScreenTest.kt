@@ -1,5 +1,9 @@
 package com.anmol.voyage.ui.settings
 
+import android.app.Activity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
@@ -14,6 +18,8 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
 import com.anmol.voyage.R
 import com.anmol.voyage.state.GlobeStyle
+import com.anmol.voyage.store.PurchaseOutcome
+import com.anmol.voyage.store.StyleStore
 import com.anmol.voyage.state.ThemeMode
 import com.anmol.voyage.state.VoyageState
 import org.junit.Assert.assertEquals
@@ -32,12 +38,13 @@ class SettingsScreenTest {
     val composeTestRule = createComposeRule()
 
     private val state = VoyageState()
+    private val styles = FakeStyleStore()
 
     private fun string(id: Int): String =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
 
     private fun showSettings() {
-        composeTestRule.setContent { SettingsScreen(state = state) }
+        composeTestRule.setContent { SettingsScreen(state = state, styles = styles) }
         // The saved state loads on the main thread; a choice made before it lands
         // would be overwritten by the defaults.
         composeTestRule.waitUntil { state.isLoaded }
@@ -83,6 +90,24 @@ class SettingsScreenTest {
 
         composeTestRule.onNodeWithText(string(R.string.style_current)).assertIsDisplayed()
         composeTestRule.onNodeWithTag(USE_STYLE_TAG).assertDoesNotExist()
+    }
+
+    @Test
+    fun aPaidStyleIsUsedOnlyOnceBought() {
+        showSettings()
+
+        open(GlobeStyle.Antique)
+        composeTestRule.onNodeWithTag(USE_STYLE_TAG).assertDoesNotExist()
+        styles.outcome = PurchaseOutcome.Cancelled
+        composeTestRule.onNodeWithTag(BUY_STYLE_TAG).performClick()
+        composeTestRule.waitForIdle()
+        assertEquals(GlobeStyle.Realistic, state.globeStyle)
+
+        styles.outcome = PurchaseOutcome.Unlocked
+        composeTestRule.onNodeWithTag(BUY_STYLE_TAG).performClick()
+        composeTestRule.waitForIdle()
+        assertEquals(GlobeStyle.Antique, state.globeStyle)
+        composeTestRule.onNodeWithTag(BUY_STYLE_TAG).assertDoesNotExist()
     }
 
     @Test
@@ -195,5 +220,18 @@ class SettingsScreenTest {
         composeTestRule.onNodeWithTag(RATE_APP_TAG).performScrollTo().performClick()
 
         assertEquals(listOf(PLAY_STORE_WEB_URL), opened)
+    }
+}
+
+private class FakeStyleStore : StyleStore {
+    var outcome = PurchaseOutcome.Cancelled
+    override var owned by mutableStateOf<Set<GlobeStyle>?>(emptySet())
+    override val prices = mapOf(GlobeStyle.Antique to "$1.99")
+
+    override suspend fun loadPrices() = Unit
+
+    override suspend fun buy(activity: Activity, style: GlobeStyle): PurchaseOutcome {
+        if (outcome == PurchaseOutcome.Unlocked) owned = setOf(style)
+        return outcome
     }
 }

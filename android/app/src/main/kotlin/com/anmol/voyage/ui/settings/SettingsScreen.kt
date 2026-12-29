@@ -57,6 +57,8 @@ import com.anmol.voyage.account.RenameAccountDialog
 import com.anmol.voyage.account.UserAccount
 import com.anmol.voyage.state.ThemeMode
 import com.anmol.voyage.state.VoyageState
+import com.anmol.voyage.store.PlayStyleStore
+import com.anmol.voyage.store.StyleStore
 import com.anmol.voyage.ui.theme.VoyagePalette
 import com.anmol.voyage.ui.theme.readableWidth
 import com.anmol.voyage.ui.theme.voyageCardColors
@@ -82,6 +84,7 @@ fun SettingsScreen(
     state: VoyageState,
     modifier: Modifier = Modifier,
     account: UserAccount = OnlineServices.instance.account,
+    styles: StyleStore = PlayStyleStore.instance,
     openNews: (() -> Unit)? = null,
 ) {
     var confirmingReset by rememberSaveable { mutableStateOf(false) }
@@ -100,7 +103,7 @@ fun SettingsScreen(
         ) {
             ThemeSetting(selected = state.themeMode, onSelect = state::setThemeMode)
             AppIconSetting()
-            GlobeStyleSetting(selected = state.globeStyle, onSelect = state::setGlobeStyle)
+            GlobeStyleSetting(selected = state.globeStyle, styles = styles, onSelect = state::setGlobeStyle)
             TerrainSetting(checked = state.showsTerrain, onCheckedChange = state::setShowsTerrain)
         }
 

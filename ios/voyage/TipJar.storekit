@@ -48,6 +48,21 @@
       "productID" : "com.anmol.voyage.tip.large",
       "referenceName" : "Large Tip",
       "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "1.99",
+      "familyShareable" : false,
+      "internalID" : "style_antique",
+      "localizations" : [
+        {
+          "description" : "An old desk globe for your map",
+          "displayName" : "Antique globe",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.anmol.voyage.style.antique",
+      "referenceName" : "Antique globe style",
+      "type" : "NonConsumable"
     }
   ],
   "settings" : {

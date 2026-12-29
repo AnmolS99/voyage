@@ -22,6 +22,7 @@ STYLES = {
     "stylized": "stylized_earth_texture.jpg",
     "natural": "natural_earth_texture.jpg",
     "realistic": "earth_texture.jpg",
+    "antique": "antique_earth_texture.jpg",
 }
 
 SIZE = 480

@@ -169,6 +169,7 @@ struct SettingsView: View {
                                     style: style,
                                     isSelected: globeState.globeStyle == style,
                                     isPresented: previewedStyle == style,
+                                    isLocked: !StyleStore.shared.isUnlocked(style),
                                     onFrameChange: { previewFrames[style] = $0 }
                                 ) {
                                     previewedStyle = style
@@ -304,7 +305,8 @@ struct SettingsView: View {
                     }
                     .listRowBackground(AppColors.cardBackground(isDarkMode: globeState.isDarkMode))
                 } footer: {
-                    Text("© 2026 Anmol Singh. All rights reserved.")
+                    Text("© 2026 Anmol Singh. All rights reserved.\nSatellite imagery: NASA Earth Observatory")
+                        .multilineTextAlignment(.center)
                         .font(.voyageText(13))
                         .frame(maxWidth: .infinity)
                         .padding(.top, 16)

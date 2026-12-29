@@ -28,7 +28,7 @@ final class EarthTextureTests: XCTestCase {
     }
 
     func testEveryStyleCompressesAtItsFullSize() throws {
-        let sizes: [GlobeStyle: Int] = [.realistic: 8192, .natural: 8192, .stylized: 4096]
+        let sizes: [GlobeStyle: Int] = [.realistic: 8192, .natural: 8192, .stylized: 4096, .antique: 8192]
         for style in GlobeStyle.allCases {
             let url = try XCTUnwrap(EarthTexture.url(named: style.textureName))
             let file = try XCTUnwrap(EarthTexture.compressed(contentsOf: url), "\(style)")

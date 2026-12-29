@@ -30,9 +30,10 @@ enum class ViewMode {
  * @property textureAsset the style's image under `shared/data/` — the same file
  *   iOS bundles as `GlobeStyle.textureName`.
  * @property previewAsset its still in Settings, iOS's `GlobeStyle.previewName`.
+ * @property productId the one-time purchase that unlocks it, the same ID in both stores.
  */
 @Serializable
-enum class GlobeStyle(val textureAsset: String, val previewAsset: String) {
+enum class GlobeStyle(val textureAsset: String, val previewAsset: String, val productId: String? = null) {
     @SerialName("stylized")
     Stylized("textures/stylized_earth_texture.jpg", "globe-previews/stylized.webp"),
 
@@ -41,6 +42,13 @@ enum class GlobeStyle(val textureAsset: String, val previewAsset: String) {
 
     @SerialName("realistic")
     Realistic("textures/earth_texture.jpg", "globe-previews/realistic.webp"),
+
+    @SerialName("antique")
+    Antique(
+        "textures/antique_earth_texture.jpg",
+        "globe-previews/antique.webp",
+        productId = "com.anmol.voyage.style.antique",
+    ),
 }
 
 /**

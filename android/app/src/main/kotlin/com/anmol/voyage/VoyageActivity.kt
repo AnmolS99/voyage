@@ -16,6 +16,7 @@ import androidx.lifecycle.ViewModelProvider
 import com.anmol.voyage.account.OnlineServices
 import com.anmol.voyage.daily.DailyLink
 import com.anmol.voyage.state.VoyageState
+import com.anmol.voyage.store.PlayStyleStore
 import com.anmol.voyage.ui.settings.LauncherIcon
 import com.anmol.voyage.ui.theme.VoyageTheme
 import com.anmol.voyage.ui.theme.isDarkNow
@@ -82,6 +83,7 @@ class VoyageActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         OnlineServices.instance.appBecameActive()
+        PlayStyleStore.instance.refresh()
     }
 
     override fun onStop() {

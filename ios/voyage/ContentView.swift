@@ -102,6 +102,11 @@ struct ContentView: View {
                 globeState.refreshDaylight()
             }
         }
+        .task {
+            await StyleStore.shared.observe { style in
+                if globeState.globeStyle == style { globeState.setGlobeStyle(.realistic) }
+            }
+        }
         .overlay { AchievementUnlockCelebration(globeState: globeState) }
         .overlay(alignment: .bottom) {
             if showDailyToast {
@@ -190,6 +195,7 @@ enum GlobeStyle: String, CaseIterable {
     case stylized
     case natural
     case realistic
+    case antique
 
     /// Bundled from `shared/data/textures/`, the same files Android reads.
     var textureName: String {
@@ -197,6 +203,7 @@ enum GlobeStyle: String, CaseIterable {
         case .stylized: return "stylized_earth_texture.jpg"
         case .natural: return "natural_earth_texture.jpg"
         case .realistic: return "earth_texture.jpg"
+        case .antique: return "antique_earth_texture.jpg"
         }
     }
 
@@ -207,8 +214,14 @@ enum GlobeStyle: String, CaseIterable {
         switch self {
         case .stylized: return "Stylized"
         case .natural: return "Natural"
-        case .realistic: return "Realistic"
+        case .realistic: return "Satellite"
+        case .antique: return "Antique"
         }
+    }
+
+    /// The one-time purchase that unlocks it, the same ID in both stores.
+    var productID: String? {
+        self == .antique ? "com.anmol.voyage.style.antique" : nil
     }
 }
 

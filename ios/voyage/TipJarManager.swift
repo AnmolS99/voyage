@@ -81,27 +81,10 @@ class TipJarManager: ObservableObject {
         purchaseState = .purchasing
 
         do {
-            let result = try await product.purchase()
-
-            switch result {
-            case .success(let verification):
-                switch verification {
-                case .verified(let transaction):
-                    await transaction.finish()
-                    lastPurchasedProductId = product.id
-                    purchaseState = .purchased
-
-                case .unverified(_, let error):
-                    purchaseState = .failed("Verification failed: \(error.localizedDescription)")
-                }
-
-            case .userCancelled:
-                purchaseState = .ready
-
-            case .pending:
-                purchaseState = .ready
-
-            @unknown default:
+            if case .bought(let transaction) = try await product.buy() {
+                lastPurchasedProductId = transaction.productID
+                purchaseState = .purchased
+            } else {
                 purchaseState = .ready
             }
         } catch {

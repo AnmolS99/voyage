@@ -43,6 +43,7 @@ struct GlobeStyleOption: View {
     let isSelected: Bool
     /// Whether the large globe, which starts on this spot, stands in for it.
     let isPresented: Bool
+    let isLocked: Bool
     let onFrameChange: (CGRect) -> Void
     let action: () -> Void
 
@@ -53,7 +54,8 @@ struct GlobeStyleOption: View {
                     .opacity(isPresented ? 0 : 1)
                     // Swapped at once, not faded along with the press
                     .animation(nil, value: isPresented)
-                    .frame(width: 72, height: 72)
+                    .aspectRatio(1, contentMode: .fit)
+                    .frame(maxWidth: 72)
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { onFrameChange($0) }
                     .padding(4)
                     .overlay(
@@ -61,6 +63,16 @@ struct GlobeStyleOption: View {
                             .stroke(AppColors.buttonColor, lineWidth: 2)
                             .opacity(isSelected ? 1 : 0)
                     )
+                    .overlay(alignment: .bottomTrailing) {
+                        if isLocked {
+                            Image(systemName: "lock.fill")
+                                .font(.system(size: 10, weight: .semibold))
+                                .foregroundColor(.white)
+                                .frame(width: 22, height: 22)
+                                .background(Circle().fill(AppColors.buttonColor))
+                                .opacity(isPresented ? 0 : 1)
+                        }
+                    }
 
                 Text(style.displayName)
                     .font(.voyageText(13, weight: isSelected ? .semibold : .regular))
@@ -70,6 +82,7 @@ struct GlobeStyleOption: View {
         }
         .buttonStyle(.pressable)
         .accessibilityLabel(style.displayName)
+        .accessibilityValue(isLocked ? "Not purchased" : "")
         .accessibilityHint("Shows a larger globe")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
@@ -89,6 +102,7 @@ struct GlobePreviewOverlay: View {
     @State private var isExpanded = false
     @State private var hasGrown = false
     @State private var targetFrame: CGRect = .zero
+    private let store = StyleStore.shared
 
     var body: some View {
         GeometryReader { geo in
@@ -127,6 +141,9 @@ struct GlobePreviewOverlay: View {
         .accessibilityAddTraits(.isModal)
         .accessibilityAction(.escape) { dismiss() }
         .task {
+            if !store.isUnlocked(style) { await store.loadPrices() }
+        }
+        .task {
             withAnimation(.spring(response: 0.45, dampingFraction: 0.85), completionCriteria: .logicallyComplete) {
                 isExpanded = true
             } completion: {
@@ -148,26 +165,55 @@ struct GlobePreviewOverlay: View {
                 if isCurrent {
                     Label("Current style", systemImage: "checkmark")
                         .foregroundColor(AppColors.buttonColor)
-                } else {
-                    Button {
-                        onUse()
-                        dismiss()
-                    } label: {
-                        Text("Use this style")
-                            .foregroundColor(.white)
-                            .padding(.horizontal, 28)
-                            .frame(height: 44)
-                            .background(Capsule().fill(AppColors.buttonColor))
+                } else if store.isUnlocked(style) {
+                    primaryButton("Use this style", action: use)
+                } else if let price = store.prices[style] {
+                    primaryButton("Buy for \(price)") {
+                        Task { if await store.buy(style) { use() } }
                     }
-                    .buttonStyle(.pressable)
+                    .disabled(store.isBusy)
+                    .opacity(store.isBusy ? 0.6 : 1)
+                } else {
+                    Text("Not available right now")
+                        .foregroundColor(AppColors.textSecondary(isDarkMode: isDarkMode))
                 }
             }
             .font(.voyageText(15, weight: .semibold))
             .frame(height: 44)
             .padding(.top, 12)
 
+            if !store.isUnlocked(style) {
+                Text(store.message ?? "One-time purchase")
+                    .font(.voyageText(13))
+                    .foregroundColor(AppColors.textSecondary(isDarkMode: isDarkMode))
+                    .multilineTextAlignment(.center)
+                Button("Restore purchase") {
+                    Task { if await store.restore(style) { use() } }
+                }
+                .font(.voyageText(15))
+                .foregroundColor(AppColors.buttonColor)
+                .frame(minHeight: 44)
+                .disabled(store.isBusy)
+            }
+
             OverlayCloseButton(title: "Close", isDarkMode: isDarkMode, action: dismiss)
         }
+    }
+
+    private func primaryButton(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .foregroundColor(.white)
+                .padding(.horizontal, 28)
+                .frame(height: 44)
+                .background(Capsule().fill(AppColors.buttonColor))
+        }
+        .buttonStyle(.pressable)
+    }
+
+    private func use() {
+        onUse()
+        dismiss()
     }
 
     private func dismiss() {

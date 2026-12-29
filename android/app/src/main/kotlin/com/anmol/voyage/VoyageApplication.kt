@@ -7,6 +7,7 @@ import com.anmol.voyage.data.EarthTextureCache
 import com.anmol.voyage.globe.GlobeGeometryCache
 import com.anmol.voyage.state.DataStoreStateStore
 import com.anmol.voyage.state.VisitPhotos
+import com.anmol.voyage.store.PlayStyleStore
 
 class VoyageApplication : Application() {
 
@@ -29,5 +30,6 @@ class VoyageApplication : Application() {
         VisitPhotos.install(this)
         // Reads nothing from the network until the player sets up an online account.
         OnlineServices.install(this)
+        PlayStyleStore.install(this)
     }
 }
