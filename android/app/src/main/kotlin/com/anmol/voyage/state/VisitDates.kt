@@ -8,6 +8,7 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 import java.util.Date
 import java.util.Locale
+import kotlin.math.floor
 import kotlinx.serialization.Serializable
 
 /**
@@ -38,15 +39,33 @@ data class VisitDate(val year: Int, val month: Int? = null, val day: Int? = null
         return day < other.day
     }
 
+    private val start: LocalDate get() = LocalDate.of(year, month ?: 1, day ?: 1)
+
+    /** The first day it covers, counted from 1 January 1970. */
+    val firstDay: Int get() = start.toEpochDay().toInt()
+
+    /** The first day after it. */
+    val nextFirstDay: Int
+        get() = when (precision) {
+            1 -> start.plusYears(1)
+            2 -> start.plusMonths(1)
+            else -> start.plusDays(1)
+        }.toEpochDay().toInt()
+
+    /** The date without its year, which stands on its own: "12 Apr", "Apr" or "2025". */
+    fun shortLabel(locale: Locale = Locale.getDefault()): String =
+        if (precision == 1) year.toString() else format(if (precision == 2) "LLL" else "MMMd", locale)
+
     fun label(longMonth: Boolean = false, locale: Locale = Locale.getDefault()): String =
-        DateFormat.getInstanceForSkeleton(if (longMonth && precision == 2) "yMMMM" else skeleton, locale)
-            .apply { timeZone = UTC }
-            .format(Date(noonMillis()))
+        format(if (longMonth && precision == 2) "yMMMM" else skeleton, locale)
+
+    private fun format(skeleton: String, locale: Locale): String =
+        DateFormat.getInstanceForSkeleton(skeleton, locale).apply { timeZone = UTC }.format(Date(noonMillis()))
 
     private val skeleton: String get() = listOf("y", "yMMM", "yMMMd")[precision - 1]
 
     private fun noonMillis(): Long =
-        LocalDate.of(year, month ?: 1, day ?: 1).atTime(12, 0).toInstant(ZoneOffset.UTC).toEpochMilli()
+        start.atTime(12, 0).toInstant(ZoneOffset.UTC).toEpochMilli()
 
     companion object {
         private val UTC: TimeZone get() = TimeZone.getTimeZone("UTC")
@@ -63,131 +82,145 @@ data class VisitDate(val year: Int, val month: Int? = null, val day: Int? = null
         fun period(from: VisitDate, to: VisitDate?, locale: Locale = Locale.getDefault()): String = when {
             to == null || !from.isBefore(to) -> from.label(longMonth = true, locale)
             from.precision != to.precision -> "${from.label(locale = locale)} – ${to.label(locale = locale)}"
-            else -> DateIntervalFormat.getInstance(from.skeleton, locale)
+            else -> interval(from, to, from.skeleton, locale)
+        }
+
+        /**
+         * The period beside [from]'s year in large type: null when the year says it all,
+         * and without the year when that is the only one.
+         */
+        fun periodBesideYear(from: VisitDate, to: VisitDate?, locale: Locale = Locale.getDefault()): String? {
+            val end = to?.takeIf(from::isBefore)
+            return when {
+                end != null && (end.year != from.year || end.precision != from.precision) -> period(from, end, locale)
+                from.precision == 1 -> null
+                end == null -> from.shortLabel(locale)
+                else -> interval(from, end, if (from.precision == 2) "MMM" else "MMMd", locale)
+            }
+        }
+
+        private fun interval(from: VisitDate, to: VisitDate, skeleton: String, locale: Locale): String =
+            DateIntervalFormat.getInstance(skeleton, locale)
                 .apply { timeZone = UTC }
                 .format(DateInterval(from.noonMillis(), to.noonMillis()))
+
+        /** Exactly the day this many days after 1 January 1970. */
+        fun ofDay(index: Int): VisitDate =
+            LocalDate.ofEpochDay(index.toLong()).let { VisitDate(it.year, it.monthValue, it.dayOfMonth) }
+    }
+}
+
+/** How long a visit lasted, when its dates say — iOS's `VisitLength`. */
+sealed interface VisitLength {
+    data class Days(val count: Int) : VisitLength
+    data class Months(val count: Int) : VisitLength
+
+    companion object {
+        fun of(from: VisitDate, to: VisitDate): VisitLength? = when {
+            !from.isBefore(to) || from.precision != to.precision || from.month == null || to.month == null -> null
+            from.day == null -> Months((to.year - from.year) * 12 + to.month - from.month + 1)
+            else -> Days(to.firstDay - from.firstDay + 1)
         }
     }
 }
 
 /**
- * The dates of a visit while they are picked: only a year is needed, and an end
- * is optional — iOS's `VisitDates`, with the same tests.
+ * The dates of a visit while the dial turns: a year is enough, and an end is
+ * optional — iOS's `VisitDates`, with the same tests.
  *
- * @property pickedTo the end as picked so far, which may not be after [from] yet.
- * @property shown the calendar's month.
+ * @property end the end the dial turns.
  */
 @Serializable
-data class VisitDates(
+@ConsistentCopyVisibility
+data class VisitDates private constructor(
     val today: VisitDate,
-    val from: VisitDate? = null,
-    private val pickedTo: VisitDate? = null,
-    val end: End = End.FROM,
-    val step: Step = Step.MONTHS,
-    val shown: VisitDate = (from ?: today).upTo(2),
+    private val start: Pick,
+    private val finish: Pick?,
+    val end: End,
 ) {
     enum class End { FROM, TO }
 
-    /** Years and months, a calendar, or exact days already picked. */
-    enum class Step { MONTHS, DAYS, DONE }
+    /**
+     * A whole day, of which the first [precision] parts are picked. The rest is where
+     * the dial lands when it zooms in.
+     */
+    @Serializable
+    private data class Pick(val day: VisitDate, val precision: Int) {
+        val date: VisitDate get() = day.upTo(precision)
+    }
 
-    enum class Mark { NONE, SELECTED, BETWEEN }
+    val from: VisitDate get() = start.date
 
-    /** The end, once it is after the start. */
-    val to: VisitDate? get() = pickedTo?.takeIf { from?.isBefore(it) == true }
+    /** Never before [from], but it can be the same. */
+    val to: VisitDate? get() = finish?.date
+    private val picked: Pick get() = if (end == End.FROM) start else finish ?: start
+    val current: VisitDate get() = picked.date
 
-    val current: VisitDate? get() = if (end == End.FROM) from else pickedTo
+    /** 1 turns years, 2 months, 3 days. */
+    val precision: Int get() = picked.precision
+    val isUntouched: Boolean get() = this == of(null, null, today)
 
-    /** Every year since [FIRST_YEAR], newest first; for the end, from the start's year on. */
-    val years: List<Int>
-        get() = if (end == End.TO && from != null) {
-            (from.year..maxOf(from.year, today.year)).toList()
-        } else {
-            (today.year downTo FIRST_YEAR).toList()
+    /** The first and last mark the dial can stop at, as days. */
+    val bounds: IntRange
+        get() {
+            val first = if (end == End.FROM) VisitDate(FIRST_YEAR) else from.upTo(minOf(precision, from.precision))
+            return first.firstDay..maxOf(first.firstDay, today.upTo(precision).firstDay)
         }
 
-    val picksMonths: Boolean
-        get() = step == Step.MONTHS && current != null && (end == End.FROM || from?.month != null)
-
-    val canShowNextMonth: Boolean get() = shown.isBefore(today.upTo(2))
-
-    fun allows(date: VisitDate): Boolean = when {
-        today.isBefore(date) -> false
-        end == End.TO && date.precision < 3 && from != null -> !date.isBefore(from)
-        else -> true
+    /** The mark nearest a place on the dial. */
+    fun markNearest(day: Double): Int {
+        val within = day.coerceIn(bounds.first.toDouble(), bounds.last.toDouble())
+        val mark = VisitDate.ofDay(floor(within).toInt()).upTo(precision)
+        val isPastHalf = within - mark.firstDay >= mark.nextFirstDay - within
+        return (if (isPastHalf) mark.nextFirstDay else mark.firstDay).coerceIn(bounds)
     }
 
-    fun mark(date: VisitDate): Mark {
-        val precision = date.precision
-        val selected = if (precision == 3) date == from || date == to else date == current?.upTo(precision)
-        if (selected) return Mark.SELECTED
-        val first = from ?: return Mark.NONE
-        val last = to ?: return Mark.NONE
-        if (minOf(first.precision, last.precision) < precision) return Mark.NONE
-        return if (date.isBefore(first) || last.isBefore(date)) Mark.NONE else Mark.BETWEEN
+    /** The next mark, or with -1 the one before. */
+    fun markBeside(day: Int, offset: Int): Int {
+        val date = VisitDate.ofDay(day).upTo(precision)
+        val mark = if (offset > 0) date.nextFirstDay else VisitDate.ofDay(date.firstDay - 1).upTo(precision).firstDay
+        return mark.coerceIn(bounds)
     }
 
-    fun focus(end: End): VisitDates {
-        if (end == End.TO && from == null) return this
-        val focused = copy(
-            end = end,
-            pickedTo = if (end == End.TO) pickedTo ?: from?.upTo(1) else pickedTo,
-            step = if (step == Step.DONE) Step.DAYS else step,
-        )
-        val month = listOfNotNull(focused.current, from).firstOrNull { it.month != null }
-        return focused.copy(shown = month?.upTo(2) ?: shown)
+    fun pick(day: Int): VisitDates {
+        val date = VisitDate.ofDay(day.coerceIn(bounds))
+        val old = picked.day
+        val moved = VisitDate(date.year, if (precision > 1) date.month else old.month, if (precision > 2) date.day else old.day)
+        return withPicked(picked.copy(day = moved.inItsMonth()))
     }
 
-    fun pickYear(year: Int): VisitDates = when {
-        end == End.TO -> if (pickedTo?.year == year) this else copy(pickedTo = VisitDate(year))
-        from?.year == year -> withFrom(null)
-        else -> withFrom(VisitDate(year, from?.month).takeIf(::allows) ?: VisitDate(year))
+    fun zoom(precision: Int): VisitDates {
+        val zoomed = withPicked(picked.copy(precision = precision))
+        val day = zoomed.current.firstDay
+        return if (day in zoomed.bounds) zoomed else zoomed.pick(day)
     }
 
-    fun pickMonth(month: Int): VisitDates {
-        val current = current ?: return this
-        val picked = VisitDate(current.year, month.takeIf { it != current.month })
-        return if (end == End.TO) copy(pickedTo = picked) else withFrom(picked)
-    }
+    fun focus(end: End) = copy(end = end, finish = if (end == End.TO) finish ?: start else finish)
 
-    /** The first tap is the first day, the next one the last; an earlier day starts over. */
-    fun pickDay(date: VisitDate): VisitDates {
-        if (end == End.TO && from?.day != null && from.isBefore(date)) return copy(pickedTo = date)
-        val keepsEnd = end == End.FROM && pickedTo?.day != null && date.isBefore(pickedTo)
-        return copy(from = date, pickedTo = pickedTo.takeIf { keepsEnd }, end = End.TO)
-    }
+    fun clearEnd() = copy(finish = null, end = End.FROM)
 
-    fun clearEnd() = copy(pickedTo = null, end = End.FROM)
-
-    fun showDays(): VisitDates =
-        if (from?.month == null) this else copy(step = Step.DAYS, end = End.FROM, shown = from.upTo(2))
-
-    fun finishDays() =
-        copy(step = if (from?.day == null) Step.MONTHS else Step.DONE, pickedTo = to, end = End.FROM)
-
-    fun justTheMonth() = copy(step = Step.MONTHS, end = End.FROM).withFrom(from?.upTo(2))
-
-    fun showMonth(offset: Int): VisitDates {
-        val index = shown.year * 12 + (shown.month ?: 1) - 1 + offset
-        val month = VisitDate(index / 12, index % 12 + 1)
-        return if (today.isBefore(month)) this else copy(shown = month)
-    }
-
-    /** The end stays only while it is after the start, and never more exact than it. */
-    private fun withFrom(date: VisitDate?): VisitDates {
-        val moved = copy(from = date)
-        val shortened = moved.copy(pickedTo = date?.let { moved.to?.upTo(it.precision) })
-        return shortened.copy(pickedTo = shortened.to)
-    }
+    /** Moving the start past the end takes the end along. */
+    private fun withPicked(pick: Pick): VisitDates =
+        if (end == End.TO) copy(finish = pick)
+        else copy(start = pick, finish = finish?.let { if (it.date.isBefore(pick.date)) pick else it })
 
     companion object {
         const val FIRST_YEAR = 1900
 
-        fun of(from: VisitDate?, to: VisitDate?, today: VisitDate = VisitDate.today()) = VisitDates(
-            today = today,
-            from = from,
-            pickedTo = to?.takeIf { from?.isBefore(it) == true },
-            step = if (from?.day == null) Step.MONTHS else Step.DONE,
-        )
+        fun of(from: VisitDate?, to: VisitDate?, today: VisitDate = VisitDate.today()): VisitDates {
+            val start = from ?: today.upTo(1)
+            return VisitDates(today, pick(start, today), to?.takeIf(start::isBefore)?.let { pick(it, today) }, End.FROM)
+        }
+
+        private fun pick(date: VisitDate, today: VisitDate): Pick {
+            val day = if (date.month == null) today.day else date.day ?: 1
+            return Pick(VisitDate(date.year, date.month ?: today.month, day).inItsMonth(), date.precision)
+        }
+
+        /** 31 February is the 28th or 29th. */
+        private fun VisitDate.inItsMonth(): VisitDate {
+            val month = upTo(2)
+            return copy(day = day?.coerceAtMost(month.nextFirstDay - month.firstDay))
+        }
     }
 }

@@ -102,12 +102,14 @@ struct HomeView: View {
                     onShowVisited: { countryList = .visited },
                     onExplore: { showingExplore = true },
                     newVisit: $newVisit,
-                    availableHeight: proxy.size.height
+                    availableHeight: proxy.size.height,
+                    bottomInset: proxy.safeAreaInsets.bottom
                 )
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
             }
         }
         .animation(.easeInOut(duration: Self.modeSwitchDuration), value: globeState.viewMode)
+        .toolbar(newVisit == nil ? .automatic : .hidden, for: .tabBar)
         .sheet(item: $countryList) { filter in
             CountryListView(globeState: globeState, filter: filter)
         }

@@ -54,6 +54,7 @@ internal fun Fold(
     modifier: Modifier = Modifier,
     collapsed: Dp = 0.dp,
     openDelayMillis: Long = 0,
+    fromBottom: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val reduceMotion = rememberReduceMotion()
@@ -72,7 +73,7 @@ internal fun Fold(
         val placeable = measurables.firstOrNull()
             ?.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
         val height = lerp(collapsed.toPx(), (placeable?.height ?: 0).toFloat(), fraction.value).roundToInt().coerceAtLeast(0)
-        layout(placeable?.width ?: constraints.minWidth, height) { placeable?.place(0, 0) }
+        layout(placeable?.width ?: constraints.minWidth, height) { placeable?.place(0, if (fromBottom) height - placeable.height else 0) }
     }
 }
 

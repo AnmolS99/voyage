@@ -92,7 +92,10 @@ fun CountryDetailSheet(
     val place = rememberJourneyPlace(detail.isoCode)
     val visits = state.visitsIn(detail.name)
     // By night when the header above shows the day.
-    val painting = rememberJourneyArt(detail.isoCode.takeIf { visits.any { it.photosHere().isEmpty() } }, !isDark)
+    val painting = rememberJourneyArt(
+        detail.isoCode.takeIf { visits.isEmpty() || visits.any { it.photosHere().isEmpty() } },
+        !isDark,
+    )
     var openVisit by rememberSaveable { mutableStateOf<String?>(null) }
     var openPhoto by rememberSaveable { mutableIntStateOf(0) }
     val visitFrames = remember { HashMap<String, Rect>() }
@@ -249,7 +252,7 @@ private fun subtitleOf(detail: CountryDetail): String? {
  * title's capitals, not its line box — as on iOS.
  */
 @Composable
-internal fun ExploreSectionHeader(
+private fun ExploreSectionHeader(
     title: String,
     icon: ImageVector,
     trailing: @Composable RowScope.(titleSize: TextUnit) -> Unit = {},

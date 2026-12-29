@@ -234,7 +234,7 @@ class VoyageState(
         isVisited(country) && persisted.visits.none { it.country == country }
 
     fun saveVisit(draft: VisitDraft) {
-        val visit = draft.toVisit() ?: return
+        val visit = draft.toVisit()
         mutate { state -> state.copy(visits = state.visits.filterNot { it.id == visit.id } + visit) }
         deleteUnusedPhotos()
         if (!isVisited(draft.country)) addVisit(draft.country)

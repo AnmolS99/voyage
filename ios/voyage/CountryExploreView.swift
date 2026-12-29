@@ -150,7 +150,7 @@ struct CountryExploreView: View {
                             )
                         }
                     }
-                    .padding(.horizontal, 20)
+                    .padding(.horizontal, VisitsSection.pageInset)
                     .padding(.vertical, 16)
                 }
             }

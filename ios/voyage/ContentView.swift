@@ -647,8 +647,7 @@ final class GlobeState {
 
     func saveVisit(_ draft: VisitDraft) {
         let previous = visits[draft.id]?.modifiedAt ?? 0
-        guard let visit = draft.visit(modifiedAt: max(Self.nowMillis, previous + 1)) else { return }
-        visits[draft.id] = visit
+        visits[draft.id] = draft.visit(modifiedAt: max(Self.nowMillis, previous + 1))
         saveVisits()
         deleteUnusedPhotos()
         if !isVisited(draft.country) { addVisit(draft.country) }

@@ -270,10 +270,6 @@ object VoyagePalette {
 
     // region Journey art
 
-    /** The strip behind the dock's card, a tone apart from it */
-    val dockLedgeDark = Color(0xFF40404D)
-    val dockLedgeLight = Color(0xFFEFE2D6)
-
     /**
      * The place button over the Journey art: a faint dark glass that reads on
      * both the day and the night painting without drawing the eye.
@@ -339,8 +335,6 @@ object VoyagePalette {
     fun textMuted(isDark: Boolean): Color = if (isDark) textMutedDark else textMutedLight
 
     fun track(isDark: Boolean): Color = if (isDark) trackDark else trackLight
-
-    fun dockLedge(isDark: Boolean): Color = if (isDark) dockLedgeDark else dockLedgeLight
 
     fun postcardAccent(isDark: Boolean): Color = if (isDark) buttonColor else postcardAccent
 

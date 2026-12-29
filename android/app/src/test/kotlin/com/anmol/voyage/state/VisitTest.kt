@@ -78,10 +78,8 @@ class VisitTest {
     }
 
     @Test
-    fun `a visit needs a year and may have no end`() {
+    fun `a visit may have no end`() {
         val state = stateOver()
-        state.saveVisit(VisitDraft.new("Japan"))
-        assertTrue(state.visitsIn("Japan").isEmpty())
         state.saveVisit(draft(from = "2024"))
         assertEquals(listOf("2024"), state.visitsIn("Japan").map { it.to })
     }

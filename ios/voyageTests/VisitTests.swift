@@ -65,10 +65,8 @@ final class VisitTests: XCTestCase {
         XCTAssertTrue(state.visits(in: "Japan").isEmpty)
     }
 
-    func testAVisitNeedsAYearAndMayHaveNoEnd() {
+    func testAVisitMayHaveNoEnd() {
         let state = GlobeState(inMemory: true)
-        state.saveVisit(VisitDraft(country: "Japan"))
-        XCTAssertTrue(state.visits(in: "Japan").isEmpty)
         state.saveVisit(draft(from: "2024"))
         XCTAssertEqual(state.visits(in: "Japan").map(\.to), ["2024"])
     }
@@ -89,15 +87,55 @@ final class VisitTests: XCTestCase {
     }
 
     func testTheTappedPhotoGrowsOverTheOthers() {
-        let pager = CGSize(width: 400, height: 430)
+        let size = CGSize(width: 400, height: 800)
         func photo(_ index: Int, _ progress: CGFloat) -> CGRect {
-            VisitCardLayout.photo(index, of: 3, position: 2, pager: pager, progress: progress)
+            VisitCardLayout.photo(index, of: 3, position: 2, in: size, progress: progress)
         }
-        XCTAssertEqual(photo(2, 0), VisitCardLayout.slots(3)[2])
-        XCTAssertEqual(photo(2, 1), CGRect(origin: .zero, size: pager))
+        XCTAssertEqual(photo(2, 0), VisitCardLayout.slots(3, in: size)[2])
+        XCTAssertEqual(photo(2, 1), CGRect(x: 0, y: 0, width: 400, height: 528))
         // Halfway, the cover still fills the top beneath it; open, it is a page to the left.
         XCTAssertEqual(photo(0, 0.5).origin, .zero)
         XCTAssertEqual(photo(0, 1).minX, -806, accuracy: 0.01)
+    }
+
+    func testTheCardOnShowFollowsTheScroll() {
+        XCTAssertEqual(VisitCardLayout.onShow(scrolled: -30, count: 3, end: 520), 0)
+        XCTAssertEqual(VisitCardLayout.onShow(scrolled: 294, count: 3, end: 520), 1)
+        XCTAssertEqual(VisitCardLayout.onShow(scrolled: 226, count: 2, end: 226), 1)
+        XCTAssertEqual(VisitCardLayout.scale(distance: 0), 1)
+        XCTAssertEqual(VisitCardLayout.scale(distance: 2), 0.95)
+        XCTAssertEqual(VisitCardLayout.drift(distance: 2), -13)
+    }
+
+    func testTheYearStaysClearOfTheTitleOnAPhoneOnItsSide() {
+        XCTAssertEqual(VisitCardLayout.openYearTop(in: CGSize(width: 402, height: 874), insetTop: 60), 122)
+        XCTAssertEqual(VisitCardLayout.openYearTop(in: CGSize(width: 874, height: 402), insetTop: 0), 4)
+    }
+
+    @MainActor
+    func testTheOpenPageCanBeTurnedAround() {
+        let size = CGSize(width: 400, height: 800)
+        let card = VisitPageMotion.Place(frame: CGRect(x: 20, y: 300, width: 282, height: 376), radius: 34, progress: 0)
+        let motion = VisitPageMotion(place: card, photo: 1)
+        motion.go(to: VisitPageMotion.open(in: size), isOpening: true)
+        for _ in 0..<6 { _ = motion.step(1.0 / 60, reduceMotion: false) }
+        XCTAssertTrue((0.05...0.95).contains(motion.place.progress))
+        motion.go(to: card, isOpening: false)
+        var frames = 0
+        while motion.step(1.0 / 60, reduceMotion: false), frames < 300 { frames += 1 }
+        XCTAssertLessThan(frames, 120)
+        XCTAssertEqual(motion.place, card)
+        XCTAssertEqual(motion.photo, 1)
+    }
+
+    @MainActor
+    func testAPulledPageShrinksUnderTheFinger() {
+        let size = CGSize(width: 400, height: 800)
+        let pulled = VisitPageMotion.pulled(by: CGSize(width: 0, height: 400), from: 0.5, in: size)
+        XCTAssertEqual(pulled.frame.width, 316, accuracy: 0.01)
+        XCTAssertEqual(pulled.frame.midX, 200, accuracy: 0.01)
+        XCTAssertEqual(pulled.frame.minY, 344, accuracy: 0.01)
+        XCTAssertEqual(pulled.progress, 0.75, accuracy: 0.01)
     }
 
     func testTheQuestionNamesTheCountry() {
@@ -108,11 +146,13 @@ final class VisitTests: XCTestCase {
 
     func testPhotosFillTheCard() {
         for count in 1...VisitDraft.photoLimit {
-            let slots = VisitCardLayout.slots(count)
+            let slots = VisitCardLayout.slots(count, in: VisitCardLayout.size)
+            let all = slots.reduce(CGRect.null) { $0.union($1) }
             XCTAssertEqual(slots.count, count)
-            XCTAssertEqual(slots.reduce(CGRect.null) { $0.union($1) }, CGRect(origin: .zero, size: VisitCardLayout.size))
+            XCTAssertEqual(all.width, VisitCardLayout.size.width, accuracy: 0.01)
+            XCTAssertEqual(all.height, VisitCardLayout.size.height, accuracy: 0.01)
         }
-        XCTAssertEqual(VisitCardLayout.slots(0).count, 1)
+        XCTAssertEqual(VisitCardLayout.slots(0, in: VisitCardLayout.size).count, 1)
     }
 
     func testMergeKeepsEveryVisitAndTheNewestEdit() {

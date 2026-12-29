@@ -244,11 +244,6 @@ enum AppColors {
     static let medalGoldInk = Color(red: 0.55, green: 0.38, blue: 0.05)
     static let medalGoldAccent = Color(medalGoldEdgeUI)
 
-    // MARK: - Visits
-
-    static let dockLedgeDark = Color(red: 64/255, green: 64/255, blue: 77/255)
-    static let dockLedgeLight = Color(red: 239/255, green: 226/255, blue: 214/255)
-
     // MARK: - Journey Art
 
     /// The place button over the Journey art: a faint dark glass that reads on
@@ -334,10 +329,6 @@ enum AppColors {
     }
 
     /// The strip behind the dock's card, a tone apart from it.
-    static func dockLedge(isDarkMode: Bool) -> Color {
-        isDarkMode ? dockLedgeDark : dockLedgeLight
-    }
-
     static func postcardAccent(isDarkMode: Bool) -> Color {
         isDarkMode ? buttonColor : postcardAccent
     }

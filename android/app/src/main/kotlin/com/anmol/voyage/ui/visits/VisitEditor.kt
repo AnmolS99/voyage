@@ -1,13 +1,8 @@
 package com.anmol.voyage.ui.visits
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -21,15 +16,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.anmol.voyage.R
 import com.anmol.voyage.state.VisitDraft
 import com.anmol.voyage.ui.EdgeToEdgeDialogWindow
-import com.anmol.voyage.ui.ScreenCloseButton
 import com.anmol.voyage.ui.theme.VoyagePalette
 import com.anmol.voyage.ui.theme.readableWidth
 import kotlinx.serialization.json.Json
@@ -44,51 +35,38 @@ internal val VisitDraftSaver = Saver<VisitDraft?, String>(
 @Composable
 internal fun VisitEditor(
     draft: VisitDraft,
-    flag: String,
     isDark: Boolean,
     onEdit: ((VisitDraft) -> VisitDraft) -> Unit,
     onSave: () -> Unit,
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    var confirmingDelete by rememberSaveable { mutableStateOf(false) }
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
         EdgeToEdgeDialogWindow(darkIcons = !isDark)
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            Column(modifier = Modifier.safeDrawingPadding()) {
-                ScreenCloseButton(onClick = onDismiss, modifier = Modifier.padding(start = 12.dp, top = 8.dp))
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                        .padding(vertical = 12.dp)
-                        .readableWidth(),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Text(
-                        text = "$flag ${draft.country}",
-                        style = MaterialTheme.typography.headlineSmall,
-                        modifier = Modifier.padding(horizontal = FORM_INSET).semantics { heading() },
-                    )
-                    VisitForm(draft, onEdit, onSave)
-                    if (!draft.isNew) DeleteButton(onDelete)
-                }
+            BoxWithConstraints(modifier = Modifier.safeDrawingPadding().readableWidth()) {
+                VisitForm(
+                    draft = draft,
+                    onEdit = onEdit,
+                    maxHeight = maxHeight,
+                    onClose = onDismiss,
+                    onSave = onSave,
+                    onDelete = if (draft.isNew) null else ({ confirmingDelete = true }),
+                )
             }
         }
+        if (confirmingDelete) ConfirmDelete(onDelete, onDismiss = { confirmingDelete = false })
     }
 }
 
 @Composable
-private fun DeleteButton(onDelete: () -> Unit) {
-    var confirming by rememberSaveable { mutableStateOf(false) }
-    TextButton(onClick = { confirming = true }, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.visit_delete), color = VoyagePalette.challengeWrong)
-    }
-    if (!confirming) return
+private fun ConfirmDelete(onDelete: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
-        onDismissRequest = { confirming = false },
+        onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.visit_delete_title)) },
         text = { Text(stringResource(R.string.visit_delete_message)) },
         confirmButton = {
@@ -97,7 +75,7 @@ private fun DeleteButton(onDelete: () -> Unit) {
             }
         },
         dismissButton = {
-            TextButton(onClick = { confirming = false }) { Text(stringResource(R.string.settings_cancel)) }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_cancel)) }
         },
     )
 }

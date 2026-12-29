@@ -42,3 +42,33 @@ extension View {
         modifier(RiseFromBottomTransition())
     }
 }
+
+/// Calls back once a frame for as long as there is something left to move.
+@MainActor
+final class FrameClock: NSObject {
+    private var link: CADisplayLink?
+    private var last: CFTimeInterval?
+    private var onFrame: ((TimeInterval) -> Bool)?
+
+    /// Runs until `onFrame` returns false. Starting again only swaps what is called.
+    func run(_ onFrame: @escaping (_ seconds: TimeInterval) -> Bool) {
+        self.onFrame = onFrame
+        guard link == nil else { return }
+        let link = CADisplayLink(target: self, selector: #selector(tick))
+        link.add(to: .main, forMode: .common)
+        self.link = link
+    }
+
+    func stop() {
+        link?.invalidate()
+        link = nil
+        last = nil
+        onFrame = nil
+    }
+
+    @objc private func tick(_ link: CADisplayLink) {
+        let seconds = min(0.1, link.timestamp - (last ?? link.timestamp - link.duration))
+        last = link.timestamp
+        if onFrame?(seconds) != true { stop() }
+    }
+}

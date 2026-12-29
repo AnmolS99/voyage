@@ -57,7 +57,6 @@ import com.anmol.voyage.data.CountryDataCache
 import com.anmol.voyage.data.CountryDetail
 import com.anmol.voyage.data.CountryHitTester
 import com.anmol.voyage.data.EarthTextureCache
-import com.anmol.voyage.data.FlagEmoji
 import com.anmol.voyage.data.GeoJsonCountry
 import com.anmol.voyage.data.LatLon
 import com.anmol.voyage.globe.GlobeGeometry
@@ -346,7 +345,6 @@ fun HomeScreen(
     if (visible && challengeScene == null && draft != null) {
         VisitEditor(
             draft = draft,
-            flag = cache.countryNamed(draft.country)?.let(FlagEmoji::of).orEmpty(),
             isDark = state.themeMode.isDarkNow(),
             onEdit = { edit -> visitDraft = visitDraft?.let(edit) },
             onSave = {

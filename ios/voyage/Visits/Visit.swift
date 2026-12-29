@@ -48,6 +48,17 @@ struct Visit: Codable, Equatable, Identifiable {
     var period: String {
         VisitDate(from).map { VisitDate.period(from: $0, to: VisitDate(to)) } ?? ""
     }
+
+    var year: String { VisitDate(from).map { String($0.year) } ?? "" }
+
+    var periodBesideYear: String? {
+        VisitDate(from).flatMap { VisitDate.periodBesideYear(from: $0, to: VisitDate(to)) }
+    }
+
+    var length: VisitLength? {
+        guard let from = VisitDate(from), let to = VisitDate(to) else { return nil }
+        return VisitLength(from: from, to: to)
+    }
 }
 
 /// A visit being added or edited. Android `VisitDraft`.
@@ -82,7 +93,7 @@ struct VisitDraft: Equatable, Identifiable {
     }
 
     /// Nothing filled in yet, so closing it loses nothing.
-    var isBlank: Bool { dates.from == nil && title.isEmpty && note.isEmpty && photos.isEmpty }
+    var isBlank: Bool { dates.isUntouched && title.isEmpty && note.isEmpty && photos.isEmpty }
 
     var photosLeft: Int { Self.photoLimit - photos.count }
 
@@ -100,11 +111,10 @@ struct VisitDraft: Equatable, Identifiable {
         photos = [name] + photos.filter { $0 != name }
     }
 
-    /// Nil until a year is picked.
-    func visit(modifiedAt: Int64) -> Visit? {
-        guard let from = dates.from else { return nil }
+    func visit(modifiedAt: Int64) -> Visit {
+        let to = dates.to.flatMap { dates.from.isBefore($0) ? $0 : nil } ?? dates.from
         return Visit(
-            id: id, country: country, from: from.text, to: (dates.to ?? from).text,
+            id: id, country: country, from: dates.from.text, to: to.text,
             title: title.trimmingCharacters(in: .whitespacesAndNewlines),
             note: note.trimmingCharacters(in: .whitespacesAndNewlines),
             photos: photos, modifiedAt: modifiedAt

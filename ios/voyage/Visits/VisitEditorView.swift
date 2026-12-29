@@ -6,6 +6,7 @@ struct VisitEditorView: View {
     private let original: VisitDraft
     @State private var draft: VisitDraft
     @State private var confirmingDelete = false
+    @State private var height: CGFloat = 480
     @Environment(\.dismiss) private var dismiss
 
     init(globeState: GlobeState, draft: VisitDraft) {
@@ -14,52 +15,41 @@ struct VisitEditorView: View {
         _draft = State(initialValue: draft)
     }
 
-    private var isDark: Bool { globeState.isDarkMode }
-
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("\(globeState.flagForCountry(draft.country)) \(draft.country)")
-                        .font(.voyageDisplay(26))
-                        .foregroundStyle(AppColors.textPrimary(isDarkMode: isDark))
-                        .padding(.horizontal, VisitForm.inset)
-                    VisitForm(draft: $draft) {
-                        globeState.saveVisit(draft)
-                        dismiss()
-                    }
-                    if !draft.isNew { deleteButton }
-                }
-                .padding(.vertical, 12)
-                .frame(maxWidth: 560)
-                .frame(maxWidth: .infinity)
-            }
-            .scrollDismissesKeyboard(.interactively)
-            .background(AppColors.pageBackground(isDarkMode: isDark))
-            .navigationTitle(draft.isNew ? VisitStrings.add : VisitStrings.edit)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                CloseToolbarItem(isDarkMode: isDark, placement: .topBarTrailing) { dismiss() }
-            }
-        }
+        VisitForm(
+            draft: $draft,
+            onClose: { dismiss() },
+            onSave: {
+                globeState.saveVisit(draft)
+                dismiss()
+            },
+            onDelete: draft.isNew ? nil : { confirmingDelete = true },
+            onHeight: { height = $0 }
+        )
+        .frame(maxWidth: 560)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .presentationDetents([.height(height)])
+        .presentationDragIndicator(.hidden)
+        .visitSheetBackground()
         .tint(AppColors.buttonColor)
         .interactiveDismissDisabled(draft != original)
         .preferredColorScheme(globeState.colorScheme)
-    }
-
-    private var deleteButton: some View {
-        Button(VisitStrings.delete, role: .destructive) { confirmingDelete = true }
-            .font(.voyageText(16))
-            .foregroundStyle(AppColors.challengeWrong)
-            .frame(maxWidth: .infinity, minHeight: 44)
-            .alert(VisitStrings.deleteTitle, isPresented: $confirmingDelete) {
-                Button(VisitStrings.deleteConfirm, role: .destructive) {
-                    globeState.deleteVisit(draft.id)
-                    dismiss()
-                }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                Text(VisitStrings.deleteMessage)
+        .alert(VisitStrings.deleteTitle, isPresented: $confirmingDelete) {
+            Button(VisitStrings.deleteConfirm, role: .destructive) {
+                globeState.deleteVisit(draft.id)
+                dismiss()
             }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text(VisitStrings.deleteMessage)
+        }
+    }
+}
+
+private extension View {
+    /// Below full height, a sheet is Liquid Glass by itself on iOS 26.
+    @ViewBuilder
+    func visitSheetBackground() -> some View {
+        if #available(iOS 26, *) { self } else { presentationBackground(.regularMaterial) }
     }
 }
