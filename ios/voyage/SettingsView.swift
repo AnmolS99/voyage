@@ -1,5 +1,4 @@
 import SwiftUI
-import StoreKit
 
 struct SettingsView: View {
     let globeState: GlobeState
@@ -9,7 +8,6 @@ struct SettingsView: View {
     @State private var showingRename = false
     @State private var showingDeleteOnlineConfirmation = false
     @State private var deleteOnlineFailed = false
-    @StateObject private var tipJarManager = TipJarManager()
     /// The icon on the Home Screen. iOS remembers it, so it is read back from
     /// the system rather than kept in `GlobeState`.
     @State private var appIcon = ThemeMode.currentAppIcon
@@ -43,19 +41,6 @@ struct SettingsView: View {
     /// use StoreKit's `requestReview`: Apple rations the prompt, so a tap would
     /// often do nothing. Android's "Rate voyage" row opens the Play Store page.
     private static let rateAppURL = URL(string: "https://apps.apple.com/app/id6758411779?action=write-review")!
-
-    private var thankYouMessage: String {
-        switch tipJarManager.lastPurchasedProductId {
-        case "com.anmol.voyage.tip.small":
-            return "🍌 Thanks, bananas are useful for code monkeys like me!"
-        case "com.anmol.voyage.tip.medium":
-            return "🍫 Mmm... you just made my day sweeter. Thank you!"
-        case "com.anmol.voyage.tip.large":
-            return "☕ Much needed caffeine! Thanks to you, I'll be coding all night. You're amazing!"
-        default:
-            return "Your support means a lot! Thank you for helping make voyage better."
-        }
-    }
 
     /// Shown only while there is an account; the daily games' setup screen makes one.
     @ViewBuilder
@@ -200,47 +185,6 @@ struct SettingsView: View {
                         .font(.voyageText(17, weight: .semibold))
                 }
 
-                Section {
-                    if tipJarManager.isLoading {
-                        HStack {
-                            ProgressView()
-                                .padding(.trailing, 8)
-                            Text("Loading tips...")
-                                .foregroundColor(.secondary)
-                        }
-                        .listRowBackground(AppColors.cardBackground(isDarkMode: globeState.isDarkMode))
-                    } else if tipJarManager.useFallback {
-                        ForEach(TipJarManager.fallbackTips) { tip in
-                            FallbackTipRowView(tip: tip)
-                                .listRowBackground(AppColors.cardBackground(isDarkMode: globeState.isDarkMode))
-                        }
-                    } else {
-                        ForEach(tipJarManager.tips, id: \.id) { tip in
-                            TipRowView(
-                                tip: tip,
-                                purchaseState: tipJarManager.purchaseState,
-                                onPurchase: {
-                                    Task {
-                                        await tipJarManager.purchase(tip)
-                                    }
-                                }
-                            )
-                            .listRowBackground(AppColors.cardBackground(isDarkMode: globeState.isDarkMode))
-                        }
-                    }
-                } header: {
-                    Text("Support")
-                        .font(.voyageText(17, weight: .semibold))
-                } footer: {
-                    if tipJarManager.useFallback {
-                        Text("Tips unavailable in this environment. In the App Store version, you can leave a tip to support development.")
-                            .font(.voyageText(13))
-                    } else {
-                        Text("Thanks for using voyage! If you enjoy the app, consider leaving a tip to support development.")
-                            .font(.voyageText(13))
-                    }
-                }
-
                 onlineAccountSection
 
                 Section {
@@ -353,16 +297,6 @@ struct SettingsView: View {
             }
             .sheet(isPresented: $showingRename) {
                 RenameAccountView(isDarkMode: globeState.isDarkMode)
-            }
-            .alert("Thank You!", isPresented: .init(
-                get: { tipJarManager.purchaseState == .purchased },
-                set: { if !$0 { tipJarManager.resetState() } }
-            )) {
-                Button("You're welcome!") {
-                    tipJarManager.resetState()
-                }
-            } message: {
-                Text(thankYouMessage)
             }
         }
         .overlay {
@@ -603,96 +537,6 @@ private struct AppIconOption: View {
                     Image("AppIconPreviewDark").resizable()
                         .mask(HStack(spacing: 0) { Color.clear; Color.black })
                 )
-        }
-    }
-}
-
-struct TipRowView: View {
-    let tip: Product
-    let purchaseState: TipJarManager.PurchaseState
-    let onPurchase: () -> Void
-
-    private var emoji: String {
-        switch tip.id {
-        case "com.anmol.voyage.tip.small":
-            return "🍌"
-        case "com.anmol.voyage.tip.medium":
-            return "🍫"
-        case "com.anmol.voyage.tip.large":
-            return "☕"
-        default:
-            return "🍌"
-        }
-    }
-
-    var body: some View {
-        Button(action: onPurchase) {
-            HStack {
-                Text(emoji)
-                    .font(.title2)
-                    .frame(width: 28, height: 28)
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(tip.displayName)
-                        .foregroundColor(.primary)
-                    Text(tip.description)
-                        .font(.voyageText(12))
-                        .foregroundColor(.secondary)
-                }
-
-                Spacer()
-
-                if case .purchasing = purchaseState {
-                    ProgressView()
-                        .frame(width: 60)
-                } else {
-                    Text(tip.displayPrice)
-                        .font(.voyageText(15, weight: .semibold))
-                        .foregroundColor(.accentColor)
-                        .frame(minWidth: 60)
-                }
-            }
-        }
-        .disabled(purchaseState == .purchasing)
-    }
-}
-
-struct FallbackTipRowView: View {
-    let tip: FallbackTip
-
-    private var emoji: String {
-        switch tip.id {
-        case "com.anmol.voyage.tip.small":
-            return "🍌"
-        case "com.anmol.voyage.tip.medium":
-            return "🍫"
-        case "com.anmol.voyage.tip.large":
-            return "☕"
-        default:
-            return "🍌"
-        }
-    }
-
-    var body: some View {
-        HStack {
-            Text(emoji)
-                .font(.title2)
-                .frame(width: 28, height: 28)
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(tip.displayName)
-                    .foregroundColor(.primary)
-                Text(tip.description)
-                    .font(.voyageText(12))
-                    .foregroundColor(.secondary)
-            }
-
-            Spacer()
-
-            Text(tip.displayPrice)
-                .font(.voyageText(15, weight: .semibold))
-                .foregroundColor(.secondary)
-                .frame(minWidth: 60)
         }
     }
 }

@@ -133,9 +133,8 @@ data, and your Daily Challenge answers are saved only on your device.
 
 ## In-app purchases
 
-The Antique globe style is an optional one-time purchase, and the iOS app has an
-optional tip jar. Payments are processed entirely by Apple through the App Store
-or by Google through Google Play. voyage never sees your payment details. The
+The Antique globe style is an optional one-time purchase. Payments are processed
+entirely by Apple through the App Store or by Google through Google Play. voyage never sees your payment details. The
 store tells the app only what you have bought and whether a purchase succeeded.
 
 ## What voyage does not do

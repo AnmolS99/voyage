@@ -7,7 +7,7 @@ final class StyleStoreTests: XCTestCase {
     private var session: SKTestSession!
 
     override func setUp() async throws {
-        let url = try XCTUnwrap(Bundle.main.url(forResource: "TipJar", withExtension: "storekit"))
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "Store", withExtension: "storekit"))
         session = try SKTestSession(contentsOf: url)
         session.resetToDefaultState()
         session.disableDialogs = true

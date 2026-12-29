@@ -1,29 +1,5 @@
 import StoreKit
 
-enum PurchaseOutcome {
-    case bought(Transaction)
-    case pending
-    case cancelled
-}
-
-extension Product {
-    /// Buys and finishes the transaction. Throws when it fails verification.
-    func buy() async throws -> PurchaseOutcome {
-        switch try await purchase() {
-        case .success(let result):
-            let transaction = try result.payloadValue
-            await transaction.finish()
-            return .bought(transaction)
-        case .pending:
-            return .pending
-        case .userCancelled:
-            return .cancelled
-        @unknown default:
-            return .cancelled
-        }
-    }
-}
-
 /// The globe styles that cost money, each a one-time purchase. Android `StyleStore`.
 @MainActor
 @Observable
@@ -45,8 +21,7 @@ final class StyleStore {
     func observe(onRevoked: @escaping (GlobeStyle) -> Void) async {
         await refresh(onRevoked: onRevoked)
         for await result in Transaction.updates {
-            guard case .verified(let transaction) = result,
-                  GlobeStyle.allCases.contains(where: { $0.productID == transaction.productID }) else { continue }
+            guard case .verified(let transaction) = result else { continue }
             await transaction.finish()
             await refresh(onRevoked: onRevoked)
         }
@@ -82,10 +57,16 @@ final class StyleStore {
     func buy(_ style: GlobeStyle) async -> Bool {
         guard let product = products[style] else { return false }
         return await unlock(style) {
-            switch try await product.buy() {
-            case .bought: self.owned.insert(style)
-            case .pending: self.message = "Waiting for approval. The style unlocks once it is approved."
-            case .cancelled: break
+            switch try await product.purchase() {
+            case .success(let result):
+                try await result.payloadValue.finish()
+                self.owned.insert(style)
+            case .pending:
+                self.message = "Waiting for approval. The style unlocks once it is approved."
+            case .userCancelled:
+                break
+            @unknown default:
+                break
             }
         }
     }

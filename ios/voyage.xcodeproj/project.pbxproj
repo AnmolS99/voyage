@@ -74,9 +74,8 @@
 		E81234560023 /* AchievementTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550023 /* AchievementTests.swift */; };
 		E81234560024 /* ContinentDataTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550024 /* ContinentDataTests.swift */; };
 		E81234560025 /* AchievementCompletionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550025 /* AchievementCompletionTests.swift */; };
-		E81234560026 /* TipJarManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550026 /* TipJarManager.swift */; };
 		E81234560330 /* StyleStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550330 /* StyleStore.swift */; };
-		E81234560027 /* TipJar.storekit in Resources */ = {isa = PBXBuildFile; fileRef = E81234550027 /* TipJar.storekit */; };
+		E81234560027 /* Store.storekit in Resources */ = {isa = PBXBuildFile; fileRef = E81234550027 /* Store.storekit */; };
 		E81234560028 /* Achievement.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550028 /* Achievement.swift */; };
 		E81234560030 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550030 /* main.swift */; };
 		E81234560031 /* CountryListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550031 /* CountryListView.swift */; };
@@ -268,9 +267,8 @@
 		E81234550023 /* AchievementTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AchievementTests.swift; sourceTree = "<group>"; };
 		E81234550024 /* ContinentDataTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContinentDataTests.swift; sourceTree = "<group>"; };
 		E81234550025 /* AchievementCompletionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AchievementCompletionTests.swift; sourceTree = "<group>"; };
-		E81234550026 /* TipJarManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TipJarManager.swift; sourceTree = "<group>"; };
 		E81234550330 /* StyleStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StyleStore.swift; sourceTree = "<group>"; };
-		E81234550027 /* TipJar.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = TipJar.storekit; sourceTree = "<group>"; };
+		E81234550027 /* Store.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = Store.storekit; sourceTree = "<group>"; };
 		E81234550028 /* Achievement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Achievement.swift; sourceTree = "<group>"; };
 		E81234550030 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 		E81234550031 /* CountryListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountryListView.swift; sourceTree = "<group>"; };
@@ -477,9 +475,8 @@
 				E81234520006 /* Challenges */,
 				E81234520007 /* Account */,
 				E81234520008 /* DailyGames */,
-				E81234550026 /* TipJarManager.swift */,
 				E81234550330 /* StyleStore.swift */,
-				E81234550027 /* TipJar.storekit */,
+				E81234550027 /* Store.storekit */,
 				E81234550006 /* Assets.xcassets */,
 				E81234550010 /* world.geojson */,
 				E81234550035 /* country_highlights.json */,
@@ -772,7 +769,7 @@
 				E81234560010 /* world.geojson in Resources */,
 				E81234560019 /* globe.scn in Resources */,
 				E81234560267 /* PrivacyInfo.xcprivacy in Resources */,
-				E81234560027 /* TipJar.storekit in Resources */,
+				E81234560027 /* Store.storekit in Resources */,
 				E81234560035 /* country_highlights.json in Resources */,
 				E81234560105 /* country_aliases.json in Resources */,
 				E81234560212 /* neighbors.json in Resources */,
@@ -866,7 +863,6 @@
 				E81234560280 /* CloseToolbarItem.swift in Sources */,
 				E81234560210 /* CountryGraph.swift in Sources */,
 				E81234560022 /* ContinentData.swift in Sources */,
-				E81234560026 /* TipJarManager.swift in Sources */,
 				E81234560330 /* StyleStore.swift in Sources */,
 				E81234560031 /* CountryListView.swift in Sources */,
 				E81234560106 /* CountrySearchIndex.swift in Sources */,

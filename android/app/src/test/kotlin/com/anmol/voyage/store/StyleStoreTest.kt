@@ -17,7 +17,7 @@ class StyleStoreTest {
 
     @Test
     fun `both apps sell the same product`() {
-        val sold = SharedFiles.open("ios/voyage/TipJar.storekit").use { it.readBytes().decodeToString() }
+        val sold = SharedFiles.open("ios/voyage/Store.storekit").use { it.readBytes().decodeToString() }
         assertTrue("\"${GlobeStyle.Antique.productId}\"" in sold)
     }
 

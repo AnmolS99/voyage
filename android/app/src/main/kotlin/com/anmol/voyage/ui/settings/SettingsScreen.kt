@@ -66,7 +66,7 @@ import com.anmol.voyage.ui.theme.voyageCardElevation
 import kotlinx.coroutines.launch
 
 /**
- * The Settings tab — iOS's `SettingsView`, less its tip jar: Appearance, Data,
+ * The Settings tab — iOS's `SettingsView`: Appearance, Data,
  * a link to rate the app, a link to the privacy policy and the version.
  *
  * Appearance starts with the theme, as on iOS; it is the only place the theme
