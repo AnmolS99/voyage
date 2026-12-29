@@ -50,8 +50,8 @@ class VisitCardLayoutTest {
     }
 
     @Test
-    fun `the year stays clear of the title on a phone on its side`() {
-        assertEquals(122f, VisitCardLayout.openYearTop(Size(402f, 874f), insetTop = 60f))
-        assertEquals(4f, VisitCardLayout.openYearTop(Size(874f, 402f), insetTop = 0f))
+    fun `the open year is level with the buttons`() {
+        val middle = VisitCardLayout.openYearTop(insetTop = 60f) + VisitCardLayout.YEAR_SIZE * VisitCardLayout.OPEN_YEAR_SCALE / 2
+        assertEquals(VisitCardLayout.buttonsTop(insetTop = 60f) + VisitCardLayout.BUTTON_SIZE / 2, middle, 0.01f)
     }
 }

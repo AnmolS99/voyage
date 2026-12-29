@@ -234,7 +234,6 @@ private struct VisitPage: View {
     private func page(_ place: VisitPageMotion.Place, progress: CGFloat) -> some View {
         let cover = VisitCardLayout.coverHeight(photos.count, in: place.frame.size, progress: progress)
         let photosHeight = max(0, VisitCardLayout.photosHeight(in: place.frame.size, progress: progress))
-        let buttonsTop = insets.top + 18
         let controls = min(max((progress - 0.5) * 2, 0), 1)
         return ZStack(alignment: .topLeading) {
             AppColors.pageBackground(isDarkMode: isDark)
@@ -245,8 +244,8 @@ private struct VisitPage: View {
                 .offset(y: photosHeight)
                 .opacity(min(max((progress - 0.55) / 0.45, 0), 1))
             VisitPoster(visit: visit, countryName: countryName, photos: photos, size: place.frame.size,
-                        progress: progress, position: motion.photo, openYear: CGPoint(x: 20 + insets.leading,
-                                          y: VisitCardLayout.openYearTop(in: size, insetTop: insets.top)))
+                        progress: progress, position: motion.photo,
+                        openYear: CGPoint(x: 20 + insets.leading, y: VisitCardLayout.openYearTop(insetTop: insets.top)))
                 .frame(height: photosHeight, alignment: .top)
                 .clipped()
                 .contentShape(Rectangle())
@@ -260,7 +259,7 @@ private struct VisitPage: View {
                     .opacity(controls)
             }
             buttons
-                .padding(.top, buttonsTop)
+                .padding(.top, VisitCardLayout.buttonsTop(insetTop: insets.top))
                 .padding(.trailing, 16 + insets.trailing)
                 .frame(width: place.frame.width, alignment: .trailing)
                 .opacity(controls)
@@ -396,7 +395,7 @@ private struct VisitPage: View {
                 Text(VisitStrings.editAction)
                     .font(.voyageText(15, weight: .semibold))
                     .padding(.horizontal, 18)
-                    .frame(height: 44)
+                    .frame(height: VisitCardLayout.buttonSize)
                     .floatingGlass(in: Capsule(), isInteractive: true)
                     .contentShape(Capsule())
             }
@@ -404,7 +403,7 @@ private struct VisitPage: View {
             Button(action: close) {
                 Image(systemName: "xmark")
                     .font(.system(size: 16, weight: .semibold))
-                    .frame(width: 44, height: 44)
+                    .frame(width: VisitCardLayout.buttonSize, height: VisitCardLayout.buttonSize)
                     .floatingGlass(in: Circle(), isInteractive: true)
                     .contentShape(Circle())
             }
@@ -419,13 +418,13 @@ private struct VisitPage: View {
     private var words: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                if let length = visit.length.map(VisitStrings.length) {
+                if let months = visit.months {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(String(length.count))
+                        Text(String(months))
                             .font(.voyageText(34, weight: .bold))
                             .tracking(-1.4)
                             .foregroundStyle(AppColors.textPrimary(isDarkMode: isDark))
-                        Text(length.unit)
+                        Text(VisitStrings.months)
                             .font(.voyageText(14, weight: .medium))
                             .foregroundStyle(AppColors.textSecondary(isDarkMode: isDark))
                     }
@@ -436,6 +435,7 @@ private struct VisitPage: View {
                     .lineSpacing(5)
                     .foregroundStyle(visit.note.isEmpty ? AppColors.textSecondary(isDarkMode: isDark)
                                                         : AppColors.textPrimary(isDarkMode: isDark))
+                    .opacity(visit.note.isEmpty ? 0.7 : 1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.leading, 22 + insets.leading)

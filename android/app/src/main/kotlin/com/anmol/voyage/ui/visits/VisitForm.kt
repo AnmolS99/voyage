@@ -123,9 +123,9 @@ internal fun VisitForm(
     onDelete: (() -> Unit)? = null,
 ) {
     var showsMemories by rememberSaveable { mutableStateOf(false) }
+    val focus = LocalFocusManager.current
     val photos = rememberPhotoPicking(draft.photosLeft, onEdit)
     val reduceMotion = rememberReduceMotion()
-    val focus = LocalFocusManager.current
     val back = {
         focus.clearFocus()
         showsMemories = false
@@ -364,7 +364,7 @@ private fun Readout(
     }
 }
 
-/** How exact the date is, which is how far the dial is zoomed in. */
+/** How exact the dates are, which is how far the dial is zoomed in. */
 @Composable
 private fun PrecisionPicker(dates: VisitDates, onChange: ((VisitDates) -> VisitDates) -> Unit, modifier: Modifier) {
     val place by animateFloatAsState(dates.precision - 1f, morph(true, rememberReduceMotion()))
@@ -443,7 +443,7 @@ private fun Field(value: String, placeholder: String, style: TextStyle, maxLines
         modifier = modifier.fillMaxWidth().semantics { contentDescription = placeholder },
         decorationBox = { field ->
             Box {
-                if (value.isEmpty()) Text(placeholder, style = style, color = colors.onSurfaceVariant)
+                if (value.isEmpty()) Text(placeholder, style = style, color = colors.onSurfaceVariant.copy(alpha = 0.7f))
                 field()
             }
         },
@@ -470,12 +470,15 @@ private fun rememberPhotoPicking(left: Int, onEdit: ((VisitDraft) -> VisitDraft)
             }
         }
     }
+    val focus = LocalFocusManager.current
     // The multiple picker refuses a limit of one.
     val pickOne = rememberLauncherForActivityResult(PickVisualMedia()) { add(listOfNotNull(it)) }
     val pickSeveral = rememberLauncherForActivityResult(
         remember(left) { PickMultipleVisualMedia(left.coerceAtLeast(2)) },
     ) { add(it) }
     return PhotoPicking(isAdding, failed) {
+        // The keyboard would come back after the picker.
+        focus.clearFocus()
         val images = PickVisualMediaRequest(PickVisualMedia.ImageOnly)
         if (left == 1) pickOne.launch(images) else pickSeveral.launch(images)
     }

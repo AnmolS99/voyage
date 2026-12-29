@@ -107,12 +107,35 @@ class VisitDatesTest {
     }
 
     @Test
-    fun `the length is known from days and months`() {
-        fun length(from: String, to: String) = VisitLength.of(VisitDate.parse(from)!!, VisitDate.parse(to)!!)
-        assertEquals(VisitLength.Days(22), length("2025-04-12", "2025-05-03"))
-        assertEquals(VisitLength.Months(2), length("2024-12", "2025-01"))
-        assertNull(length("2019", "2021"))
-        assertNull(length("2025-04", "2025-04"))
-        assertNull(length("2025-04", "2025-05-03"))
+    fun `both ends are equally exact`() {
+        val start = dates("2024-06-29").focus(End.TO)
+        assertEquals(listOf("2024-06-29", "2024-06-29"), picked(start))
+        val months = start.pick(VisitDate(2024, 7, 14).firstDay).zoom(2)
+        assertEquals(listOf("2024-06", "2024-07"), picked(months))
+        assertEquals(listOf("2024-06-29", "2024-07-14"), picked(months.focus(End.FROM).zoom(3)))
+    }
+
+    @Test
+    fun `an earlier mix of precisions takes the less exact`() {
+        assertEquals(listOf("2026-06", "2026-12"), picked(dates("2026-06-29", "2026-12")))
+        assertEquals(listOf("2024", "2025"), picked(dates("2024-12", "2025")))
+    }
+
+    @Test
+    fun `zooming in keeps the order and stays out of the future`() {
+        val years = dates("2024-10-20").focus(End.TO).pick(VisitDate(2025, 3, 5).firstDay).zoom(1)
+        assertEquals(listOf("2024-10-20", "2024-10-20"), picked(years.pick(VisitDate(2024).firstDay).zoom(3)))
+        val thisYear = dates("2025-12-31").zoom(1).pick(VisitDate(2026).firstDay)
+        assertEquals("2026-12-29", thisYear.zoom(3).from.text)
+    }
+
+    @Test
+    fun `the length is shown for months only`() {
+        fun months(from: String, to: String) = VisitDate.months(VisitDate.parse(from)!!, VisitDate.parse(to)!!)
+        assertEquals(2, months("2024-12", "2025-01"))
+        assertNull(months("2025-04-12", "2025-05-03"))
+        assertNull(months("2019", "2021"))
+        assertNull(months("2025-04", "2025-04"))
+        assertNull(months("2025-04", "2025-05-03"))
     }
 }

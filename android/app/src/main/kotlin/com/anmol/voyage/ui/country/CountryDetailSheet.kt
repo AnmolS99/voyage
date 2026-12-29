@@ -93,7 +93,7 @@ fun CountryDetailSheet(
     val visits = state.visitsIn(detail.name)
     // By night when the header above shows the day.
     val painting = rememberJourneyArt(
-        detail.isoCode.takeIf { visits.isEmpty() || visits.any { it.photosHere().isEmpty() } },
+        detail.isoCode.takeIf { visits.isEmpty() },
         !isDark,
     )
     var openVisit by rememberSaveable { mutableStateOf<String?>(null) }
@@ -199,7 +199,6 @@ fun CountryDetailSheet(
             visit = visit,
             photo = openPhoto,
             countryName = detail.name,
-            painting = painting,
             card = { visitFrames[visit.id] },
             onEdit = { onEditVisit(VisitDraft.of(visit)) },
             onClosed = { openVisit = null },

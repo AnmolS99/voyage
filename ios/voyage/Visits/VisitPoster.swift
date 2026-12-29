@@ -10,6 +10,10 @@ enum VisitCardLayout {
     static let coverShare: CGFloat = 0.66
     /// How far a cover drifts as its card is scrolled by.
     static let drift: CGFloat = 13
+    static let yearSize: CGFloat = 34
+    /// On the full page the year shrinks into the corner.
+    static let openYearScale: CGFloat = 0.65
+    static let buttonSize: CGFloat = 44
 
     static func slots(_ count: Int, in size: CGSize) -> [CGRect] {
         guard count > 1 else { return [CGRect(origin: .zero, size: size)] }
@@ -30,9 +34,11 @@ enum VisitCardLayout {
         between(slots(count, in: size)[0].height, size.height * coverShare, progress)
     }
 
-    /// The top of the year on the full page: under the buttons, or beside them on a phone on its side.
-    static func openYearTop(in size: CGSize, insetTop: CGFloat) -> CGFloat {
-        insetTop + (size.height * coverShare < 360 ? 4 : 62)
+    static func buttonsTop(insetTop: CGFloat) -> CGFloat { insetTop + 18 }
+
+    /// The top of the year on the full page, level with the buttons.
+    static func openYearTop(insetTop: CGFloat) -> CGFloat {
+        buttonsTop(insetTop: insetTop) + (buttonSize - yearSize * openYearScale) / 2
     }
 
     /// A photo between the card (0) and the full page (1). The one on show grows over
@@ -47,6 +53,15 @@ enum VisitCardLayout {
         guard isOnShow else { return slot }
         return CGRect(x: between(slot.minX, page.minX, progress), y: between(slot.minY, page.minY, progress),
                       width: between(slot.width, page.width, progress), height: between(slot.height, page.height, progress))
+    }
+
+    /// The outline and meridians of the globe on the placeholder.
+    static func globe(in size: CGSize) -> [CGRect] {
+        let diameter = min(size.width, size.height) * 0.62
+        let center = CGPoint(x: size.width / 2, y: size.height * 0.44)
+        return [1, 0.64, 0.22].map { share in
+            CGRect(x: center.x - diameter * share / 2, y: center.y - diameter / 2, width: diameter * share, height: diameter)
+        }
     }
 
     /// The card waiting beside the one on show is a little smaller. `distance` is in cards.
@@ -75,7 +90,7 @@ struct VisitPoster: View {
     var progress: CGFloat = 0
     /// The photo on show, with how far it is dragged to the next.
     var position: CGFloat = 0
-    /// Where the year ends up on the full page, clear of the buttons and the cutout.
+    /// Where the year ends up on the full page, clear of the cutout.
     var openYear = CGPoint(x: 20, y: 0)
     var onTapPhoto: ((Int) -> Void)?
 
@@ -83,7 +98,7 @@ struct VisitPoster: View {
         let cover = VisitCardLayout.coverHeight(photos.count, in: size, progress: progress)
         ZStack(alignment: .topLeading) {
             if photos.isEmpty {
-                VisitPainting(countryName: countryName)
+                VisitPlaceholder()
                     .visitDrift(in: CGSize(width: size.width, height: cover), progress: progress)
             }
             ForEach(Array(photos.enumerated()), id: \.element) { index, name in
@@ -116,40 +131,35 @@ struct VisitPoster: View {
 
     private var words: some View {
         LinearGradient(stops: [
-            .init(color: AppColors.postcardShade.opacity(0.3), location: 0), .init(color: .clear, location: 0.34),
-            .init(color: .clear, location: 0.46), .init(color: AppColors.postcardShade.opacity(0.78), location: 1),
+            .init(color: AppColors.postcardShade.opacity(0.36), location: 0), .init(color: .clear, location: 0.28),
+            .init(color: .clear, location: 0.6), .init(color: AppColors.postcardShade.opacity(0.74), location: 1),
         ], startPoint: .top, endPoint: .bottom)
         .overlay(alignment: .topLeading) {
             Text(visit.year)
-                .font(.voyageText(88, weight: .bold))
-                .tracking(-5.3)
+                .font(.voyageText(VisitCardLayout.yearSize, weight: .bold))
                 .fixedSize()
-                .frame(height: 88)
-                .shadow(color: AppColors.postcardShade.opacity(0.22), radius: 10, y: 2)
-                .scaleEffect(VisitCardLayout.between(1, 1.34, progress), anchor: .topLeading)
-                .offset(x: VisitCardLayout.between(16, openYear.x, progress), y: VisitCardLayout.between(8, openYear.y, progress))
+                .frame(height: VisitCardLayout.yearSize)
+                .shadow(color: AppColors.postcardShade.opacity(0.3), radius: 6, y: 1)
+                .scaleEffect(VisitCardLayout.between(1, VisitCardLayout.openYearScale, progress), anchor: .topLeading)
+                .offset(x: VisitCardLayout.between(20, openYear.x, progress), y: VisitCardLayout.between(18, openYear.y, progress))
         }
         .overlay(alignment: .bottomLeading) {
-            let enlarged = VisitCardLayout.between(1, 1.24, progress)
             let leading = VisitCardLayout.between(20, openYear.x, progress)
-            let room = max(0, size.width - leading - 20)
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 3) {
                 Text(visit.name(in: countryName))
-                    .font(.voyageDisplay(32))
+                    .font(.voyageDisplay(24))
                     .lineLimit(2)
-                    .minimumScaleFactor(0.7)
-                    .frame(width: room / enlarged, alignment: .leading)
+                    .minimumScaleFactor(0.8)
                     .fixedSize(horizontal: false, vertical: true)
-                    .scaleEffect(enlarged, anchor: .bottomLeading)
-                    .frame(width: room, alignment: .leading)
                 if let dates = visit.cardLine {
                     Text(dates)
-                        .font(.voyageText(15, weight: .semibold))
+                        .font(.voyageText(14, weight: .semibold))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 }
             }
             .multilineTextAlignment(.leading)
+            .frame(width: max(0, size.width - leading - 20), alignment: .leading)
             .padding(.leading, leading)
             .padding(.bottom, VisitCardLayout.between(photos.count > 1 ? 14 : 18, 20, progress))
         }
@@ -191,8 +201,23 @@ extension GeometryProxy {
     }
 }
 
-/// The country's painting stands in for the photos of a visit without any, by
-/// night when the header above shows the day.
+/// Stands in for the photos of a visit without any, the same for every country.
+private struct VisitPlaceholder: View {
+    var body: some View {
+        Canvas { context, size in
+            context.fill(Path(CGRect(origin: .zero, size: size)), with: .linearGradient(
+                Gradient(colors: [AppColors.visitPlaceholderTop, AppColors.visitPlaceholderBottom]),
+                startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)
+            ))
+            for line in VisitCardLayout.globe(in: size) {
+                context.stroke(Path(ellipseIn: line), with: .color(.white.opacity(0.16)), lineWidth: 1.5)
+            }
+        }
+    }
+}
+
+/// The country's painting, behind the invitation to add a first visit: by night
+/// when the header above shows the day.
 struct VisitPainting: View {
     let countryName: String
     @Environment(\.colorScheme) private var colorScheme
@@ -265,6 +290,7 @@ enum VisitAmbience {
 
     @MainActor
     static func color(for visit: Visit?, in countryName: String, isDarkMode: Bool) async -> Color? {
+        if let visit, visit.photosHere.isEmpty { return AppColors.visitPlaceholderTop }
         let cover = if let photo = visit?.photosHere.first {
             await VisitPhotos.shared.image(photo)
         } else {

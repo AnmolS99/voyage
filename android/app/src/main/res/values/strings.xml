@@ -65,8 +65,7 @@
     <string name="visit_add_memories">Add photos and a title</string>
     <string name="visit_memories">Photos and title</string>
     <string name="visit_back">Back to dates</string>
-    <string name="visit_length_days">days</string>
-    <string name="visit_length_months">months</string>
+    <string name="visit_months">months</string>
     <string name="visit_nothing_yet">Tap Edit to add photos or what you remember.</string>
     <string name="visit_title">Name this trip</string>
     <string name="visit_note">What do you remember?</string>

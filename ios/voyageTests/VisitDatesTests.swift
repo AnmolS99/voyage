@@ -106,15 +106,47 @@ final class VisitDatesTests: XCTestCase {
         XCTAssertEqual(dates.end, .from)
     }
 
-    func testTheLengthIsKnownFromDaysAndMonths() {
-        func length(_ from: String, _ to: String) -> VisitLength? {
-            VisitDate(from).flatMap { from in VisitDate(to).flatMap { VisitLength(from: from, to: $0) } }
+    func testBothEndsAreEquallyExact() {
+        var dates = self.dates("2024-06-29")
+        dates.focus(.to)
+        XCTAssertEqual(picked(dates), ["2024-06-29", "2024-06-29"])
+        dates.pick(VisitDate(2024, 7, 14).firstDay)
+        dates.zoom(to: 2)
+        XCTAssertEqual(picked(dates), ["2024-06", "2024-07"])
+        dates.focus(.from)
+        dates.zoom(to: 3)
+        XCTAssertEqual(picked(dates), ["2024-06-29", "2024-07-14"])
+    }
+
+    func testAnEarlierMixOfPrecisionsTakesTheLessExact() {
+        XCTAssertEqual(picked(dates("2026-06-29", "2026-12")), ["2026-06", "2026-12"])
+        XCTAssertEqual(picked(dates("2024-12", "2025")), ["2024", "2025"])
+    }
+
+    func testZoomingInKeepsTheOrderAndStaysOutOfTheFuture() {
+        var dates = self.dates("2024-10-20")
+        dates.focus(.to)
+        dates.pick(VisitDate(2025, 3, 5).firstDay)
+        dates.zoom(to: 1)
+        dates.pick(VisitDate(2024).firstDay)
+        dates.zoom(to: 3)
+        XCTAssertEqual(picked(dates), ["2024-10-20", "2024-10-20"])
+        dates = self.dates("2025-12-31")
+        dates.zoom(to: 1)
+        dates.pick(VisitDate(2026).firstDay)
+        dates.zoom(to: 3)
+        XCTAssertEqual(dates.from.text, "2026-12-29")
+    }
+
+    func testTheLengthIsShownForMonthsOnly() {
+        func months(_ from: String, _ to: String) -> Int? {
+            VisitDate(from).flatMap { from in VisitDate(to).flatMap { VisitDate.months(from: from, to: $0) } }
         }
-        XCTAssertEqual(length("2025-04-12", "2025-05-03"), .days(22))
-        XCTAssertEqual(length("2024-12", "2025-01"), .months(2))
-        XCTAssertNil(length("2019", "2021"))
-        XCTAssertNil(length("2025-04", "2025-04"))
-        XCTAssertNil(length("2025-04", "2025-05-03"))
+        XCTAssertEqual(months("2024-12", "2025-01"), 2)
+        XCTAssertNil(months("2025-04-12", "2025-05-03"))
+        XCTAssertNil(months("2019", "2021"))
+        XCTAssertNil(months("2025-04", "2025-04"))
+        XCTAssertNil(months("2025-04", "2025-05-03"))
     }
 
     @MainActor

@@ -209,7 +209,6 @@ internal fun CountriesDock(
     val radius by animateDpAsState(
         when {
             isForm -> FORM_RADIUS
-            showsPrompt -> metrics.cardRadius + 6.dp
             isOpen -> metrics.cardRadius
             else -> metrics.dockHeight / 2
         },
@@ -260,7 +259,7 @@ internal fun CountriesDock(
                 .background(MaterialTheme.colorScheme.surface, shape)
                 .clip(shape),
         ) {
-            Fold(open = isForm) {
+            Fold(open = isForm, staysComposed = false) {
                 if (shownDraft != null) {
                     key(shownDraft.id, formOpenings) {
                         VisitForm(
@@ -283,22 +282,6 @@ internal fun CountriesDock(
             }
             Fold(open = !isForm, fromBottom = true) {
                 Column(modifier = Modifier.padding(start = padStart, top = padTop, end = padEnd, bottom = padBottom)) {
-                    // It rises just after the button that called it.
-                    Fold(open = showsPrompt, openDelayMillis = 90, fromBottom = true) {
-                        if (shownPrompt != null) {
-                            val edit = { draft: VisitDraft ->
-                                formOpenings++
-                                onEditNewVisit { draft }
-                            }
-                            VisitPrompt(
-                                country = shownPrompt.country,
-                                saved = shownPrompt.saved,
-                                onAdd = { edit(VisitDraft.new(shownPrompt.country)) },
-                                onEdit = { edit(VisitDraft.of(it)) },
-                                modifier = Modifier.padding(bottom = metrics.cardRowSpacing),
-                            )
-                        }
-                    }
                     FoldUp(open = isOpen, reduceMotion = reduceMotion) {
                         if (shown != null) {
                             CardContent(
@@ -325,6 +308,21 @@ internal fun CountriesDock(
                             )
                         }
                     }
+                    Fold(open = showsPrompt) {
+                        if (shownPrompt != null) {
+                            val edit = { draft: VisitDraft ->
+                                formOpenings++
+                                onEditNewVisit { draft }
+                            }
+                            VisitPrompt(
+                                country = shownPrompt.country,
+                                saved = shownPrompt.saved,
+                                onAdd = { edit(VisitDraft.new(shownPrompt.country)) },
+                                onEdit = { edit(VisitDraft.of(it)) },
+                                modifier = Modifier.padding(bottom = metrics.cardRowSpacing - 4.dp),
+                            )
+                        }
+                    }
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         ProgressRow(
@@ -343,7 +341,7 @@ internal fun CountriesDock(
     }
 }
 
-/** What the row above the card says: a question, or that a visit is saved. */
+/** What the row under the card's buttons says: a question, or that a visit is saved. */
 private class Prompt(val country: String, val saved: Visit?)
 
 private val FORM_RADIUS = 32.dp

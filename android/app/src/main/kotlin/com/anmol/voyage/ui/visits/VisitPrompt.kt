@@ -14,7 +14,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,8 +43,8 @@ import com.anmol.voyage.state.Visit
 import com.anmol.voyage.ui.theme.VoyagePalette
 
 /**
- * The row on top of the country's card: it asks when you were there, and then
- * says the visit is saved — iOS's `VisitPrompt`.
+ * The row under the card's buttons: it asks when you were there, and then says the
+ * visit is saved — iOS's `VisitPrompt`.
  *
  * @param saved the visit just saved, if there is one.
  */
@@ -51,7 +57,14 @@ internal fun VisitPrompt(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier.heightIn(min = 44.dp),
+        modifier = modifier
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(
+                role = Role.Button,
+                onClickLabel = stringResource(if (saved == null) R.string.visit_add else R.string.visit_edit),
+                onClick = { if (saved == null) onAdd() else onEdit(saved) },
+            )
+            .heightIn(min = 44.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -64,10 +77,10 @@ internal fun VisitPrompt(
             label = "visit prompt",
         ) { visit ->
             if (visit == null) {
-                VisitQuestion(country)
+                VisitQuestion(country, size = 17)
             } else {
-                Column(modifier = Modifier.semantics(mergeDescendants = true) { }) {
-                    QuestionText(stringResource(R.string.visit_saved))
+                Column {
+                    QuestionText(stringResource(R.string.visit_saved), size = 17)
                     Text(
                         visit.period,
                         style = textStyle(14),
@@ -78,12 +91,25 @@ internal fun VisitPrompt(
                 }
             }
         }
-        OrangePill(
-            text = stringResource(if (saved == null) R.string.visit_prompt_action else R.string.visit_edit_action),
-            label = stringResource(if (saved == null) R.string.visit_add else R.string.visit_edit),
-            height = 36.dp,
-            onClick = { if (saved == null) onAdd() else onEdit(saved) },
-        )
+        // Quieter than the solid buttons above it.
+        Box(
+            modifier = Modifier
+                .height(36.dp)
+                .widthIn(min = 36.dp)
+                .background(VoyagePalette.buttonColor.copy(alpha = 0.2f), CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (saved == null) {
+                Icon(Icons.Rounded.Add, contentDescription = null, tint = visitAccent(), modifier = Modifier.size(22.dp))
+            } else {
+                Text(
+                    stringResource(R.string.visit_edit_action),
+                    style = textStyle(15, FontWeight.SemiBold),
+                    color = visitAccent(),
+                    modifier = Modifier.padding(horizontal = 14.dp),
+                )
+            }
+        }
     }
 }
 
@@ -103,21 +129,19 @@ internal fun OrangePill(text: String, label: String, height: Dp, onClick: () -> 
 
 /** The question with the country in it, or without for a name too long for the line. */
 @Composable
-internal fun VisitQuestion(country: String) {
+internal fun VisitQuestion(country: String, size: Int = 19) {
     val full = stringResource(R.string.visit_prompt_country, withArticle(country))
-    val style = displayStyle(QUESTION_SIZE)
+    val style = displayStyle(size)
     val measurer = rememberTextMeasurer()
     BoxWithConstraints {
         val fits = remember(full, style, constraints.maxWidth) {
             measurer.measure(full, style, maxLines = 1, softWrap = false).size.width <= constraints.maxWidth
         }
-        QuestionText(if (fits) full else stringResource(R.string.visit_prompt))
+        QuestionText(if (fits) full else stringResource(R.string.visit_prompt), size)
     }
 }
 
 @Composable
-private fun QuestionText(text: String) {
-    Text(text, style = displayStyle(QUESTION_SIZE), color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+private fun QuestionText(text: String, size: Int) {
+    Text(text, style = displayStyle(size), color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
 }
-
-private const val QUESTION_SIZE = 19

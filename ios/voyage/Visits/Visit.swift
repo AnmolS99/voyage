@@ -55,9 +55,9 @@ struct Visit: Codable, Equatable, Identifiable {
         VisitDate(from).flatMap { VisitDate.periodBesideYear(from: $0, to: VisitDate(to)) }
     }
 
-    var length: VisitLength? {
+    var months: Int? {
         guard let from = VisitDate(from), let to = VisitDate(to) else { return nil }
-        return VisitLength(from: from, to: to)
+        return VisitDate.months(from: from, to: to)
     }
 }
 

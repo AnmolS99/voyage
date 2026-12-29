@@ -75,12 +75,15 @@ The motion and light are one model with three ports (`PostcardMotion`,
 
 ## Visits
 
-Dates are picked on one dial: the lens marks the date, and Year, Month and Day
-zoom it. The form saves with an orange ✓ at the top right and closes with a ✕ at
+The dock asks for a visit under the card's buttons, with a tinted + quieter than
+the solid buttons. Dates are picked on one dial: the lens marks the date, and
+Year, Month and Day zoom it for From and To alike. The form saves with an orange ✓ at the top right and closes with a ✕ at
 the top left, also on the iOS sheet, where a ✕ is otherwise on the right.
-In Explore each visit is a poster: every photo in one collage, with a large
-Schibsted Grotesk year and a Newsreader title over the cover. The poster grows
-into the full-screen visit, and its cover tints the page around it.
+In Explore each visit is a poster: every photo in one collage, with a Schibsted
+Grotesk year and a Newsreader title, both small enough to leave the cover in
+view. The poster grows into the full-screen visit, where the year shrinks into
+the top left corner, and its cover tints the page around it. A visit without
+photos shows the same terracotta globe for every country.
 Glass is for iOS only; Android uses solid surfaces.
 
 ## Globe rendering

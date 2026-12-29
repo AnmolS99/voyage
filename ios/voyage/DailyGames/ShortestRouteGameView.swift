@@ -99,7 +99,7 @@ struct ShortestRouteGameView: View {
             KeyboardFittedGlobe(globeState: gameGlobe)
                 .simultaneousGesture(TapGesture().onEnded {
                     if isSearchFocused {
-                        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                        UIApplication.shared.endEditing()
                     }
                 })
 

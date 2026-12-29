@@ -6,7 +6,10 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
@@ -15,12 +18,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.util.lerp
 import kotlin.math.PI
 import kotlin.math.roundToInt
-import kotlinx.coroutines.delay
 
 /**
  * The spring of SwiftUI's `.spring(response:dampingFraction:)`, whose
@@ -44,27 +43,31 @@ internal fun <T> morph(open: Boolean, reduceMotion: Boolean): FiniteAnimationSpe
     }
 
 /**
- * [content], folded away from below: its height animates between [collapsed] and
+ * [content], folded away from below: its height animates between nothing and
  * its own height while the content stays pinned to the top, clipped. A change in
  * the content's height is followed at once, so folds can sit inside folds.
+ *
+ * @param staysComposed false for content with a text field, which could otherwise
+ *   take the keyboard while folded away.
  */
 @Composable
 internal fun Fold(
     open: Boolean,
     modifier: Modifier = Modifier,
-    collapsed: Dp = 0.dp,
-    openDelayMillis: Long = 0,
+    staysComposed: Boolean = true,
     fromBottom: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val reduceMotion = rememberReduceMotion()
     val fraction = remember { Animatable(if (open) 1f else 0f) }
+    var isGone by remember { mutableStateOf(!open) }
     LaunchedEffect(open) {
-        if (open) delay(openDelayMillis)
+        isGone = false
         fraction.animateTo(if (open) 1f else 0f, morph(open, reduceMotion))
+        isGone = !open
     }
     Layout(
-        content = content,
+        content = { if (open || staysComposed || !isGone) content() },
         modifier = modifier
             .clipToBounds()
             .graphicsLayer { alpha = fraction.value.coerceIn(0f, 1f) }
@@ -72,7 +75,7 @@ internal fun Fold(
     ) { measurables, constraints ->
         val placeable = measurables.firstOrNull()
             ?.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
-        val height = lerp(collapsed.toPx(), (placeable?.height ?: 0).toFloat(), fraction.value).roundToInt().coerceAtLeast(0)
+        val height = ((placeable?.height ?: 0) * fraction.value).roundToInt().coerceAtLeast(0)
         layout(placeable?.width ?: constraints.minWidth, height) { placeable?.place(0, if (fromBottom) height - placeable.height else 0) }
     }
 }

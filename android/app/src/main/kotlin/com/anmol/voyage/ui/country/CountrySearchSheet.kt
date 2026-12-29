@@ -64,6 +64,7 @@ import com.anmol.voyage.data.FlagEmoji
 import com.anmol.voyage.data.GeoJsonCountry
 import com.anmol.voyage.data.capitalsLine
 import com.anmol.voyage.state.VoyageState
+import com.anmol.voyage.ui.challenges.KeyboardOnOpening
 import com.anmol.voyage.ui.theme.VoyagePalette
 import com.anmol.voyage.ui.theme.readableContentColor
 
@@ -127,12 +128,9 @@ fun CountrySearchSheet(
         sheetState = sheetState,
         modifier = modifier,
     ) {
-        LaunchedEffect(Unit) {
-            // The field is the point of the sheet, so open the keyboard with it —
-            // unless it opened on a filter, to browse rather than to search.
-            // Guarded because the request races the sheet's entry animation.
-            if (initialFilter == CountryListFilter.ALL) runCatching { focusRequester.requestFocus() }
-        }
+        // The field is the point of the sheet, so open the keyboard with it —
+        // unless it opened on a filter, to browse rather than to search.
+        KeyboardOnOpening(focusRequester, enabled = initialFilter == CountryListFilter.ALL)
 
         Column(
             modifier = Modifier

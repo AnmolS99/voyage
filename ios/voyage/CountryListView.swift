@@ -91,7 +91,7 @@ struct CountryListView: View {
             .navigationTitle("Countries")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                CloseToolbarItem(isDarkMode: globeState.isDarkMode, placement: .topBarTrailing) { dismiss() }
+                CloseToolbarItem(isDarkMode: globeState.isDarkMode, placement: .topBarTrailing, action: close)
             }
             .sensoryFeedback(.selection, trigger: filter)
         }
@@ -144,6 +144,12 @@ struct CountryListView: View {
     private func navigateToCountry(_ country: GeoJSONCountry) {
         let center = getCountryCenter(country)
         globeState.selectCountry(country.name, center: center)
+        close()
+    }
+
+    /// The search field's keyboard must not outlive the sheet.
+    private func close() {
+        UIApplication.shared.endEditing()
         dismiss()
     }
 

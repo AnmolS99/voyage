@@ -45,18 +45,12 @@ enum VisitStrings {
     static let photoFailed = "Some photos couldn't be added."
     static let photosElsewhere = "Photos not on this device"
     static let nothingYet = "Tap Edit to add photos or what you remember."
+    static let months = "months"
     static let save = "Save visit"
     static let delete = "Delete visit"
     static let deleteTitle = "Delete this visit?"
     static let deleteMessage = "Its description and photos will be deleted too."
     static let deleteConfirm = "Delete"
-
-    static func length(_ length: VisitLength) -> (count: Int, unit: String) {
-        switch length {
-        case .days(let count): (count, "days")
-        case .months(let count): (count, "months")
-        }
-    }
 }
 
 /// Where each card is on screen, for the page that grows out of it. Not

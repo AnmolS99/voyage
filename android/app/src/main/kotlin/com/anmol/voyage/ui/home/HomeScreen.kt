@@ -184,6 +184,8 @@ fun HomeScreen(
         searchFilter = filter
         showingSearch = true
     }
+    // Coming back to Home must not bring the list and its keyboard back.
+    LaunchedEffect(visible) { if (!visible) showingSearch = false }
     var showingDetails by rememberSaveable { mutableStateOf(false) }
     var visitDraft by rememberSaveable(stateSaver = VisitDraftSaver) { mutableStateOf(null) }
 

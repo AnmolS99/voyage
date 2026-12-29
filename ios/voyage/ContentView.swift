@@ -146,6 +146,7 @@ struct ContentView: View {
             if day != nil { daily.markVisited() }
         }
         .onChange(of: selectedTab) {
+            UIApplication.shared.endEditing()
             if selectedTab != 1 { daily.requestedGame = nil }
             if selectedTab == 1 {
                 showDailyBadge = false

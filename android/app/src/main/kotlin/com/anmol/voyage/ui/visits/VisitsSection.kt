@@ -71,7 +71,7 @@ import com.anmol.voyage.ui.theme.rememberReduceMotion
  * The country's visits as posters, newest first, under the Journey header — iOS's
  * `VisitsSection`.
  *
- * @param painting stands in for the photos of a visit without any.
+ * @param painting behind the invitation to add a first visit.
  * @param gutter the page's side padding, which the row of cards scrolls through.
  * @param frames filled with where each card is on screen, for the page that grows out of it.
  * @param openId the visit open on top, whose card is away.
@@ -91,7 +91,7 @@ internal fun VisitsSection(
     val light by rememberVisitAmbience(visits.getOrNull(onShow.coerceAtMost(visits.size - 1)), painting)
     val card = @Composable { visit: Visit, distance: () -> Float, modifier: Modifier ->
         VisitCard(
-            visit, countryName, painting, distance,
+            visit, countryName, distance,
             onOpen = { onOpen(visit, it) },
             modifier = modifier
                 .onGloballyPositioned {
@@ -229,7 +229,6 @@ private fun Empty(countryName: String, painting: ImageBitmap?, onAdd: () -> Unit
 private fun VisitCard(
     visit: Visit,
     countryName: String,
-    painting: ImageBitmap?,
     distance: () -> Float,
     onOpen: (photo: Int) -> Unit,
     modifier: Modifier,
@@ -252,7 +251,7 @@ private fun VisitCard(
     ) {
         val size = Size(maxWidth.value, maxHeight.value)
         VisitPoster(
-            visit, countryName, painting, visit.photosHere(),
+            visit, countryName, visit.photosHere(),
             size = { size },
             modifier = Modifier.fillMaxSize(),
             distance = distance,

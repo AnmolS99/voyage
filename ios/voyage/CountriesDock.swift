@@ -39,7 +39,7 @@ struct CountriesDock: View {
     @State private var justUnvisited: String?
     /// The visit just saved from this card.
     @State private var savedVisit: String?
-    /// What the form and the row above the card still show while they fold away.
+    /// What the form and the prompt still show while they fold away.
     @State private var lastDraft: VisitDraft?
     @State private var lastSaved: Visit?
     /// Counts the times the form is opened: each starts on its first page.
@@ -112,12 +112,11 @@ struct CountriesDock: View {
                 // of the progress row's top edge and folds back down into it.
                 VStack(spacing: 0) {
                     if let shown = country ?? lastCountry {
-                        visitPrompt(shown)
-                            .padding(.bottom, m.cardRowSpacing)
-                            .folded(visiting == .none || visiting == .form, alignment: .bottom)
-                            .animation(visiting == .ask ? morphAnimation.delay(0.09) : morphAnimation, value: visiting)
                         cardContent(shown, m)
                             .padding(.bottom, m.cardRowSpacing)
+                        visitPrompt(shown)
+                            .padding(.bottom, m.cardRowSpacing - 4)
+                            .folded(visiting == .none || visiting == .form)
                     }
                 }
                 .folded(!isOpen, alignment: .bottom)
@@ -174,8 +173,7 @@ struct CountriesDock: View {
         guard isOpen else { return metrics.dockHeight / 2 }
         return switch visiting {
         case .form: 44
-        case .ask, .saved: metrics.cardRadius + 6
-        case .none: metrics.cardRadius
+        case .none, .ask, .saved: metrics.cardRadius
         }
     }
 

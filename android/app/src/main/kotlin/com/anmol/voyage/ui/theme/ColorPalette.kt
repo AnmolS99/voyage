@@ -21,6 +21,8 @@ import androidx.compose.ui.graphics.Color
  */
 object VoyagePalette {
     val postcardAccent = Color(0xFF88401F)
+    val visitPlaceholderTop = Color(0xFFB0623E)
+    val visitPlaceholderBottom = Color(0xFF3E2634)
     val postcardShade = Color(0xFF0C0F1E)
 
 

@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import voyage
 
@@ -107,9 +108,29 @@ final class VisitTests: XCTestCase {
         XCTAssertEqual(VisitCardLayout.drift(distance: 2), -13)
     }
 
-    func testTheYearStaysClearOfTheTitleOnAPhoneOnItsSide() {
-        XCTAssertEqual(VisitCardLayout.openYearTop(in: CGSize(width: 402, height: 874), insetTop: 60), 122)
-        XCTAssertEqual(VisitCardLayout.openYearTop(in: CGSize(width: 874, height: 402), insetTop: 0), 4)
+    func testTheOpenYearIsLevelWithTheButtons() {
+        let middle = VisitCardLayout.openYearTop(insetTop: 60) + VisitCardLayout.yearSize * VisitCardLayout.openYearScale / 2
+        XCTAssertEqual(middle, VisitCardLayout.buttonsTop(insetTop: 60) + VisitCardLayout.buttonSize / 2, accuracy: 0.01)
+    }
+
+    /// UIKit gives the keyboard back to a hidden field when a sheet closes.
+    @MainActor
+    func testAFoldedAwayFormCannotTakeTheKeyboard() throws {
+        func canType(isFolded: Bool) throws -> [Bool] {
+            let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+            let window = UIWindow(windowScene: scene)
+            window.rootViewController = UIHostingController(rootView: TextField("Name", text: .constant("")).folded(isFolded))
+            window.makeKeyAndVisible()
+            defer { window.isHidden = true }
+            window.layoutIfNeeded()
+            RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+            func fields(in view: UIView) -> [UITextField] {
+                (view as? UITextField).map { [$0] } ?? view.subviews.flatMap(fields)
+            }
+            return fields(in: window).map { $0.becomeFirstResponder() }
+        }
+        XCTAssertEqual(try canType(isFolded: false), [true])
+        XCTAssertFalse(try canType(isFolded: true).contains(true))
     }
 
     @MainActor

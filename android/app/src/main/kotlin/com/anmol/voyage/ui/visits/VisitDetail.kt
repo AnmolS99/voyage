@@ -49,7 +49,6 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
@@ -75,7 +74,6 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import com.anmol.voyage.R
 import com.anmol.voyage.state.Visit
-import com.anmol.voyage.state.VisitLength
 import com.anmol.voyage.ui.EdgeToEdgeDialogWindow
 import com.anmol.voyage.ui.theme.VoyagePalette
 import com.anmol.voyage.ui.theme.readableWidth
@@ -96,7 +94,6 @@ internal fun VisitDetail(
     visit: Visit,
     photo: Int,
     countryName: String,
-    painting: ImageBitmap?,
     card: () -> Rect?,
     onEdit: () -> Unit,
     onClosed: () -> Unit,
@@ -118,7 +115,7 @@ internal fun VisitDetail(
             val density = LocalDensity.current.density
             val full = Size(maxWidth.value, maxHeight.value)
             VisitPage(
-                visit, photo, countryName, painting, full,
+                visit, photo, countryName, full,
                 card = {
                     card()?.let { Rect(it.topLeft / density, it.size / density) }
                         ?: Rect(Offset(full.width / 2, full.height / 2), Size.Zero)
@@ -145,7 +142,6 @@ private fun VisitPage(
     visit: Visit,
     firstPhoto: Int,
     countryName: String,
-    painting: ImageBitmap?,
     full: Size,
     card: () -> Rect,
     onEdit: () -> Unit,
@@ -269,11 +265,11 @@ private fun VisitPage(
     }
 
     val insets = WindowInsets.safeDrawing.asPaddingValues()
-    val buttonsTop = insets.calculateTopPadding() + 18.dp
+    val buttonsTop = VisitCardLayout.buttonsTop(insets.calculateTopPadding().value)
     val direction = LocalLayoutDirection.current
     val left = insets.calculateLeftPadding(direction)
     val right = insets.calculateRightPadding(direction)
-    val light by rememberVisitAmbience(visit, painting)
+    val light by rememberVisitAmbience(visit)
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -301,11 +297,11 @@ private fun VisitPage(
             val name = "${visit.nameIn(countryName)}, ${visit.period}"
             val position = stringResource(R.string.visit_photo_position, shownPhoto + 1, photos.size)
             VisitPoster(
-                visit, countryName, painting, photos,
+                visit, countryName, photos,
                 size = { place().frame.size },
                 progress = progress,
                 position = { motion.photo },
-                openYear = Offset(20 + left.value, VisitCardLayout.openYearTop(full, insets.calculateTopPadding().value)),
+                openYear = Offset(20 + left.value, VisitCardLayout.openYearTop(insets.calculateTopPadding().value)),
                 modifier = Modifier
                     .placed { Rect(0f, 0f, place().frame.width, photosHeight()) }
                     .clipToBounds()
@@ -333,7 +329,7 @@ private fun VisitPage(
             }
             Row(
                 modifier = Modifier
-                    .placed { Rect(0f, buttonsTop.value, place().frame.width, buttonsTop.value + 44) }
+                    .placed { Rect(0f, buttonsTop, place().frame.width, buttonsTop + VisitCardLayout.BUTTON_SIZE) }
                     .graphicsLayer { alpha = controls() }
                     .padding(end = 16.dp + right),
                 horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
@@ -392,24 +388,20 @@ private fun Words(visit: Visit, modifier: Modifier) {
                 .readableWidth(),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            visit.length?.let { length ->
-                val (count, unit) = when (length) {
-                    is VisitLength.Days -> length.count to R.string.visit_length_days
-                    is VisitLength.Months -> length.count to R.string.visit_length_months
-                }
+            visit.months?.let { months ->
                 Column(modifier = Modifier.semantics(mergeDescendants = true) { }) {
                     Text(
-                        count.toString(),
+                        months.toString(),
                         style = textStyle(34, FontWeight.Bold).copy(letterSpacing = (-0.04).em),
                         color = colors.onBackground,
                     )
-                    Text(stringResource(unit), style = textStyle(14), color = colors.onSurfaceVariant)
+                    Text(stringResource(R.string.visit_months), style = textStyle(14), color = colors.onSurfaceVariant)
                 }
             }
             Text(
                 visit.note.ifEmpty { stringResource(R.string.visit_nothing_yet) },
                 style = textStyle(17, FontWeight.Normal).copy(lineHeight = 1.5.em),
-                color = if (visit.note.isEmpty()) colors.onSurfaceVariant else colors.onBackground,
+                color = if (visit.note.isEmpty()) colors.onSurfaceVariant.copy(alpha = 0.7f) else colors.onBackground,
             )
         }
     }

@@ -118,6 +118,12 @@ struct VisitDate: Hashable {
         return formatter.string(from: first, to: last)
     }
 
+    /// How many months it lasted, when that is as exactly as it is known.
+    static func months(from: VisitDate, to: VisitDate) -> Int? {
+        guard from.isBefore(to), from.precision == 2, to.precision == 2, let first = from.month, let last = to.month else { return nil }
+        return (to.year - from.year) * 12 + last - first + 1
+    }
+
     /// The years in the picker are Gregorian, whatever calendar the device uses.
     static let calendar = Calendar(identifier: .gregorian)
 
@@ -130,63 +136,41 @@ struct VisitDate: Hashable {
     private var noon: Date? { DailyDate.noon(of: VisitDate(year, month ?? 1, day ?? 1).text) }
 }
 
-/// How long a visit lasted, when its dates say. Android `VisitLength`.
-enum VisitLength: Equatable {
-    case days(Int), months(Int)
-
-    init?(from: VisitDate, to: VisitDate) {
-        guard from.isBefore(to), from.precision == to.precision, let first = from.month, let last = to.month else { return nil }
-        self = from.day == nil
-            ? .months((to.year - from.year) * 12 + last - first + 1)
-            : .days(to.firstDay - from.firstDay + 1)
-    }
-}
-
-/// The dates of a visit while the dial turns: a year is enough, and an end is
-/// optional. Android `VisitDates`, with the same tests.
+/// The dates of a visit while the dial turns: a year is enough, an end is optional,
+/// and both are equally exact. Android `VisitDates`, with the same tests.
 struct VisitDates: Equatable {
     enum End { case from, to }
-
-    /// A whole day, of which the first `precision` parts are picked. The rest is where
-    /// the dial lands when it zooms in.
-    private struct Pick: Equatable {
-        var day: VisitDate
-        var precision: Int
-
-        var date: VisitDate { day.upTo(precision) }
-
-        init(_ date: VisitDate, today: VisitDate) {
-            day = VisitDate(date.year, date.month ?? today.month, date.month == nil ? today.day : date.day ?? 1).inItsMonth
-            precision = date.precision
-        }
-    }
 
     static let firstYear = 1900
 
     let today: VisitDate
-    private var start: Pick
-    private var finish: Pick?
+    /// Whole days, of which the first `precision` parts are picked. The rest is where
+    /// the dial lands when it zooms in.
+    private var start: VisitDate
+    private var finish: VisitDate?
+    /// 1 turns years, 2 months, 3 days.
+    private(set) var precision: Int
     /// The end the dial turns.
     private(set) var end = End.from
 
     init(from: VisitDate? = nil, to: VisitDate? = nil, today: VisitDate) {
         self.today = today
         let from = from ?? today.upTo(1)
-        start = Pick(from, today: today)
-        if let to, from.isBefore(to) { finish = Pick(to, today: today) }
+        let to = to.flatMap { from.isBefore($0) ? $0 : nil }
+        precision = min(from.precision, to?.precision ?? 3)
+        start = from.wholeDay(today: today)
+        finish = to?.wholeDay(today: today)
     }
 
-    var from: VisitDate { start.date }
+    var from: VisitDate { start.upTo(precision) }
     /// Never before `from`, but it can be the same.
-    var to: VisitDate? { finish?.date }
-    var current: VisitDate { picked.date }
-    /// 1 turns years, 2 months, 3 days.
-    var precision: Int { picked.precision }
+    var to: VisitDate? { finish?.upTo(precision) }
+    var current: VisitDate { picked.upTo(precision) }
     var isUntouched: Bool { self == VisitDates(today: today) }
 
     /// The first and last mark the dial can stop at, as days.
     var bounds: ClosedRange<Int> {
-        let first = end == .from ? VisitDate(Self.firstYear) : from.upTo(min(precision, from.precision))
+        let first = end == .from ? VisitDate(Self.firstYear) : from
         return first.firstDay...max(first.firstDay, today.upTo(precision).firstDay)
     }
 
@@ -206,15 +190,14 @@ struct VisitDates: Equatable {
 
     mutating func pick(_ day: Int) {
         let date = VisitDate(day: clamped(day))
-        var pick = picked
-        pick.day = VisitDate(date.year, precision > 1 ? date.month : pick.day.month, precision > 2 ? date.day : pick.day.day).inItsMonth
-        picked = pick
+        picked = VisitDate(date.year, precision > 1 ? date.month : picked.month, precision > 2 ? date.day : picked.day).inItsMonth
     }
 
     mutating func zoom(to precision: Int) {
-        picked.precision = precision
-        let day = clamped(current.firstDay)
-        if day != current.firstDay { pick(day) } else { picked = picked }
+        self.precision = precision
+        start = start.noLater(than: today)
+        finish = finish?.noLater(than: today)
+        keepOrder()
     }
 
     mutating func focus(_ end: End) {
@@ -227,20 +210,29 @@ struct VisitDates: Equatable {
         end = .from
     }
 
-    /// Moving the start past the end takes the end along.
-    private var picked: Pick {
+    private var picked: VisitDate {
         get { end == .from ? start : finish ?? start }
         set {
-            if end == .to { finish = newValue; return }
-            start = newValue
-            if let finish, finish.date.isBefore(start.date) { self.finish = start }
+            if end == .to { finish = newValue } else { start = newValue }
+            keepOrder()
         }
+    }
+
+    /// Moving the start past the end takes the end along.
+    private mutating func keepOrder() {
+        if let to, to.isBefore(from) { finish = start }
     }
 
     private func clamped(_ day: Int) -> Int { min(max(day, bounds.lowerBound), bounds.upperBound) }
 }
 
 private extension VisitDate {
+    func wholeDay(today: VisitDate) -> VisitDate {
+        VisitDate(year, month ?? today.month, month == nil ? today.day : day ?? 1).inItsMonth
+    }
+
+    func noLater(than today: VisitDate) -> VisitDate { today.isBefore(self) ? today : self }
+
     /// 31 February is the 28th or 29th.
     var inItsMonth: VisitDate {
         guard let month, let day else { return self }

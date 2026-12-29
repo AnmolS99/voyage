@@ -3,6 +3,7 @@ package com.anmol.voyage.ui.visits
 import android.graphics.Bitmap
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -34,6 +35,7 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
@@ -72,6 +74,11 @@ internal object VisitCardLayout {
 
     /** How far a cover drifts as its card is scrolled by. */
     const val DRIFT = 13f
+    const val YEAR_SIZE = 34f
+
+    /** On the full page the year shrinks into the corner. */
+    const val OPEN_YEAR_SCALE = 0.65f
+    const val BUTTON_SIZE = 44f
 
     fun slots(count: Int, size: Size): List<Rect> {
         if (count <= 1) return listOf(Rect(Offset.Zero, size))
@@ -89,9 +96,20 @@ internal object VisitCardLayout {
     fun coverHeight(count: Int, size: Size, progress: Float): Float =
         lerp(slots(count, size)[0].height, size.height * COVER_SHARE, progress)
 
-    /** The top of the year on the full page: under the buttons, or beside them on a phone on its side. */
-    fun openYearTop(size: Size, insetTop: Float): Float =
-        insetTop + if (size.height * COVER_SHARE < 360) 4 else 62
+    fun buttonsTop(insetTop: Float): Float = insetTop + 18
+
+    /** The top of the year on the full page, level with the buttons. */
+    fun openYearTop(insetTop: Float): Float =
+        buttonsTop(insetTop) + (BUTTON_SIZE - YEAR_SIZE * OPEN_YEAR_SCALE) / 2
+
+    /** The outline and meridians of the globe on the placeholder. */
+    fun globe(size: Size): List<Rect> {
+        val diameter = minOf(size.width, size.height) * 0.62f
+        val center = Offset(size.width / 2, size.height * 0.44f)
+        return listOf(1f, 0.64f, 0.22f).map { share ->
+            Rect(Offset(center.x - diameter * share / 2, center.y - diameter / 2), Size(diameter * share, diameter))
+        }
+    }
 
     /**
      * A photo between the card (0) and the full page (1). The one on show grows over
@@ -122,14 +140,13 @@ internal object VisitCardLayout {
  * its card (0) and its full page (1). What moves is read as it is laid out.
  *
  * @param position the photo on show, with how far it is dragged to the next.
- * @param openYear where the year ends up on the full page, clear of the buttons and the cutout.
+ * @param openYear where the year ends up on the full page, clear of the cutout.
  * @param distance how many cards away from the first place in the row this is.
  */
 @Composable
 internal fun VisitPoster(
     visit: Visit,
     countryName: String,
-    painting: ImageBitmap?,
     photos: List<String>,
     size: () -> Size,
     modifier: Modifier = Modifier,
@@ -151,7 +168,7 @@ internal fun VisitPoster(
         .graphicsLayer { translationX = VisitCardLayout.drift(distance()).dp.toPx() }
     Box(modifier = modifier.clipToBounds()) {
         if (photos.isEmpty()) {
-            Box(Modifier.placed { Rect(0f, 0f, size().width, cover()) }.clipToBounds()) { VisitPainting(painting, drifting) }
+            Box(Modifier.placed { Rect(0f, 0f, size().width, cover()) }.clipToBounds()) { VisitPlaceholder(drifting) }
         }
         photos.forEachIndexed { index, name ->
             Box(
@@ -184,28 +201,27 @@ private fun Words(
 ) {
     val density = LocalDensity.current
     // Part of the picture, so it does not follow the text size.
-    val yearSize = with(density) { 88.dp.toSp() }
-    val shadow = with(density) { Shadow(VoyagePalette.postcardShade.copy(alpha = 0.22f), Offset(0f, 2.dp.toPx()), 10.dp.toPx()) }
+    val yearSize = with(density) { VisitCardLayout.YEAR_SIZE.dp.toSp() }
+    val shadow = with(density) { Shadow(VoyagePalette.postcardShade.copy(alpha = 0.3f), Offset(0f, 1.dp.toPx()), 6.dp.toPx()) }
     Box(modifier = modifier.background(SHADE)) {
         BasicText(
             text = visit.year,
-            style = textStyle(88, FontWeight.Bold).copy(
+            style = textStyle(34, FontWeight.Bold).copy(
                 fontSize = yearSize,
                 lineHeight = yearSize,
                 lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
-                letterSpacing = (-0.06).em,
                 color = Color.White,
                 shadow = shadow,
             ),
             maxLines = 1,
             softWrap = false,
             modifier = Modifier.graphicsLayer {
-                val enlarged = lerp(1f, 1.34f, progress())
+                val enlarged = lerp(1f, VisitCardLayout.OPEN_YEAR_SCALE, progress())
                 transformOrigin = TransformOrigin(0f, 0f)
                 scaleX = enlarged
                 scaleY = enlarged
-                translationX = lerp(16f, openYear.x, progress()).dp.toPx()
-                translationY = lerp(8f, openYear.y, progress()).dp.toPx()
+                translationX = lerp(20f, openYear.x, progress()).dp.toPx()
+                translationY = lerp(18f, openYear.y, progress()).dp.toPx()
             },
         )
         Column(
@@ -219,31 +235,23 @@ private fun Words(
         ) {
             BasicText(
                 text = visit.nameIn(countryName),
-                style = displayStyle(32).copy(color = Color.White, lineHeight = 1.08.em),
+                style = displayStyle(24).copy(color = Color.White, lineHeight = 1.08.em),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                autoSize = TextAutoSize.StepBased(minFontSize = 22.sp, maxFontSize = 32.sp, stepSize = 1.sp),
+                autoSize = TextAutoSize.StepBased(minFontSize = 19.sp, maxFontSize = 24.sp, stepSize = 1.sp),
                 modifier = Modifier.layout { measurable, constraints ->
-                    val enlarged = lerp(1f, 1.24f, progress())
-                    val room = ((width() - 40 - lerp(0f, openYear.x - 20, progress())).coerceAtLeast(0f).dp.toPx() / enlarged).roundToInt()
+                    val room = (width() - 40 - lerp(0f, openYear.x - 20, progress())).coerceAtLeast(0f).dp.roundToPx()
                     val placeable = measurable.measure(Constraints(maxWidth = room, maxHeight = constraints.maxHeight))
-                    val height = (placeable.height * enlarged).roundToInt()
-                    layout((placeable.width * enlarged).roundToInt(), height) {
-                        placeable.placeWithLayer(0, 0) {
-                            transformOrigin = TransformOrigin(0f, 0f)
-                            scaleX = enlarged
-                            scaleY = enlarged
-                        }
-                    }
+                    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
                 },
             )
             visit.cardLine()?.let { dates ->
                 BasicText(
                     text = dates,
-                    style = textStyle(15, FontWeight.SemiBold).copy(color = Color.White),
+                    style = textStyle(14, FontWeight.SemiBold).copy(color = Color.White),
                     maxLines = 1,
-                    autoSize = TextAutoSize.StepBased(minFontSize = 10.5.sp, maxFontSize = 15.sp, stepSize = 0.5.sp),
-                    modifier = Modifier.padding(top = 6.dp),
+                    autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = 14.sp, stepSize = 0.5.sp),
+                    modifier = Modifier.padding(top = 3.dp),
                 )
             }
         }
@@ -261,9 +269,20 @@ internal fun Modifier.placed(rect: () -> Rect) = layout { measurable, constraint
     }
 }
 
+/** Stands in for the photos of a visit without any, the same for every country. */
+@Composable
+private fun VisitPlaceholder(modifier: Modifier) {
+    Canvas(modifier.fillMaxSize()) {
+        drawRect(Brush.verticalGradient(listOf(VoyagePalette.visitPlaceholderTop, VoyagePalette.visitPlaceholderBottom)))
+        VisitCardLayout.globe(size).forEach {
+            drawOval(Color.White, it.topLeft, it.size, alpha = 0.16f, style = Stroke(1.5.dp.toPx()))
+        }
+    }
+}
+
 /**
- * The country's painting stands in for the photos of a visit without any, by night
- * when the header above shows the day.
+ * The country's painting, behind the invitation to add a first visit: by night when
+ * the header above shows the day.
  */
 @Composable
 internal fun VisitPainting(painting: ImageBitmap?, modifier: Modifier = Modifier) =
@@ -307,6 +326,7 @@ internal object VisitAmbience {
 
     suspend fun color(visit: Visit?, painting: ImageBitmap?): Color? {
         val photo = visit?.photosHere()?.firstOrNull()
+        if (visit != null && photo == null) return VoyagePalette.visitPlaceholderTop
         val cover = if (photo != null) VisitPhotos.shared.image(photo) else painting?.asAndroidBitmap()
         return cover?.let { withContext(Dispatchers.Default) { vivid(average(it)) } }
     }
@@ -337,7 +357,7 @@ internal object VisitAmbience {
 
 /** The light [visit] throws, changing slowly from the one before. */
 @Composable
-internal fun rememberVisitAmbience(visit: Visit?, painting: ImageBitmap?): State<Color> {
+internal fun rememberVisitAmbience(visit: Visit?, painting: ImageBitmap? = null): State<Color> {
     val isDark = isDarkSurface()
     val color = remember { mutableStateOf<Color?>(null) }
     LaunchedEffect(visit?.id, visit?.photos?.firstOrNull(), painting) {
@@ -348,8 +368,8 @@ internal fun rememberVisitAmbience(visit: Visit?, painting: ImageBitmap?): State
 }
 
 private val SHADE = Brush.verticalGradient(
-    0f to VoyagePalette.postcardShade.copy(alpha = 0.3f),
-    0.34f to VoyagePalette.postcardShade.copy(alpha = 0f),
-    0.46f to VoyagePalette.postcardShade.copy(alpha = 0f),
-    1f to VoyagePalette.postcardShade.copy(alpha = 0.78f),
+    0f to VoyagePalette.postcardShade.copy(alpha = 0.36f),
+    0.28f to VoyagePalette.postcardShade.copy(alpha = 0f),
+    0.6f to VoyagePalette.postcardShade.copy(alpha = 0f),
+    1f to VoyagePalette.postcardShade.copy(alpha = 0.74f),
 )

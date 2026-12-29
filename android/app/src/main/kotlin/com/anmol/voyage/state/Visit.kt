@@ -24,8 +24,8 @@ data class Visit(
 
     val periodBesideYear: String? get() = VisitDate.parse(from)?.let { VisitDate.periodBesideYear(it, VisitDate.parse(to)) }
 
-    val length: VisitLength?
-        get() = VisitDate.parse(from)?.let { start -> VisitDate.parse(to)?.let { VisitLength.of(start, it) } }
+    val months: Int?
+        get() = VisitDate.parse(from)?.let { start -> VisitDate.parse(to)?.let { VisitDate.months(start, it) } }
 
     companion object {
         val NEWEST_FIRST: Comparator<Visit> =

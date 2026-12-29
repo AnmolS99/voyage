@@ -35,6 +35,8 @@ extension View {
             .clipped()
             .opacity(isFolded ? 0 : 1)
             .allowsHitTesting(!isFolded)
+            // A text field in it must not get the keyboard back when a sheet closes.
+            .disabled(isFolded)
             .accessibilityHidden(isFolded)
     }
 

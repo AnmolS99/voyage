@@ -60,11 +60,16 @@ struct VisitForm: View {
         withAnimation(animation) { self.pane = pane }
     }
 
+    private func leave(_ action: () -> Void) {
+        UIApplication.shared.endEditing()
+        action()
+    }
+
     // MARK: - Header
 
     private var header: some View {
         HStack(spacing: 8) {
-            Button { if pane == .dates { onClose() } else { show(.dates) } } label: {
+            Button { if pane == .dates { leave(onClose) } else { show(.dates) } } label: {
                 Image(systemName: pane == .dates ? "xmark" : "chevron.left")
                     .font(.system(size: 16, weight: .semibold))
                     .contentTransition(.symbolEffect(.replace))
@@ -88,7 +93,7 @@ struct VisitForm: View {
             .frame(maxWidth: .infinity)
             .accessibilityAddTraits(.isHeader)
 
-            Button(action: onSave) {
+            Button { leave(onSave) } label: {
                 Image(systemName: "checkmark")
                     .font(.system(size: 17, weight: .bold))
                     .foregroundStyle(.white)
@@ -248,6 +253,8 @@ struct VisitForm: View {
                 .contentShape(shape)
         }
         .buttonStyle(.pressable)
+        // The keyboard would come back after the picker.
+        .simultaneousGesture(TapGesture().onEnded { UIApplication.shared.endEditing() })
         .disabled(isAddingPhotos)
         .accessibilityLabel(VisitStrings.addPhotos)
         // One way in is enough to hear about.
@@ -279,6 +286,7 @@ private extension View {
             .blur(radius: isShown ? 0 : 6)
             .opacity(isShown ? 1 : 0)
             .allowsHitTesting(isShown)
+            .disabled(!isShown)
             .accessibilityHidden(!isShown)
     }
 }
@@ -318,9 +326,8 @@ private struct VisitDateReadouts: View {
                     .foregroundStyle(isActive ? AnyShapeStyle(AppColors.postcardAccent(isDarkMode: colorScheme == .dark))
                                               : AnyShapeStyle(.secondary))
                     .frame(height: 20)
-                Text(date?.shortLabel() ?? VisitStrings.promptAction)
+                tightened(date?.shortLabel() ?? VisitStrings.promptAction)
                     .font(.voyageText(58, weight: .bold))
-                    .tracking(-2.6)
                     .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
@@ -345,6 +352,11 @@ private struct VisitDateReadouts: View {
         .accessibilityAddTraits(isActive ? [.isButton, .isSelected] : .isButton)
     }
 
+    /// Tracking after the last letter would cut it off.
+    private func tightened(_ text: String) -> Text {
+        Text(text.dropLast()).tracking(-2.6) + Text(text.suffix(1))
+    }
+
     private func caption(_ end: VisitDates.End, _ date: VisitDate?) -> String {
         guard let date else { return VisitStrings.optional }
         if date.precision > 1 { return String(date.year) }
@@ -365,7 +377,7 @@ private struct VisitDateReadouts: View {
     }
 }
 
-/// How exact the date is, which is how far the dial is zoomed in.
+/// How exact the dates are, which is how far the dial is zoomed in.
 private struct VisitPrecisionPicker: View {
     @Binding var dates: VisitDates
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
