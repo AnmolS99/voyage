@@ -117,6 +117,8 @@ struct VisitsSection: View {
 
     static let pageInset: CGFloat = 20
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             ExploreSectionHeader(title: VisitStrings.section, icon: "suitcase.fill", isDarkMode: isDarkMode)
@@ -129,22 +131,28 @@ struct VisitsSection: View {
     }
 
     private var carousel: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            LazyHStack(spacing: 12) {
-                ForEach(visits) { visit in
-                    VisitCard(visit: visit, countryName: countryName) { onOpen(visit, $0) }
-                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frames.byID[visit.id] = $0 }
-                        .opacity(openID == visit.id ? 0 : 1)
+        ScrollViewReader { scroll in
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(spacing: 12) {
+                    ForEach(visits) { visit in
+                        VisitCard(visit: visit, countryName: countryName) { onOpen(visit, $0) }
+                            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frames.byID[visit.id] = $0 }
+                            .opacity(openID == visit.id ? 0 : 1)
+                    }
+                    addTile.frame(width: 116)
                 }
-                addTile.frame(width: 116)
+                .frame(height: VisitCardLayout.size.height)
+                .scrollTargetLayout()
             }
-            .frame(height: VisitCardLayout.size.height)
-            .scrollTargetLayout()
+            .contentMargins(.horizontal, Self.pageInset, for: .scrollContent)
+            .scrollTargetBehavior(.viewAligned)
+            .scrollClipDisabled()
+            .padding(.horizontal, -Self.pageInset)
+            // Added or moved, the most recent visit is the one to see.
+            .onChange(of: visits.map(\.id)) { _, ids in
+                withAnimation(reduceMotion ? nil : .smooth(duration: 0.35)) { scroll.scrollTo(ids.first, anchor: .leading) }
+            }
         }
-        .contentMargins(.horizontal, Self.pageInset, for: .scrollContent)
-        .scrollTargetBehavior(.viewAligned)
-        .scrollClipDisabled()
-        .padding(.horizontal, -Self.pageInset)
     }
 
     private var addTile: some View {
