@@ -81,6 +81,8 @@ import com.anmol.voyage.navigation.regionsToChallengesEnter
 import com.anmol.voyage.navigation.regionsToChallengesExit
 import com.anmol.voyage.state.ViewMode
 import com.anmol.voyage.state.VoyageState
+import com.anmol.voyage.store.PlayStyleStore
+import com.anmol.voyage.store.usableStyle
 import com.anmol.voyage.ui.achievements.AchievementUnlockCelebration
 import com.anmol.voyage.ui.achievements.AchievementsScreen
 import com.anmol.voyage.ui.challenges.ChallengeGameScreen
@@ -159,6 +161,12 @@ fun VoyageApp(
             // Also when opening the tab clears the badge mid-toast.
             showsDailyToast = false
         }
+    }
+
+    val styles = PlayStyleStore.instance
+    LaunchedEffect(state.isLoaded, state.globeStyle, styles.owned) {
+        val usable = usableStyle(state.globeStyle, styles.owned)
+        if (state.isLoaded && usable != state.globeStyle) state.setGlobeStyle(usable)
     }
 
     AchievementUnlockCelebration(state)

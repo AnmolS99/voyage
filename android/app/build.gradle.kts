@@ -267,6 +267,7 @@ dependencies {
     implementation(libs.supabase.postgrest)
     implementation(libs.ktor.client.okhttp)
     implementation(libs.play.services.auth.blockstore)
+    implementation(libs.play.billing)
     implementation(libs.kotlinx.coroutines.play.services)
 
     implementation(libs.androidx.compose.material3)

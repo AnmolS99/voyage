@@ -1,53 +1,23 @@
 {
-  "identifier" : "com.anmol.voyage.tipjar",
+  "identifier" : "com.anmol.voyage.store",
   "nonRenewingSubscriptions" : [
 
   ],
   "products" : [
     {
-      "displayPrice" : "0.99",
+      "displayPrice" : "1.99",
       "familyShareable" : false,
-      "internalID" : "tip_small",
+      "internalID" : "style_antique",
       "localizations" : [
         {
-          "description" : "Buy me a banana",
-          "displayName" : "Small Tip",
+          "description" : "An old desk globe for your map",
+          "displayName" : "Antique globe",
           "locale" : "en_US"
         }
       ],
-      "productID" : "com.anmol.voyage.tip.small",
-      "referenceName" : "Small Tip",
-      "type" : "Consumable"
-    },
-    {
-      "displayPrice" : "2.99",
-      "familyShareable" : false,
-      "internalID" : "tip_medium",
-      "localizations" : [
-        {
-          "description" : "Buy me a chocolate bar",
-          "displayName" : "Medium Tip",
-          "locale" : "en_US"
-        }
-      ],
-      "productID" : "com.anmol.voyage.tip.medium",
-      "referenceName" : "Medium Tip",
-      "type" : "Consumable"
-    },
-    {
-      "displayPrice" : "4.99",
-      "familyShareable" : false,
-      "internalID" : "tip_large",
-      "localizations" : [
-        {
-          "description" : "Buy me a coffee",
-          "displayName" : "Large Tip",
-          "locale" : "en_US"
-        }
-      ],
-      "productID" : "com.anmol.voyage.tip.large",
-      "referenceName" : "Large Tip",
-      "type" : "Consumable"
+      "productID" : "com.anmol.voyage.style.antique",
+      "referenceName" : "Antique globe style",
+      "type" : "NonConsumable"
     }
   ],
   "settings" : {

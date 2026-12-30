@@ -130,3 +130,16 @@ python3 scripts/generate_blocked_words.py
 - **Conflict zones** (e.g., Syria, Yemen) include historically significant sites known pre-conflict.
 - The data was reviewed continent by continent before finalizing.
 
+## Earth textures
+
+- `earth_texture.jpg` (Satellite, saved as `realistic`): NASA Blue Marble Next
+  Generation, July 2004, with topography and bathymetry
+  (`world.topo.bathy.200407.3x21600x10800.jpg`), scaled to 8192 × 4096 with gamma
+  1.25 so the deep sea keeps its detail under the globe's light. NASA asks for the
+  "NASA Earth Observatory" credit shown in Settings.
+- `antique_earth_texture.jpg`: Natural Earth's public domain `GRAY_50M_SR_OB`,
+  scaled to 8192 × 4096, with land and sea recolored by brightness.
+
+Antique is sold as `com.anmol.voyage.style.antique`, a one-time purchase with the
+same ID in App Store Connect and the Play Console. The apps read its price from
+the store.

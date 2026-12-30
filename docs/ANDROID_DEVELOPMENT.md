@@ -195,7 +195,7 @@ android/
   The app reads it through `AssetManager`; JVM unit tests read the same files
   straight off disk (`SharedFiles`), so they need no emulator or Robolectric.
   The Earth textures in `shared/data/textures/`, one per `GlobeStyle` and
-  bundled by iOS from the same place, are the exception to "in place": two are
+  bundled by iOS from the same place, are the exception to "in place": three are
   8192 px wide, and 4096 is what both a `Canvas` and a GPU texture will take.
   So the build leaves that directory out and packages copies no wider than
   that under `earth/` — `EarthTextureGenerator` in `tools/world-cache`, run by

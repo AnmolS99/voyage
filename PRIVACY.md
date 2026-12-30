@@ -1,6 +1,6 @@
 # Privacy Policy
 
-_Last updated: 24 December 2026_
+_Last updated: 29 December 2026_
 
 voyage is an app for exploring a 3D globe and keeping track of the countries
 you have visited and want to visit. It is made by Anmol Singh, an independent
@@ -131,11 +131,11 @@ The iOS app's Daily Challenge downloads each day's question, and the list of
 past days, from the same Supabase database. Those requests contain no personal
 data, and your Daily Challenge answers are saved only on your device.
 
-## Tips (in-app purchases)
+## In-app purchases
 
-The iOS app has an optional tip jar. Tips are processed entirely by Apple
-through the App Store. voyage never sees your payment details. Apple tells the
-app only whether a purchase succeeded.
+The Antique globe style is an optional one-time purchase. Payments are processed
+entirely by Apple through the App Store or by Google through Google Play. voyage never sees your payment details. The
+store tells the app only what you have bought and whether a purchase succeeded.
 
 ## What voyage does not do
 

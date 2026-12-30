@@ -1,6 +1,7 @@
 package com.anmol.voyage.ui.settings
 
 import android.graphics.BitmapFactory
+import androidx.activity.compose.LocalActivity
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -9,6 +10,7 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -19,16 +21,19 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -39,6 +44,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -68,7 +74,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.toSize
@@ -76,6 +84,9 @@ import androidx.compose.ui.util.lerp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.anmol.voyage.R
 import com.anmol.voyage.state.GlobeStyle
+import com.anmol.voyage.store.PurchaseOutcome
+import com.anmol.voyage.store.StyleStore
+import com.anmol.voyage.store.isUnlocked
 import com.anmol.voyage.ui.DragToSpinHint
 import com.anmol.voyage.ui.SpotlightDialog
 import com.anmol.voyage.ui.theme.VoyagePalette
@@ -91,7 +102,7 @@ import kotlinx.coroutines.withContext
  * one in use ringed. Tapping one opens it large, where it can be chosen.
  */
 @Composable
-internal fun GlobeStyleSetting(selected: GlobeStyle, onSelect: (GlobeStyle) -> Unit) {
+internal fun GlobeStyleSetting(selected: GlobeStyle, styles: StyleStore, onSelect: (GlobeStyle) -> Unit) {
     var previewed by rememberSaveable { mutableStateOf<GlobeStyle?>(null) }
     val frames = remember { mutableMapOf<GlobeStyle, Rect>() }
     val stills = rememberGlobeStills()
@@ -109,6 +120,7 @@ internal fun GlobeStyleSetting(selected: GlobeStyle, onSelect: (GlobeStyle) -> U
                     still = stills[style],
                     isSelected = style == selected,
                     isPresented = style == previewed,
+                    isLocked = !styles.isUnlocked(style),
                     onFrameChange = { frames[style] = it },
                     onClick = { previewed = style },
                     modifier = Modifier.weight(1f),
@@ -122,6 +134,7 @@ internal fun GlobeStyleSetting(selected: GlobeStyle, onSelect: (GlobeStyle) -> U
             style = style,
             still = stills[style],
             isCurrent = style == selected,
+            styles = styles,
             source = frames[style],
             onUse = {
                 onSelect(style)
@@ -139,11 +152,13 @@ private fun GlobeStyleOption(
     isSelected: Boolean,
     /** Whether the large globe, which starts on this spot, stands in for it. */
     isPresented: Boolean,
+    isLocked: Boolean,
     onFrameChange: (Rect) -> Unit,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val openLabel = stringResource(R.string.style_open_preview)
+    val lockedLabel = stringResource(R.string.style_locked)
     // Gone at once when the large globe takes over, back only after its dialog has faded
     val stillAlpha by animateFloatAsState(
         targetValue = if (isPresented) 0f else 1f,
@@ -153,20 +168,39 @@ private fun GlobeStyleOption(
     Column(
         modifier = modifier
             .selectable(selected = isSelected, role = Role.Button, onClick = onClick)
-            .semantics { onClick(label = openLabel, action = null) }
+            .semantics {
+                onClick(label = openLabel, action = null)
+                if (isLocked) stateDescription = lockedLabel
+            }
             .testTag(styleOptionTag(style)),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        GlobeStill(
-            still = still,
-            modifier = Modifier
-                .border(2.dp, if (isSelected) VoyagePalette.buttonColor else Color.Transparent, CircleShape)
-                .padding(4.dp)
-                .size(72.dp)
-                .onGloballyPositioned { onFrameChange(it.frameInWindow()) }
-                .graphicsLayer { alpha = stillAlpha },
-        )
+        Box {
+            GlobeStill(
+                still = still,
+                modifier = Modifier
+                    .border(2.dp, if (isSelected) VoyagePalette.buttonColor else Color.Transparent, CircleShape)
+                    .padding(4.dp)
+                    .widthIn(max = 72.dp)
+                    .aspectRatio(1f)
+                    .onGloballyPositioned { onFrameChange(it.frameInWindow()) }
+                    .graphicsLayer { alpha = stillAlpha },
+            )
+            if (isLocked) {
+                Icon(
+                    Icons.Rounded.Lock,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .graphicsLayer { alpha = stillAlpha }
+                        .background(VoyagePalette.buttonColor, CircleShape)
+                        .padding(5.dp)
+                        .size(12.dp),
+                )
+            }
+        }
         Text(
             text = stringResource(style.labelRes),
             style = MaterialTheme.typography.bodyMedium,
@@ -203,6 +237,7 @@ private fun GlobePreviewDialog(
     style: GlobeStyle,
     still: ImageBitmap?,
     isCurrent: Boolean,
+    styles: StyleStore,
     source: Rect?,
     onUse: () -> Unit,
     onDismiss: () -> Unit,
@@ -217,7 +252,7 @@ private fun GlobePreviewDialog(
                     horizontalArrangement = Arrangement.spacedBy(32.dp),
                 ) {
                     SpinningGlobe(style, still, source, Modifier.size(size))
-                    PreviewDetails(style, isCurrent, onUse, onDismiss)
+                    PreviewDetails(style, isCurrent, styles, onUse, onDismiss)
                 }
             } else {
                 Column(
@@ -225,7 +260,7 @@ private fun GlobePreviewDialog(
                     verticalArrangement = Arrangement.spacedBy(20.dp),
                 ) {
                     SpinningGlobe(style, still, source, Modifier.size(size))
-                    PreviewDetails(style, isCurrent, onUse, onDismiss)
+                    PreviewDetails(style, isCurrent, styles, onUse, onDismiss)
                 }
             }
         }
@@ -233,7 +268,13 @@ private fun GlobePreviewDialog(
 }
 
 @Composable
-private fun PreviewDetails(style: GlobeStyle, isCurrent: Boolean, onUse: () -> Unit, onDismiss: () -> Unit) {
+private fun PreviewDetails(
+    style: GlobeStyle,
+    isCurrent: Boolean,
+    styles: StyleStore,
+    onUse: () -> Unit,
+    onDismiss: () -> Unit,
+) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -262,19 +303,57 @@ private fun PreviewDetails(style: GlobeStyle, isCurrent: Boolean, onUse: () -> U
                     color = VoyagePalette.buttonColor,
                 )
             }
+        } else if (styles.isUnlocked(style)) {
+            PreviewButton(stringResource(R.string.style_use), USE_STYLE_TAG, onClick = onUse)
         } else {
-            Button(
-                onClick = onUse,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = VoyagePalette.buttonColor,
-                    contentColor = Color.White,
-                ),
-                modifier = Modifier.padding(top = 12.dp).testTag(USE_STYLE_TAG),
-            ) {
-                Text(stringResource(R.string.style_use))
-            }
+            StylePurchase(style, styles, onUnlocked = onUse)
         }
         TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) }
+    }
+}
+
+/** The price of a style that costs money, and what came of buying it. */
+@Composable
+private fun StylePurchase(style: GlobeStyle, styles: StyleStore, onUnlocked: () -> Unit) {
+    val activity = LocalActivity.current
+    val scope = rememberCoroutineScope()
+    var isBuying by remember { mutableStateOf(false) }
+    var note by remember { mutableIntStateOf(R.string.style_one_time) }
+    LaunchedEffect(styles, style) { styles.loadPrices() }
+
+    val price = styles.prices[style]
+    if (price == null || activity == null) {
+        Text(stringResource(R.string.style_unavailable), Modifier.padding(top = 12.dp))
+        return
+    }
+    PreviewButton(stringResource(R.string.style_buy, price), BUY_STYLE_TAG, enabled = !isBuying) {
+        isBuying = true
+        scope.launch {
+            val outcome = styles.buy(activity, style)
+            isBuying = false
+            when (outcome) {
+                PurchaseOutcome.Unlocked -> onUnlocked()
+                PurchaseOutcome.Pending -> note = R.string.style_pending
+                PurchaseOutcome.Failed -> note = R.string.style_purchase_failed
+                PurchaseOutcome.Cancelled -> note = R.string.style_one_time
+            }
+        }
+    }
+    Text(stringResource(note), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+}
+
+@Composable
+private fun PreviewButton(label: String, tag: String, enabled: Boolean = true, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = VoyagePalette.buttonColor,
+            contentColor = Color.White,
+        ),
+        modifier = Modifier.padding(top = 12.dp).testTag(tag),
+    ) {
+        Text(label)
     }
 }
 
@@ -379,6 +458,7 @@ private val GlobeStyle.labelRes: Int
         GlobeStyle.Stylized -> R.string.style_stylized
         GlobeStyle.Natural -> R.string.style_natural
         GlobeStyle.Realistic -> R.string.style_realistic
+        GlobeStyle.Antique -> R.string.style_antique
     }
 
 private fun LayoutCoordinates.frameInWindow() = Rect(positionInWindow(), size.toSize())
@@ -388,3 +468,6 @@ internal fun styleOptionTag(style: GlobeStyle) = "settings_globe_style:${style.n
 
 /** Test tag for the large globe's "Use this style". */
 internal const val USE_STYLE_TAG = "settings_use_style"
+
+/** Test tag for the large globe's "Buy for …". */
+internal const val BUY_STYLE_TAG = "settings_buy_style"
