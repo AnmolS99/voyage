@@ -64,7 +64,6 @@ import com.anmol.voyage.ui.theme.displayCapitalsCentre
 import com.anmol.voyage.ui.theme.isDarkNow
 import com.anmol.voyage.ui.visits.VisitDetail
 import com.anmol.voyage.ui.visits.VisitsSection
-import com.anmol.voyage.ui.visits.photosHere
 
 /**
  * Country details: flag, name, capital and continent, the visited/wishlist
@@ -91,11 +90,6 @@ fun CountryDetailSheet(
     val art = rememberJourneyArt(detail.isoCode, isDark)
     val place = rememberJourneyPlace(detail.isoCode)
     val visits = state.visitsIn(detail.name)
-    // By night when the header above shows the day.
-    val painting = rememberJourneyArt(
-        detail.isoCode.takeIf { visits.isEmpty() },
-        !isDark,
-    )
     var openVisit by rememberSaveable { mutableStateOf<String?>(null) }
     var openPhoto by rememberSaveable { mutableIntStateOf(0) }
     val visitFrames = remember { HashMap<String, Rect>() }
@@ -149,7 +143,6 @@ fun CountryDetailSheet(
                 VisitsSection(
                     visits = visits,
                     countryName = detail.name,
-                    painting = painting,
                     gutter = GUTTER,
                     frames = visitFrames,
                     openId = openVisit,

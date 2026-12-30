@@ -28,15 +28,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.anmol.voyage.R
 import com.anmol.voyage.state.Visit
@@ -111,20 +108,6 @@ internal fun VisitPrompt(
             }
         }
     }
-}
-
-@Composable
-internal fun OrangePill(text: String, label: String, height: Dp, onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .height(height)
-            .clip(CircleShape)
-            .background(VoyagePalette.buttonColor)
-            .clickable(role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = label }
-            .padding(horizontal = 16.dp),
-        contentAlignment = Alignment.Center,
-    ) { Text(text, style = textStyle(15, FontWeight.SemiBold), color = Color.White, maxLines = 1) }
 }
 
 /** The question with the country in it, or without for a name too long for the line. */

@@ -84,6 +84,7 @@ Grotesk year and a Newsreader title, both small enough to leave the cover in
 view. The poster grows into the full-screen visit, where the year shrinks into
 the top left corner, and its cover tints the page around it. A visit without
 photos shows the same terracotta globe for every country.
+Before the first visit there is only a dotted box saying "Add visit".
 Glass is for iOS only; Android uses solid surfaces.
 
 ## Globe rendering

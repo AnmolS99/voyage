@@ -37,13 +37,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
@@ -58,7 +61,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
@@ -71,7 +74,6 @@ import com.anmol.voyage.ui.theme.rememberReduceMotion
  * The country's visits as posters, newest first, under the Journey header — iOS's
  * `VisitsSection`.
  *
- * @param painting behind the invitation to add a first visit.
  * @param gutter the page's side padding, which the row of cards scrolls through.
  * @param frames filled with where each card is on screen, for the page that grows out of it.
  * @param openId the visit open on top, whose card is away.
@@ -80,7 +82,6 @@ import com.anmol.voyage.ui.theme.rememberReduceMotion
 internal fun VisitsSection(
     visits: List<Visit>,
     countryName: String,
-    painting: ImageBitmap?,
     gutter: Dp,
     frames: MutableMap<String, Rect>,
     openId: String?,
@@ -88,7 +89,7 @@ internal fun VisitsSection(
     onOpen: (Visit, photo: Int) -> Unit,
 ) {
     var onShow by remember { mutableIntStateOf(0) }
-    val light by rememberVisitAmbience(visits.getOrNull(onShow.coerceAtMost(visits.size - 1)), painting)
+    val light by rememberVisitAmbience(visits.getOrNull(onShow.coerceAtMost(visits.size - 1)))
     val card = @Composable { visit: Visit, distance: () -> Float, modifier: Modifier ->
         VisitCard(
             visit, countryName, distance,
@@ -115,7 +116,7 @@ internal fun VisitsSection(
             RoundButton(Icons.Rounded.Add, stringResource(R.string.visit_add), onAdd)
         }
         when (visits.size) {
-            0 -> Empty(countryName, painting, onAdd)
+            0 -> Empty(onAdd)
             1 -> card(visits[0], { 0f }, Modifier.fillMaxWidth())
             else -> Carousel(visits, gutter, onShowChange = { onShow = it }, card)
         }
@@ -204,24 +205,31 @@ private fun Modifier.reachingInto(gutter: Dp) = layout { measurable, constraints
 }
 
 @Composable
-private fun Empty(countryName: String, painting: ImageBitmap?, onAdd: () -> Unit) {
-    Box(modifier = Modifier.fillMaxWidth().height(210.dp).clip(CARD_SHAPE)) {
-        VisitPainting(painting)
-        Row(
-            modifier = Modifier.fillMaxSize().background(EMPTY_SHADE).padding(18.dp),
-            verticalAlignment = Alignment.Bottom,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(
-                stringResource(R.string.visit_prompt_country, withArticle(countryName)),
-                style = displayStyle(25),
-                color = Color.White,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            OrangePill(stringResource(R.string.visit_prompt_action), stringResource(R.string.visit_add), 44.dp, onAdd)
-        }
+private fun Empty(onAdd: () -> Unit) {
+    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(VisitCardLayout.EMPTY_HEIGHT.dp)
+            .clip(CARD_SHAPE)
+            .clickable(role = Role.Button, onClick = onAdd)
+            .drawBehind {
+                val line = 2.5.dp.toPx()
+                drawRoundRect(
+                    color.copy(alpha = 0.6f),
+                    topLeft = Offset(line / 2, line / 2),
+                    size = Size(size.width - line, size.height - line),
+                    cornerRadius = CornerRadius(VisitCardLayout.CORNER_RADIUS.dp.toPx() - line / 2),
+                    style = Stroke(
+                        line,
+                        cap = StrokeCap.Round,
+                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(0f, 8.dp.toPx())),
+                    ),
+                )
+            },
+    ) {
+        Text(stringResource(R.string.visit_add), style = textStyle(16, FontWeight.SemiBold), color = color)
     }
 }
 
@@ -261,8 +269,3 @@ private fun VisitCard(
 }
 
 private val CARD_SHAPE = RoundedCornerShape(VisitCardLayout.CORNER_RADIUS.dp)
-
-private val EMPTY_SHADE = Brush.verticalGradient(
-    0.2f to VoyagePalette.postcardShade.copy(alpha = 0f),
-    1f to VoyagePalette.postcardShade.copy(alpha = 0.72f),
-)

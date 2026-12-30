@@ -33,7 +33,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -68,6 +67,7 @@ import kotlinx.coroutines.withContext
 internal object VisitCardLayout {
     val size = Size(282f, 376f)
     const val CORNER_RADIUS = 34f
+    const val EMPTY_HEIGHT = 120f
     const val GAP = 3f
     const val SPACING = 12f
     const val COVER_SHARE = 0.66f
@@ -280,14 +280,6 @@ private fun VisitPlaceholder(modifier: Modifier) {
     }
 }
 
-/**
- * The country's painting, behind the invitation to add a first visit: by night when
- * the header above shows the day.
- */
-@Composable
-internal fun VisitPainting(painting: ImageBitmap?, modifier: Modifier = Modifier) =
-    Picture(painting, VoyagePalette.postcardAccent, modifier.fillMaxSize())
-
 /** One photo, filling the size it is given. */
 @Composable
 internal fun VisitPhoto(name: String, modifier: Modifier = Modifier) {
@@ -324,11 +316,10 @@ internal object VisitAmbience {
 
     fun strength(isDark: Boolean): Float = if (isDark) 0.58f else 0.26f
 
-    suspend fun color(visit: Visit?, painting: ImageBitmap?): Color? {
-        val photo = visit?.photosHere()?.firstOrNull()
-        if (visit != null && photo == null) return VoyagePalette.visitPlaceholderTop
-        val cover = if (photo != null) VisitPhotos.shared.image(photo) else painting?.asAndroidBitmap()
-        return cover?.let { withContext(Dispatchers.Default) { vivid(average(it)) } }
+    suspend fun color(visit: Visit?): Color? {
+        if (visit == null) return null
+        val photo = visit.photosHere().firstOrNull() ?: return VoyagePalette.visitPlaceholderTop
+        return VisitPhotos.shared.image(photo)?.let { withContext(Dispatchers.Default) { vivid(average(it)) } }
     }
 
     private fun average(image: Bitmap): Color {
@@ -357,11 +348,11 @@ internal object VisitAmbience {
 
 /** The light [visit] throws, changing slowly from the one before. */
 @Composable
-internal fun rememberVisitAmbience(visit: Visit?, painting: ImageBitmap? = null): State<Color> {
+internal fun rememberVisitAmbience(visit: Visit?): State<Color> {
     val isDark = isDarkSurface()
     val color = remember { mutableStateOf<Color?>(null) }
-    LaunchedEffect(visit?.id, visit?.photos?.firstOrNull(), painting) {
-        color.value = VisitAmbience.color(visit, painting)
+    LaunchedEffect(visit?.id, visit?.photos?.firstOrNull()) {
+        color.value = VisitAmbience.color(visit)
     }
     val light = color.value?.copy(alpha = VisitAmbience.strength(isDark)) ?: Color.Transparent
     return animateColorAsState(light, tween(durationMillis = 600), label = "visit ambience")

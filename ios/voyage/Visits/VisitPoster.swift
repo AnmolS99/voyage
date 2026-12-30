@@ -5,6 +5,7 @@ import SwiftUI
 enum VisitCardLayout {
     static let size = CGSize(width: 282, height: 376)
     static let cornerRadius: CGFloat = 34
+    static let emptyHeight: CGFloat = 120
     static let gap: CGFloat = 3
     static let spacing: CGFloat = 12
     static let coverShare: CGFloat = 0.66
@@ -174,6 +175,8 @@ private extension View {
             .modifier(VisitDrift())
             .frame(width: size.width, height: size.height)
             .clipped()
+            // Clipping hides what sticks out but leaves it tappable.
+            .allowsHitTesting(false)
     }
 }
 
@@ -216,30 +219,6 @@ private struct VisitPlaceholder: View {
     }
 }
 
-/// The country's painting, behind the invitation to add a first visit: by night
-/// when the header above shows the day.
-struct VisitPainting: View {
-    let countryName: String
-    @Environment(\.colorScheme) private var colorScheme
-
-    var body: some View {
-        AppColors.postcardAccent
-            .overlay {
-                if let art = Self.image(for: countryName, isDarkMode: colorScheme == .dark) {
-                    Image(uiImage: art)
-                        .resizable()
-                        .scaledToFill()
-                }
-            }
-            .clipped()
-    }
-
-    static func image(for countryName: String, isDarkMode: Bool) -> UIImage? {
-        CountryDataCache.shared.countryNamed(countryName)?.flagCode
-            .flatMap { JourneyArt.image(for: $0, isDarkMode: !isDarkMode) }
-    }
-}
-
 extension Visit {
     /// Only the names sync, so some of the photos may be on another device.
     var photosHere: [String] { photos.filter(VisitPhotos.shared.exists) }
@@ -272,6 +251,7 @@ struct VisitPhoto: View {
                     Image(uiImage: image)
                         .resizable()
                         .scaledToFill()
+                        .allowsHitTesting(false)
                         .transition(.opacity)
                 }
             }
@@ -289,14 +269,10 @@ enum VisitAmbience {
     static func strength(isDarkMode: Bool) -> Double { isDarkMode ? 0.58 : 0.26 }
 
     @MainActor
-    static func color(for visit: Visit?, in countryName: String, isDarkMode: Bool) async -> Color? {
-        if let visit, visit.photosHere.isEmpty { return AppColors.visitPlaceholderTop }
-        let cover = if let photo = visit?.photosHere.first {
-            await VisitPhotos.shared.image(photo)
-        } else {
-            VisitPainting.image(for: countryName, isDarkMode: isDarkMode)
-        }
-        guard let average = cover?.cgImage.flatMap(average) else { return nil }
+    static func color(for visit: Visit?) async -> Color? {
+        guard let visit else { return nil }
+        guard let photo = visit.photosHere.first else { return AppColors.visitPlaceholderTop }
+        guard let average = await VisitPhotos.shared.image(photo)?.cgImage.flatMap(average) else { return nil }
         return Color(vivid(average))
     }
 

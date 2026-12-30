@@ -330,7 +330,7 @@ struct JourneyPlaceButton: View {
             // The name fades out where it stood while the pill shrinks around
             // it; without the clip it hangs outside the pill mid-animation.
             .clipShape(Capsule())
-            .contentShape(Capsule())
+            .contentShape(Capsule().inset(by: -9)) // a full-size target around the small pin
         }
         .buttonStyle(.pressable)
         .accessibilityLabel("About this place")

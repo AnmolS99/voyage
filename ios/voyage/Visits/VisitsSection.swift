@@ -24,7 +24,7 @@ enum VisitStrings {
 
     static let saved = "Visit saved"
     static let section = "Your visits"
-    static let add = "Add a visit"
+    static let add = "Add visit"
     static let edit = "Edit visit"
     static let editAction = "Edit"
     static let from = "From"
@@ -94,8 +94,8 @@ struct VisitsSection: View {
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .background { glow }
-        .task(id: [visitOnShow?.id, visitOnShow?.photos.first, "\(isDarkMode)"]) {
-            let color = await VisitAmbience.color(for: visitOnShow, in: countryName, isDarkMode: isDarkMode)
+        .task(id: [visitOnShow?.id, visitOnShow?.photos.first]) {
+            let color = await VisitAmbience.color(for: visitOnShow)
             withAnimation(ambience == nil ? nil : .easeInOut(duration: 0.6)) { ambience = color }
         }
     }
@@ -175,34 +175,20 @@ struct VisitsSection: View {
     }
 
     private var empty: some View {
-        VisitPainting(countryName: countryName)
-            .overlay {
-                LinearGradient(colors: [.clear, AppColors.postcardShade.opacity(0.72)],
-                               startPoint: UnitPoint(x: 0.5, y: 0.2), endPoint: .bottom)
-            }
-            .overlay(alignment: .bottom) {
-                HStack(alignment: .bottom, spacing: 12) {
-                    Text(VisitStrings.prompts(for: countryName)[0])
-                        .font(.voyageDisplay(25))
-                        .foregroundStyle(.white)
-                        .lineLimit(3)
-                        .minimumScaleFactor(0.7)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    Button(action: onAdd) {
-                        Text(VisitStrings.promptAction)
-                            .font(.voyageText(16, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 18)
-                            .frame(height: 44)
-                            .background(AppColors.buttonColor.gradient, in: Capsule())
-                    }
-                    .buttonStyle(.pressable)
-                    .accessibilityLabel(VisitStrings.add)
+        let shape = RoundedRectangle(cornerRadius: VisitCardLayout.cornerRadius, style: .continuous)
+        let color = AppColors.textSecondary(isDarkMode: isDarkMode)
+        return Button(action: onAdd) {
+            Text(VisitStrings.add)
+                .font(.voyageText(16, weight: .semibold))
+                .foregroundStyle(color)
+                .frame(maxWidth: .infinity)
+                .frame(height: VisitCardLayout.emptyHeight)
+                .overlay {
+                    shape.strokeBorder(color.opacity(0.6), style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: [0, 8]))
                 }
-                .padding(18)
-            }
-            .frame(height: 210)
-            .clipShape(RoundedRectangle(cornerRadius: VisitCardLayout.cornerRadius, style: .continuous))
+                .contentShape(shape)
+        }
+        .buttonStyle(.pressable)
     }
 }
 
@@ -220,6 +206,7 @@ private struct VisitCard: View {
             }
             .frame(height: VisitCardLayout.size.height)
             .clipShape(shape)
+            .contentShape(shape)
             .background(shape.fill(AppColors.postcardShade).shadow(color: .black.opacity(0.24), radius: 14, y: 12))
         }
         .buttonStyle(.pressable)

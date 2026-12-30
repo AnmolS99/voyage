@@ -226,8 +226,8 @@ private struct VisitPage: View {
         .onChange(of: photos) {
             if photo != Int(motion.photo.rounded()) { motion.showPhoto(photo); run() }
         }
-        .task(id: [visit.id, photos.first, "\(isDark)"]) {
-            ambience = await VisitAmbience.color(for: visit, in: countryName, isDarkMode: isDark)
+        .task(id: [visit.id, photos.first]) {
+            ambience = await VisitAmbience.color(for: visit)
         }
     }
 

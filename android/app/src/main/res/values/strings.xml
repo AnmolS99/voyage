@@ -51,7 +51,7 @@
     <string name="visit_prompt_action">Add</string>
     <string name="visit_saved">Visit saved</string>
     <string name="visit_section">Your visits</string>
-    <string name="visit_add">Add a visit</string>
+    <string name="visit_add">Add visit</string>
     <string name="visit_edit">Edit visit</string>
     <string name="visit_edit_action">Edit</string>
     <string name="visit_from">From</string>
