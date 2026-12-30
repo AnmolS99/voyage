@@ -41,7 +41,7 @@ Reserve celebration for a newly earned result. Respect reduced motion.
 
 Use the native palettes as implementation references. Keep visited yellow,
 wishlist purple and land green for geography. Use the native Daily badge
-colours for games. Give the primary terracotta action a dark, readable label.
+colours for games. Labels on terracotta are white, in semibold.
 Use words or symbols alongside result colours. Check warm daylight and slate
 night surfaces, including text contrast and focus.
 
@@ -72,6 +72,20 @@ switches it, and share and download use the look on show.
 The motion and light are one model with three ports (`PostcardMotion`,
 `postcard-motion.ts`). To retune it, edit the website's port, run
 `node scripts/generate_postcard_fixture.js` and copy the values to the apps.
+
+## Visits
+
+The dock asks for a visit under the card's buttons, with a tinted + quieter than
+the solid buttons. Dates are picked on one dial: the lens marks the date, and
+Year, Month and Day zoom it for From and To alike. The form saves with an orange ✓ at the top right and closes with a ✕ at
+the top left, also on the iOS sheet, where a ✕ is otherwise on the right.
+In Explore each visit is a poster: every photo in one collage, with a Schibsted
+Grotesk year and a Newsreader title, both small enough to leave the cover in
+view. The poster grows into the full-screen visit, where the year shrinks into
+the top left corner, and its cover tints the page around it. A visit without
+photos shows the same terracotta globe for every country.
+Before the first visit there is only a dotted box saying "Add visit".
+Glass is for iOS only; Android uses solid surfaces.
 
 ## Globe rendering
 

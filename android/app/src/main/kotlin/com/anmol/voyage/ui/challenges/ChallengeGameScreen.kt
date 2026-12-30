@@ -473,7 +473,7 @@ internal fun GuessField(
         query = ""
     }
 
-    LaunchedEffect(Unit) { if (autofocus) focusRequester.requestFocus() }
+    KeyboardOnOpening(focusRequester, enabled = autofocus)
     LaunchedEffect(finished) {
         if (finished) {
             focusManager.clearFocus()

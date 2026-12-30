@@ -52,6 +52,7 @@ import kotlinx.coroutines.launch
 class VoyageState(
     private val store: StateStore = InMemoryStateStore(),
     coroutineScope: CoroutineScope? = null,
+    private val visitPhotos: VisitPhotos? = null,
     private val countryNamed: (String) -> GeoJsonCountry? = { null },
 ) : ViewModel(), ChallengeStatsRecorder {
 
@@ -135,6 +136,8 @@ class VoyageState(
             // Write migrations back so they are paid for once, as iOS does after
             // merging its two stores.
             if (migrated != loaded) requestSave()
+            // Without any visits the saved state may just be unreadable, so keep the photos.
+            if (migrated.visits.isNotEmpty()) deleteUnusedPhotos(minAgeMillis = MILLIS_PER_DAY)
         }
     }
 
@@ -219,6 +222,33 @@ class VoyageState(
 
     fun toggleVisited(name: String) {
         if (isVisited(name)) removeVisit(name) else addVisit(name)
+    }
+
+    // ---- Visits ----
+
+    fun visitsIn(country: String): List<Visit> =
+        persisted.visits.filter { it.country == country }.sortedWith(Visit.NEWEST_FIRST)
+
+    /** Whether the country's card asks when you were there. */
+    fun asksForVisit(country: String): Boolean =
+        isVisited(country) && persisted.visits.none { it.country == country }
+
+    fun saveVisit(draft: VisitDraft) {
+        val visit = draft.toVisit()
+        mutate { state -> state.copy(visits = state.visits.filterNot { it.id == visit.id } + visit) }
+        deleteUnusedPhotos()
+        if (!isVisited(draft.country)) addVisit(draft.country)
+    }
+
+    fun deleteVisit(id: String) {
+        mutate { state -> state.copy(visits = state.visits.filterNot { it.id == id }) }
+        deleteUnusedPhotos()
+    }
+
+    private fun deleteUnusedPhotos(minAgeMillis: Long = 0) {
+        val photos = visitPhotos ?: return
+        val used = persisted.visits.flatMapTo(HashSet()) { it.photos }
+        scope.launch { photos.deleteAllExcept(used, minAgeMillis) }
     }
 
     // ---- Wishlist ----
@@ -310,9 +340,11 @@ class VoyageState(
                 wishlistCountries = emptySet(),
                 checkedCities = emptyMap(),
                 checkedAttractions = emptyMap(),
+                visits = emptyList(),
                 challengeStats = emptyMap(),
             )
         }
+        deleteUnusedPhotos()
     }
 
     private fun mutate(transform: (PersistedState) -> PersistedState) {
@@ -331,7 +363,13 @@ class VoyageState(
 
         /** Builds the activity-scoped instance over the real, process-wide store. */
         val Factory: ViewModelProvider.Factory = viewModelFactory {
-            initializer { VoyageState(DataStoreStateStore.shared, countryNamed = CountryDataCache.shared::countryNamed) }
+            initializer {
+                VoyageState(
+                    DataStoreStateStore.shared,
+                    visitPhotos = VisitPhotos.shared,
+                    countryNamed = CountryDataCache.shared::countryNamed,
+                )
+            }
         }
     }
 }

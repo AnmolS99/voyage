@@ -6,6 +6,7 @@ import com.anmol.voyage.data.CountryDataCache
 import com.anmol.voyage.data.EarthTextureCache
 import com.anmol.voyage.globe.GlobeGeometryCache
 import com.anmol.voyage.state.DataStoreStateStore
+import com.anmol.voyage.state.VisitPhotos
 
 class VoyageApplication : Application() {
 
@@ -25,6 +26,7 @@ class VoyageApplication : Application() {
         // Creating the store is cheap — nothing is read until the ViewModel asks,
         // which it does off the main thread.
         DataStoreStateStore.install(this)
+        VisitPhotos.install(this)
         // Reads nothing from the network until the player sets up an online account.
         OnlineServices.install(this)
     }

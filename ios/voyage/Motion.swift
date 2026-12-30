@@ -26,7 +26,51 @@ private struct RiseFromBottomTransition: ViewModifier {
 }
 
 extension View {
+    /// Folds a row away by animating its height, while its content stays put.
+    func folded(_ isFolded: Bool, alignment: Alignment = .top) -> some View {
+        fixedSize(horizontal: false, vertical: true)
+            // Full width even while empty, so only the height animates.
+            .frame(maxWidth: .infinity)
+            .frame(height: isFolded ? 0 : nil, alignment: alignment)
+            .clipped()
+            .opacity(isFolded ? 0 : 1)
+            .allowsHitTesting(!isFolded)
+            // A text field in it must not get the keyboard back when a sheet closes.
+            .disabled(isFolded)
+            .accessibilityHidden(isFolded)
+    }
+
     func riseFromBottomTransition() -> some View {
         modifier(RiseFromBottomTransition())
+    }
+}
+
+/// Calls back once a frame for as long as there is something left to move.
+@MainActor
+final class FrameClock: NSObject {
+    private var link: CADisplayLink?
+    private var last: CFTimeInterval?
+    private var onFrame: ((TimeInterval) -> Bool)?
+
+    /// Runs until `onFrame` returns false. Starting again only swaps what is called.
+    func run(_ onFrame: @escaping (_ seconds: TimeInterval) -> Bool) {
+        self.onFrame = onFrame
+        guard link == nil else { return }
+        let link = CADisplayLink(target: self, selector: #selector(tick))
+        link.add(to: .main, forMode: .common)
+        self.link = link
+    }
+
+    func stop() {
+        link?.invalidate()
+        link = nil
+        last = nil
+        onFrame = nil
+    }
+
+    @objc private func tick(_ link: CADisplayLink) {
+        let seconds = min(0.1, link.timestamp - (last ?? link.timestamp - link.duration))
+        last = link.timestamp
+        if onFrame?(seconds) != true { stop() }
     }
 }

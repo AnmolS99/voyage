@@ -20,12 +20,16 @@ voyage saves the things you enter so it can show them back to you:
 
 - the countries you have marked as visited or on your wishlist
 - the cities and attractions you have checked off
+- the visits you add: dates, title, description and the photos you pick
 - your settings (theme, globe style, view mode and similar)
 - your progress in challenges and the daily games
 
 This data is stored on your device. Apart from the daily game results described
 under "Daily games" below, it is never sent to the developer or to any server
 operated by the developer.
+
+Photos you add to a visit are copied into the app without their location data.
+voyage sees only the photos you pick, never the rest of your library.
 
 ### iOS: iCloud sync
 
@@ -34,7 +38,8 @@ storage, so it stays in sync across your devices signed in to the same Apple
 Account. That copy is stored by Apple under your account and is covered by
 [Apple's Privacy Policy](https://www.apple.com/legal/privacy/). The developer
 cannot access it. You can turn this off for voyage in your device's iCloud
-settings.
+settings. Visit photos are not part of this copy: they stay on the device you
+added them on and in its own device backup.
 
 ### Android: device backup
 
@@ -42,7 +47,8 @@ On Android, your saved data is included in Android's standard backup and
 device-to-device transfer, if you have backup turned on. Those backups are
 handled by Google under your Google Account and covered by
 [Google's Privacy Policy](https://policies.google.com/privacy). The developer
-cannot access them.
+cannot access them. Visit photos are only included when you move directly from
+one device to another.
 
 ## Daily games
 
@@ -136,7 +142,7 @@ app only whether a purchase succeeded.
 - no sign-in with an email, phone number or social account
 - no analytics, crash reporting or advertising SDKs
 - no tracking across apps or websites, and no advertising identifiers
-- no access to your location, contacts, photos, camera or microphone
+- no access to your location, contacts, photo library, camera or microphone
 - no selling or sharing of personal data
 
 ## Children

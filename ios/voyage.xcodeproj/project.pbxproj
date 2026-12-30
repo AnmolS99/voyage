@@ -23,6 +23,18 @@
 		E81234560162 /* CountryStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550162 /* CountryStyle.swift */; };
 		E81234560300 /* CountryMark.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550300 /* CountryMark.swift */; };
 		E81234560268 /* Motion.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550268 /* Motion.swift */; };
+		E81234560310 /* Visit.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550310 /* Visit.swift */; };
+		E81234560311 /* VisitPhotos.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550311 /* VisitPhotos.swift */; };
+		E81234560312 /* VisitsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550312 /* VisitsSection.swift */; };
+		E81234560313 /* VisitEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550313 /* VisitEditorView.swift */; };
+		E81234560314 /* VisitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550314 /* VisitTests.swift */; };
+		E81234560315 /* VisitDates.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550315 /* VisitDates.swift */; };
+		E81234560316 /* VisitForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550316 /* VisitForm.swift */; };
+		E81234560317 /* VisitDial.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550317 /* VisitDial.swift */; };
+		E81234560318 /* VisitPrompt.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550318 /* VisitPrompt.swift */; };
+		E81234560319 /* VisitDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550319 /* VisitDetailView.swift */; };
+		E8123456031B /* VisitPoster.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8123455031B /* VisitPoster.swift */; };
+		E8123456031A /* VisitDatesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8123455031A /* VisitDatesTests.swift */; };
 		E81234560280 /* CloseToolbarItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550280 /* CloseToolbarItem.swift */; };
 		E81234560163 /* CountryStyleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550163 /* CountryStyleTests.swift */; };
 		E81234560301 /* CountryMarkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550301 /* CountryMarkTests.swift */; };
@@ -197,6 +209,18 @@
 		E81234550162 /* CountryStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountryStyle.swift; sourceTree = "<group>"; };
 		E81234550300 /* CountryMark.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountryMark.swift; sourceTree = "<group>"; };
 		E81234550268 /* Motion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Motion.swift; sourceTree = "<group>"; };
+		E81234550310 /* Visit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Visit.swift; sourceTree = "<group>"; };
+		E81234550311 /* VisitPhotos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitPhotos.swift; sourceTree = "<group>"; };
+		E81234550312 /* VisitsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitsSection.swift; sourceTree = "<group>"; };
+		E81234550313 /* VisitEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitEditorView.swift; sourceTree = "<group>"; };
+		E81234550314 /* VisitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitTests.swift; sourceTree = "<group>"; };
+		E81234550315 /* VisitDates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitDates.swift; sourceTree = "<group>"; };
+		E81234550316 /* VisitForm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitForm.swift; sourceTree = "<group>"; };
+		E81234550317 /* VisitDial.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitDial.swift; sourceTree = "<group>"; };
+		E81234550318 /* VisitPrompt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitPrompt.swift; sourceTree = "<group>"; };
+		E81234550319 /* VisitDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitDetailView.swift; sourceTree = "<group>"; };
+		E8123455031B /* VisitPoster.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitPoster.swift; sourceTree = "<group>"; };
+		E8123455031A /* VisitDatesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitDatesTests.swift; sourceTree = "<group>"; };
 		E81234550280 /* CloseToolbarItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloseToolbarItem.swift; sourceTree = "<group>"; };
 		E81234550163 /* CountryStyleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountryStyleTests.swift; sourceTree = "<group>"; };
 		E81234550301 /* CountryMarkTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountryMarkTests.swift; sourceTree = "<group>"; };
@@ -383,6 +407,23 @@
 			);
 			sourceTree = "<group>";
 		};
+		E81234520310 /* Visits */ = {
+			isa = PBXGroup;
+			children = (
+				E81234550310 /* Visit.swift */,
+				E81234550311 /* VisitPhotos.swift */,
+				E81234550312 /* VisitsSection.swift */,
+				E81234550313 /* VisitEditorView.swift */,
+				E81234550315 /* VisitDates.swift */,
+				E81234550316 /* VisitForm.swift */,
+				E81234550317 /* VisitDial.swift */,
+				E81234550318 /* VisitPrompt.swift */,
+				E81234550319 /* VisitDetailView.swift */,
+				E8123455031B /* VisitPoster.swift */,
+			);
+			path = Visits;
+			sourceTree = "<group>";
+		};
 		E81234520001 /* voyage */ = {
 			isa = PBXGroup;
 			children = (
@@ -420,6 +461,7 @@
 				E81234550162 /* CountryStyle.swift */,
 				E81234550300 /* CountryMark.swift */,
 				E81234550268 /* Motion.swift */,
+				E81234520310 /* Visits */,
 				E81234550280 /* CloseToolbarItem.swift */,
 				E81234550210 /* CountryGraph.swift */,
 				E81234550022 /* ContinentData.swift */,
@@ -496,6 +538,8 @@
 				E81234550227 /* ResultOutboxTests.swift */,
 				E81234550248 /* DailyStatsTests.swift */,
 				E81234550249 /* DailyStreakTests.swift */,
+				E81234550314 /* VisitTests.swift */,
+				E8123455031A /* VisitDatesTests.swift */,
 				E81234550282 /* DailyLinkTests.swift */,
 				E81234550250 /* DailyStringsTests.swift */,
 				E81234550257 /* HotOrColdGameTests.swift */,
@@ -795,6 +839,16 @@
 				E81234560162 /* CountryStyle.swift in Sources */,
 				E81234560300 /* CountryMark.swift in Sources */,
 				E81234560268 /* Motion.swift in Sources */,
+				E81234560310 /* Visit.swift in Sources */,
+				E81234560311 /* VisitPhotos.swift in Sources */,
+				E81234560312 /* VisitsSection.swift in Sources */,
+				E81234560313 /* VisitEditorView.swift in Sources */,
+				E81234560315 /* VisitDates.swift in Sources */,
+				E81234560316 /* VisitForm.swift in Sources */,
+				E81234560317 /* VisitDial.swift in Sources */,
+				E81234560318 /* VisitPrompt.swift in Sources */,
+				E81234560319 /* VisitDetailView.swift in Sources */,
+				E8123456031B /* VisitPoster.swift in Sources */,
 				E81234560280 /* CloseToolbarItem.swift in Sources */,
 				E81234560210 /* CountryGraph.swift in Sources */,
 				E81234560022 /* ContinentData.swift in Sources */,
@@ -882,6 +936,8 @@
 				E81234560227 /* ResultOutboxTests.swift in Sources */,
 				E81234560248 /* DailyStatsTests.swift in Sources */,
 				E81234560249 /* DailyStreakTests.swift in Sources */,
+				E81234560314 /* VisitTests.swift in Sources */,
+				E8123456031A /* VisitDatesTests.swift in Sources */,
 				E81234560282 /* DailyLinkTests.swift in Sources */,
 				E81234560250 /* DailyStringsTests.swift in Sources */,
 				E81234560257 /* HotOrColdGameTests.swift in Sources */,

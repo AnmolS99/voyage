@@ -202,6 +202,31 @@ extension View {
     }
 }
 
+extension View {
+    /// Focuses the field once a round, unless the page is left before that.
+    func takesKeyboard(_ isFocused: FocusState<Bool>.Binding, when isWanted: Bool = true, round: Int = 0) -> some View {
+        modifier(KeyboardOnOpening(isFocused: isFocused, isWanted: isWanted, round: round))
+    }
+}
+
+private struct KeyboardOnOpening: ViewModifier {
+    let isFocused: FocusState<Bool>.Binding
+    let isWanted: Bool
+    let round: Int
+    @State private var lastRound: Int?
+
+    func body(content: Content) -> some View {
+        content.task(id: round) {
+            guard isWanted, lastRound != round else { return }
+            // A short hop past the first layout pass lets the field install
+            // before it claims focus, which the keyboard reliably follows.
+            guard (try? await Task.sleep(for: .seconds(0.4))) != nil else { return }
+            lastRound = round
+            isFocused.wrappedValue = true
+        }
+    }
+}
+
 struct ChallengeSearchField: View {
     @Binding var searchText: String
     let suggestions: CountrySearchIndex<String>
@@ -266,14 +291,7 @@ struct ChallengeSearchField: View {
                     )
             }
         }
-        .onAppear {
-            guard autofocus else { return }
-            // A short hop past the first layout pass lets the field install
-            // before it claims focus, which the keyboard reliably follows.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                isFieldFocused = true
-            }
-        }
+        .takesKeyboard($isFieldFocused, when: autofocus)
     }
 
     private var fieldRow: some View {
@@ -359,13 +377,7 @@ struct GuessSearchPage<Content: View>: View {
             .bottomBarGuessSearch(text: $searchText, prompt: prompt, focused: $isSearchFocused) { typed in
                 onSubmit(suggestions.guessToSubmit(for: typed))
             }
-            .onAppear {
-                // A short hop past the first layout pass lets the search field
-                // install before it claims focus.
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                    isSearchFocused = true
-                }
-            }
+            .takesKeyboard($isSearchFocused)
         } else {
             page
                 .safeAreaInset(edge: .bottom) {

@@ -45,6 +45,44 @@
     <string name="country_toggle_visited">Visited: %1$s</string>
     <string name="country_toggle_wishlist">Wishlist: %1$s</string>
 
+    <!-- Visits (iOS `VisitStrings`) -->
+    <string name="visit_prompt">When were you there?</string>
+    <string name="visit_prompt_country">When were you in %1$s?</string>
+    <string name="visit_prompt_action">Add</string>
+    <string name="visit_saved">Visit saved</string>
+    <string name="visit_section">Your visits</string>
+    <string name="visit_add">Add visit</string>
+    <string name="visit_edit">Edit visit</string>
+    <string name="visit_edit_action">Edit</string>
+    <string name="visit_from">From</string>
+    <string name="visit_to">To</string>
+    <string name="visit_optional">Optional</string>
+    <string name="visit_year_is_enough">The year is enough</string>
+    <string name="visit_remove_end">Remove the end date</string>
+    <string name="visit_year">Year</string>
+    <string name="visit_month">Month</string>
+    <string name="visit_day">Day</string>
+    <string name="visit_add_memories">Add photos and a title</string>
+    <string name="visit_memories">Photos and title</string>
+    <string name="visit_back">Back to dates</string>
+    <string name="visit_months">months</string>
+    <string name="visit_nothing_yet">Tap Edit to add photos or what you remember.</string>
+    <string name="visit_title">Name this trip</string>
+    <string name="visit_note">What do you remember?</string>
+    <string name="visit_add_photos">Add photos</string>
+    <string name="visit_remove_photo">Remove photo</string>
+    <string name="visit_cover">Cover</string>
+    <string name="visit_cover_photo">Cover photo</string>
+    <string name="visit_make_cover">Make this the cover</string>
+    <string name="visit_photo_position">Photo %1$d of %2$d</string>
+    <string name="visit_photo_failed">Some photos couldn’t be added.</string>
+    <string name="visit_photos_elsewhere">Photos not on this device</string>
+    <string name="visit_save">Save visit</string>
+    <string name="visit_delete">Delete visit</string>
+    <string name="visit_delete_title">Delete this visit?</string>
+    <string name="visit_delete_message">Its description and photos will be deleted too.</string>
+    <string name="visit_delete_confirm">Delete</string>
+
     <!-- Country search -->
     <string name="search_countries">Search countries</string>
     <string name="search_clear_query">Clear search</string>
@@ -127,9 +165,9 @@
     <string name="settings_app_icon_pending">The icon changes when you leave voyage.</string>
     <string name="settings_data">Data</string>
     <string name="settings_reset">Reset all data</string>
-    <string name="settings_reset_footer">This will clear all visited countries, wishlist and challenge statistics.</string>
+    <string name="settings_reset_footer">This will clear all visited countries, visits, wishlist and challenge statistics.</string>
     <string name="settings_reset_title">Reset all data?</string>
-    <string name="settings_reset_message">This will clear all visited countries, wishlist and challenge statistics. It cannot be undone.</string>
+    <string name="settings_reset_message">This will clear all visited countries, visits, wishlist and challenge statistics. It cannot be undone.</string>
     <string name="settings_reset_confirm">Reset</string>
     <string name="settings_cancel">Cancel</string>
     <string name="whats_new">What’s new</string>

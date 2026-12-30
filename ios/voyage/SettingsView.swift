@@ -258,7 +258,7 @@ struct SettingsView: View {
                     Text("Data")
                         .font(.voyageText(17, weight: .semibold))
                 } footer: {
-                    Text("This will clear all visited countries, wishlist and challenge statistics.")
+                    Text("This will clear all visited countries, visits, wishlist and challenge statistics.")
                         .font(.voyageText(13))
                 }
 
@@ -326,7 +326,7 @@ struct SettingsView: View {
                 }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("Are you sure you want to reset all data? This will clear all visited countries, wishlist and challenge statistics. It cannot be undone.")
+                Text("Are you sure you want to reset all data? This will clear all visited countries, visits, wishlist and challenge statistics. It cannot be undone.")
             }
             .confirmationDialog(
                 AccountStrings.Settings.deleteTitle,

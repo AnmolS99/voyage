@@ -24,6 +24,16 @@ enum DailyDate {
         formatter(utc).date(from: day).map { Int(($0.timeIntervalSince1970 / 86_400).rounded()) }
     }
 
+    /// The middle of the day, which exists in every time zone; midnight can be
+    /// skipped by a clock change.
+    static func noon(of day: String, in timeZone: TimeZone = .current) -> Date? {
+        let parts = day.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return nil }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 12))
+    }
+
     /// Seconds from `date` to the next local midnight, when new puzzles arrive.
     static func secondsUntilMidnight(after date: Date, in timeZone: TimeZone = .current) -> TimeInterval {
         var calendar = Calendar(identifier: .gregorian)

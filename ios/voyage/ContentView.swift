@@ -9,6 +9,7 @@ struct ContentView: View {
     @State private var showDailyToast = false
     @State private var countryList: CountryListFilter?
     @State private var showingExplore = false
+    @State private var newVisit: VisitDraft?
     @State private var challenge: ChallengesView.ActiveGame?
     @Environment(\.colorScheme) private var colorScheme
 
@@ -40,7 +41,8 @@ struct ContentView: View {
 
     var body: some View {
         TabView(selection: tabSelection) {
-            HomeView(globeState: globeState, countryList: $countryList, showingExplore: $showingExplore)
+            HomeView(globeState: globeState, countryList: $countryList, showingExplore: $showingExplore,
+                     newVisit: $newVisit)
                 .tabItem {
                     Label("Home", systemImage: "globe")
                 }
@@ -144,6 +146,7 @@ struct ContentView: View {
             if day != nil { daily.markVisited() }
         }
         .onChange(of: selectedTab) {
+            UIApplication.shared.endEditing()
             if selectedTab != 1 { daily.requestedGame = nil }
             if selectedTab == 1 {
                 showDailyBadge = false
@@ -161,6 +164,7 @@ struct ContentView: View {
         showingNews = false
         countryList = nil
         showingExplore = false
+        newVisit = nil
         daily.request(link.game)
         selectedTab = 1
     }
@@ -273,6 +277,8 @@ final class GlobeState {
     var wishlistCountries: Set<String> = []
     var checkedCities: [String: Set<String>] = [:]
     var checkedAttractions: [String: Set<String>] = [:]
+    /// Every visit by its id, deleted ones included (`Visit.isDeleted`).
+    private(set) var visits: [String: Visit] = [:]
     /// The appearance actually on screen — `themeMode` resolved against the
     /// system's. Persistent instances derive it; in-memory ones (challenge games)
     /// copy it from the main state.
@@ -345,6 +351,7 @@ final class GlobeState {
     private let isDarkModeKey = "isDarkMode"
     private let checkedCitiesKey = "checkedCities"
     private let checkedAttractionsKey = "checkedAttractions"
+    private let visitsKey = "visits"
 
     /// A throwaway globe for a challenge game: nothing saved, no idle spin and
     /// no capital seal, looking as `mainState`'s does.
@@ -363,6 +370,8 @@ final class GlobeState {
 
         guard isPersistent else { return }
         loadData()
+        // Without any visits the saved data may just be unreadable, so keep the photos.
+        if !visits.isEmpty { deleteUnusedPhotos() }
 
         NotificationCenter.default.addObserver(
             self,
@@ -470,6 +479,15 @@ final class GlobeState {
             union: Self.unionByCountry, migrate: Self.migrateRenamedCountries(inKeysOf:)
         ) { persist($0.mapValues { Array($0) }, forKey: checkedAttractionsKey, local: $1, cloud: $2) }
 
+        // Always merged: visits carry their own edit times and deletions.
+        let syncedVisits = Self.resolveSynced(
+            local: userDefaults.data(forKey: visitsKey).flatMap(Visit.decode) ?? [:],
+            cloud: iCloudStore.data(forKey: visitsKey).flatMap(Visit.decode),
+            isFirstSync: true, union: Visit.merge, migrate: Visit.migrateRenamedCountries(in:)
+        )
+        visits = syncedVisits.value
+        saveVisits(local: syncedVisits.writesLocal, cloud: syncedVisits.writesCloud)
+
         if sawCloud && isFirstSync { userDefaults.set(true, forKey: hasSyncedKey) }
 
         // Load globe style (prefer iCloud, fall back to local)
@@ -510,6 +528,16 @@ final class GlobeState {
     private func saveCheckedCities() { persist(checkedCities.mapValues { Array($0) }, forKey: checkedCitiesKey) }
     private func saveCheckedAttractions() {
         persist(checkedAttractions.mapValues { Array($0) }, forKey: checkedAttractionsKey)
+    }
+
+    private func saveVisits(local: Bool = true, cloud: Bool = true) {
+        guard local || cloud, let data = Visit.encode(visits) else { return }
+        persist(data, forKey: visitsKey, local: local, cloud: cloud)
+    }
+
+    private func deleteUnusedPhotos() {
+        guard isPersistent else { return }
+        VisitPhotos.shared.deleteAll(except: Set(visits.values.flatMap(\.photos)))
     }
 
     func setGlobeStyle(_ style: GlobeStyle) {
@@ -609,6 +637,32 @@ final class GlobeState {
         visitedCountries.contains(name)
     }
 
+    func visits(in country: String) -> [Visit] {
+        visits.values.filter { $0.country == country && !$0.isDeleted }.sorted(by: Visit.newestFirst)
+    }
+
+    /// Whether the country's card asks when you were there.
+    func asksForVisit(_ country: String) -> Bool {
+        isVisited(country) && visits(in: country).isEmpty
+    }
+
+    func saveVisit(_ draft: VisitDraft) {
+        let previous = visits[draft.id]?.modifiedAt ?? 0
+        visits[draft.id] = draft.visit(modifiedAt: max(Self.nowMillis, previous + 1))
+        saveVisits()
+        deleteUnusedPhotos()
+        if !isVisited(draft.country) { addVisit(draft.country) }
+    }
+
+    func deleteVisit(_ id: String) {
+        guard let visit = visits[id] else { return }
+        visits[id] = visit.deleted(at: Self.nowMillis)
+        saveVisits()
+        deleteUnusedPhotos()
+    }
+
+    private static var nowMillis: Int64 { Int64(Date().timeIntervalSince1970 * 1000) }
+
     func addToWishlist(_ name: String) {
         animatingMark(of: name, in: .wishlist) { _ = wishlistCountries.insert(name) }
         saveWishlist()
@@ -707,6 +761,7 @@ final class GlobeState {
         wishlistCountries.removeAll()
         checkedCities.removeAll()
         checkedAttractions.removeAll()
+        visits = visits.mapValues { $0.deleted(at: Self.nowMillis) }
         countryHighlightColors.removeAll()
         targetCountryCenter = nil
         isAutoRotating = true
@@ -714,6 +769,8 @@ final class GlobeState {
         saveWishlist()
         saveCheckedCities()
         saveCheckedAttractions()
+        saveVisits()
+        deleteUnusedPhotos()
     }
 
     // Get flag emoji for a country

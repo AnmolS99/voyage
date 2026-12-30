@@ -33,6 +33,7 @@ data class PersistedState(
     val checkedCities: Map<String, Set<String>> = emptyMap(),
     /** Checked top attractions, keyed by country name. */
     val checkedAttractions: Map<String, Set<String>> = emptyMap(),
+    val visits: List<Visit> = emptyList(),
     val viewMode: ViewMode = ViewMode.Globe,
     val globeStyle: GlobeStyle = GlobeStyle.Realistic,
     /**
@@ -68,6 +69,7 @@ data class PersistedState(
         wishlistCountries = renameCountries(wishlistCountries),
         checkedCities = renameCountryKeys(checkedCities),
         checkedAttractions = renameCountryKeys(checkedAttractions),
+        visits = visits.map { it.copy(country = RENAMED_COUNTRIES[it.country] ?: it.country) },
     )
 
     companion object {

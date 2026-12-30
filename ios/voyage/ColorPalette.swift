@@ -5,6 +5,8 @@ import UIKit
 /// All colors are defined once here and referenced throughout the codebase
 enum AppColors {
     static let postcardAccent = Color(red: 136/255, green: 64/255, blue: 31/255)
+    static let visitPlaceholderTop = Color(red: 176/255, green: 98/255, blue: 62/255)
+    static let visitPlaceholderBottom = Color(red: 62/255, green: 38/255, blue: 52/255)
     static let postcardShade = Color(red: 12/255, green: 15/255, blue: 30/255)
 
     // MARK: - Map/Globe Colors
@@ -328,6 +330,7 @@ enum AppColors {
         isDarkMode ? trackDark : trackLight
     }
 
+    /// The strip behind the dock's card, a tone apart from it.
     static func postcardAccent(isDarkMode: Bool) -> Color {
         isDarkMode ? buttonColor : postcardAccent
     }

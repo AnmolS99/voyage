@@ -32,6 +32,8 @@ struct NameFlagGameView: View {
     /// Drives the native (iOS 26) search field's focus so the game can grab
     /// the keyboard as soon as it opens, and release it when the sweep ends.
     @FocusState private var isFieldFocused: Bool
+    /// Counts the sweeps played; each takes the keyboard once.
+    @State private var round = 0
     @Environment(\.scenePhase) private var scenePhase
 
     private let isDarkMode: Bool
@@ -110,8 +112,8 @@ struct NameFlagGameView: View {
         }
         .onAppear {
             gameGlobe.flyTo(region.cameraTarget)
-            focusSearchField()
         }
+        .takesKeyboard($isFieldFocused, round: round)
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active {
                 viewModel.resume()
@@ -125,7 +127,7 @@ struct NameFlagGameView: View {
             if newPhase == .finished {
                 isSearchFocused = false
                 isFieldFocused = false
-                dismissKeyboard()
+                UIApplication.shared.endEditing()
             }
         }
         .confirmationDialog("End this sweep?", isPresented: $showQuitConfirmation, titleVisibility: .visible) {
@@ -249,22 +251,6 @@ struct NameFlagGameView: View {
         }
     }
 
-    /// Grabs keyboard focus for the native (iOS 26) search field so the player
-    /// can start typing right away. A short hop past the first layout pass lets
-    /// the search field install before it claims focus.
-    private func focusSearchField() {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-            isFieldFocused = true
-        }
-    }
-
-    /// Resigns the first responder, dismissing the keyboard (works for both
-    /// the native search field and the pre-iOS 26 custom text field).
-    private func dismissKeyboard() {
-        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder),
-                                        to: nil, from: nil, for: nil)
-    }
-
     private func showFeedback(_ newFeedback: Feedback, duration: TimeInterval = SweepFeedbackBanner.correctDuration) {
         feedbackToken += 1
         let token = feedbackToken
@@ -324,7 +310,7 @@ struct NameFlagGameView: View {
         gameGlobe.isAutoRotating = false
         gameGlobe.flyTo(region.cameraTarget)
         viewModel.restart()
-        focusSearchField()
+        round += 1
     }
 
     // MARK: - HUD

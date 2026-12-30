@@ -47,6 +47,7 @@ struct HomeView: View {
     /// from its count.
     @Binding var countryList: CountryListFilter?
     @Binding var showingExplore: Bool
+    @Binding var newVisit: VisitDraft?
 
     /// How long the crossfade between globe and map takes. Both renderers stay
     /// in the hierarchy so the switch starts at once; the one faded out stops
@@ -76,18 +77,39 @@ struct HomeView: View {
             VStack {
                 // Header at top
                 header
+                    // The visit form reaches up to it.
+                    .opacity(newVisit == nil ? 1 : 0)
+                    .allowsHitTesting(newVisit == nil)
+                    .accessibilityHidden(newVisit != nil)
+                    .animation(.easeOut(duration: 0.2), value: newVisit == nil)
 
                 Spacer()
+            }
 
+            if newVisit != nil {
+                // The globe rests while the form is up, so a tap can't lose what is typed.
+                Color.clear
+                    .contentShape(Rectangle())
+                    .onTapGesture(perform: leaveVisitForm)
+                    .ignoresSafeArea()
+                    .accessibilityHidden(true)
+            }
+
+            GeometryReader { proxy in
                 CountriesDock(
                     globeState: globeState,
                     onAddCountry: { countryList = .all },
                     onShowVisited: { countryList = .visited },
-                    onExplore: { showingExplore = true }
+                    onExplore: { showingExplore = true },
+                    newVisit: $newVisit,
+                    availableHeight: proxy.size.height,
+                    bottomInset: proxy.safeAreaInsets.bottom
                 )
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
             }
         }
         .animation(.easeInOut(duration: Self.modeSwitchDuration), value: globeState.viewMode)
+        .toolbar(newVisit == nil ? .automatic : .hidden, for: .tabBar)
         .sheet(item: $countryList) { filter in
             CountryListView(globeState: globeState, filter: filter)
         }
@@ -96,6 +118,11 @@ struct HomeView: View {
                 CountryExploreView(globeState: globeState, countryName: country)
             }
         }
+    }
+
+    private func leaveVisitForm() {
+        UIApplication.shared.endEditing()
+        if newVisit?.isBlank == true { newVisit = nil }
     }
 
     private var header: some View {

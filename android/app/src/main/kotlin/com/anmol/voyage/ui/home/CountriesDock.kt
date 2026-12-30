@@ -29,6 +29,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -57,10 +58,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -74,13 +77,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.AlignmentLine
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -106,16 +109,25 @@ import com.anmol.voyage.data.FlagEmoji
 import com.anmol.voyage.data.GeoJsonCountry
 import com.anmol.voyage.data.VisitProgress
 import com.anmol.voyage.data.capitalsLine
+import com.anmol.voyage.state.Visit
+import com.anmol.voyage.state.VisitDraft
 import com.anmol.voyage.state.VoyageState
 import com.anmol.voyage.ui.country.FlagText
 import com.anmol.voyage.ui.map.StatusButtonColors
 import com.anmol.voyage.ui.map.StatusButtons
 import com.anmol.voyage.ui.theme.DisplayCapitalsCentre
+import com.anmol.voyage.ui.theme.Fold
 import com.anmol.voyage.ui.theme.LocalVoyageFonts
 import com.anmol.voyage.ui.theme.VoyagePalette
+import com.anmol.voyage.ui.theme.closedToInput
 import com.anmol.voyage.ui.theme.displayCapitalsCentre
+import com.anmol.voyage.ui.theme.morph
+import com.anmol.voyage.ui.theme.rememberLastNonNull
 import com.anmol.voyage.ui.theme.rememberReduceMotion
-import kotlin.math.PI
+import com.anmol.voyage.ui.theme.stiffnessFor
+import com.anmol.voyage.ui.visits.VisitForm
+import com.anmol.voyage.ui.visits.VisitPrompt
+import com.anmol.voyage.ui.visits.subtleFill
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -138,6 +150,7 @@ import kotlin.math.roundToInt
  * @param countryNamed the parsed country behind a name, for its flag and capital.
  * @param compact a phone on its side: a lower dock, and a card whose header,
  *   buttons and close button share one row.
+ * @param newVisit the visit being filled in, in place of the card.
  * @param onShowVisited tapping the progress: the country list, on the visited countries.
  */
 @Composable
@@ -148,6 +161,8 @@ internal fun CountriesDock(
     onAddCountry: () -> Unit,
     onShowVisited: () -> Unit,
     onExplore: () -> Unit,
+    newVisit: VisitDraft?,
+    onEditNewVisit: ((VisitDraft?) -> VisitDraft?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val metrics = if (compact) DockMetrics.Compact else DockMetrics.Regular
@@ -161,7 +176,23 @@ internal fun CountriesDock(
 
     // A country un-visited from this card; see VisitProgress.previewsVisit.
     var justUnvisited by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(selected) { justUnvisited = null }
+    var savedVisit by rememberSaveable(selected) { mutableStateOf<String?>(null) }
+    // Counts the times the form is opened: each starts on its first page.
+    var formOpenings by rememberSaveable { mutableIntStateOf(0) }
+    LaunchedEffect(selected) {
+        justUnvisited = null
+        if (newVisit != null && newVisit.country != selected) onEditNewVisit { null }
+    }
+
+    val isAsking = selected != null && state.isVisited(selected) && newVisit == null
+    val saved = if (isAsking) state.visitsIn(selected).firstOrNull { it.id == savedVisit } else null
+    val showsPrompt = isAsking && (saved != null || state.asksForVisit(selected))
+    val isForm = newVisit != null && newVisit.country == selected
+    // Still drawn while they fold away.
+    val shownDraft = rememberLastNonNull(newVisit)
+    val shownPrompt = rememberLastNonNull(if (showsPrompt) Prompt(selected.orEmpty(), saved) else null)
+    val focus = LocalFocusManager.current
+    LaunchedEffect(isForm) { if (!isForm) focus.clearFocus() }
 
     val progress = VisitProgress.of(state.visitedCountries)
     val previewsVisit = VisitProgress.previewsVisit(
@@ -175,7 +206,15 @@ internal fun CountriesDock(
     val padTop by animateDpAsState(if (isOpen) metrics.cardPadTop else metrics.dockInset, morphDp)
     val padEnd by animateDpAsState(if (isOpen) metrics.cardPadEnd else metrics.dockInset, morphDp)
     val padBottom by animateDpAsState(if (isOpen) metrics.cardPadBottom else metrics.dockInset, morphDp)
-    val radius by animateDpAsState(if (isOpen) metrics.cardRadius else metrics.dockHeight / 2, morphDp)
+    val radius by animateDpAsState(
+        when {
+            isForm -> FORM_RADIUS
+            isOpen -> metrics.cardRadius
+            else -> metrics.dockHeight / 2
+        },
+        morphDp,
+    )
+    val sideGap by animateDpAsState(if (isForm) FORM_MARGIN else 21.dp, morphDp)
     val maxWidth by animateDpAsState(if (isOpen) metrics.cardMaxWidth else metrics.dockMaxWidth, morphDp)
     val shape = RoundedCornerShape(radius)
 
@@ -186,26 +225,23 @@ internal fun CountriesDock(
     val dismissVelocity = with(density) { 800.dp.toPx() }
     LaunchedEffect(isOpen) { if (!isOpen) dragged = 0f }
 
-    Box(
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 21.dp)
+            .padding(horizontal = sideGap)
             .padding(bottom = metrics.bottomGap),
         contentAlignment = Alignment.BottomCenter,
     ) {
+        val maxFormHeight = maxHeight - FORM_MARGIN
         Column(
             modifier = Modifier
                 .widthIn(max = maxWidth)
                 .fillMaxWidth()
-                // The whole surface owns its touches: a gap between rows must
-                // neither pan the globe nor select the country beneath it, and
-                // must still start the swipe.
-                .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
                 // Outside the offset it drives, so the finger is measured in
                 // the screen's terms rather than the moving card's.
                 .draggable(
                     orientation = Orientation.Vertical,
-                    enabled = isOpen,
+                    enabled = isOpen && !isForm,
                     state = rememberDraggableState { delta -> dragged += delta },
                     onDragStopped = { velocity ->
                         if (dragged > dismissDistance || velocity > dismissVelocity) state.clearSelection()
@@ -215,78 +251,106 @@ internal fun CountriesDock(
                     },
                 )
                 .offset { IntOffset(0, (dragged.coerceAtLeast(0f) * DRAG_RESISTANCE).roundToInt()) }
+                // The whole surface owns its touches: a gap between rows must
+                // neither pan the globe nor select the country beneath it, and
+                // must still start the swipe.
+                .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
                 .shadow(6.dp, shape)
                 .background(MaterialTheme.colorScheme.surface, shape)
-                .clip(shape)
-                .padding(start = padStart, top = padTop, end = padEnd, bottom = padBottom),
+                .clip(shape),
         ) {
-            FoldUp(open = isOpen, reduceMotion = reduceMotion) {
-                if (shown != null) {
-                    CardContent(
-                        country = shown,
-                        countryNamed = countryNamed,
-                        state = state,
-                        metrics = metrics,
-                        reduceMotion = reduceMotion,
-                        onExplore = onExplore,
-                        onToggleVisit = {
-                            if (state.isVisited(shown)) {
-                                justUnvisited = shown
-                                state.removeVisit(shown)
-                            } else {
-                                state.addVisit(shown)
-                                haptics.performHapticFeedback(HapticFeedbackType.Confirm)
-                            }
-                        },
-                        onToggleWish = {
-                            state.toggleWishlist(shown)
-                            haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
-                        },
-                        modifier = Modifier.padding(bottom = metrics.cardRowSpacing),
-                    )
+            Fold(open = isForm, staysComposed = false) {
+                if (shownDraft != null) {
+                    key(shownDraft.id, formOpenings) {
+                        VisitForm(
+                            draft = shownDraft,
+                            // Photos can arrive after the form is closed; they must not open it again.
+                            onEdit = { edit -> onEditNewVisit { it?.let(edit) } },
+                            maxHeight = maxFormHeight,
+                            onClose = { onEditNewVisit { null } },
+                            onSave = {
+                                if (newVisit != null) {
+                                    state.saveVisit(newVisit)
+                                    savedVisit = newVisit.id
+                                    onEditNewVisit { null }
+                                    haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                                }
+                            },
+                        )
+                    }
                 }
             }
+            Fold(open = !isForm, fromBottom = true) {
+                Column(modifier = Modifier.padding(start = padStart, top = padTop, end = padEnd, bottom = padBottom)) {
+                    FoldUp(open = isOpen, reduceMotion = reduceMotion) {
+                        if (shown != null) {
+                            CardContent(
+                                country = shown,
+                                countryNamed = countryNamed,
+                                state = state,
+                                metrics = metrics,
+                                reduceMotion = reduceMotion,
+                                onExplore = onExplore,
+                                onToggleVisit = {
+                                    if (state.isVisited(shown)) {
+                                        justUnvisited = shown
+                                        state.removeVisit(shown)
+                                    } else {
+                                        state.addVisit(shown)
+                                        haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                                    }
+                                },
+                                onToggleWish = {
+                                    state.toggleWishlist(shown)
+                                    haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
+                                },
+                                modifier = Modifier.padding(bottom = metrics.cardRowSpacing),
+                            )
+                        }
+                    }
+                    Fold(open = showsPrompt) {
+                        if (shownPrompt != null) {
+                            val edit = { draft: VisitDraft ->
+                                formOpenings++
+                                onEditNewVisit { draft }
+                            }
+                            VisitPrompt(
+                                country = shownPrompt.country,
+                                saved = shownPrompt.saved,
+                                onAdd = { edit(VisitDraft.new(shownPrompt.country)) },
+                                onEdit = { edit(VisitDraft.of(it)) },
+                                modifier = Modifier.padding(bottom = metrics.cardRowSpacing - 4.dp),
+                            )
+                        }
+                    }
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                ProgressRow(
-                    progress = progress,
-                    previewsVisit = previewsVisit,
-                    open = isOpen,
-                    reduceMotion = reduceMotion,
-                    onShowVisited = onShowVisited,
-                    modifier = Modifier.weight(1f),
-                )
-                AddButton(visible = !isOpen, metrics = metrics, reduceMotion = reduceMotion, onClick = onAddCountry)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        ProgressRow(
+                            progress = progress,
+                            previewsVisit = previewsVisit,
+                            open = isOpen,
+                            reduceMotion = reduceMotion,
+                            onShowVisited = onShowVisited,
+                            modifier = Modifier.weight(1f),
+                        )
+                        AddButton(visible = !isOpen, metrics = metrics, reduceMotion = reduceMotion, onClick = onAddCountry)
+                    }
+                }
             }
         }
     }
 }
 
+/** What the row under the card's buttons says: a question, or that a visit is saved. */
+private class Prompt(val country: String, val saved: Visit?)
+
+private val FORM_RADIUS = 32.dp
+private val FORM_MARGIN = 10.dp
+
 /** How far the card moves per pixel the finger drags it down. */
 private const val DRAG_RESISTANCE = 0.6f
 
 // region Animation
-
-/**
- * The spring of SwiftUI's `.spring(response:dampingFraction:)`, whose
- * `response` is the undamped period: stiffness (2π / response)² at unit mass.
- */
-private fun stiffnessFor(responseSeconds: Float): Float = (2 * PI / responseSeconds).let { (it * it).toFloat() }
-
-private val OPEN_STIFFNESS = stiffnessFor(0.42f)
-private val CLOSE_STIFFNESS = stiffnessFor(0.36f)
-private const val MORPH_DAMPING = 0.82f
-
-/**
- * The morph between dock and card, as iOS: a spring to open, the same a little
- * faster to close — or, with animations turned off, a plain short resize.
- */
-private fun <T> morph(open: Boolean, reduceMotion: Boolean): FiniteAnimationSpec<T> =
-    if (reduceMotion) {
-        tween(durationMillis = 250)
-    } else {
-        spring(dampingRatio = MORPH_DAMPING, stiffness = if (open) OPEN_STIFFNESS else CLOSE_STIFFNESS)
-    }
 
 /** Visiting: the bar's fill, as iOS's `.spring(response: 0.4, dampingFraction: 0.8)`. */
 private fun <T> visitSpring(): FiniteAnimationSpec<T> = spring(dampingRatio = 0.8f, stiffness = stiffnessFor(0.4f))
@@ -327,28 +391,6 @@ private fun FoldUp(open: Boolean, reduceMotion: Boolean, content: @Composable ()
             placeable?.place(0, shownHeight - placeable.height)
         }
     }
-}
-
-/** Swallows touches and hides from TalkBack: what is folding away is not there. */
-private fun Modifier.closedToInput(): Modifier = this
-    .clearAndSetSemantics { }
-    .pointerInput(Unit) {
-        awaitPointerEventScope {
-            while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
-        }
-    }
-
-/**
- * [value], or while it is null the last value it was not — what a closing card
- * keeps drawing. Held outside snapshot state: it only ever changes alongside
- * [value], so it never needs to trigger a recomposition of its own.
- */
-@Composable
-private fun <T : Any> rememberLastNonNull(value: T?): T? {
-    val last = remember { arrayOfNulls<Any>(1) }
-    if (value != null) last[0] = value
-    @Suppress("UNCHECKED_CAST")
-    return last[0] as T?
 }
 
 // endregion
@@ -891,10 +933,6 @@ private fun CardActionButton(
         }
     }
 }
-
-/** Fill for the card's Explore and close buttons. */
-@Composable
-private fun subtleFill(): Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
 
 // endregion
 

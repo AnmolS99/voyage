@@ -13,11 +13,21 @@ struct CountriesDock: View {
     /// Tapping the progress opens the country list on the visited countries.
     let onShowVisited: () -> Void
     let onExplore: () -> Void
+    /// The visit being filled in, in place of the card.
+    @Binding var newVisit: VisitDraft?
+    let availableHeight: CGFloat
+    /// The home indicator's room, or the keyboard's.
+    let bottomInset: CGFloat
 
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @GestureState(resetTransaction: Transaction(animation: .spring(response: 0.3, dampingFraction: 0.8)))
     private var dragOffset: CGFloat = 0
+
+    /// The form floats this far from the screen's edges, over the home indicator.
+    private static let formMargin: CGFloat = 10
+
+    private var formBottomGap: CGFloat { bottomInset > 40 ? Self.formMargin : Self.formMargin - bottomInset }
 
     private var country: String? { globeState.selectedCountry }
     /// The last selected country, kept so the card's content is still there
@@ -27,6 +37,13 @@ struct CountriesDock: View {
     /// another country is picked: right after un-visiting, the preview would
     /// fill exactly the gap the shrinking bar left and look like leftover fill.
     @State private var justUnvisited: String?
+    /// The visit just saved from this card.
+    @State private var savedVisit: String?
+    /// What the form and the prompt still show while they fold away.
+    @State private var lastDraft: VisitDraft?
+    @State private var lastSaved: Visit?
+    /// Counts the times the form is opened: each starts on its first page.
+    @State private var formOpenings = 0
     private var isOpen: Bool { country != nil }
     private var isLandscape: Bool { verticalSizeClass == .compact }
     private var metrics: Metrics { isLandscape ? .landscape : .portrait }
@@ -37,70 +54,142 @@ struct CountriesDock: View {
 
     var body: some View {
         let m = metrics
-        VStack(alignment: .leading, spacing: 0) {
-            // Pinned on top of the progress row: the content stays in place
-            // while this container's height animates, so it unfolds upward out
-            // of the progress row's top edge and folds back down into it.
-            ZStack(alignment: .bottom) {
-                if let shown = country ?? lastCountry {
-                    cardContent(shown, m)
-                        .padding(.bottom, m.cardRowSpacing)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            // Full width even while empty, so only the height animates.
-            .frame(maxWidth: .infinity)
-            .frame(height: isOpen ? nil : 0, alignment: .bottom)
-            .clipped()
-            .opacity(isOpen ? 1 : 0)
-            .allowsHitTesting(isOpen)
-            .accessibilityHidden(!isOpen)
-
-            HStack(spacing: 12) {
-                progress
-                if !isOpen {
-                    addButton(m)
-                        .transition(.scale(scale: 0.6).combined(with: .opacity))
-                }
-            }
-        }
-        .padding(isOpen ? m.cardPadding : m.dockPadding)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .dockGlass(in: surfaceShape)
-        // The whole surface owns its touches: gaps between rows must neither
-        // pan the globe nor select the country beneath, and must start a swipe.
-        .contentShape(surfaceShape)
-        .frame(maxWidth: isOpen ? m.cardMaxWidth : m.dockMaxWidth)
-        .offset(y: dragOffset)
-        .gesture(swipeDownToClose, isEnabled: isOpen)
-        .padding(.horizontal, 21)
-        .padding(.bottom, m.bottomGap)
+        surface(m)
+            .frame(maxWidth: isOpen ? m.cardMaxWidth : m.dockMaxWidth)
+            .offset(y: dragOffset)
+            .padding(.horizontal, visiting == .form ? Self.formMargin : 21)
+            .padding(.bottom, visiting == .form ? formBottomGap : m.bottomGap)
         // Keyed on the country, not just open/closed: switching between
         // countries whose header takes one line vs two (Chad → Central
         // African Republic) resizes the card with the same spring.
         .animation(morphAnimation, value: country)
+        .animation(morphAnimation, value: visiting)
         .onChange(of: country) { _, new in
             if let new { lastCountry = new }
             justUnvisited = nil
+            savedVisit = nil
+            if newVisit?.country != new { newVisit = nil }
+        }
+        .onChange(of: newVisit, initial: true) { old, new in
+            if let new { lastDraft = new } else if old != nil { UIApplication.shared.endEditing() }
+        }
+        .onChange(of: visiting, initial: true) { _, new in
+            switch new {
+            case .ask: lastSaved = nil
+            case .saved(let visit): lastSaved = visit
+            case .none, .form: break
+            }
         }
         .sensoryFeedback(.selection, trigger: country) { _, new in new != nil }
         // Keyed on every visit, not `visitedCount`: that counts UN states only,
         // so visiting a territory (Greenland) would never fire it.
         .sensoryFeedback(.success, trigger: globeState.visitedCountries) { old, new in new.count > old.count }
+        .sensoryFeedback(.success, trigger: savedVisit) { _, new in new != nil }
         .sensoryFeedback(.impact(weight: .light), trigger: globeState.wishlistCountries)
     }
 
+    private enum Visiting: Equatable { case none, ask, form, saved(Visit) }
+
+    private var visiting: Visiting {
+        guard let country, globeState.isVisited(country) else { return .none }
+        if newVisit?.country == country { return .form }
+        if let visit = globeState.visits(in: country).first(where: { $0.id == savedVisit }) { return .saved(visit) }
+        return globeState.asksForVisit(country) ? .ask : .none
+    }
+
+    private func edit(_ draft: VisitDraft) {
+        formOpenings += 1
+        newVisit = draft
+    }
+
+    private func surface(_ m: Metrics) -> some View {
+        VStack(spacing: 0) {
+            form
+                .folded(visiting != .form)
+            VStack(alignment: .leading, spacing: 0) {
+                // Pinned on top of the progress row: the content stays in place
+                // while this container's height animates, so it unfolds upward out
+                // of the progress row's top edge and folds back down into it.
+                VStack(spacing: 0) {
+                    if let shown = country ?? lastCountry {
+                        cardContent(shown, m)
+                            .padding(.bottom, m.cardRowSpacing)
+                        visitPrompt(shown)
+                            .padding(.bottom, m.cardRowSpacing - 4)
+                            .folded(visiting == .none || visiting == .form)
+                    }
+                }
+                .folded(!isOpen, alignment: .bottom)
+
+                HStack(spacing: 12) {
+                    progress
+                    if !isOpen {
+                        addButton(m)
+                            .transition(.scale(scale: 0.6).combined(with: .opacity))
+                    }
+                }
+            }
+            .padding(isOpen ? m.cardPadding : m.dockPadding)
+            .folded(visiting == .form, alignment: .bottom)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .floatingGlass(in: surfaceShape)
+        // The whole surface owns its touches: gaps between rows must neither
+        // pan the globe nor select the country beneath, and must start a swipe.
+        .contentShape(surfaceShape)
+        .gesture(swipeDownToClose, isEnabled: isOpen && visiting != .form)
+    }
+
+    private func visitPrompt(_ country: String) -> some View {
+        var saved: Visit? { if case .saved(let visit) = visiting { visit } else { visiting == .ask ? nil : lastSaved } }
+        return VisitPrompt(
+            country: country,
+            saved: saved,
+            onAdd: { edit(VisitDraft(country: country)) },
+            onEdit: { edit(VisitDraft($0)) }
+        )
+    }
+
+    @ViewBuilder
+    private var form: some View {
+        if let current = newVisit ?? lastDraft {
+            VisitForm(
+                // Photos can arrive after the form is closed; they must not open it again.
+                draft: Binding(get: { newVisit ?? current }, set: { if newVisit?.id == $0.id { newVisit = $0 } }),
+                maxHeight: max(0, availableHeight - Self.formMargin - formBottomGap),
+                onClose: { newVisit = nil },
+                onSave: {
+                    guard let draft = newVisit else { return }
+                    globeState.saveVisit(draft)
+                    savedVisit = draft.id
+                    newVisit = nil
+                }
+            )
+            .id(formOpenings)
+        }
+    }
+
+    private var cornerRadius: CGFloat {
+        guard isOpen else { return metrics.dockHeight / 2 }
+        return switch visiting {
+        case .form: 44
+        case .none, .ask, .saved: metrics.cardRadius
+        }
+    }
+
     private var surfaceShape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: isOpen ? metrics.cardRadius : metrics.dockHeight / 2, style: .continuous)
+        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
     }
 
     // MARK: - Animation
 
     private var morphAnimation: Animation {
+        Self.morph(opening: isOpen, reduceMotion: reduceMotion)
+    }
+
+    static func morph(opening: Bool, reduceMotion: Bool) -> Animation {
         if reduceMotion { return .easeInOut(duration: 0.25) }
-        return isOpen
-            ? .spring(response: 0.42, dampingFraction: 0.82)
-            : .spring(response: 0.36, dampingFraction: 0.82)
+        return .spring(response: opening ? 0.42 : 0.36, dampingFraction: 0.82)
     }
 
     private var swipeDownToClose: some Gesture {
@@ -493,17 +582,19 @@ private struct DockProgressBar: View {
     }
 }
 
-private extension View {
+extension View {
     /// Liquid Glass on iOS 26, a regular material before it.
     @ViewBuilder
-    func dockGlass<S: Shape>(in shape: S) -> some View {
+    func floatingGlass<S: Shape>(in shape: S, isInteractive: Bool = false) -> some View {
         if #available(iOS 26, *) {
-            glassEffect(.regular, in: shape)
+            glassEffect(.regular.interactive(isInteractive), in: shape)
         } else {
             background(.regularMaterial, in: shape)
         }
     }
+}
 
+private extension View {
     /// A system font whose size animates frame by frame. A plain `.font`
     /// change snaps to the new size.
     func animatableFont(size: CGFloat, weight: Font.Weight = .regular) -> some View {

@@ -56,9 +56,17 @@ struct CountryExploreView: View {
     let globeState: GlobeState
     let countryName: String
     @Environment(\.dismiss) private var dismiss
+    @State private var visitDraft: VisitDraft?
+    @State private var openVisit: (id: String, photo: Int)?
+    @State private var visitFrames = VisitCardFrames()
 
     private var country: GeoJSONCountry? {
         CountryDataCache.shared.countryNamed(countryName)
+    }
+
+    /// Nil once it is deleted from its own page.
+    private var openedVisit: Visit? {
+        globeState.visits(in: countryName).first { $0.id == openVisit?.id }
     }
 
     private var highlights: CountryHighlights? {
@@ -111,6 +119,16 @@ struct CountryExploreView: View {
                                 )
                         }
 
+                        VisitsSection(
+                            visits: globeState.visits(in: countryName),
+                            countryName: countryName,
+                            isDarkMode: globeState.isDarkMode,
+                            frames: visitFrames,
+                            openID: openedVisit?.id,
+                            onAdd: { visitDraft = VisitDraft(country: countryName) },
+                            onOpen: { openVisit = ($0.id, $1) }
+                        )
+
                         if let highlights = highlights {
                             ChecklistSection(
                                 title: "Top Cities",
@@ -132,7 +150,7 @@ struct CountryExploreView: View {
                             )
                         }
                     }
-                    .padding(.horizontal, 20)
+                    .padding(.horizontal, VisitsSection.pageInset)
                     .padding(.vertical, 16)
                 }
             }
@@ -146,7 +164,21 @@ struct CountryExploreView: View {
                 CloseToolbarItem(isDarkMode: globeState.isDarkMode, placement: .topBarTrailing) { dismiss() }
             }
         }
+        .overlay {
+            if let visit = openedVisit {
+                VisitDetailView(
+                    visit: visit, photo: openVisit?.photo ?? 0, countryName: countryName, frames: visitFrames,
+                    onEdit: { visitDraft = VisitDraft(visit) },
+                    onClosed: { self.openVisit = nil }
+                )
+                .id(visit.id)
+            }
+        }
+        .interactiveDismissDisabled(openedVisit != nil)
         .preferredColorScheme(globeState.colorScheme)
+        .sheet(item: $visitDraft) { draft in
+            VisitEditorView(globeState: globeState, draft: draft)
+        }
     }
 }
 
@@ -298,7 +330,7 @@ struct JourneyPlaceButton: View {
             // The name fades out where it stood while the pill shrinks around
             // it; without the clip it hangs outside the pill mid-animation.
             .clipShape(Capsule())
-            .contentShape(Capsule())
+            .contentShape(Capsule().inset(by: -9)) // a full-size target around the small pin
         }
         .buttonStyle(.pressable)
         .accessibilityLabel("About this place")
@@ -374,6 +406,34 @@ private extension View {
     }
 }
 
+struct ExploreSectionHeader: View {
+    let title: String
+    let icon: String
+    let isDarkMode: Bool
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: icon)
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundColor(AppColors.buttonColor)
+            Text(title)
+                .font(.voyageDisplay(20))
+                .foregroundColor(AppColors.textPrimary(isDarkMode: isDarkMode))
+                .centredOnDisplayCapitals()
+        }
+    }
+}
+
+extension View {
+    func exploreCard(isDarkMode: Bool) -> some View {
+        background(
+            RoundedRectangle(cornerRadius: 12)
+                .fill(AppColors.cardBackground(isDarkMode: isDarkMode))
+                .shadow(color: .black.opacity(isDarkMode ? 0.2 : 0.06), radius: 8, y: 2)
+        )
+    }
+}
+
 struct ChecklistSection: View {
     let title: String
     let icon: String
@@ -386,15 +446,7 @@ struct ChecklistSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
-                Image(systemName: icon)
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundColor(AppColors.buttonColor)
-                Text(title)
-                    .font(.voyageDisplay(20))
-                    .foregroundColor(AppColors.textPrimary(isDarkMode: isDarkMode))
-                    .centredOnDisplayCapitals()
-            }
+            ExploreSectionHeader(title: title, icon: icon, isDarkMode: isDarkMode)
 
             VStack(spacing: 0) {
                 ForEach(Array(items.enumerated()), id: \.element) { index, item in
@@ -433,11 +485,7 @@ struct ChecklistSection: View {
                     }
                 }
             }
-            .background(
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(AppColors.cardBackground(isDarkMode: isDarkMode))
-                    .shadow(color: .black.opacity(isDarkMode ? 0.2 : 0.06), radius: 8, y: 2)
-            )
+            .exploreCard(isDarkMode: isDarkMode)
         }
     }
 }

@@ -3,6 +3,9 @@ package com.anmol.voyage.ui.home
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -11,8 +14,10 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Map
@@ -32,10 +37,12 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -57,6 +64,7 @@ import com.anmol.voyage.globe.OutlineMesh
 import com.anmol.voyage.globe.SelectedOutlineCache
 import com.anmol.voyage.state.GlobeStyle
 import com.anmol.voyage.state.ViewMode
+import com.anmol.voyage.state.VisitDraft
 import com.anmol.voyage.state.VoyageState
 import com.anmol.voyage.ui.country.CountryDetailSheet
 import com.anmol.voyage.ui.country.CountryListFilter
@@ -77,6 +85,8 @@ import com.anmol.voyage.ui.map.buildCountryPaths
 import com.anmol.voyage.ui.map.rememberMarkerSizes
 import com.anmol.voyage.ui.theme.VoyagePalette
 import com.anmol.voyage.ui.theme.isDarkNow
+import com.anmol.voyage.ui.visits.VisitDraftSaver
+import com.anmol.voyage.ui.visits.VisitEditor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -174,7 +184,13 @@ fun HomeScreen(
         searchFilter = filter
         showingSearch = true
     }
+    // Coming back to Home must not bring the list and its keyboard back.
+    LaunchedEffect(visible) { if (!visible) showingSearch = false }
     var showingDetails by rememberSaveable { mutableStateOf(false) }
+    var visitDraft by rememberSaveable(stateSaver = VisitDraftSaver) { mutableStateOf(null) }
+
+    // The dock's own form, apart from the editor Explore opens.
+    var newVisit by rememberSaveable(stateSaver = VisitDraftSaver) { mutableStateOf(null) }
 
     val selectedCountry = state.selectedCountry
     // Assembling a detail reads country_highlights.json the first time, so it is
@@ -249,17 +265,20 @@ fun HomeScreen(
         if (showsChrome) {
             // iOS's header: the map toggle in the top corner. Search moved into
             // the dock's +; TalkBack still reaches it as the world's own action.
+            val headerAlpha by animateFloatAsState(if (newVisit == null) 1f else 0f)
             Row(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .fillMaxWidth()
+                    // The visit form reaches up to it.
+                    .graphicsLayer { alpha = headerAlpha }
                     // Home draws under the status bar; its buttons must not.
                     .windowInsetsPadding(WindowInsets.statusBars)
                     .padding(16.dp),
             ) {
                 FilledTonalIconButton(
                     onClick = { state.toggleViewMode() },
-                    enabled = loaded != null,
+                    enabled = loaded != null && newVisit == null,
                 ) {
                     Icon(
                         imageVector = if (isGlobe) Icons.Rounded.Map else Icons.Rounded.Public,
@@ -270,6 +289,20 @@ fun HomeScreen(
                 }
             }
 
+            if (newVisit != null) {
+                BackHandler { newVisit = null }
+                val focus = LocalFocusManager.current
+                // The globe rests while the form is up, so a tap can't lose what is typed.
+                Box(
+                    Modifier.fillMaxSize().pointerInput(Unit) {
+                        detectTapGestures {
+                            focus.clearFocus()
+                            if (newVisit?.isBlank == true) newVisit = null
+                        }
+                    },
+                )
+            }
+
             CountriesDock(
                 state = state,
                 countryNamed = cache::countryNamed,
@@ -278,7 +311,9 @@ fun HomeScreen(
                 onAddCountry = { if (loaded != null) openSearch(CountryListFilter.ALL) },
                 onShowVisited = { if (loaded != null) openSearch(CountryListFilter.VISITED) },
                 onExplore = { showingDetails = true },
-                modifier = Modifier.align(Alignment.BottomCenter),
+                newVisit = newVisit,
+                onEditNewVisit = { edit -> newVisit = edit(newVisit) },
+                modifier = Modifier.align(Alignment.BottomCenter).statusBarsPadding().imePadding(),
             )
         }
     }
@@ -303,7 +338,26 @@ fun HomeScreen(
         CountryDetailSheet(
             detail = shown,
             state = state,
+            onEditVisit = { visitDraft = it },
             onDismiss = { showingDetails = false },
+        )
+    }
+
+    val draft = visitDraft
+    if (visible && challengeScene == null && draft != null) {
+        VisitEditor(
+            draft = draft,
+            isDark = state.themeMode.isDarkNow(),
+            onEdit = { edit -> visitDraft = visitDraft?.let(edit) },
+            onSave = {
+                state.saveVisit(draft)
+                visitDraft = null
+            },
+            onDelete = {
+                state.deleteVisit(draft.id)
+                visitDraft = null
+            },
+            onDismiss = { visitDraft = null },
         )
     }
 }
